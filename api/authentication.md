@@ -111,6 +111,18 @@ Some actions (for example creating or deleting an API key, creating a CI gate ov
 an MCP consent) require a recent re-authentication. Without one the API answers `403` with code `STEP_UP_REQUIRED`; the
 console then asks for your password or second factor again (`POST /api/v1/auth/step-up`) and
 retries. A credential that cannot step up, such as an API key, gets `STEP_UP_UNAVAILABLE`.
+From v0.26.0 widening automatic AI triage, loosening an AI use case and raising the AI autonomy limits
+also need a recent re-authentication; a server that cannot check one refuses them with `STEP_UP_UNAVAILABLE`.
+Tightening never asks.
+
+### Refresh token rotation
+
+A refresh token is used once and replaced. A rotated token presented again within a short grace
+(`AUTH_REFRESH_REUSE_GRACE`, 30 seconds; at most 5 seconds when opening or switching an organization)
+gets the successor only from the same user agent with the browser's client binding: a random
+per-browser secret that the web console keeps in an HttpOnly cookie and sends in
+`X-Refresh-Client-Binding`. A request without it, such as a script that posts the token in the body,
+has no grace, and a reused token ends the session. From v0.26.0.
 
 ## Tenant API keys
 

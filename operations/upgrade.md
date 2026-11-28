@@ -36,6 +36,7 @@ Which sensor, SDK, CI runner and chart releases go with the current platform rel
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.25.0 or v0.25.1 | v0.26.0 | [From v0.25 to v0.26](#from-v025-to-v026) below: one migration that renames control test framework names, outbound calls never reach the platform's own services, API clients that post a refresh token in the request body get no rotation grace, address range filters are bounded, and the scope ledger bootstrap before `SIGNER_LEDGER=enforce`. Every change: [v0.26.0](/operations/releases/v0-26-0/). |
 | v0.24.0 or v0.24.1 | v0.24.2 | [From v0.24.0 or v0.24.1 to v0.24.2](#from-v0240-or-v0241-to-v0242) below: a security hotfix with three additive migrations; check your SAML organizations before upgrading. Every change: [v0.24.2](/operations/releases/v0-24-2/). |
 | v0.23.x | v0.24.0 to v0.24.2 | [From v0.23 to v0.24](#from-v023-to-v024) below, for the vulnerability feed: the platform no longer fetches CISA KEV or EPSS itself (they arrive only inside the signed vulnerability feed), and every user sees a banner while vulnerability data is missing or out of date. |
 | v0.22.x | v0.23.0 | [From v0.22 to v0.23](#from-v022-to-v023) below: the server image is renamed `openctem-server` (change a custom `API_IMAGE`, Helm `api.image.repository`, mirror, replication rule or admission policy that names `openctem-api`), PostgreSQL 17.12, findings can be held, IP range filters read recorded addresses (a backfill runs after the migration), a one-command Compose install. Every change: [v0.23.0](/operations/releases/v0-23-0/). |
@@ -88,6 +89,54 @@ together. Then check:
 - **Retention.** A new hourly job deletes applied uploads and finished jobs (after 30 days).
 
 See [Ingesting results](../api/ingest.md).
+
+### From v0.25 to v0.26
+
+v0.26.0 has one migration, `20261127204037_control_test_canonical_frameworks`. It only
+changes the text of the framework name stored on control tests to its standard form ("cis",
+"CIS" and "CIS Controls" become one name); no table or column is added, removed or changed.
+It runs by itself in the migrate step.
+
+- **Outbound calls never reach the platform's own services.** A private range you opened for
+  webhooks and integrations (the environment variable `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, or
+  **System > Private networks**) applies to every organization. The platform's own services inside
+  such a range (database, cache, web, gateway, admin console and the API itself) are now refused
+  like loopback and cloud metadata: the server looks up their hosts when it starts and every
+  minute, and no opened range unlocks them. Add more hosts to refuse in
+  `OPENCTEM_HTTPSEC_PLATFORM_HOSTS`. If an integration on a single-host install points at a
+  service that runs on the API's own address, move that service to another address. The private
+  network check in the console names the reason ("one of the platform's own services").
+- **Refresh token grace needs the browser's client binding.** A refresh token presented again
+  right after it was rotated gets its successor only with the same browser and the browser's
+  client binding, which the web console sends by itself. A script that posts a refresh token in
+  the request body gets no grace, and a copied token ends the session like any other reuse.
+  Open or switch an organization (`/auth/token`) uses a grace of at most 5 seconds;
+  `AUTH_REFRESH_REUSE_GRACE` still sets the grace of `/auth/refresh`.
+- **Address range filters are bounded.** An asset or findings address filter, a saved view or a
+  group rule on a range wider than a /8 of IPv4 or a /32 of IPv6 (for example `0.0.0.0/0`) is
+  refused with `400`, and one filter holds at most 50 addresses or ranges
+  ([Filter by IP address or range](../user-guide/04-discovery.md#filter-by-ip-address-or-range)).
+  A group rule saved earlier with a wider range keeps working; narrow it before you save it
+  again.
+- **Scope ledger.** If you upgraded with scope already in effect and still run
+  `SIGNER_LEDGER=audit`, run the ledger bootstrap before you switch to `enforce`, or jobs for
+  that scope are refused. A ledger that recorded changes in `audit` needs the bootstrap with
+  `-replace`. The API's warning about scope the ledger does not hold now names both ways out.
+- **Vulnerability feed address test.** **Test fetch** is audited (`platform.vulnfeed_sources_tested`)
+  and answers each address only with **Verified**, `blocked_address`, `not_verified` or
+  `not_configured`. It no longer tells which public hosts answer or with what status; the
+  precise cause is in the server log.
+- **Counts follow the list.** The sidebar's asset and finding counts, the Business impact tiles
+  and the business unit counts now equal what the list shows. `GET /api/v1/assets/stats` takes
+  the list's `attribution` filter, and `GET /api/v1/findings/quick-views` takes `practice`
+  (default: vulnerabilities). A script that compared these counts with older numbers sees the
+  difference.
+- **API additions.** `GET /api/v1/easm/summary` `top_risks` rows carry `count` and `assets`;
+  `GET /api/v1/easm/changes` takes `grouped=true`; the filter-based verify and reject-fix actions
+  report each refused finding (`refused`, `reasons`, `rows`); the maturity trend adds
+  `detail_code`; the EPSS answer leaves out `percentile` when the feed has none. A refused
+  `POST /api/v1/scans/{id}/trigger` no longer creates a blocked run, and threat model generation
+  answers `503 BUSY` when four already run for the organization.
 
 ### From v0.24.0 or v0.24.1 to v0.24.2
 

@@ -64,6 +64,8 @@ A rule on an IP range (`in_cidr`) matches a host by its name or any address it h
 Assets list does ([Filter by IP address or range](04-discovery.md#filter-by-ip-address-or-range)). A
 team whose data scope comes from such a group (an access rule of type asset group match) sees the
 hosts that join it and their findings, so review these groups before you rely on them for access.
+From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6; a rule saved earlier with a wider
+range keeps matching, but saving or previewing it again needs a narrower range.
 
 ## Take assets out
 

@@ -466,7 +466,9 @@ volume offline; `signer-state` holds the sequence numbers and the signing log.
 comments describe: creating the key by hand (`run --rm signer keygen -out
 /var/lib/openctem-signer/keys/signer.pem`), a key set signed by an offline root key, and
 the scope ledger bootstrap on an install that already has scopes (or
-`SIGNER_LEDGER=audit` in `.env` until it is done).
+`SIGNER_LEDGER=audit` in `.env` until it is done). On an install upgraded with scope already in effect,
+run the bootstrap before you switch `SIGNER_LEDGER` to `enforce`; a ledger that recorded changes in `audit`
+needs the bootstrap with `-replace`. An organization with nothing in the ledger is not synced.
 
 ## Vulnerability feed
 

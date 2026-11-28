@@ -366,8 +366,9 @@ fix first and whether discovery keeps up.
   certificates first seen; opens **Changes**), **Open exposures** and **Waiting
   for a decision** (opens **Review**).
 - **Fix first**: the most severe open external exposures, each with its
-  severity, type and asset (the asset opens in its drawer). **All N open**
-  opens the exposures list.
+  severity, type and asset (the asset opens in its drawer). From v0.26.0 the same
+  issue on many assets is one row with the latest asset and a **+N more** link to the
+  exposures narrowed to that issue. **All N open** opens the exposures list.
 - **Discovery**: **Found, not yet decided** (with how long the oldest has
   waited), **Discovered, passive only until in scope**, **Dependency or monitor
   only**, **Domains watched in CT logs** (with how many fail) and **Oldest CT
@@ -432,7 +433,9 @@ needs `assets:read` and the **Attack surface** module.
   counts double), multiplied by the asset's criticality (critical or crown jewel
   2, high 1.5, medium 1, low 0.5). A large estate is not graded F for its size.
 - **Fix plan** lists the most effective fixes first, until the grade reaches the
-  next one, with the score after each step.
+  next one, with the score after each step. From v0.26.0 the score and grade show
+  only on the step that changes them, and a long plan shows its first 8 steps with
+  **Show more**.
 - **Risk reduction by asset criticality** shows the share of all points on
   assets of each criticality and the score points that fixing them would add.
 - **Root domains** scores each root domain on its own assets, worst first;
@@ -726,7 +729,8 @@ review and are never scanned; findings on them stay visible with the tag
   filter for everything that belongs to a name. The findings address filter and the `in_cidr` rule of a
   [group that updates itself](groups-that-update-themselves.md) use the same condition, so a group
   holds what the list shows. After an upgrade to v0.23.0 the addresses of existing assets are copied in
-  the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)).
+  the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)). From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
+  such as `0.0.0.0/0` are refused with `400`), and one filter holds at most 50 addresses or ranges.
 - The list includes what discovery found. Names awaiting a decision and
   names marked not yours are hidden; the chip **Hiding names awaiting review
   and not ours** says so, and its **Show** lists every name.

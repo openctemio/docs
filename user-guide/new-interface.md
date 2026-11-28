@@ -96,6 +96,10 @@ remediation tasks, approvals and the other lists now share one pattern:
   **Add filter › Show the filter panel**.
 - **Filters are chips** under the toolbar. Click a chip's text to change that
   filter where it is; its x removes it.
+- **Column widths follow the content (from v0.26.0).** On findings, assets and
+  vulnerabilities each column is as wide as what it holds, the title gets the
+  spare room, and optional columns drop first when room is short. A chip, date,
+  number or id is never cut. Other lists keep their widths for now.
 - **Short rows.** A row's name stays on one line; other values wrap to at most
   two lines, and what is still cut short is in the tooltip and in the quick view.
 - **A click on a row opens a quick view** over the list, with previous and next
@@ -178,7 +182,8 @@ changes asks first.
 - Lists show cards, and **Show 25 more** under the last card instead of page
   numbers. To select cards, choose **Select** in the toolbar's **More** menu.
 - Action menus and pickers open as sheets from the bottom of the screen.
-- Page tabs are one row you can swipe.
+- Page tabs are one row you can swipe, and it keeps the open tab in view.
+- Every page header action has an icon, so the header stays on one line.
 - The way back to the list leads the header of a record page.
 
 ## Sign-in pages

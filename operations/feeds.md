@@ -218,6 +218,12 @@ bundle limit is a console setting, **System > Threat intelligence > How old the 
 be** (6 to 168 hours, 12 by default); KEV follows it and EPSS gets that limit plus a day, at
 least 36 hours.
 
+The "CVEs published" volume alert (the last 24 hours of new CVEs far below usual) compares, from
+v0.26.0, each of the last two 24-hour windows with the median of the same weekday over the 8 weeks
+before, and alerts only when both are under 30% of it. A quiet weekend or a public holiday no longer
+alerts; no new CVEs for 48 hours still does. Its log line carries `scope=corpus`, `observed_24h` and
+`expected_24h`.
+
 **When no relay can reach the feeds.** The platform never falls back by itself.
 A super administrator either chooses **Switch to direct now** on the card
 (confirmed, step-up, audited; the platform then makes outbound feed requests
