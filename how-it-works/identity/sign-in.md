@@ -90,7 +90,9 @@ access tokens at once. Resetting the password ends every session.
 - **No enumeration.** Every reason for a refused password gets the same
   answer and takes the same time.
 - **Cookies.** The refresh token is in an HttpOnly cookie and never in the
-  answer body. The access token lasts 15 minutes.
+  answer body. The access token lasts 15 minutes. From v0.26.0 the grace for a
+  token that was just rotated needs the browser's own client binding as well as
+  the same user agent, so a copied token cannot use it.
 - **Organization isolation.** Each access token names one organization. Its
   membership is checked again on every request.
 - **Audit.** Sign-in, failures and sign-out are audited.

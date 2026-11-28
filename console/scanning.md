@@ -197,8 +197,10 @@ remove the variables to manage the address here.
 
 **Test fetch** downloads the newest signed release index from each address and checks it
 against the signing root, without importing anything: each address shows **Verified** with
-the release number, or why it failed (not found, an error status, an internal address, or
-files not signed by the trusted root). It is off in relay mode and when the server reads the
+the release number, or why it failed. Before v0.26.0 the reasons were not found, an error
+status, an internal address, or files not signed by the trusted root. From v0.26.0 the test is
+audited and an address answers only **Verified**, blocked, not verified or not configured; the exact
+cause is in the server log. It is off in relay mode and when the server reads the
 feed from a local folder, because the platform then makes no outbound request.
 
 Two values are only shown, never changed here: the **signing root** (**Official root** or

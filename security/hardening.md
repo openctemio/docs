@@ -108,7 +108,10 @@ See [TLS and the gateway](../install/tls-and-gateway.md) for the full setup.
 - Outbound calls of the API (webhooks, integrations, SMTP) cannot reach private addresses unless you
   list a range in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. List only the subnets of the services you
   integrate with: the list applies to every organization. `OPENCTEM_HTTPSEC_ALLOW_PRIVATE=1` (every
-  private range) stops the API outside `APP_ENV=development`.
+  private range) stops the API outside `APP_ENV=development`. From v0.26.0 no opened range reaches the
+  platform's own services (database, cache, web, gateway, admin console, the API itself): the server
+  refuses them like loopback and cloud metadata. List more hosts to refuse in
+  `OPENCTEM_HTTPSEC_PLATFORM_HOSTS`.
 - Sensors using protocol v3 reach the API's mTLS listener (`:9443`) through the gateway: with the
   sensor overlay (`{{ site.data.versions.backend_dir }}/deploy/docker-compose.sensor-passthrough.yml`) the gateway passes TLS
   connections that offer the sensor ALPN id through on the main HTTPS port, and can route a

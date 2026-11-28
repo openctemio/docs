@@ -81,7 +81,8 @@ How this was scored**: a score you can break down, not a black box.
   severity, raised by the asset's CIA rating, plus 1 for a crown jewel and 0.5
   for high data exposure or compliance impact.
 - **Likelihood** (0 to 5): 5 when the CVE is in KEV; otherwise EPSS × 5 (falling
-  back to the EPSS percentile).
+  back to the EPSS percentile). From v0.26.0 a CVE the feed gives no percentile for shows no percentile
+  (it used to read "0th percentile").
 - **Exposure** (0 to 5): internet accessible is highest, then reachable or on a
   threat path, then network accessible; plus a bonus when it is reachable from
   several entry points.

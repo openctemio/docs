@@ -289,7 +289,7 @@ per-task deadline beyond the run's own limit.
 | A sensor's clock is off by more than 2 minutes | Its signed requests are refused with the measured offset | The sensor's log says how far off it is; sync the host clock |
 | The sensor's disk fills up | It keeps room for the results it owes and stops taking new work | The task's **Why waiting?** says the sensor stopped claiming |
 | The sensor's local policy refuses a task | The task goes to another sensor that accepts it, up to three times | The task names each refusal |
-| No sensor can take a task | The task waits and records why; a run nobody picks up ends after 1 hour (interactive) or 4 hours (scheduled) with the reason | **Why waiting?** and the run's reason |
+| No sensor can take a task | The task waits and records why; a run nobody picks up ends after 1 hour (interactive) or 4 hours (scheduled) with the reason; from v0.26.0 the reason names a sensor that stopped taking new work, and points at the sensor host's free space | **Why waiting?** and the run's reason |
 | A target blocks or challenges the scan (WAF, edge protection) | The target is recorded as not covered, with the reason; no finding is closed because of it | The run and the asset's coverage name the block |
 | A tool crashes or the sensor runs out of memory | The task moves to another sensor; when the same tool fails on two sensors the task stops | The task names the cause |
 | Two hosts use one sensor identity | No new work for that sensor until it is re-paired | The sensor is on hold; waiting tasks say why |
