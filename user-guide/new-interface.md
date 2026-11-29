@@ -95,7 +95,9 @@ remediation tasks, approvals and the other lists now share one pattern:
   **Display** (row density and columns). The separate filter panel opens from
   **Add filter › Show the filter panel**.
 - **Filters are chips** under the toolbar. Click a chip's text to change that
-  filter where it is; its x removes it.
+  filter where it is; its x removes it. From v0.26.1 the tokens sit in fixed places, so
+  the toolbar does not jump while you filter, a filter shows once on a phone, and in the
+  filter sheet each token is a full-width field.
 - **Column widths follow the content (from v0.26.0).** On findings, assets and
   vulnerabilities each column is as wide as what it holds, the title gets the
   spare room, and optional columns drop first when room is short. A chip, date,
@@ -108,6 +110,7 @@ remediation tasks, approvals and the other lists now share one pattern:
   new tab.
 - **The row menu is the same on a desktop and a phone.** An action that does
   not apply stays in its place, disabled, and says why.
+- **Approval cards say who asked** (from v0.26.1): **Requested by** the person, with the requester's note quoted, and a card's title is never cut beside its badge.
 - **Empty lists say why** (nothing yet, nothing matches, no permission, or the
   list could not be loaded) and offer one next step.
 
@@ -175,7 +178,8 @@ Every form, wizard and create or edit dialog uses one frame: each field has its
 label above it and its help or error under it, and the buttons are in one row at
 the bottom. The main button stays available: when something is missing, it says
 what under the field instead of staying greyed out. A wizard shows its steps at the top. Leaving a form with unsaved
-changes asks first.
+changes asks first. In the dark theme (from v0.26.1) the filled button is a toned paper, not a white
+block.
 
 ## On a phone
 
@@ -184,6 +188,7 @@ changes asks first.
 - Action menus and pickers open as sheets from the bottom of the screen.
 - Page tabs are one row you can swipe, and it keeps the open tab in view.
 - Every page header action has an icon, so the header stays on one line.
+- A hint is text with an info icon (hover, focus or tap shows it), not a dotted underline (from v0.26.1).
 - The way back to the list leads the header of a record page.
 
 ## Sign-in pages
