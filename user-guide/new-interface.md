@@ -98,6 +98,10 @@ remediation tasks, approvals and the other lists now share one pattern:
   filter where it is; its x removes it. From v0.26.1 the tokens sit in fixed places, so
   the toolbar does not jump while you filter, a filter shows once on a phone, and in the
   filter sheet each token is a full-width field.
+- **Headers appear once, in their final layout** (from v0.27.0). A list page shows
+  its list area when the parts that shape its header (counts and tiles) have
+  answered, so the header no longer moves, resizes or gains tiles while the page
+  loads.
 - **Column widths follow the content (from v0.26.0).** On findings, assets and
   vulnerabilities each column is as wide as what it holds, the title gets the
   spare room, and optional columns drop first when room is short. A chip, date,
