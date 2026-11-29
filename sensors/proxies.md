@@ -47,7 +47,8 @@ default.
 
 The page opens with the organization's proxy health: **Proxies in use**,
 healthy, on probation and quarantined, re-read every 30 seconds while the page
-is visible. The default pool and every other pool use the same card (health
+is visible. From v0.27.0 the **Healthy**, **Probation** and **Quarantined** tiles filter the
+pool cards below (press a tile again to clear it), and **Pools shown** counts what is left. The default pool and every other pool use the same card (health
 summary, routing strategy, assigned sensors, **Test**, **Edit**) and the same
 edit dialog, so the default pool can set its strategy and description too.
 

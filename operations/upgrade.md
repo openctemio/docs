@@ -36,6 +36,7 @@ Which sensor, SDK, CI runner and chart releases go with the current platform rel
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.26.1 | v0.27.0 | A release with web console changes only: no migration, no server change and no setting change. Update the images and nothing else. |
 | v0.26.0 | v0.26.1 | A patch release with web console fixes only: no migration, no server change and no setting change. Update the images and nothing else. Every change: [v0.26.1](/operations/releases/v0-26-1/). |
 | v0.25.0 or v0.25.1 | v0.26.0 | [From v0.25 to v0.26](#from-v025-to-v026) below: one migration that renames control test framework names, outbound calls never reach the platform's own services, API clients that post a refresh token in the request body get no rotation grace, address range filters are bounded, and the scope ledger bootstrap before `SIGNER_LEDGER=enforce`. Every change: [v0.26.0](/operations/releases/v0-26-0/). |
 | v0.24.0 or v0.24.1 | v0.24.2 | [From v0.24.0 or v0.24.1 to v0.24.2](#from-v0240-or-v0241-to-v0242) below: a security hotfix with three additive migrations; check your SAML organizations before upgrading. Every change: [v0.24.2](/operations/releases/v0-24-2/). |
