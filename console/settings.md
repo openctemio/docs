@@ -60,6 +60,38 @@ organization exists**, and never changes afterwards; set it before you create th
 first organization if you run in more than one region. `DEPLOYMENT_REGION` on the
 server locks it.
 
+## Private networks
+
+**Private networks** (in the **General** group) lists the private address ranges the
+platform's outbound requests may reach: webhooks, integrations, CI identity issuers, mail
+relays and the vulnerability feed mirrors. Everything else on 10.0.0.0/8, 172.16.0.0/12,
+192.168.0.0/16 and fc00::/7 stays blocked. Use it for hosts on your own network, for example
+a self-managed GitLab or a mail relay. Every organization's webhooks, integrations and CI
+connections can reach a range opened here, so open only the hosts the platform needs.
+
+- **Set on the server** shows the ranges of `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, read
+  only ("Changed only in the server's environment ... and a restart").
+- **Opened here** lists the console's ranges, each with an optional **Note** (plain text,
+  at most 100 characters). **Add range** adds one; at most 32 ranges, each inside one of the
+  private ranges above, IPv6 /48 or narrower. A wide range shows a warning: prefer the
+  host's own /32 or its /24.
+- **Save private networks** needs the Platform owner role (`platform.settings.network`), a
+  fresh authenticator code and a reason. "Private networks saved"; the server that answered applies
+  the list at once and every other API server within 15 seconds. The change is recorded in the admin audit log with the old
+  and new lists and every administrator is told.
+- **Test a destination** resolves a **Host name** (or reads an IP address) and says for each
+  address whether the platform may reach it: **Reachable**, **Reachable, opened** (and by
+  which range), **Blocked** (with the range that would open it, and **Add *range***) or
+  **Never reachable**. It only resolves the name; nothing is sent to the host.
+
+Some addresses are never reachable, whatever is listed: loopback, link-local and cloud
+metadata addresses, carrier network address space, multicast, broadcast, reserved
+addresses, and the platform's own services (database, cache, gateway and the API).
+
+While `SIGNUP_MODE=open` ("Closed while sign-up is open"), no range can be opened here;
+ranges can only be removed. When the server runs with the development switch that opens
+every private range, the page says so and the list adds nothing until it is turned off.
+
 ## Sign-up
 
 **Sign-up** decides who may create an account and an organization. It applies to
