@@ -44,8 +44,40 @@ taken from the token, never from the request.
 
 | Setting | Value |
 |---|---|
-| SCIM base URL | `https://<api-host>/scim/v2` (with the bundled gateway, the same host as the console) |
+| SCIM base URL | `https://<app>/scim/v2`, shown with a copy button on the same page under **SCIM endpoint**. `<app>` is the address people open in the browser (`APP_URL`); the bundled gateway sends `/scim/v2` to the API. It is not the platform console's site. |
 | Authentication | HTTP header `Authorization: Bearer oct_scim_...` |
+
+### Microsoft Entra ID
+
+In the Microsoft Entra admin center, open the enterprise application you use for SSO (or create a
+non-gallery one, **Enterprise applications > New application > Create your own application**):
+
+1. **Provisioning**, then **Get started** (or **New configuration**). **Provisioning Mode**:
+   **Automatic**.
+2. **Admin Credentials**: **Tenant URL** `https://<app>/scim/v2?aadOptscim062020`, **Secret Token**
+   the `oct_scim_...` token. The `aadOptscim062020` flag makes Entra send `active` as a true or false
+   value, which OpenCTEM needs to suspend people. Click **Test Connection**, then **Save**.
+3. **Mappings > Provision Microsoft Entra ID Users**: keep `userName`, `active`,
+   `emails[type eq "work"].value` and `externalId`. OpenCTEM reads the email (else `userName`) and
+   `active`; it refuses updates of other attributes (`400 invalidPath`), which then show as failures
+   in the provisioning log, so delete the other mappings. **Provision Microsoft Entra ID Groups**:
+   keep `displayName`, `members` and `externalId` when you use [roles from groups](#roles-from-groups).
+4. **Settings > Scope**: **Sync only assigned users and groups**. Assign the users and groups under
+   **Users and groups**.
+5. **Provisioning Status**: **On**, then **Save**. Entra runs a first cycle and then one about every
+   40 minutes; **Provision on demand** pushes one user at once for a test.
+
+Unassigning a user (or disabling them) makes Entra send `active:false`, which suspends the
+membership at once; deleting them later sends `DELETE`, which offboards the member.
+
+### Okta
+
+In the Okta application (the SAML or OIDC one, or a new **SCIM 2.0 Test App** from the catalog):
+**General > App Settings > Provisioning: SCIM**, then on the **Provisioning** tab, **Integration**:
+**SCIM connector base URL** `https://<app>/scim/v2`, **Unique identifier field for users** `email`,
+**Supported provisioning actions** **Push New Users** and **Push Groups**,
+**Authentication Mode** **HTTP Header** with the `oct_scim_...` token. **Test Connector
+Configuration**, **Save**. Under **To App**, enable **Create Users** and **Deactivate Users**.
 
 Supported:
 
@@ -130,4 +162,6 @@ id and prefix in the metadata. Role changes are high severity. See [Audit log](.
 | Admin group members are not promoted | The admin mapping was not saved by an owner. Have an owner save the mappings again. |
 | `403` when saving mappings | Only an owner may change a mapping to `admin`. |
 | `409 uniqueness` on create | The email already has an account on the installation and the domain is not verified for the organization. Invite the person instead. |
+| Entra provisioning log: `400 invalidPath` "only 'active' replace is supported" | Entra sent an update of another attribute (remove that mapping), or sent `active` as text: add `?aadOptscim062020` to the Tenant URL. |
+| Entra **Test Connection** fails | The Tenant URL is not `https://<app>/scim/v2` (check that the address answers from the internet) or the token is wrong, revoked or expired. |
 | A deprovisioned user still appears | Deactivation suspends the membership; the global account remains. |

@@ -154,18 +154,23 @@ Open an organization for its tabs:
   the 30-day grace, and SSO enforcement is switched off after that grace (the
   owners are told), so members are never locked out. Two-factor, session and
   audit controls are never features.
-- **Single sign-on** (changes need a super admin): SAML 2.0 and OIDC identity
-  providers, **Verified domains** (proved by a DNS TXT record; automatic joining
-  through SSO admits only addresses on them) and **Require single sign-on**
-  (available once a provider is set up, a domain is verified for SSO, an owner or
-  admin has signed in through the provider once and an owner has two-factor on;
-  turning it on revokes the existing user API keys and AI connections unless you
-  keep them; an owner can still sign in with a password and their second factor,
-  audited). The identity provider form shows what to register at the provider
-  (redirect URI, and for Entra ID the front-channel logout URL and the ID token
-  claims), built from `APP_URL`. SSO changes made here apply only after the organization's owner
-  approves them under **Settings › Access & security › SSO approvals**. See
-  [Identity and access](../identity/index.md).
+- **Single sign-on**: **Require single sign-on**, **SAML 2.0** (**Identity provider** with **Import
+  from metadata**, **Provisioning**, **Service provider details** with **Create the SAML address**),
+  **Single sign-on (SSO)** (the OIDC providers Microsoft Entra ID, Okta and Google Workspace, each
+  with the redirect URI to register, built from `APP_URL`, and for Entra ID the ID token claims to
+  add) and **Verified domains** (proved by a DNS TXT record; automatic joining through SSO admits
+  only addresses on them). Any role can read the tab; changes need the **Platform owner** role,
+  acting as it ([Elevate](index.md#roles-and-elevation)), and a step-up confirmation. **Require
+  single sign-on** is available once a provider is set up, a domain is verified for SSO, an owner or
+  admin has signed in through the provider once and an owner has two-factor on; turning it on
+  revokes the existing user API keys and AI connections unless you keep them; an owner can still
+  sign in with a password and their second factor, audited. SAML and identity provider changes to
+  an organization that has an owner apply only after that owner approves them in the organization's
+  app under **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**, **SSO changes**; the tab
+  shows **Waiting for an owner's approval** meanwhile. Step-by-step:
+  [Microsoft Entra ID](../identity/sso-entra-id.md), [SAML 2.0](../identity/sso-saml.md),
+  [Okta](../identity/sso-oidc.md#organization-sso-with-okta),
+  [Google Workspace](../identity/sso-google.md).
 - **Scope**: the organization's scan approval policy and its modules. Modules are
   available unless denied here; the organization then switches on or off what is
   available. Core modules are always on.
@@ -295,7 +300,7 @@ need Redis; without it events are still recorded.
 
 **Support access** (roles that hold `platform.support.access`: platform owner,
 platform admin, support) lists the organizations whose owner granted you read-only
-access to help them (an owner grants it under **Settings › Access & security › Support
+access to help them (an owner grants it under **Organization settings > Sign-in and oversight > Support
 access**, naming any active platform administrator, for a case and a limited time;
 only an administrator whose roles hold support access can use it). **Open support session** reads that organization's assets and
 findings read-only: the owners are emailed, every member sees a banner and every

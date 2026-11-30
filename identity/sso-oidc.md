@@ -13,7 +13,7 @@ OpenCTEM uses OpenID Connect (OIDC) in three places. Which one you need depends 
 | Who signs in | Supported providers | Configured by | Section |
 |---|---|---|---|
 | Members of one organization (organization SSO) | Microsoft Entra ID, Google Workspace, **Okta** | Platform administrator, approved by the organization owner | [Okta](#organization-sso-with-okta) |
-| Platform administrators (admin console) | **Any** OIDC provider with discovery (for example Okta, Keycloak, Entra ID) | Super admin in the admin console | [Platform administrator sign-in](#platform-administrator-sign-in) |
+| Platform administrators (admin console) | **Any** OIDC provider with discovery (for example Okta, Keycloak, Entra ID) | Platform owner in the platform console | [Platform administrator sign-in](#platform-administrator-sign-in) |
 | API clients with tokens from your own realm | Keycloak | Operator, environment variables | [External provider mode](#external-provider-mode-keycloak) |
 
 Organization SSO does not accept an arbitrary OIDC issuer: each provider type has fixed endpoints and
@@ -44,33 +44,56 @@ issuer must be exactly that; a custom authorization server is not supported.
 
 ### Step 2: Configure it in OpenCTEM
 
-A platform administrator (super admin) opens **Console > Customers > Organizations >** the organization
-**> Single sign-on** (tab; every change needs a fresh authenticator code):
+A platform administrator with the **Platform owner** role opens **Customers > Organizations >** the
+organization **> Single sign-on** (tab). With the default `ADMIN_ELEVATION=required`, click
+**Elevate** first and choose **Platform owner** (reason and authenticator code); each change then
+asks you to **Confirm it is you** at most every five minutes. The details are in
+[Entra ID step 1](sso-entra-id.md#step-1-open-the-organization-and-elevate).
 
-1. **Verified domains:** add the organization's email domain and publish the TXT record shown
-   (`_openctem-verify.<domain>`, value `openctem-domain-verification=<token>`), then **Verify now**.
-2. **Identity providers:** open **Okta** and fill in:
+1. **Verified domains:** **Add domain**, enter the organization's email domain, **Add**, publish the
+   TXT record shown (`_openctem-verify.<domain>`, value `openctem-domain-verification=<token>`),
+   **Done**, then **Verify now** on the row.
+2. **Single sign-on (SSO):** click **Okta** to open it. **Set up at the identity provider** shows the
+   **Redirect URI (type: Web)** to register in step 1. Fill in:
 
    | Field | Value |
    |---|---|
-   | Display name | Button label |
-   | Okta Org URL | Your Okta org URL, `https://...` (required: it locates the signing keys) |
-   | Client ID, Client secret | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`. |
-   | Allowed email domains | Optional narrowing of the verified domains |
-   | Auto-provision users, Default role | Just-in-time provisioning; default role `viewer` or `member` |
+   | **Display name** | Button label |
+   | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
+   | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
+   | **Allowed email domains** | Optional narrowing of the verified domains |
+   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer** or **Member** |
 
-   The console form has no scopes field. The built-in default list is `openid email profile User.Read`;
-   send `scopes` (`openid`, `email`, `profile`) with the admin API
-   (`POST /api/v1/admin/tenants/{tenantId}/sso/identity-providers`) if your provider rejects the
-   Microsoft-only `User.Read`.
+   Click **Configure**.
 
-3. An organization owner approves the change under **Organization settings > Sign-in and oversight > Sign-in > Joining > SSO changes** (unless the
-   organization has no owner yet).
+3. An organization owner approves the change in the organization's app under **Settings > Sign-in
+   and oversight > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
+   yet).
+
+**Scopes.** The console form has no scopes field, so a provider created there asks for the default
+list `openid email profile User.Read`. `User.Read` is a Microsoft scope that Okta's authorization
+server does not know, so Okta answers `invalid_scope` and the sign-in stops at Okta. Until the form
+offers scopes, connect Okta with [SAML](sso-saml.md#okta) (recommended), or set `scopes` to
+`["openid","email","profile"]` with the console API
+(`PUT /api/v1/admin/tenants/{tenantId}/sso/identity-providers/{id}`, platform owner session with
+step-up).
 
 Users sign in at `https://<app>/login?org=<organization-slug>`. The email comes from Okta's
 userinfo endpoint and must be verified there (`email_verified`). Admission, account binding, SSO
 enforcement and the redirect URI allow-list (`SSO_ALLOWED_REDIRECT_URIS`) work as described for
 [Entra ID](sso-entra-id.md#who-is-admitted).
+
+### Troubleshooting Okta
+
+| What you see | Cause and fix |
+|---|---|
+| Okta shows `invalid_scope` | The provider asks for the default scopes, which include Microsoft's `User.Read`. See **Scopes** above; SAML avoids it. |
+| Okta shows `redirect_uri` is not allowed | The sign-in redirect URI in Okta is not exactly `https://<app>/auth/sso/callback/okta`. |
+| Saving says the Okta org URL must use https or end with `.okta.com` or `.oktapreview.com` | Use the `https://<org>.okta.com` address, not a custom domain. |
+| `404` "SSO provider not configured" | Wrong `?org=` slug, no active Okta provider, or a change still waiting for the owner. |
+| "The identity provider's response could not be verified." (`SSO_INVALID_ID_TOKEN`) | The ID token's issuer is not `<org-url>/oauth2/default` (a custom authorization server), or it is signed with an algorithm other than RS256, PS256 or ES256. |
+| "Your identity provider has not verified your email address." | The Okta user's email is not verified (`email_verified` false). |
+| "Your email domain is not allowed for this organization." or "You do not have access to this organization." | The domain is not verified for the organization, or joining on first sign-in is off: see [Who is admitted](sso-entra-id.md#who-is-admitted). |
 
 ### Back-channel logout
 
@@ -88,7 +111,7 @@ instead of a password. Any provider that publishes OpenID discovery
    `https://<console-origin>/login/callback`, where `<console-origin>` is the admin console's own
    site (its own host name, or the gateway's console port, `OPENCTEM_ADMIN_PORT`, 8443 by default;
    the shipped default is `https://<OPENCTEM_HOSTNAME>:8443`).
-2. In the platform console, **Security › Admin sign-in** (super admins only), turn the provider on and
+2. In the platform console, **Settings > Sign-in and sign-up > Admin sign-in** (platform owner), turn the provider on and
    enter the **Button label**, **Issuer URL** (https, as published in the discovery document),
    **Client ID**, **Client secret**, **Redirect URI** and **Scopes**.
 3. Each administrator is matched by email at the first provider sign-in and bound to the provider's

@@ -288,7 +288,7 @@ Owners set these under **Organization settings > Sign-in and oversight > Sign-in
   integration webhooks. For correct client addresses behind proxies, see
   [Hardening](../security/hardening.md#cookies-cors-csrf-and-proxies).
 - **Require two-factor authentication** and **SSO enforcement**: see
-  [Two-factor authentication](two-factor.md) and [Entra ID](sso-entra-id.md#enforcing-sso).
+  [Two-factor authentication](two-factor.md) and [Entra ID](sso-entra-id.md#step-9-require-single-sign-on).
 
 ## Verified domains and just-in-time provisioning
 
