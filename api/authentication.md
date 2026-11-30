@@ -124,6 +124,11 @@ per-browser secret that the web console keeps in an HttpOnly cookie and sends in
 `X-Refresh-Client-Binding`. A request without it, such as a script that posts the token in the body,
 has no grace, and a reused token ends the session. From v0.26.0.
 
+`POST /auth/account-token` (the refresh of a session without an organization's token, for example a person with no
+organization or one held back by an organization's two-factor or identity-provider rule) rotates the same way and
+has the same grace from v0.28.0: two tabs refreshing at once no longer end the session, and the hand-out is audited
+(`auth.refresh_grace`, flow `account_token`).
+
 ## Tenant API keys
 
 An API key is a long-lived credential for scripts and AI clients. It belongs to one organization

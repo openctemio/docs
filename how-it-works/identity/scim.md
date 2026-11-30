@@ -57,6 +57,7 @@ sequenceDiagram
    administrator hands that work over. The account itself is kept, because it
    may belong to other organizations.
 4. Rotating a token keeps the old one working for at most 24 more hours.
+5. Users and Groups lists page (100 by default, 200 at most). Renaming a group keeps its members.
 
 ## When something fails
 

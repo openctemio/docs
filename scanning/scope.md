@@ -143,6 +143,12 @@ Each entry has a status and a tier ceiling:
 
 ![The Scope page with its Scope, Domain proof, Networks, Programs and Letters tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
+An exclusion that is in effect and gets a **later end date** stays in effect in
+every scan approval mode, with no new approval (v0.28.0 and later). The change
+is audited with the old and the new end date, and the exclusion approvers and
+administrators get an in-app notice, "Scope exclusion extended". An earlier end
+date keeps its rules (under Strict, another exclusion approver with a recent
+sign-in).
 
 ## Widening scope
 

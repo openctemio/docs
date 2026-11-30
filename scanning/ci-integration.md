@@ -274,6 +274,13 @@ Each organization then installs it from **Pull request feedback**.
 | Members (organization) | Read | **Required.** Binding an installation checks that the person is an owner of the GitHub organization. Without it, no organization installation can be bound. |
 | Contents | Read (optional) | Only to read a merge commit's parents, so the check still lands when the pull request's base moved. Without it such a check is skipped, and the next run posts it. |
 
+The App is also subscribed to events. The **Check run** event carries the
+**Re-run** a developer presses on the OpenCTEM gate check: the platform then
+judges the pull request again with the decisions made in the platform
+([a decision reopens the check](ci-blocked-pr.md#a-decision-reopens-the-check)).
+An App registered without it needs **Check run** added under **Permissions and
+events > Subscribe to events**; until then a Re-run does nothing.
+
 Installation tokens are narrowed to one repository, and to checks, pull
 requests and metadata.
 

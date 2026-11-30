@@ -52,8 +52,18 @@ Supported:
 | Resource | Operations |
 |---|---|
 | Discovery | `GET /ServiceProviderConfig`, `/ResourceTypes`, `/Schemas` |
-| Users | `GET /Users` (with `filter`, for example `userName eq "alice@example.com"`, up to 200 results), `POST /Users`, `GET`, `PUT`, `PATCH`, `DELETE /Users/{id}` |
-| Groups | `GET /Groups`, `POST /Groups`, `GET`, `PUT`, `PATCH`, `DELETE /Groups/{id}` |
+| Users | `GET /Users` (paged, and with `filter`, for example `userName eq "alice@example.com"`), `POST /Users`, `GET`, `PUT`, `PATCH`, `DELETE /Users/{id}` |
+| Groups | `GET /Groups` (paged; `filter` takes `displayName eq "..."` or `externalId eq "..."`), `POST /Groups`, `GET`, `PUT`, `PATCH`, `DELETE /Groups/{id}` |
+
+Lists page with `startIndex` and `count`. The default `count` is 100 and the maximum 200, as
+ServiceProviderConfig advertises (v0.28.0 and later; before it, `/Groups` returned every group and a
+very large `count` returned every member). A negative `count` returns no resources. On groups, only
+`displayName eq` and `externalId eq` filters work, which is the lookup an identity provider makes
+before it creates a group; any other filter answers `400 invalidFilter`.
+
+Renaming a group from Okta or Microsoft Entra ID (a `replace` on `displayName`) renames it, keeps its
+members and re-derives their roles for the new name (v0.28.0 and later). A members `replace` that
+contains an unreadable id is refused instead of emptying the group.
 
 Bulk operations are not supported. On users, `PUT` and `PATCH` change only `active`; other attribute
 changes are ignored or refused with `400 invalidPath`. `PATCH` on groups accepts both member-array

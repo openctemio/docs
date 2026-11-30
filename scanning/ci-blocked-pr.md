@@ -116,6 +116,41 @@ leaves results that are already decided out of its log, its SARIF and its
 merge request report, so you see only what still needs a decision
 ([Known false positives](../user-guide/known-false-positives.md)).
 
+### A decision reopens the check
+
+When someone with the right marks a blocking finding as a false positive or
+a duplicate, accepts its risk with an end date, or fully approves a
+suppression rule, the platform judges the blocked pull request again with
+the decisions of now. If nothing else blocks the commit, the **OpenCTEM
+gate** check turns green without a new push or a new scan.
+
+- Only decisions open a check. A changed severity, KEV or EPSS value, or a
+  re-run of the check, never does by itself.
+- A scanner failure, an upload that was not applied or a missing expected
+  scan is never cleared by a decision: fix it and re-run the job.
+- It covers the open pull request or merge request's current head commit,
+  and runs from the last 14 days. A fork or an unverified commit is never
+  reopened. A commit whose scan is still running is judged when the scan
+  ends.
+- On GitHub, **Re-run** on the OpenCTEM gate check asks for the same
+  re-judge, with the decisions of now. It needs the GitHub App to be
+  subscribed to the **Check run** event
+  ([GitHub App permissions](ci-integration.md#github-app-permissions)).
+- Each verdict is kept; a re-judge adds a new revision and never rewrites the
+  first one.
+- A retried gate-only job gets the latest verdict. A retried scan job that
+  uploads again is judged fresh with the decisions of now.
+
+Someone with CI settings access can switch this off for the organization
+(`reopen_on_decision`, on by default). To protect against a misused account,
+more than 20 reopens with a serious blocking reason (a secret, a known
+exploited vulnerability or a critical finding) by one person in an hour
+pauses that person's reopens: they are held, not dropped, and their
+decisions still apply to findings. Owners and administrators are notified
+of every serious reopen and every pause, and an owner resumes a paused person
+in the CI settings. Reopens that no person asked for (check re-runs) are
+limited the same way.
+
 ### Ask for a break-glass
 
 For an urgent release, ask someone with `scans:ci:override` to break-glass the

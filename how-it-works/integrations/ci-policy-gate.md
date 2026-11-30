@@ -46,8 +46,10 @@ sequenceDiagram
   Job-->>Job: exit 0 pass, 1 fail, 2 not trustworthy
 ```
 
-1. The first verdict of a run is final. Asking again returns it unchanged,
-   so a job cannot turn a stored failure into a pass.
+1. The first verdict of a run is kept. Asking again returns the latest
+   verdict unchanged, so a job cannot turn a stored failure into a pass. Only a
+   later decision in the platform can add a revision
+   ([below](#decisions-reopen-a-blocked-request)).
 2. The policy is the repository's own, or the strictest of its business
    units, or the organization's, or the built-in default (enforce, high and
    above, new findings only, known exploited fails). A business unit or the
@@ -126,6 +128,29 @@ sequenceDiagram
 - **Revoke** on **CI/CD > Settings > Break-glass** ends it early. The next
   run of the commit is judged normally.
 
+## Decisions reopen a blocked request
+
+The first verdict of a run is kept. When a decision the gate honors is made
+later (a false positive or duplicate, an accepted risk with an end date, a
+fully approved suppression rule), the platform judges the blocked pull
+request or merge request again and appends a new revision of the verdict.
+Verdicts are append-only: a revision never changes an earlier one.
+
+- A re-judge uses the policy as it was applied, the baseline comparison and
+  the run's own failures as the first verdict saw them, and the decisions of
+  now. The severity, KEV, EPSS and fix availability of the findings stay as
+  they were judged.
+- A revision needs at least one blocking finding that has a final decision
+  now. Only a failing run that then passes is revised, and the check opens
+  when no pipeline on the commit still fails.
+- It applies to the current head of an open request, never to a fork or an
+  unverified commit, and not to runs older than 14 days.
+- More than 20 serious reopens (secret, known exploited, critical) by one
+  person in an hour pause that person; their reopens are held until an owner
+  resumes them in the CI settings. Owners and administrators are told.
+
+See [Understand a blocked pull request](../../scanning/ci-blocked-pr.md#a-decision-reopens-the-check).
+
 ## When something fails
 
 | What happens | What you see | What to do |
@@ -135,7 +160,7 @@ sequenceDiagram
 | A scanner failed, or a capability failed in an earlier attempt of the pipeline run | Fail: scan failure; the check asks for action | Re-run the job; see its log |
 | An expected capability did not report | Fail: expected scan missing | Restore the scan in the pipeline |
 | The baseline branch was never scanned | Note: every finding counts as new | Run the pipeline once on the base branch |
-| The verdict is asked again | The first verdict, unchanged | Start a new pipeline run |
+| The verdict is asked again | The latest verdict, unchanged | Start a new pipeline run |
 | Break-glass created but the check stays red | The old verdict stands | Re-run the pipeline on that commit |
 | Break-glass on an abbreviated commit id | `400` | Use the full commit id |
 | The platform cannot be reached | The local `--fail-on` threshold applies; without one, or with a failed scan, the job exits 2 | Check connectivity |

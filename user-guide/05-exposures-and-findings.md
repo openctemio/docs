@@ -934,6 +934,8 @@ an SLA or an export counts: they keep reading the status.
   flagged for review when the finding later becomes more serious. Their editors
   also tier approvals by the risk of the finding; the **Approvers** and **Deadline
   and high risk** rows set a security pool and an expiry for the decision.
+  Moving or clearing the end date of a member of the security pool team needs the same
+  recent sign-in as adding or removing that member (v0.28.0 and later); other teams are unchanged.
   A request made by a ticket, a VEX statement or AI triage, with no person behind
   it, needs one more sign-off. When VEX `not_affected` statements in a scan report
   request false positives (`INGEST_VEX=enforce`), the approvers in scope are

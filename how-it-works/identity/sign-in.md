@@ -79,6 +79,7 @@ access tokens at once. Resetting the password ends every session.
 |---|---|---|
 | Wrong password or locked account | "Invalid email or password." | Wait and try again, or reset the password. Resetting does not unlock the account early. |
 | Too many attempts from one address | CAPTCHA, or too many requests | Solve the CAPTCHA, or wait a minute. |
+| Too many single sign-on requests from one address | `429` | Wait a minute. Single sign-on has its own limit, 60 a minute per address for each step, so it does not spend the password limit. |
 | The account is blocked | Account suspended | Contact your administrator. |
 | The email is not verified | Email not verified | Open the verification link. |
 | The organization is suspended | "Organization suspended" | Contact the platform operator. |

@@ -73,7 +73,9 @@ revoke API keys (N)** (on by default) to revoke the API keys you own as well.
 Codes are single-use: a code from a time step that was already used is refused. Wrong codes count
 toward the account lockout (`AUTH_MAX_LOGIN_ATTEMPTS`, default 5; `AUTH_LOCKOUT_DURATION`, default
 15 minutes, doubled for each further run of failures up to 24 hours), the same counter as wrong
-passwords. A sign-in challenge expires after 5 minutes and is
+passwords. From v0.28.0 a wrong authenticator or recovery code typed on the account settings (turning two-factor off,
+getting new recovery codes, moving to a new authenticator) counts too and is audited (`auth.mfa_failed`), and new
+recovery codes are refused while the account is locked. A sign-in challenge expires after 5 minutes and is
 cancelled after 5 wrong codes.
 
 Storage: the TOTP secret is encrypted with `APP_ENCRYPTION_KEY` (AES-256-GCM); recovery codes are
