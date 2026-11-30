@@ -123,10 +123,10 @@ address:
 |---|---|---|
 | **Your prefix** | inside a prefix your own network seed announces | **Add range** (one entry for the prefix), **Not ours** |
 | **Your network** | in one of your network seeds | **Add N addresses**, **Not ours** |
-| A network (AS and holder) | a known network you have not declared | **Add N addresses**, **Not ours**, and **Is this network yours?** |
+| A network (AS and holder) | a known network you have not declared | **Add N addresses**, and **Is this network yours?** (**Ours** / **Not ours**) |
 | A /24 or /48 block | no network data yet | **Add N addresses**, **Not ours** (a block is never added as a range) |
-| Announced by another organization | shared: not offered | **Is this network yours?**, **Add anyway** for one address |
-| A provider, shared hosting | CDN, edge, hosting or cloud provider space | **Add anyway** for one address, **Not ours** |
+| Announced by another organization | shared: not offered | **Is this network yours?** table: **Ours**, **Not ours**, and in More **Add only these addresses** / **Mark only these addresses not ours** |
+| A provider, shared hosting | CDN, edge, hosting or cloud provider space | **Add to scope anyway**, **Not ours** |
 
 Each group shows how many addresses it holds, the in-scope names that point
 at them and its evidence (for example "In your own prefix", "No network data
@@ -135,11 +135,31 @@ for **Add selected** or **Not ours**, or use **Add all**. Every action opens
 a dialog that lists exactly what is added or marked, and every decision has
 an **Undo**.
 
-**Is this network yours?** **Yes** records the network (its AS, or its
+**Is this network yours?** **Ours** records the network (its AS, or its
 holder's name) as one of your network seeds: its addresses, now and later,
 are then added automatically when the evidence is strong, through your
-approval rules. **No** marks the group's addresses not yours and the
+approval rules. **Not ours** marks the group's addresses not yours and the
 question is not asked again (**Ask me again** undoes it).
+
+The networks another organization announces are listed in one table: the
+network (AS number and the organization that announces it), how many of
+your addresses are in it (open the count to list them with the ports seen),
+and the names they were seen from. They get passive checks only and are
+never scanned as yours until you answer. Besides **Ours** and **Not ours**,
+a row's More menu has two narrower decisions that leave the network question
+open, so addresses that join the network later are asked about again:
+
+- **Add only these addresses** adds the listed addresses to scope without
+  claiming the network (you tick that they are third-party addresses first).
+- **Mark only these addresses not ours** marks the listed addresses without
+  answering for the network.
+
+Select several networks to **Mark as ours** or **Mark as not ours** at once.
+One dialog lists them; each network is still recorded, checked and audited
+on its own, the toast's **Undo** reverses all of them, and if some could not
+be saved the toast says how many. Each open network question counts as one
+decision on the Review tab and sidebar badge, so the tab never says "Nothing
+to decide" while a question waits.
 
 The server accepts only addresses and ranges that are on your own card: an
 address of another organization, one outside your data scope, one already in
