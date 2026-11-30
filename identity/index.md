@@ -42,10 +42,13 @@ never less.
 
 ### Organization SSO sign-in, step by step
 
-The identity provider is chosen by the organization in the sign-in link
-(`/login?org=<organization-slug>`), never by the email address. The diagram
-shows OpenID Connect; SAML 2.0 follows the same checks with the assertion posted
-to `/api/v1/auth/saml/<connection key>/acs` (before v0.24.2, `{org}`, the slug).
+The organization is chosen by the sign-in link (`/login?org=<organization-slug>`), or, once a
+domain is verified for the organization, by typing an email at that domain on `/login`: the page then
+offers that organization's OIDC providers. Both list OIDC providers only. A SAML connection is
+started at its own **Login URL (SP-initiated)**, `/api/v1/auth/saml/<connection key>/login`, and the
+assertion is posted to `/api/v1/auth/saml/<connection key>/acs` (before v0.24.2 the key was the
+slug); see [SAML 2.0](sso-saml.md). The diagram shows OpenID Connect; SAML follows the same
+admission checks.
 
 ```mermaid
 sequenceDiagram
