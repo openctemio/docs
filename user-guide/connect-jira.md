@@ -1,0 +1,181 @@
+---
+title: Connect Jira
+parent: User guide
+nav_order: 10.3
+description: Step by step, connect Jira Cloud, choose where issues land, decide when automations file them, and keep statuses in step both ways.
+---
+
+# Connect Jira
+{: .no_toc }
+
+See how it works: [Creating tickets](../how-it-works/remediation/tickets.md), [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md).
+
+Connect a Jira Cloud site so findings, remediation tasks and campaigns become
+Jira issues linked back to OpenCTEM, and so a status change on either side
+moves the other.
+
+1. TOC
+{:toc}
+
+## Who can do it
+
+| Task | Permission |
+|---|---|
+| Connect Jira, configure it, set **When to create issues**, the **Inbound webhook** and ticket field mappings | `integrations:manage` (owners and administrators) |
+| See the connections | `integrations:read` |
+| Create a Jira ticket from a finding | `findings:write`, and the finding in your data scope |
+| Link an existing Jira issue to a finding | `findings:write` and `findings:fix_apply` |
+
+Connecting Jira, saving **Configure** and setting the webhook secret ask for a
+recent sign-in. Connecting and changing the stored credentials also need
+two-factor authentication on your account.
+
+## Before you start
+
+- A Jira Cloud site, such as `https://example.atlassian.net`.
+- A Jira account for OpenCTEM to act as. It must be able to browse the target
+  projects, create issues in them and move their issues between statuses.
+  Use a dedicated account rather than a person's.
+- An API token of that account: in Atlassian, **Account settings > Security >
+  API tokens > Create API token**. OpenCTEM signs in with the account's email
+  address and this token.
+- The key of the project where issues land by default, for example `SEC`.
+- Your OpenCTEM address must be reachable from Jira if you want Jira status
+  changes to come back (step 5).
+
+## 1. Connect the site
+
+1. Open **Organization settings > Integrations > Ticketing**.
+2. Click **Connect Jira**.
+3. Fill in:
+   - **Connection name**, for example `Security remediation`;
+   - **Jira base URL**, for example `https://example.atlassian.net`;
+   - **Atlassian account email**, the account the token belongs to;
+   - **Default project key (optional)**, for example `SEC`;
+   - **API token**, the token from Atlassian.
+4. Click **Connect**.
+
+When it worked, the toast says "Security remediation connected" (your
+connection name) and the row shows the connection as connected. If the site
+answered with an error, the connection is saved but not connected ("... was
+saved but could not connect", with the reason): fix the cause, then use **Test connection** in the row's menu, or
+**Update API token** to enter a new token (**Save and test**).
+
+## 2. Configure the connection
+
+Open the row's menu and choose **Configure**:
+
+1. **Default project**: pick a project from your Jira projects. If the list
+   cannot be read, type the project key. Issues land here when the request
+   names no project and no routing rule matches.
+2. **Issue types**: choose the Jira issue type for **Findings**,
+   **Remediation tasks** and **Campaigns (epic)**. Saving checks the choices
+   with Jira: the type must exist in the project, must not be a sub-task type,
+   and every field Jira requires must be filled by OpenCTEM. A type with
+   required custom fields needs a ticket field mapping (step 3).
+3. **Ticket defaults & mapping**: the **Default priority** and the
+   **Severity → Jira priority** grid. By default Critical is Highest, High is
+   High, Medium is Medium, Low is Low and Info is Lowest.
+4. **Bidirectional status sync**: off by default. Turn it on to move the
+   linked Jira issue when a finding's status changes. Changes made in Jira
+   come back through the webhook (step 5) whether this is on or off.
+5. **Outbound status names**: the Jira status each finding status moves the
+   issue to, when your workflow does not use the stock names. Blank keeps the
+   default: new and confirmed to **To Do**, in progress to **In Progress**,
+   fix applied and resolved to **Done**.
+6. **Inbound status mapping**: Jira statuses that should move findings, for
+   example a custom `Shipped` status. A Jira status can set only confirmed,
+   in progress or fix applied: a ticket can claim a fix, never close a
+   finding or accept a risk.
+7. Click **Save**. The toast says "Ticketing settings saved".
+
+**Routing rules** in the row's menu send issues to other projects by
+severity, asset scope, asset criticality or finding tags. The rules are
+checked from the top and the first match wins.
+
+## 3. Map fields (optional)
+
+Without a mapping, an issue gets the built-in fields: summary, description,
+priority from severity, and the labels `openctem`, `security` and the
+severity. To fill custom fields or map statuses per project and issue type,
+open **Organization settings > Integrations > Ticket field mapping**, create a
+draft for the Jira site, project, issue type and what it maps (findings or
+remediation tasks), then publish it. Publishing asks for a recent sign-in.
+
+## 4. Decide when automations file issues
+
+Open the row's menu and choose **When to create issues**. It limits what
+automations file; people can still create an issue for any finding after
+confirming.
+
+- **Severity at least** (default Medium) or **Or priority class at least**
+  (default P2, or **Not used**): a finding passes when either passes.
+- **Always for known exploited (KEV)**: a finding in the KEV catalog always
+  passes.
+- **Daily limit**: the most issues automations may create per day (UTC);
+  default 200, at most 10000, and `0` means no limit. The rest wait for the next day, most severe first.
+
+**Preview** counts how many findings first seen in the last 30 days would get
+an issue, and how many held findings would be created after saving. Click
+**Save** ("Policy saved").
+
+A finding an automation held shows **Not sent to Jira** with the reason
+(below the create policy, today's limit reached, or the last attempt failed)
+and a **Create anyway** button.
+
+## 5. Bring Jira status changes back
+
+1. Open the row's menu and choose **Inbound webhook**.
+2. Copy the **Webhook URL**
+   (`https://<your OpenCTEM address>/hooks/jira-integrations/<connection id>`).
+3. Click **Generate a secret** and copy it now: it is not shown again. Or
+   paste the secret Jira generated into **Or enter the secret from Jira**
+   (at least 16 characters, no spaces) and click **Save secret**.
+4. In Jira, open **System > WebHooks > Create a WebHook**, paste the URL and
+   the secret, and select the **Issue updated** event.
+
+Until a secret is set, every delivery is refused. **Generate a new secret**
+replaces it, and the old one stops working at once.
+
+## 6. Create a ticket
+
+On a finding, choose **Create Jira ticket**. Leave **Project** blank to use
+the default project or a routing rule, or type a project key; the **Issue
+type (optional)** overrides the configured one. Click **Create ticket**.
+
+When it worked, the toast says "Created SEC-123" and the issue is listed
+under the finding's tickets with a link to Jira. A finding below the create
+policy asks first ("Below the create policy"); **Create anyway** files it and
+the audit log records it. A finding already linked to an issue in that
+project returns the existing issue instead of a second one.
+
+## Troubleshooting
+
+| What you see | Cause and fix |
+|---|---|
+| "Atlassian account email is required" or "Jira base URL is required" | Fill in the field. Jira Cloud signs in with the email and the API token together. |
+| `base_url: ...` when connecting | The URL is not an allowed address: use the `https://` address of your Jira Cloud site. |
+| `403 MFA_ENROLLMENT_REQUIRED` "Set up two-factor authentication before creating credentials." | Set up two-factor authentication on your account, then connect again. |
+| "... was saved but could not connect: ..." | The site refused the email and token or could not be reached. Check the URL and the account, then **Update API token** and **Save and test**. |
+| `INTEGRATION_AUTH_FAILED` "The integration's stored credentials are invalid or expired." | The token was revoked or expired: **Update API token**. |
+| "Couldn't list projects from Jira — enter the project key manually." | The account cannot list projects. Type the key, or give the account access to the project. |
+| "No project specified and no default project is configured." | Set the **Default project** under **Configure**, or type a project key when creating. |
+| "Jira refused the last ... issue because of: ..." on **Issue types** | The issue type has required fields OpenCTEM does not fill. Choose another type, or map those fields in a ticket field mapping. |
+| `403 TICKET_EGRESS_REFUSED` | The outbound check refused the finding: create pentest findings' tickets from their campaign; a campaign above the tracker TLP limit is never sent. See [What a ticket may contain](10-settings-and-integrations.md#what-a-ticket-may-contain). |
+| Findings get no issue from an automation | The finding is held: it shows **Not sent to Jira** with the reason. Change **When to create issues**, or use **Create anyway**. |
+| A finding's status change does not move the Jira issue | **Bidirectional status sync** is off, or the Jira workflow does not have the status named in **Outbound status names**. |
+| Moving the issue in Jira does not move the finding | The webhook has no secret, an old secret, or another connection's secret, so deliveries are refused. Set the secret again in **Inbound webhook** and in Jira. A Jira status that is not mapped changes nothing. |
+| Jira "Won't Do" or "Duplicate" does not close the finding | By design: a false positive, an accepted risk or a duplicate needs a person's decision in OpenCTEM. |
+
+## Security notes
+
+- The API token is stored encrypted and never shown again. Use a dedicated
+  Jira account with access to the target projects only.
+- Every issue passes an outbound check: secrets are never sent (only their
+  location), findings that expose data send only severity, status and
+  location, and pentest findings follow the campaign's TLP.
+- Each connection has its own webhook URL and secret. Deliveries without a
+  valid signature, replays and deliveries more than an hour old are refused.
+- A Jira status can claim a fix or start work; it can never resolve a
+  finding, mark it a false positive or accept a risk. A fix claimed from Jira
+  is verified by a retest or a later scan.
