@@ -688,8 +688,9 @@ attack simulations.
 
 1. Choose the **Coverage source**: **All sources**, **Pentest only** or
    **Simulation only**. **Refresh** reloads.
-2. The cards: **Techniques covered**, **Pentest findings**, **Simulations
-   bypassed** and **Simulations detected**.
+2. The cards: **Pentest findings**, **Simulations bypassed** and
+   **Simulations detected**. The matrix says how many techniques are covered
+   ("12 of 200 techniques covered, 6% coverage").
 3. The **ATT&CK matrix**: one column per tactic, one cell per technique. The
    colour shows coverage and result: no coverage, pentest finding (low or
    medium), pentest finding (high), critical or bypassed, partially detected,
@@ -702,11 +703,13 @@ attack simulations.
 **Validation › Attack simulation** (`/attack-simulation`) runs ATT&CK-mapped
 attack techniques to check that your controls catch them.
 
-- The cards: **Simulations**, **Active**, **Detected or prevented**,
-  **Bypassed** and **Avg detection rate**.
+- The cards: **Simulations**, **Active**, **Detected or prevented** and
+  **Bypassed**.
 - The table shows each simulation's technique, tactic, last run, detection rate,
-  result and status. **Run** re-runs an active simulation; the result appears as
-  a toast and in the table.
+  result and status. **Run** re-runs an active simulation after you confirm
+  (**Run simulation**: it sends live safe-check traffic that imitates the
+  technique to your environment now); the result appears as a toast and in the
+  table.
 
 Simulations are created through the API (`POST /api/v1/simulations`); the console
 lists and runs them. Until one exists the page shows **No simulations yet**.
@@ -716,8 +719,9 @@ lists and runs them. Until one exists the page shows **No simulations yet**.
 **Validation › Control testing** (`/control-testing`) tracks whether your
 security controls pass their tests, framework by framework.
 
-1. The cards: **Controls**, **Passed**, **Failed** and **Coverage** (the share of
-   controls tested).
+1. The cards: **Controls**, **Passed**, **Failed** and **Untested**, then one
+   card per framework with its share passing and its pass, fail and untested
+   counts.
 2. **MITRE ATT&CK coverage**: detection and prevention rates per technique, from
    simulations (shown when simulation data exists).
 3. **Security controls** lists each control test with its framework, category,
