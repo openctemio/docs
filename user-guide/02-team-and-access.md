@@ -304,9 +304,6 @@ On the **Sign-in** tab:
   roles that can change the organization, even when other members do not need
   it. On for every new organization; an organization created before the setting
   existed keeps it off until an owner turns it on.
-- **Approve new SSO members**: people your SSO admits for the first time wait,
-  with no access, until an administrator approves them in **Members** (their
-  menu offers **Approve** instead of **Re-enable**).
 - **Email verification**: **Auto (recommended)** requires verification only when
   email (SMTP) is configured; **Always require** forces it (SMTP must work);
   **Never require** skips it. Use **Never require** only on closed internal
@@ -321,6 +318,10 @@ Further sections:
   email domains** is on the **Joining** tab. The
   page shows your current IP so you do not lock yourself out, and refuses a list
   that would lock you out.
+- **Approve new SSO members** (**Joining** tab, under **Who may join**): people
+  your SSO admits for the first time wait, with no access, until an administrator
+  approves them in **Members** (their menu offers **Approve** instead of
+  **Re-enable**).
 - **Who can be invited**: **Anyone**,
   **Verified domains only** or **Verified and allowed domains**. It applies when
   an invitation is sent and when it is accepted; people outside the organization
@@ -351,16 +352,20 @@ See [Identity and access](../identity/index.md).
 ## Directory sync (SCIM)
 
 **Organization settings › People and access › Directory sync (SCIM)** (`/settings/scim`) lets your
-identity provider create and remove accounts automatically.
+identity provider create and remove accounts automatically. Owners generate, rotate and revoke
+tokens; administrators see them.
 
-1. Click **Generate SCIM token**, give it a **Name** (for example the identity
-   provider's name) and copy the token. It is shown once.
-2. Configure your identity provider with the **Directory sync address** shown on the page
-   and the token.
-3. Revoke a token from its row when you no longer need it.
+1. Click **Generate token**. In **Generate SCIM token**, give it a **Name** (for example the
+   identity provider's name), choose **Expires after** (30, 90, 180 or 365 days), click
+   **Generate** and confirm your identity. Copy the token in **Copy your SCIM token**: it is shown
+   once.
+2. Configure your identity provider with the base URL shown under **SCIM endpoint** (**Copy base
+   URL**) and the token.
+3. Before a token expires, **Rotate** it on its row: the new value is shown once and the old one
+   keeps working for 24 hours. **Revoke** a token when you no longer need it.
 
-The cards show **Total tokens**, **Active tokens** and **Revoked tokens**. See
-[SCIM](../identity/scim.md).
+The list shows each token's status (**Active**, **Expired**, **Revoked**), when it was created, last
+used and when it expires. See [SCIM](../identity/scim.md).
 
 ## API keys
 
