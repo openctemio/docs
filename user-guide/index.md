@@ -50,7 +50,7 @@ sidebar, next to the dashboard and **My work**, because every stage uses them.
 | **Discovery** | Find assets and the exposures on them | [Discovery and the asset inventory](04-discovery.md), [Exposures and findings](05-exposures-and-findings.md), [The vulnerabilities list](vulnerabilities.md), [Known false positives](known-false-positives.md), [Closing findings](closing-findings.md), [Stop using a source](stop-using-a-source.md), [AI suggestions and approval](ai-suggestions-and-approval.md) |
 | **Prioritization** | Rank what to fix first | [Prioritization](06-prioritization.md), [Emerging threats](emerging-threats.md) |
 | **Validation** | Prove that exposures are real and that fixes and controls work | [Validation](07-validation.md) |
-| **Mobilization** | Drive remediation to closure and automate the routine | [Mobilization](08-mobilization.md) |
+| **Mobilization** | Drive remediation to closure and automate the routine | [Mobilization](08-mobilization.md), [Exceptions](exceptions.md) |
 
 You run the loop as **CTEM cycles**: time-boxed passes with a written charter and
 a frozen scope, so every round is measurable and each one learns from the last.
@@ -103,6 +103,8 @@ That is the most important workflow in the product; it is covered first in
    testing.
 8. [Mobilization](08-mobilization.md): remediation tasks and campaigns, solution
    families, tickets, SLA policies and compliance, exceptions and automations.
+   [Exceptions](exceptions.md): ask for, approve, end and delete a suppression
+   rule, and what it does to the findings it matches.
 9. [Insights and reports](09-insights-and-reports.md): program health, data
    quality, executive summary, CTEM maturity, reports and compliance.
 10. [Settings and integrations](10-settings-and-integrations.md): the settings

@@ -1,0 +1,251 @@
+---
+title: Exceptions (suppression rules)
+parent: User guide
+nav_order: 8.5
+---
+
+# Exceptions (suppression rules)
+
+An exception is a suppression rule: your organization's decision that a whole
+class of findings is a false positive or an accepted risk. One person asks for
+the rule, another person approves it, and from then on it closes the matching
+findings, today's and those that arrive later. Every rule ends, and when it
+ends or is deleted the findings it closed come back.
+
+Use a rule for a class of findings (for example every secret found under
+`tests/**`). For a single finding, mark that finding instead; see
+[Known false positives](known-false-positives.md).
+
+## Who can do it
+
+| Action | Permission |
+|---|---|
+| See **Exceptions** and open a rule | `findings:suppressions:read` |
+| Ask for a rule (**New exception**), edit a pending rule | `findings:suppressions:write` |
+| Approve or reject a rule, see how many findings an approval closes, mark a flagged rule as reviewed | `findings:suppressions:approve` |
+| Delete a rule | `findings:suppressions:delete` |
+
+Owners and admins hold all four. Members and viewers can see rules but not
+ask for, approve or delete them unless a custom role gives them the
+permission. No built-in role template gives the same person both the ask and
+the approve permission.
+
+A rule for the whole organization needs full data access to create, edit,
+approve or delete. A rule bound to one asset needs that asset in your
+[data scope](02-team-and-access.md#teams-and-assignment-rules); you do not see
+rules bound to assets outside it.
+
+## Before you start
+
+- The **Suppressions** module is on (it is on by default). Its sidebar entry
+  is **Mobilization › Exceptions** (`/exceptions`).
+- You know what to match: the scanner's rule id (for example
+  `generic-api-key`), a file path pattern, or both. Open one of the findings
+  and copy its rule id and file path.
+- You know why it is safe. The platform asks for a reason code and a
+  description (see [Reason codes](#reason-codes)).
+- At least one other person in the organization holds
+  `findings:suppressions:approve`. If you are the only one, see
+  [Approve your own rule](#approve-your-own-rule-sole-owner).
+
+## Ask for a rule
+
+1. Open **Mobilization › Exceptions** and click **New exception**.
+2. In **New suppression rule**, fill in:
+   - **Name**, for example `Ignore test-fixture secrets`.
+   - **Type**: **False positive**, **Accepted risk** or **Won't fix**.
+   - **Description**: why the findings are safe to suppress. Write a real
+     sentence: a rule that matches high or critical findings needs at least 20
+     characters.
+   - The matching criteria, at least one of **Rule ID** and **Path pattern**:
+     - **Rule ID**: the scanner's rule id, exact, or a prefix that ends in `*`
+       (for example `generic-*`).
+     - **Path pattern**: a file path glob; `*` matches within one folder and
+       `**` across folders (for example `tests/**`).
+     - **Tool name** (optional) narrows the match to one scanner.
+   - **Ends**: when the rule stops. It starts at 90 days from now and can be
+     at most 365 days ahead.
+3. Click **Create rule**. You see **Suppression rule submitted for approval**,
+   and the rule is listed with the state **Pending** and **Waiting for
+   approval**.
+
+A pending rule closes nothing. Until it is approved you can still change it:
+open it, click **Edit**, change the criteria or the end, and click **Save
+changes**. An edit voids any approvals the rule had collected.
+
+### Reason codes
+
+Every rule carries a reason code from the closure reason list of its type.
+
+| Type | Reason codes |
+|---|---|
+| False positive | `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code` |
+| Accepted risk, Won't fix | `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` |
+
+The **New suppression rule** form does not ask for a reason code, so a rule
+created from it is refused (see [Troubleshooting](#troubleshooting)). Until
+it does, create the rule with the API:
+
+```bash
+curl -X POST https://openctem.example.com/api/v1/suppressions \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ignore test-fixture secrets",
+    "suppression_type": "false_positive",
+    "reason_code": "test_or_example_code",
+    "description": "Keys under tests/ are generated fixtures, never real credentials.",
+    "path_pattern": "tests/**",
+    "rule_id": "generic-api-key"
+  }'
+```
+
+Leave out `expires_at` for the 90-day default, or give an RFC 3339 time at
+most 365 days ahead. The rule then appears on **Exceptions** as **Pending**,
+like one made in the console.
+
+## Approve or reject a rule
+
+1. On **Exceptions**, click **Pending approval** in the strip at the top to
+   list the rules that wait. The strip also shows **Ending in 7 days**,
+   **Ending in 30 days**, **Approved** and **Expired**.
+2. Click a rule to open it. Check **Description** and **Matching criteria**
+   (**Tool**, **Rule ID**, **Path pattern**, **Asset**).
+3. Click **Approve**. The dialog **Approve the suppression rule "..."?**
+   counts what the approval does now, for example **This will close 12 open
+   findings.**, and lists examples within your access. Findings on assets you
+   cannot see are counted, never listed.
+4. Click **Approve** in the dialog. You see **Rule approved; 12 open findings
+   closed.** (or **Rule approved.** when nothing matched yet).
+
+To refuse, click **Reject**, give a reason in **Reject suppression rule** and
+click **Reject**. You see **Suppression rule rejected**, and the rule never
+applies.
+
+Some rules need more than one approver. How many depends on the worst open
+finding the rule matches and on your organization's approval policy
+(**Organization settings › Approvals**): a rule that matches high or critical
+findings goes to the security approvers, and those approvers confirm their
+identity again before approving. The rule stays **Pending** until the last
+required approval; the earlier ones are recorded.
+
+You cannot approve:
+
+- a rule you asked for, while someone else could approve it;
+- a rule that matches findings on an asset you own;
+- a rule that changed after you opened it. Reload the page and review the
+  current version.
+
+### Approve your own rule (sole owner)
+
+When the owner is the only person who can approve, the owner may approve
+their own rule. Clicking **Approve** on your own rule opens **Approve your own
+request**: enter why the rule may take effect without a second person and a
+code from your authenticator app, then click **Approve**. This needs an
+authenticator app on your account, is not allowed within 7 days of a member
+being suspended or removed, and is recorded in the audit log as a critical
+event.
+
+## What happens to the matching findings
+
+When a rule is approved:
+
+- Open findings it matches are closed in the same step: **False positive**
+  for a false-positive rule, **Accepted** for an accepted-risk or won't-fix
+  rule. Each one gets an activity naming the approver and the rule. An
+  accepted finding takes the rule's end date.
+- A false-positive rule closes findings that are new, confirmed, in progress
+  or fix applied. An accepted-risk or won't-fix rule closes only new and
+  confirmed findings; work in progress is left alone because someone chose to
+  fix it.
+- Never changed: findings already closed or decided, findings a person
+  reported (pentest, manual, bug bounty, red team), findings on other assets
+  when the rule is bound to an asset, and findings without a file path when
+  the rule has a path pattern.
+- One approval closes at most 10,000 findings. If more match, the dialog says
+  **More than 10,000 open findings match.** The rest stay open, but the rule
+  still applies to them in the CI gate.
+
+While the rule is active:
+
+- A new finding that matches arrives already closed, so it raises no
+  notification, no ticket and no SLA deadline.
+- The CI gate does not count a finding an active rule covers.
+- Sensors receive the organization's active rules.
+
+## When a rule ends
+
+The platform checks every hour for rules past their end and marks them
+**Expired**. The **Ends** column and the **Ending in 7 days** and **Ending
+in 30 days** counts show what ends soon. A rule cannot be extended: to keep
+suppressing, ask for a new rule and have it approved again.
+
+When a rule expires, each finding it closed is checked again. If another
+active rule matches it, that rule takes it over; otherwise it reopens as
+**New** with a reopened activity. A finding someone changed since the rule
+closed it is left alone.
+
+Rules made before every rule had to end were given an end 90 days after the
+upgrade and show a **Review** badge. Open one and read **Review this rule**;
+if it is still right, an approver clicks **Mark as reviewed** (the rule keeps
+its end).
+
+## Delete a rule
+
+1. On **Exceptions**, open the rule's actions menu (or the rule) and click
+   **Delete** (**Delete rule** in the rule).
+2. Type the rule name to confirm and click **Delete rule**. You see
+   **Suppression rule deleted**.
+
+The rule stops matching at once, and the findings it closed come back exactly
+as when a rule expires. The platform does not erase the rule: it keeps it,
+marked deleted, with who deleted it and when, every criterion, and the list of
+findings it closed. Deleted rules are hidden from **Exceptions**; read them
+with `GET /api/v1/suppressions?status=deleted` or by id. A deleted rule cannot
+be edited, approved or deleted again.
+
+## Rules that come from repositories
+
+An exception in a repository's `.openctem.yml`, an inline ignore comment or a
+scanner ignore file becomes a pending accepted-risk rule for that repository
+when CI runs on the default branch. It ends in 90 days and names the CI
+identity as its requester; approve it like any other rule. See
+[Known false positives](known-false-positives.md#claims-in-the-repository).
+
+## Troubleshooting
+
+| What you see | Why | What to do |
+|---|---|---|
+| **Failed to create suppression rule** with `validation error: reason_code is required: one of [...]` | The rule has no reason code; the console form does not send one | Create the rule with the API and a `reason_code` (see [Reason codes](#reason-codes)) |
+| `validation error: description is required: say why the rule is safe` | The **Description** is empty | Write why the findings are safe to suppress |
+| `validation error: this rule needs a description of at least 20 characters (security tier)` | The rule matches high or critical findings | Write a longer description |
+| **Provide a rule ID or a path pattern so the rule can match findings.** | Neither criterion is set | Fill in **Rule ID**, **Path pattern** or both |
+| **A rule ends within 365 days.** or **The end must be in the future.** | **Ends** is out of range | Pick a date within the next 365 days |
+| `Rule is not in pending status` | Only a pending rule can be edited | Ask for a new rule instead |
+| `forbidden: a suppression rule must be approved by someone other than its requester` | You asked for this rule | Another approver must approve it |
+| `you own the asset of this finding; another person must approve` (`APPROVER_NOT_ELIGIBLE`) | The rule matches findings on an asset you own | Another approver must approve it |
+| `you already approved this request; another person must approve it too` | The rule needs more than one approver | Wait for the next approver |
+| `this request needs an approver from the security pool` | The rule matches high or critical findings | A member of the security approvers must approve |
+| `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Organization settings › Approvals** or give the approve permission to another person |
+| **Confirm your identity to continue** (`STEP_UP_REQUIRED`) | Security-tier approvals need a recent sign-in check | Confirm your identity and approve again |
+| `conflict: the rule changed since you reviewed it; review it again` | The rule was edited after you opened it | Reload the page and review it again |
+| `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs an authenticator app | Set up two-factor authentication on your account |
+| `forbidden: a member of the organization was suspended or removed in the last 7 days` | Sole-owner approval is paused after a removal | Wait 7 days, or have another person approve |
+| `Suppression rule not found` | The rule is in another organization or bound to an asset outside your data scope | Check the organization you are in and your data scope |
+| `conflict: the suppression rule was deleted` (409) | The rule was already deleted; deleted rules are kept read only | Ask for a new rule if you still need one |
+
+## Security notes
+
+- **Two people decide.** The requester never approves their own rule while
+  anyone else can, and an asset owner never approves a rule that closes
+  findings on their asset. The sole-owner path needs a reason and a fresh
+  authenticator code, and is audited as critical.
+- **The approver sees exactly what they approve.** The approval names the
+  version reviewed; an edit afterwards voids it.
+- **Broad rules are bounded.** A rule such as rule id `*` closes at most
+  10,000 findings per approval, and every closed finding names the rule.
+- **Everything is undoable and recorded.** Every rule ends. Deleting or
+  expiring a rule reopens what it closed. The rule keeps its own history, and
+  the audit log records each request, sign-off, approval, rejection, review
+  and deletion.
+- **Data scope applies.** The count in the approval dialog is organization
+  wide, because the approval is; the examples only show findings you may see.
