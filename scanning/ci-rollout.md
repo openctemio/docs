@@ -43,7 +43,7 @@ configuration per repository. Narrow it only when you need to:
 | Rule | Use it to |
 |---|---|
 | Repositories | Admit only some repositories: `acme/api`, `acme/*` (one level), `acme/**` (any depth) |
-| Branches and tags | Admit only some refs: `main`, `release/*`. For a pull request, its source branch |
+| Branches and tags | Admit only some refs: `main`, `release/*`, `feature/**`. A GitHub pull request is matched as `pull/<number>` (add `pull/*`), a GitLab merge request pipeline by its source branch or as `merge-requests/<number>`. See [Trust rules](ci-integration.md#trust-rules-branches-and-tags) |
 | Events, Environments | Admit only some triggers or deployment environments |
 | Pipeline files (**More rules**) | Admit only jobs that run your central workflow (see below) |
 | Protected branches and tags only | Deploy-grade trust: GitLab reads `ref_protected`. On GitHub, list environments whose deployment branch rules admit only protected refs |

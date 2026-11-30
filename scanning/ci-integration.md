@@ -51,7 +51,7 @@ flowchart LR
   ciso["CISO / owner"]
   pr["Pull request:<br/>OpenCTEM gate check + comment"]
   runs["CI/CD › Runs<br/>run detail: why blocked"]
-  setup["CI/CD › Settings<br/>trust, policy, break-glass, PR feedback"]
+  setup["CI/CD › Connections, Gate,<br/>Pull request feedback, Runs › Break-glass"]
   cov["CI/CD › Pipelines and Coverage<br/>freshness, gaps, failing gates"]
   dev --> pr
   dev -->|repositories their team owns| runs
@@ -232,12 +232,129 @@ created since starts with it on. Move your pipelines to OIDC (add trust, set
   verifying tokens for at most 6 hours. After that, exchanges against that
   issuer are refused until it can be reached again.
 
+## Trust rules: branches and tags
+
+{: .note }
+The matching below, **Check a branch** and the judging on **Health** come
+with the platform release after v0.28.0. Before it, `**` worked only alone or
+at the end of an entry after a name without wildcards.
+
+A trust configuration's **Branches and tags** rule lists the branches and
+tags a pipeline may report from. Leave it empty to admit every branch and
+tag. Owners and administrators (`scans:ci:write`) change it: open
+**Discovery › CI/CD › Connections**, open the configuration, then **Rules**.
+Saving asks for a recent sign-in.
+
+### How an entry matches
+
+Separate entries with commas. A job is admitted when one entry matches. An
+entry is split at `/` into parts:
+
+- `*` stands for any text inside one part and never crosses a `/`. `?` is
+  one character and `[a-z]` one character of a set.
+- `**` as a whole part stands for any number of parts, anywhere in the entry
+  and any number of times. `feature/**` admits everything below `feature/`,
+  but not a branch named `feature` itself.
+- An entry without a wildcard matches the whole name only.
+- Each entry is tried against the full ref (`refs/heads/main`,
+  `refs/tags/v1.2.3`) and against the short name (`main`, `v1.2.3`), so
+  `main` and `refs/heads/main` both admit the branch `main`.
+- A GitHub pull request is matched as `pull/<number>`, never as its head
+  branch: `feature/*` does not admit a pull request from `feature/login`. Add
+  `pull/*` to admit pull requests.
+- A GitLab merge request pipeline is matched on its source branch. When the
+  job's token names the merge request instead
+  (`refs/merge-requests/<number>/head`), it is matched as
+  `merge-requests/<number>`: add `merge-requests/*`.
+
+| Entry | Admits | Does not admit |
+|---|---|---|
+| `main` | `main` | `main2`, `evil/main`, `evil-main` |
+| `refs/heads/main` | the branch `main` | a tag named `main` |
+| `feature/*` | `feature/login-page` | `feature/a/b`, `hotfix/a` |
+| `feature/ABC-*` | `feature/ABC-7-login` | `feature/XYZ-7-login` |
+| `feature/**` | `feature/a`, `feature/team/x`, `feature/a/b/c/d` | `feature`, `featureX/a` |
+| `feature/ABC-*/**` | `feature/ABC-7/x/y` | `feature/XYZ-1/x` |
+| `team/*/feature/**` | `team/core/feature/a/b` | `team/core/x/feature/a` |
+| `**/hotfix-*` | `hotfix-1`, `a/b/hotfix-2` | `a/hotfix/x` |
+| `a/**/z` | `a/z`, `a/b/c/z` | |
+| `**` | every branch and every tag | |
+| `refs/heads/**` | every branch, at any depth | tags, pull requests |
+| `refs/tags/**` | every tag, at any depth | branches |
+| `refs/tags/v*` | the tag `v1.2.3` | a branch named `v1.2.3` |
+| `v*` | the tag `v1.2.3` (short name) and a branch `v2` | |
+| `pull/*` | GitHub pull request 12 (`pull/12`) | |
+| `refs/pull/*/merge` | GitHub pull request 12 | |
+| `merge-requests/*` | GitLab merge request 3, when the token names it | a branch `feature/x` |
+
+An entry is refused when you save if it is longer than 200 characters, has
+more than 32 parts, has an empty part (`feature//x`), or mixes `**` with other
+text in one part (`a**b`): the message names the entry. Repositories
+(`owner/name`, `owner/*`, `owner/**`) and the ref part of pipeline files under
+**More rules** use the same matching.
+
+To admit only protected branches and tags, turn on **Protected branches and
+tags only** instead of listing them.
+
+### Check a branch
+
+Under the list, **Check a branch** tests a name against the entries as you
+type them, before you save. Type a branch (`feature/login-page`), a full tag
+(`refs/tags/v1.0`), a pull request (`pull/12`) or a merge request
+(`merge-requests/3`). It answers **Allowed by** and the first entry that
+admits the name, **Allowed, the list is empty**, or **Not allowed**. A name
+without `refs/` is checked as a branch, so check a tag as `refs/tags/<name>`.
+The box uses the same matching as the platform.
+
+## A configuration's Health
+
+**Discovery › CI/CD › Connections** shows how many connections let a job in
+and when the last one came. When jobs were refused, a line such as
+"3 jobs refused: see why" opens **Recent refused pipelines**. Open a
+configuration to see its **Health**:
+
+- A first line in plain words: "Healthy: no job refused recently",
+  "Healthy: no job refused since the rules changed",
+  "2 kinds of job refused in the last 7 days", or "No job accepted yet". Then
+  **Last accepted job** and when.
+- **Still refused**: the jobs the rules as they are now would still refuse,
+  with the reason in plain words and a fix. Identical jobs (same repository,
+  branch or tag, event and reason) are one row, with the number of jobs and
+  when the first and the last came.
+- **Allowed by the current rules** (folded): jobs refused before a rule
+  change that the rules now admit, each with the entry that admits it, such
+  as "Now allowed by feature/*". They no longer count as refused anywhere on
+  the page.
+
+Every refused job is judged again against the current rules each time you
+open the page. This only changes what the page shows: no job is admitted or
+re-run, and the next run is judged by the platform as always.
+
+A fix button opens **Rules** with the change filled in. Nothing changes until
+you click **Save**:
+
+| Fix | For |
+|---|---|
+| **Allow branch** `<branch>` | A refused branch. For a branch in a folder, **Allow** `feature/*` admits its family instead |
+| **Allow project** `<name>` | A repository the configuration does not list |
+| **Add this pipeline file**, **Open pipeline files** | A job that ran from a pipeline file the configuration does not accept |
+| **Change the branch rule** | A branch that is not protected, when only protected branches are admitted |
+
+A job refused for a cause no rule decides (a replayed token, missing claims,
+a repository waiting for approval, a pipeline cap) stays under **Still
+refused**. A refusal recorded before this judging existed is judged again
+only for GitHub and GitLab, and moves to **Allowed by the current rules**
+only when the rules certainly admit it.
+
+Everyone with `scans:ci:read` sees the first line. The refused jobs and their
+fixes are listed only for owners and administrators (`scans:ci:write`), since
+they name repositories that may not be assets yet.
+
 ## Connect GitHub and GitLab
 
 Trust and the gate work without a code host connection. The connection lets
 the platform post the **OpenCTEM gate** check and the comment on the pull or
-merge request. Open **Discovery › CI/CD › Settings › Pull request
-feedback**.
+merge request. Open **Discovery › CI/CD › Pull request feedback**.
 
 ![The Pull request feedback tab: the GitHub App with the example-corp installation and the GitLab group connection]({{ site.baseurl }}/assets/images/scanning/ci/ci-pr-feedback.png)
 *Figure: Pull request feedback, with the GitHub App installed on example-org and one GitLab group.*
