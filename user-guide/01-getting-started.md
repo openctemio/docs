@@ -355,8 +355,8 @@ widget that fails never blanks the page.
 
 ### What would cut exposure most
 
-The first widget of the CTEM, Overview and Executive templates, **What would cut
-exposure most**, lists up to three actions and what each would do. Each action
+**What would cut exposure most** (in the CTEM template, and in the widget
+gallery) lists up to three actions and what each would do. Each action
 shows its exact effect on a measured figure ("From 14 to 9") and opens the list it
 counts. Actions are ranked by the risk points they clear (P0 8, P1 4, P2 2, P3 1)
 and are counted in your scope:
@@ -390,7 +390,7 @@ schedule (and by **Refresh now**), in the scope of the person reading.
 
 ### The exposure flow
 
-The first widget of the CTEM and Overview templates follows findings from
+The **Exposure flow** widget (in the widget gallery) follows findings from
 where they come from to where they go, for the period of the widget (30 days
 by default).
 
@@ -455,8 +455,8 @@ organization figures.
 
 ### Intake and noise reduction
 
-The last widget of the CTEM template shows what each source sent and what
-OpenCTEM did with it:
+The **Intake and noise reduction** widget (in the widget gallery) shows what
+each source sent and what OpenCTEM did with it:
 
 - every source with its receipts and health, wired into a summary (new, still
   detected, reopened, resolved by the source); pointing at a source shows its
@@ -489,8 +489,8 @@ tool and period, with the totals of the filter. The same list is available throu
 
 ### The CTEM loop
 
-The CTEM loop widget (in the widget gallery; the exposure flow carries the same
-stages) shows the five stages of the program for the assets you can see, in
+**The CTEM loop** widget (second in the CTEM template; the exposure flow
+carries the same stages) shows the five stages of the program for the assets you can see, in
 order. Each figure opens the list it counts.
 
 | Stage | Figure | Second figure |
@@ -559,15 +559,15 @@ only on request).
 
 | Template | What it shows, in order |
 |---|---|
-| **CTEM** | Key figures; what would cut exposure most; the exposure flow; new on the attack surface beside certificate expiry; attack paths to crown jewels beside this week in brief; the Fix next table; open exposure by priority; new versus fixed beside open findings by age; intake and noise reduction |
-| **Overview** | Key figures; what would cut exposure most; the exposure flow; open exposure by priority beside new versus fixed per week; new on the attack surface beside certificate expiry; this week in brief beside the attack paths to crown jewels; the Fix next table |
-| **Executive** | Key figures; this week in brief; exposure by priority and new versus fixed over 12 months; time to fix by priority; new on the attack surface in 30 days beside accepted risks ending; what would cut exposure most |
-| **Vulnerability program** | Open within SLA, priority exposure, KEV on your assets and time to fix; SLA at risk; new versus fixed; time to fix by priority; open findings by age; accepted risks ending beside open findings by SLA state |
-| **Triage** | Priority exposure, KEV on your assets, open findings and open within SLA; Fix next; open findings by severity and by SLA state; new findings per day |
+| **CTEM** | Key figures; the CTEM loop; Fix next beside new versus fixed per week; what would cut exposure most; attack paths to crown jewels beside open exposure by priority; new on the attack surface beside certificate expiry |
+| **Executive** | Key figures; open exposure by priority over 12 months; this week in brief; attack paths to crown jewels beside new versus fixed per month; time to fix by priority beside accepted risks ending; new on the attack surface in 30 days beside remediation campaign progress |
+| **Attack surface** | Discovery coverage, crown jewels exposed, KEV on your assets and priority exposure; attack surface posture beside attack paths to crown jewels; Fix next; new on the attack surface beside certificate expiry |
+| **Vulnerability program** | Open within SLA, priority exposure, KEV on your assets and time to fix; SLA at risk; new versus fixed beside open findings by age; time to fix by priority beside accepted risks ending |
+| **Triage** | Priority exposure, KEV on your assets, open findings and open within SLA; Fix next; new findings per day beside open findings by age; open findings by severity beside open findings by SLA state |
 
-Every template opens on its key figures, then the widget that says what to do
-(**What would cut exposure most** or **Fix next**; the Executive template
-ends with it), then the story in the order of the CTEM loop. A widget grouped
+Every template opens on its headline figures, then the widgets that say what
+to do and the story behind them. The **Exposure flow** and **Intake and noise
+reduction** widgets are in no template: add them from the gallery. A widget grouped
 by something other than its metric's default is titled after both, for
 example **Open findings by SLA state**.
 
@@ -582,7 +582,7 @@ until you choose.
 
 ### More widgets
 
-Besides the widgets of the templates, the gallery offers:
+The gallery also offers these widgets:
 
 | Widget | What it counts |
 |---|---|
@@ -637,8 +637,8 @@ move between buckets) and on tap.
    **Add widget**, **Cancel** and **Save** sit in the toolbar, which stays in
    sight under the header while the widgets scroll.
 2. **Add widget** opens the gallery: widgets grouped by goal (**CTEM**,
-   **Exposure**, **Remediation and SLA**, **Threat intel**, and **Advanced** for a
-   **Note**), with search. Each card shows a live preview from your own data.
+   **Exposure**, **Attack surface**, **Remediation and SLA** and **Threat
+   intel**; **All** also offers a **Note**), with **Search widgets**. Each card shows a live preview from your own data.
 3. Adding a widget opens its configuration: the **Metric**, filters (for
    example severity or KEV), **Group by**, the time **Range** and
    **Compare** with the previous period, the **Visualization** (only those
@@ -681,7 +681,7 @@ metric catalog at `GET /api/v1/me/dashboards/widget-catalog`. Details are in
 
 ## My work
 
-**My Work** (`/my-work`) is your personal start page: what waits on you, your
+**My work** (`/my-work`) is your personal start page: what waits on you, your
 team, and your requests. Each tab is one queue with its count, and the count is
 always the total of the list it opens.
 
@@ -704,8 +704,8 @@ always the total of the list it opens.
   approvers** (once an hour) or **Withdraw**.
 - **Acceptances expiring**: accepted risks on your findings that end within
   30 days, when the finding reopens.
-- **My tasks** (when you can read remediation): your open remediation tasks,
-  earliest deadline first ([Mobilization](08-mobilization.md)).
+- **My tasks** (when you can read remediation): the open remediation tasks
+  assigned to you or to one of your groups, earliest deadline first ([Mobilization](08-mobilization.md)).
 - The SLA column shows the time left or past due (in hours under two days) and
   a shield when the known-exploited rule set the deadline.
 - **View all** opens the same list on **Findings**; **Triage these** and the
@@ -718,12 +718,13 @@ always the total of the list it opens.
 **Notifications** (`/notifications`, from the bell's **View all notifications**)
 lists the in-app notifications sent to you.
 
-1. Three cards at the top: **Unread**, **Read** and **Total**.
+1. The header says how many are unread ("3 unread").
 2. **Mark all as read** appears when something is unread. **Settings** opens your
    notification preferences (`/settings/me/notifications`).
 3. Filter by severity (**All severities**, Critical, High, Medium, Low, Info) and
-   by read state (**All**, **Unread**, **Read**). Changing a filter returns to the
-   first page.
+   by read state (**All**, **Unread**, **Read**). The filters and the page are in
+   the address, so you can share a view. Changing a filter returns to the first
+   page. The list stays up to date while the page is open.
 4. Each row shows the title, type, severity and relative time; unread rows are
    highlighted. Clicking a notification that has a link opens the related item
    and marks it read.
@@ -810,16 +811,18 @@ See also [Two-factor authentication](../identity/two-factor.md).
 
 **Preferences** (`/account/preferences`):
 
-- **Appearance**: **Theme**, Light, Dark or System.
-- **Localization**: **Timezone**, **Date format** (DD/MM/YYYY, MM/DD/YYYY,
-  YYYY-MM-DD) and **Time format** (24-hour or 12-hour).
-- **Findings**: whether your findings work views show **Informational
-  findings**.
-- **Reset to defaults** restores UTC, DD/MM/YYYY, 24-hour and System; click
-  **Save** in the bar at the bottom to keep your changes.
+- **Appearance**: **Theme** (Light, Dark or System; System follows the light
+  or dark setting of your device) and **Language** (English or Vietnamese; the
+  page opens again in the new language when you save).
+- **Findings**: whether your findings work views (Active, My queue, SLA
+  breached) show **Informational findings**: **Organization's default**,
+  **Show informational findings** or **Hide informational findings**. Needs
+  triage never lists them; All findings and an Informational severity filter
+  always do.
+- Click **Save changes** in the bar at the bottom to keep your changes, or
+  **Discard**.
 
-The interface language (English or Vietnamese) is chosen from the avatar menu,
-under **Language**.
+The avatar menu also has **Language** and **Theme**, which change them at once.
 
 ### Notifications
 
