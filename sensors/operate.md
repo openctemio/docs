@@ -170,7 +170,7 @@ v0.40.0 must use `--self-update`.
 ### The bundled sensor of the Compose install
 
 The overlay runs the sensor release the platform release pins (platform
-v0.28.0 pins v0.42.0). To run a newer sensor release before the next platform
+v0.28.0 pins v0.42.0, v0.29.0 pins v0.42.1). To run a newer sensor release before the next platform
 release, set it in the install directory's `.env` and recreate the sensor:
 
 ```bash

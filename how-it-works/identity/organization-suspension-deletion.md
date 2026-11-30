@@ -42,6 +42,12 @@ stateDiagram-v2
   sign-in and can cancel.
 - The purge job deletes files first, then the organization's data. People's
   accounts are kept.
+- Before it erases anything, the purge job claims the organization (status
+  `purging`, from v0.29.0). From then on the owner can no longer cancel: a
+  cancel after the 14 days ended, or once the purge was claimed, is refused
+  with `409`. Before, a cancel that arrived while the purge was running could
+  report success while the data was deleted. A claim that did not finish is
+  claimed again after 30 minutes.
 - **Delete now** in the platform console works whatever the status. It needs
   a fresh code, a reason and approval by a second super administrator. The request is audited before
   anything is deleted.
@@ -55,6 +61,7 @@ stateDiagram-v2
 | You try to suspend an organization pending deletion | Already suspended | It is already closed. Purge or cancel instead. |
 | You try to delete a suspended organization | Not active | Lift the suspension first. |
 | The purge fails | The organization stays pending | The job retries on its next run. |
+| The owner cancels too late | `409` | The 14 days ended or the purge started. The deletion cannot be cancelled. |
 
 ## Security
 

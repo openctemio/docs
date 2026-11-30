@@ -197,11 +197,11 @@ its end).
    **Suppression rule deleted**.
 
 The rule stops matching at once, and the findings it closed come back exactly
-as when a rule expires. The platform does not erase the rule: it keeps it,
+as when a rule expires. From v0.29.0 the platform does not erase the rule: it keeps it,
 marked deleted, with who deleted it and when, every criterion, and the list of
 findings it closed. Deleted rules are hidden from **Exceptions**; read them
 with `GET /api/v1/suppressions?status=deleted` or by id. A deleted rule cannot
-be edited, approved or deleted again.
+be edited, approved or deleted again (`409`). Before v0.29.0 the rule was removed.
 
 ## Rules that come from repositories
 

@@ -22,8 +22,8 @@ image per tool. Both produce the same CTIS 2.0 reports.
 
 {: .note }
 Platform v0.19.x accepts CTIS 2.0 only. Use `openctem-ci` v0.4.0 or later:
-v0.3.1 and older send CTIS 1.x, and their uploads are refused. v0.5.0 adds
-the code of SAST and IaC results and needs a platform release after v0.28.0
+v0.3.1 and older send CTIS 1.x, and their uploads are refused. v0.5.x adds
+the code of SAST and IaC results and needs platform v0.29.0 or later (use v0.5.1)
 ([Upgrade from v0.4.0 to v0.5.0](ci-reference.md#upgrade-from-v040-to-v050)).
 
 1. TOC
@@ -236,7 +236,7 @@ created since starts with it on. Move your pipelines to OIDC (add trust, set
 
 {: .note }
 The matching below, **Check a branch** and the judging on **Health** come
-with the platform release after v0.28.0. Before it, `**` worked only alone or
+with platform v0.29.0. Before it, `**` worked only alone or
 at the end of an entry after a name without wildcards.
 
 A trust configuration's **Branches and tags** rule lists the branches and

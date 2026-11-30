@@ -49,14 +49,23 @@ openctemio/ci v0.5.0 adds the code of SAST and IaC results to what the job
 sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
 the pipeline changes: change the release in the one line that pins it.
 
+{: .note }
+Use v0.5.1 with OpenCTEM v0.29.0 and later: it is the release to pin. It
+adds nothing to what v0.5.0 sends; it fixes the `code-snippets` input of the
+action and the reusable workflow, which v0.5.0 never handed to the scanner,
+and updates the Go toolchain and linter the
+runner is built with. In the examples below, read v0.5.1 where they say
+v0.5.0; the digest of every v0.5.1 image is in `images.lock` of that release.
+
 {: .warning }
-Upgrade the platform first. v0.5.0 sends the lines around each data flow
+Upgrade the platform first. Every v0.5.x release needs OpenCTEM v0.29.0 or
+later, because it sends the lines around each data flow
 step, which OpenCTEM v0.28.0 and earlier do not know: they refuse a SAST
 upload whose results carry a data flow trace with `400` "Invalid JSON request
 body", so the pipeline fails (the `sast` job, or the gate job when the jobs
 report into one run). On such a platform keep v0.4.0,
 or (GitLab and other CI systems) set `OPENCTEM_CODE_SNIPPETS: "false"`, which
-sends no code at all. A platform release after v0.28.0 accepts v0.5.0.
+sends no code at all. OpenCTEM v0.29.0 and later accept v0.5.x.
 
 GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 
@@ -106,8 +115,8 @@ release, and a SAST or IaC job with results prints a line such as
 `[sast] code shown for 12 location(s), 0 could not be read`.
 
 The console's snippets and the release printed on these pages follow the CI
-release the platform was built with, so they can still show v0.4.0 until a
-platform release names v0.5.0.
+release the platform was built with: platform v0.29.0 and earlier can show
+an older release than the one to use here.
 
 A GitHub job that calls the reusable workflow must grant
 `security-events: write`, even without `upload-sarif`
@@ -140,6 +149,13 @@ Turn it off with the variable `OPENCTEM_CODE_SNIPPETS`:
 
 The `secrets`, `sca` and `container` jobs never send code, whatever the
 value.
+
+On GitHub the same switch is the `code-snippets` input of the action and of the
+reusable workflow; it sets `OPENCTEM_CODE_SNIPPETS` (from v0.5.1; v0.5.0 did
+not pass it on, so on GitHub set it only with v0.5.1 or later). The platform
+masks credentials in the code it receives (v0.29.0 and later), whichever tool
+sent it, and keeps the hash of the code as the job sent it, so a finding keeps
+its identity when a credential in its code is masked.
 
 Where to set it:
 
