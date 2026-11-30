@@ -18,7 +18,7 @@ The pages are under **Mobilization** in the sidebar:
 - **Remediation**: the **Fix plan**, **Suggestions** of findings that one fix
   closes, **Tasks** that give each fix an owner and a deadline, and
   **Campaigns** that track many fixes toward one goal.
-- **SLA Compliance**: how open findings stand against their deadlines.
+- **SLA compliance**: how open findings stand against their deadlines.
 - **Exceptions**: suppression rules for false positives and accepted risks, with
   an approval step.
 - **Automations**: "when something happens, do something": notify, assign, open
@@ -84,15 +84,15 @@ already in a remediation task stay in it.
   task for that owner, accepting adds the findings to it.
 - **Edit** lets you change the task title and owners, leave findings out (they
   are not suggested for this fix again), set a deadline (it can only make the
-  deadline earlier) and turn on **auto-join**: new findings with the same exact
+  deadline earlier) and turn on **Add new findings of this fix automatically**: new findings with the same exact
   fix then join the owner's open task by themselves, at most 200 a day. Auto-join
   never changes a finding's status.
 - **Dismiss** asks for a reason. A dismissed suggestion comes back only when it
   changes a lot: many more findings, twice the risk, or a P0 or KEV finding.
 - **Snooze** hides a suggestion for seven days. Dismiss and snooze can be undone
   from the message that confirms them.
-- Select several suggestions and **Accept selected** to accept them in one go
-  (up to 50).
+- Select several suggestions and **Accept N selected** to accept them in one
+  go (up to 50).
 - Review with the keyboard: **j**/**k** move, **a** accepts, **e** edits, **d**
   dismisses (then **1**–**7** pick the reason), **s** snoozes, **x** selects and
   **?** shows why.
@@ -218,7 +218,7 @@ membership ends or expires. Each move made this way is recorded in the audit log
 toward one goal and deadline. A campaign's status is one of **Draft**,
 **Active**, **Completed** or **Canceled**; open one
 (`/remediation/campaigns/{id}`) to see its progress, dates, owner, validator and
-findings, and to **Create Jira Epic**.
+findings, and to **Create Jira epic**.
 
 ![A campaign page: its state, priority, owner and due date, Add tasks and Complete, its progress and its tasks]({{ site.baseurl }}/assets/images/user-guide/remediation-campaign.png)
 *Figure: A campaign.*
@@ -320,16 +320,24 @@ guidance, never a secret from the finding.
     withdrawn false positive) is not warned at once.
 - Without a policy the platform defaults apply: **P0 2 days, P1 5, P2 15,
   P3 30**. Create the default policy to set your own windows.
-- Click **New policy**, give it a **Name** and **Description**, set the windows
-  in days and the warning threshold, and tick **Make this the default policy**.
-  Of the policies made here, only the default applies to findings. A policy
-  set through the API for one asset applies to that asset's findings instead.
+- Click **New policy**. **New SLA policy** asks for a **Name** and
+  **Description**, the **Priority-class windows (days)**, the **Severity
+  windows (days)** (used only for findings without a priority class; Info 0
+  means informational findings get no SLA, the default), the **Known exploited
+  (KEV) deadline cap (days)** (a finding in CISA KEV is due at most this many
+  days after it is first seen as known exploited, whatever its priority; 14 by
+  default), the **Warning threshold (%)** and **Deadline notifications**. Click
+  **Create policy**.
+- A new policy applies to no finding until you choose **Make default** from its
+  menu in the policy list; only the default applies to findings, and the
+  default policy cannot be deleted. A policy set through the API for one asset
+  applies to that asset's findings instead.
 - Saving a policy changes deadlines computed from then on, not deadlines already
   set.
 
 ## SLA compliance
 
-**Mobilization › SLA Compliance** (`/sla`) is where you **monitor** deadlines:
+**Mobilization › SLA compliance** (`/sla`) is where you **monitor** deadlines:
 open findings tracked against their remediation SLA.
 
 - Four tiles: **Past due** (past the SLA deadline), **Due soon** (close to the
@@ -351,14 +359,16 @@ also appears on the Executive summary and Program health dashboards.
 organization's decision that a class of findings is a false positive or an
 accepted risk, with an approval step.
 
-1. Click **New rule**. Enter a **Name** (for example "Ignore test-fixture
-   secrets"), the **Type** (false positive, accepted risk or won't fix), a
-   **Description** (why the findings are suppressed), and what it matches: a
-   **Rule ID** (exact, or a prefix ending in `*`) and/or a **Path pattern**
-   (`*` and `**` globs, for example `tests/**`), optionally narrowed by
-   **Tool name**. At least a rule ID or a path pattern is required. Set
-   **Expires** or leave it blank for a rule that never expires.
-2. The rule is **Pending approval** until someone **other than the requester**
+1. Click **New exception**. **New suppression rule** asks for a **Name** (for
+   example "Ignore test-fixture secrets"), the **Type** (**False positive**,
+   **Accepted risk** or **Won't fix**), a **Description** (why the findings are
+   suppressed), and what it matches: a **Rule ID** (exact, or a prefix ending
+   in `*`) and/or a **Path pattern** (`*` and `**` globs, for example
+   `tests/**`), optionally narrowed by **Tool name**. At least a rule ID or a
+   path pattern is required. **Ends**: every rule ends, 90 days ahead by
+   default and at most 365 days; to keep suppressing after that, submit a new
+   rule. Click **Create rule**.
+2. The rule is **Pending** (**Waiting for approval**) until someone **other than the requester**
    approves it. The one exception: when the owner is the only person who can
    approve, the owner may approve their own rule, and that self-approval is
    recorded as a critical audit event.
@@ -393,8 +403,9 @@ a pending accepted-risk rule for that repository, expiring in 90 days, and the
 rule names the CI identity as its requester. See
 [Known false positives](known-false-positives.md#claims-in-the-repository).
 
-The list can show all rules or only those **Pending approval**, **Approved**,
-**Rejected** or **Expired**. When a rule expires or is deleted, the findings it closed reopen
+The list can show all rules or only those **Pending**, **Approved**,
+**Rejected** or **Expired**. A rule that had no end date was given one; it
+shows **Review this rule** until someone chooses **Mark as reviewed**. When a rule expires or is deleted, the findings it closed reopen
 as New (unless another active rule covers them). A finding someone changed
 since is left alone.
 
@@ -404,16 +415,18 @@ since is left alone.
 happens, for example "when a critical finding is created on a production asset,
 assign it to a senior engineer, alert Slack and open a Jira ticket".
 
-1. The cards: **Active**, **Total runs** and **Success rate**.
-2. Three tabs:
-   - **Workflows**: each automation with its status, trigger, last run and run
-     count. A switch turns it on or off; the menu has **View details**, **Edit in
-     builder**, **Duplicate** and **Delete**.
+1. Three tabs:
+   - **Workflows**: each automation with its status, trigger, steps, run count,
+     success rate, last run and mode (**Simulate** or **Live**). A switch turns
+     it on or off; the menu has **View details** (with **Total runs** and
+     **Success rate**), **Run now**, **Edit in builder**, **Duplicate** and
+     **Delete**.
    - **Recent executions**: each run with its status, time and how many steps
      completed.
    - **Visual builder**: the canvas.
-3. **New workflow** asks for a **Name** and an optional description. The new
-   automation starts with a manual trigger; then open the builder.
+2. **New workflow** opens **Create workflow**, which asks for a **Name** and an
+   optional description. The new automation starts with a manual trigger; then
+   open the builder.
 
 An automation's **Create ticket** step follows the Jira connection's create policy
 (see [Which findings become Jira issues automatically](#which-findings-become-jira-issues-automatically)):
@@ -428,11 +441,12 @@ the trigger skipped is not looked at again.
   **Notification**, then connect them. A condition has **Yes** and **No**
   branches. The palette offers only the step types the platform runs; a type
   you lack the permission for is shown disabled with the permission it needs.
-- Triggers: **Manual**, **Finding Created**, **Finding Status Changed**,
-  **Asset Discovered**, **Scan Completed** and the AI triage results.
-- Actions: **Assign User**, **Update Status** (to *Confirmed* or *In progress*
-  only), **Add Tags**, **Remove Tags**, **Create Ticket**, **Update Ticket**,
-  **Trigger Scan**, **Request AI triage**, **Request false positive** and
+- Triggers: **Manual**, **Finding created**, **Finding status changed**,
+  **Asset discovered**, **Scan completed**, **AI triage completed** and **AI
+  triage failed**.
+- Actions: **Assign user**, **Update status** (to *Confirmed* or *In progress*
+  only), **Add tags**, **Remove tags**, **Create ticket**, **Update ticket**,
+  **Trigger scan**, **Run AI triage**, **Request false positive** and
   **Request risk acceptance**. The two request actions only create a request:
   a person always decides it, even when your organization lets one person
   decide their own false positives. An automation never marks a finding a
@@ -495,8 +509,8 @@ back into Scoping**.
   rate. A metric without enough data shows **Not measured** rather than a made-up
   number. See [Insights and reports](09-insights-and-reports.md#program-health).
 - **SLA compliance**: every finding has a deadline from its priority class (your
-  SLA policy); overdue findings raise escalations. On the Tasks page, watch the
-  **Overdue** filter and the due dates.
+  SLA policy); overdue findings raise escalations. On the **Fix plan**, watch
+  the **Overdue** count, and the due dates on **Tasks**.
 - **Scope refinement**: when you review and close a CTEM cycle, record **Scope
   refinement** notes: what this round taught you about next round's scope. The
   notes of the last closed cycle are shown when you plan the next one. This is a
