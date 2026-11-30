@@ -30,9 +30,10 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   [Scoping](03-scoping.md#how-business-context-raises-criticality).
 - **Compensating controls** that protect the asset.
 
-The pages are under **Prioritization** in the sidebar: **Exposure Chains**,
-**Attack Paths**, **Threat Intel**, **Indicators (IOCs)**, **Detections**,
-**Business impact**, **Compensating Controls** and **Priority Rules**. The asset
+The pages are under **Prioritization** in the sidebar: **Exposure chains**,
+**Attack paths**, **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
+**Detections**, **Business impact**, **Compensating controls** and **Priority
+rules**. The asset
 risk score is tuned under **Organization settings › Findings and assets › Risk scoring**.
 
 ## Priority classes
@@ -110,14 +111,14 @@ permissions refresh or they sign in again.
 ![The Attack paths page, marked possible path, not proven]({{ site.baseurl }}/assets/images/user-guide/attack-paths.png)
 *Figure: Attack paths.*
 
-- **Exposure Chains** (`/exposure-chains`): attack paths from internet-facing
+- **Exposure chains** (`/exposure-chains`): attack paths from internet-facing
   entry points to assets with KEV or critical findings, ranked by urgency. Each
   chain is the shortest path from a public entry point to such an asset. Hover to
   trace a path; click any node to open it. The cards show the entry points, the
   targets at risk and the chains shown. The page lists up to 100 chains; the
   figures on the cards count every chain you may see.
-- **Attack Paths** (`/attack-paths`): how the internet reaches one asset.
-  Pick the target at the top (crown jewels first; a chain on Exposure Chains
+- **Attack paths** (`/attack-paths`): how the internet reaches one asset.
+  Pick the target at the top (crown jewels first; a chain on Exposure chains
   opens its target here with **Open attack paths**). The graph runs left to
   right from **Internet** through entry points and hops to the target. Each
   edge names the finding that lets an attacker take that step and its weight;
@@ -159,7 +160,7 @@ the step is never a choke point.
 
 ## Threat intelligence
 
-**Threat Intel** (`/threat-intel`) brings in external signal: exploit likelihood
+**Threat intel** (`/threat-intel`) brings in external signal: exploit likelihood
 (EPSS), known-exploited CVEs (CISA KEV) and tracked threat actors. It feeds the
 KEV and EPSS badges you see across the console. **Refresh** reloads the data.
 
@@ -168,11 +169,14 @@ KEV and EPSS badges you see across the console. **Refresh** reloads the data.
 
 Tabs:
 
-- **Threat landscape**: EPSS figures (**CVEs tracked**, **Critical risk** above
-  30%, **High risk** above 10%, **High-risk rate**) and CISA KEV figures (**KEV
-  entries**, **Past due**, **Added in the last 30 days**, **Ransomware
-  related**), with the EPSS risk distribution and the KEV remediation status. Two
-  cards explain EPSS and KEV and link to their sources.
+- **Threat landscape**: **Your open findings**, the open findings in your scope
+  whose CVE has a high exploit likelihood or is known exploited, each number a
+  link to that list: **Exploit likelihood 50% or more**, **Exploit likelihood
+  10% or more** (chance of exploitation in the next 30 days), **Known exploited
+  (KEV)** (with how many have ransomware use and how many were added in the last
+  30 days) and **Known exploited, past due** (the CISA due date has passed).
+  **Catalogs** shows how many CVEs have an EPSS score and how many KEV entries
+  there are. Two cards explain EPSS and KEV and link to their sources.
 - **Threat actors**: the adversary groups your organization tracks. **Add actor**
   records the name, aliases, motivation, sophistication, country of origin,
   target industries and regions, TTPs, MITRE group ID and references.
@@ -180,8 +184,9 @@ Tabs:
   `CVE-2021-44228`) to see its EPSS score, percentile and model version, and its
   CISA KEV entry (vendor and product, name, description, required action, due
   date), or "This CVE is not in the CISA KEV catalog".
-- **Sync status**: each feed (EPSS, CISA KEV) with its last sync result, time,
-  record count and next sync. Turn a feed on or off, or sync it now.
+- **Sync status** (**Data sync**): each feed (EPSS, CISA KEV and the
+  **Vulnerability feed**) with its last sync result, time, record count and
+  next sync. Turn a feed on or off, or **Sync now**.
 
 EPSS and KEV sync automatically; sync by hand only when you need fresh data at
 once. This page is an input to prioritization; it does not change any finding's
@@ -232,7 +237,7 @@ business, designate crown jewels and map assets to business units in
 
 ## Compensating controls
 
-**Compensating Controls** (`/controls`) records controls that hold down the
+**Compensating controls** (`/controls`) records controls that hold down the
 priority of findings on the assets they protect when a fix is not possible yet
 (for example a WAF rate limit in front of a vulnerable service).
 
@@ -257,7 +262,7 @@ percentage is shown in the reason ("Compensating controls present (reduction:
 
 ## Priority rules
 
-**Priority Rules** (`/priority-rules`) overrides the computed priority class with
+**Priority rules** (`/priority-rules`) overrides the computed priority class with
 your organization's policy, for example "anything in KEV on a crown jewel is
 P0".
 
@@ -316,7 +321,7 @@ automatically in the background.
 **Organization settings › Findings and assets › Risk scoring** (`/settings/risk-scoring`) sets how each
 **asset's risk score** (0 to 100) is computed. The score answers "how urgently
 does this asset need work". It is shown across the console and drives pages
-such as Business Impact.
+such as Business impact.
 
 The default model reads risk as likelihood times impact:
 
@@ -338,15 +343,15 @@ findings that drive the score. A small clock next to a score means one of its
 inputs changed and the new score is being computed; it clears within seconds.
 **Score last changed** on the asset page is when the score last moved.
 
-The other compositions (**Multiply**, **Amplify headroom**, used by the Legacy
-and industry presets) add weighted exposure, criticality, findings and CTEM
+The other compositions (**Standard (multiply)** and **Amplify within
+headroom**, used by the **Original** and industry presets) add weighted exposure, criticality, findings and CTEM
 points, then apply the exposure multiplier:
 
 > `Score = (Exposure × W1 + Criticality × W2 + Findings × W3 + CTEM × W4) × Multiplier`
 
 They follow the same rule: an asset without an open finding scores 0.
 
-1. **Presets**: start from Legacy, Default, Banking, Healthcare, E-commerce or
+1. **Presets**: start from Original, Default, Banking, Healthcare, E-commerce or
    Government. Any manual change makes the preset **Custom**.
 2. **Component weights**: Exposure, Criticality, Findings and CTEM. They always
    add up to 100%; moving one rebalances the others. Putting the whole weight on
@@ -367,11 +372,17 @@ They follow the same rule: an asset without an open finding scores 0.
      Accessible, PII Exposed, PHI Exposed, High Risk Compliance and Restricted
      Data.
    - **Unowned findings floor**: **Floor unowned findings at P2**.
-6. **Preview changes**: **Preview impact** shows how a sample of assets would
-   change (current, new, delta). Nothing is written.
-7. **Save changes** (enabled only when the weights add up to 100% and the
-   thresholds are ordered). **Reset** discards unsaved edits.
-8. **Recalculate scores**: **Recalculate all scores** applies the **saved**
+6. **Save changes** in the bar at the bottom (enabled only when the weights add
+   up to 100% and the thresholds are ordered; **Discard** drops unsaved edits)
+   opens **Review the impact**: what the settings change across the whole
+   organization, computed exactly as the change will be applied. It shows the
+   asset risk scores that go up or down, the risk band changes, the open
+   finding priority changes, the deadlines that move earlier and the findings
+   with a linked ticket. Nothing is written until you click **Apply changes**,
+   which can ask you to sign in again. Open findings and their assets are then
+   recomputed in the background; closed findings, past trends and reports keep
+   their values, and findings with a manual priority keep it.
+7. **Recalculate scores**: **Recalculate all scores** applies the **saved**
    configuration to every asset. It asks for confirmation and cannot be undone;
    save first.
 
