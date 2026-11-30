@@ -23,7 +23,7 @@ points in order.
 | Decision | Set by | Effect on active scans |
 |---|---|---|
 | **Scope entry** (Scoping > Scope > In scope) | People with scope write | Authorizes the full scan of what it covers (the scan's own intensity). |
-| **Exclusion** (Scoping > Scope > Out of scope, or the inventory's **Mark out of scope > Exclude from scanning**) | People with scope write; under Strict scan approval it waits for another approver | Always wins: the target is never actively scanned, whatever covers it. |
+| **Exclusion** (Scoping > Scope > Out of scope, or the inventory's **Mark out of scope**) | People with scope write; under Strict scan approval it waits for another approver | Always wins: the target is never actively scanned, whatever covers it. |
 | **Not ours** (the asset's ownership, the inventory's **Mark out of scope > Not ours**, or **Not ours** on the addresses card) | People with assets write | The asset, and names found again under a rejected name, are never actively scanned and never suggested again. |
 | **Scan unclassified assets** (Organization settings > Scanning > Scope policy) | Scope approvers | What inventory assets that no entry covers get: **Off (passive only)**, **Low-impact (default)** or **Full**. Strict scan approval forces Off. Platform guardrails apply in every mode. |
 | **Scan zones** (Discovery > Sensors > Zones) | Administrators | Private addresses and internal names are authorized by a zone, not by scope entries, and go only to that zone's sensors (or, for an instance scan zone the operator assigned to your organization, to the shared sensors of that zone). |
