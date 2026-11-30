@@ -170,10 +170,11 @@ macOS and Windows sensors never confine.
 
 ## Upgrade and remove
 
-Install the new release over the old binary (same verification), then
-`sudo systemctl restart openctem-sensor`. `/var/lib/openctem` carries the
-identity and the outbox over. Rollback and removal:
-[Upgrade, back up and remove](operate.md).
+Read the [upgrade notes](operate.md#before-you-upgrade) first. Download and
+verify the new release as in [Download a release](#download-a-release), install it over
+the old binary, then `sudo systemctl restart openctem-sensor`. `/var/lib/openctem` carries the
+identity and the outbox over. The check after the upgrade, rollback and removal:
+[Upgrade, back up and remove](operate.md#binary).
 
 ## Build from source
 

@@ -21,17 +21,28 @@ keep that volume; nothing else on the host matters.
 
 ## Before you upgrade
 
+The current sensor release is **{{ site.data.versions.sensor }}**
+([release notes](https://github.com/openctemio/sensor/releases/tag/{{ site.data.versions.sensor }})).
+
 1. Read the [sensor release notes](https://github.com/openctemio/sensor/blob/main/CHANGELOG.md)
-   from your version to the new one. Look for **Upgrade notes** entries.
-2. Check the console: **Discovery > Sensors** marks a sensor whose version or
-   SDK is outdated or unsupported, and names the newest release the platform
-   knows (see [How the console judges a sensor's version](#how-the-console-judges-a-sensors-version)).
-3. Upgrade one sensor first, check it, then the rest.
+   from your version to the new one. Look for **Upgrade notes** entries, and
+   read the two tables below.
+2. Check the platform version. Some sensor releases need a newer platform
+   (the tables below say which, and
+   [Versioning and releases](../operations/versioning.md#current-releases-and-compatibility)
+   lists the oldest platform each current release works with). Upgrade the
+   platform first when a note says so.
+3. Check the console: **Discovery > Sensors** shows each sensor's version in
+   the **Version** column, tagged **Latest**, **Update available** or
+   **Unsupported** (see [How the console judges a sensor's version](#how-the-console-judges-a-sensors-version)).
+4. Upgrade one sensor first, check it ([Check the upgrade](#check-the-upgrade)),
+   then the rest.
 
 Notes that stop a sensor if missed:
 
 | From | To | What to change first |
 |---|---|---|
+| any | v0.41.1 or later | **Upgrade the platform to v0.22.0 or later first.** With `ports.allow` set in the local policy, a port scan that names no ports is refused (rule `ports.allow`); platform v0.22.0 is the first to fill a port scan's ports from that list. A sensor that bound its own key (started with `SENSOR_API_KEY`, `SENSOR_KEY_BIND=auto`, the default) pins the platform's job signer at its first start over https, logs `Job signer pinned on first use`, and from then on refuses every unsigned command with `job_signature`; set `SENSOR_REQUIRE_SIGNED_JOBS=false` before upgrading only if your platform does not sign every command. With an `http://` `SENSOR_API_URL` nothing is pinned and jobs that need secrets (proxy pool logins, authenticated scans) are refused with `secrets_unverified`: use an https URL or set `SENSOR_JOB_SIGNING_ROOT`. Redirects are refused: set `SENSOR_API_URL` to the platform's final address. If jobs are later refused with `job_signature` after the platform moved to a new signer, set `SENSOR_JOB_SIGNING_ROOT` to the job-signing root shown in the console. |
 | any | v0.40.0 or later | **New pairings need platform v0.21.0 or later**, which signs its pairing answers; against an older platform `pair` and auto-pairing stop with `pairing_answer_unsigned` and save nothing. Sensors already paired keep working. The example Compose files and `deploy/multi` set `SENSOR_SANDBOX=required`: on a host that cannot run the sandbox the sensor refuses to start ([Host requirements](host-requirements.md)). Write the seccomp profile again: it now allows `chroot` (the browser tool needs it). |
 | any | v0.38.0 or later | Task credentials (tool source keys, proxy pool logins) arrive only as sealed task secrets, which **platform v0.21.0 is the first release to serve**. Upgrade the platform first; on an older platform such a sensor gets no platform keys and refuses a job whose pool needs credentials. A sensor paired with a bearer key gets no task secrets: pair it again. |
 | a config-file daemon with `enable_commands` unset | v0.21.0 or later | The daemon takes platform commands by default: such a sensor now polls the platform (and pairs on first start when it has no key). Set `sensor.enable_commands: false` to keep it scheduled-only. `-daemon`, `-enable-commands` and `SENSOR_TOOLS` / `-tools` still work with a warning; the `-enable-recon` family of flags is ignored. |
@@ -45,6 +56,9 @@ Notes that change what a sensor does:
 
 | To | What to know |
 |---|---|
+| v0.42.1 | Semgrep, opengrep and trivy findings carry their code again: the flagged lines and five lines around them, read from the checked-out code (credentials masked, secret findings never read). Data flow steps keep their file. No configuration changes. |
+| v0.42.0 or later | Every scan works each target host under a per-host budget, **Standard** by default: 20 requests per second and 8 in flight per host, instead of the tools' own 150 per second per job. Scans of many sites on one host take longer. The lowest limit wins: the sensor's level ([`SENSOR_PACING_LEVEL`](settings.md#SENSOR_PACING_LEVEL): `gentle`, `standard`, `fast`), the job's signed budget, the local policy's `rate.max_host_rps` and `rate.max_host_inflight`, and a built-in ceiling. A rate a person set above the budget is lowered to it. A target that answers only 429 or 503 is paused and reported as a coverage gap `throttled`; a connection the budget had no slot for is the gap `slots_full`. nuclei marks a match found on a throttling or block answer with a verification hold instead of dropping it; platform v0.28.0 and earlier ignore the hold and file the finding as before. New image `:<version>-relay` for a feed relay sensor with no tools ([Pick an image](deploy-docker.md#1-pick-an-image)). To run faster on hosts you own, set `SENSOR_PACING_LEVEL=fast` ([How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host)). The seccomp profile is unchanged since v0.40.0. |
+| v0.41.1 or later (sdk-go v0.51.0) | A job's own files (rewritten rules, target lists, reports) are readable only by that job's tool runs. `ports.allow` is also checked when a tool connects. A large volume no longer stops claiming work while plenty of disk is free (the high watermark needs less than 15 % and less than 16 GiB free). New setting `SENSOR_COMMAND_TYPES` (the only command types the sensor accepts; unset: all it handles). |
 | v0.41.0 or later (sdk-go v0.50.0) | A platform (shared) sensor with a pinned job signer answers the platform's Certificate Transparency lookups (`lookup.ct@1`): settings `SENSOR_CT_LOOKUP`, `SENSOR_CT_CRTSH_URL`, `SENSOR_CT_CERTSPOTTER_URL`, `SENSOR_CT_CERTSPOTTER_KEY` (or `_FILE`); an organization's sensor never serves them ([Shared sensors](shared-sensors.md)). `SENSOR_ASN_DATASET_URL` and `SENSOR_RDAP_BOOTSTRAP_URL` point the lookups at an https mirror, `SENSOR_ASN_RDAP_FALLBACK=off` turns the registry fallback off (host only). A job that requires identification, or carries a query parameter or a User-Agent rotation list, runs only in the tool host, never in process; the sensor advertises `http.identity.required@1`. |
 | v0.40.0 or later (sdk-go v0.48.0) | Pairing saves only what the platform signed. The browser image `ghcr.io/openctemio/sensor:<version>-browser` adds the `webshot` tool (`capture.screenshot@1`), which runs only in the full task sandbox. At start-up the sensor proves its isolation backends (config check `runtime.isolation`). `deploy/multi/sensors.sh` verifies each image with cosign and runs it by digest (`--dry-run`, `--skip-verify`); a kit from before this release runs `upgrade --self-update` first. |
 | v0.39.0 or later | Out-of-band callbacks use only the operator's own interaction server: set `SENSOR_OOB_SERVER` (public interaction servers are no longer used; without one, scans run without callbacks and the result says why). Service detection (`svcdetect`, `detect.services@1`) is compiled in. |
@@ -88,33 +102,135 @@ release.
 
 ## Upgrade
 
-The seccomp profile belongs to a release: download the one of the new release
-with it.
+Every path below keeps the sensor's data volume (or `/var/lib/openctem`), so
+the sensor keeps its identity and its queued results and does not pair again.
+`docker stop` and `systemctl stop` let running scans drain (`--stop-timeout`,
+`TimeoutStopSec`); results still queued stay in the outbox and are sent by
+the new release. The seccomp profile belongs to a release: use the one of the
+release you run (it has not changed since v0.40.0).
 
-**docker run**
+The commands use the current release, {{ site.data.versions.sensor }}. To go
+to another release, put its tag in `NEW`.
+
+### docker run
+
+1. Pull the new image and verify its signature (cosign v3):
+
+   ```bash
+   NEW={{ site.data.versions.sensor }}
+   docker pull ghcr.io/openctemio/sensor:$NEW
+   cosign verify ghcr.io/openctemio/sensor:$NEW \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+     --certificate-identity "https://github.com/openctemio/sensor/.github/workflows/docker-publish.yml@refs/tags/$NEW"
+   ```
+
+   A profile image (`-passive`, `-full`, `-browser`, `-relay`, a per-tool
+   image) is `ghcr.io/openctemio/sensor:$NEW-<profile>`; keep the profile you
+   run.
+2. Download the release's seccomp profile:
+
+   ```bash
+   curl -fsSLo openctem-sensor-seccomp.json \
+     https://raw.githubusercontent.com/openctemio/sensor/$NEW/docker/seccomp/sensor.json
+   ```
+
+3. Stop and remove the old container (the volume stays):
+
+   ```bash
+   docker stop openctem-sensor && docker rm openctem-sensor
+   ```
+
+4. Run the same `docker run` command as before, with the new tag and the
+   same `-v openctem-sensor-data:/var/lib/openctem`.
+5. [Check the upgrade](#check-the-upgrade).
+
+### Docker Compose
+
+1. Pull and verify the image as in step 1 above, and download the release's
+   seccomp profile next to `compose.yaml`.
+2. Change `image:` to `ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}`.
+3. Run `docker compose up -d`. Compose recreates the container with the same
+   volume.
+4. [Check the upgrade](#check-the-upgrade).
+
+### Several sensors with deploy/multi
+
+From the kit directory ([Several sensors on one host](run-the-sensor.md#several-sensors-on-one-host)):
 
 ```bash
-NEW={{ site.data.versions.sensor }}
-docker pull ghcr.io/openctemio/sensor:$NEW
-curl -fsSLo openctem-sensor-seccomp.json \
-  https://raw.githubusercontent.com/openctemio/sensor/$NEW/docker/seccomp/sensor.json
-docker stop openctem-sensor && docker rm openctem-sensor
-# run the same docker run command as before, with the new tag
+./sensors.sh upgrade --self-update {{ site.data.versions.sensor }}
+./sensors.sh status
 ```
 
-`docker stop` lets running scans drain (`--stop-timeout`); results still
-queued stay in the outbox on the volume and are sent by the new container.
+`upgrade` verifies the image signature, pulls it, sets `SENSOR_VERSION` and
+recreates every sensor; `--self-update` first replaces the kit's own files
+with the release's after a signed-checksum check. A kit from before sensor
+v0.40.0 must use `--self-update`.
 
-**Docker Compose**: change `image:` (and the profile file), then
-`docker compose up -d`.
+### The bundled sensor of the Compose install
 
-**Kubernetes**: change the image tag (chart: `sensor.image.tag`; manifests:
-`image:` and, with a `Localhost` profile, the profile file on the nodes and
-`localhostProfile`). The `Recreate` strategy stops the old pod first.
+The overlay runs the sensor release the platform release pins (platform
+v0.28.0 pins v0.42.0). To run a newer sensor release before the next platform
+release, set it in the install directory's `.env` and recreate the sensor:
 
-**Binary**: install the new release over the old file (verify it as in
-[Download a release](deploy-binary.md#download-a-release)), then
-`sudo systemctl restart openctem-sensor`.
+```bash
+echo 'SENSOR_VERSION={{ site.data.versions.sensor }}' >> .env    # or edit the existing line
+docker compose -f docker-compose.yml -f docker-compose.sensor.yml up -d
+```
+
+(or the `up -d` you use for the stack, when `COMPOSE_FILE` in `.env` lists the overlay).
+
+Remove the line again to go back to the release the platform pins. See
+[The bundled sensor of the Compose install](shared-sensors.md#the-bundled-sensor-of-the-compose-install).
+
+### Kubernetes
+
+The `openctem` chart (Option A in [Deploy on Kubernetes](deploy-kubernetes.md)):
+chart 0.44.0 pins sensor v0.42.0. Set the tag you want:
+
+```bash
+helm upgrade openctem openctem/openctem -n openctem --reuse-values \
+  --set sensor.image.tag={{ site.data.versions.sensor }}
+kubectl -n openctem rollout status deploy/openctem-openctem-sensor
+```
+
+With `sensor.image.digest` set, set the digest of the new release too (or
+empty it), or the old image keeps running.
+
+Plain manifests (Option B): install the new release's seccomp profile on
+every node that may run the pod, then change `image:` and
+`localhostProfile`, and apply:
+
+```bash
+# on each node, as root
+curl -fsSLo /var/lib/kubelet/seccomp/openctem/sensor-{{ site.data.versions.sensor }}.json \
+  https://raw.githubusercontent.com/openctemio/sensor/{{ site.data.versions.sensor }}/docker/seccomp/sensor.json
+```
+
+The `Recreate` strategy stops the old pod before the new one starts, so the
+identity and the outbox move over on the same volume.
+
+### Binary
+
+1. Download the new archive, `checksums.txt` and its signature, and verify
+   them as in [Download a release](deploy-binary.md#download-a-release).
+2. Install it over the old file and restart the service:
+
+   ```bash
+   sudo install -m 0755 openctemio-sensor /usr/local/bin/
+   openctemio-sensor -version
+   sudo systemctl restart openctem-sensor
+   ```
+
+3. Update the scanners you installed on the host yourself if the release
+   notes ask for a newer one (`openctemio-sensor -check-tools`).
+
+### Air-gapped
+
+Take the release in through your intake (mirror the image with its
+signatures, verify it against the sensor identity), then follow the path
+above with your registry's address. See
+[Sensors in restricted networks](../airgap/sensors.md#updates).
 
 ### Check the upgrade
 
@@ -122,10 +238,18 @@ queued stay in the outbox on the volume and are sent by the new container.
 docker logs openctem-sensor 2>&1 | grep -E 'Identity:|Tool network:|Transport:|Preflight:'
 ```
 
-The same identity (no new pairing code), `Tool network: confined`,
-`Preflight: ... 0 failed`, and the new version on the sensor's sheet in the
-console. A pairing code instead of `Identity:` means the container did not
-get the old volume: stop it and start it again with the volume.
+(binary: `journalctl -u openctem-sensor | grep -E ...`; Kubernetes:
+`kubectl logs deploy/<name> | grep -E ...`)
+
+- The same identity (`Identity:` with the old id, no new pairing code). A
+  pairing code instead means the container did not get the old volume: stop
+  it and start it again with the volume.
+- `Tool network: confined` and `Preflight: ... 0 failed`.
+- In **Discovery > Sensors**, within a minute: the sensor is online, its
+  **Version** column shows the new release tagged **Latest**, and its sheet
+  shows a recent **Last heartbeat**.
+- A sensor that bound its own key and upgraded to v0.41.1 or later logs
+  `Job signer pinned on first use` once.
 
 The sensor page's **Manifest** tab shows what the sensor registered (build,
 resources, concurrency, its tools with what they consume and produce) and the
@@ -140,9 +264,12 @@ change that.
 
 ## Roll back
 
-Start the previous tag on the same volume, the same way as an upgrade. The
-data on the volume is read by older releases (checked from v0.18.0 back to
-v0.17.0), with two limits:
+Start the previous tag on the same volume, the same way as an upgrade
+(`NEW=<previous tag>`; with deploy/multi, `./sensors.sh upgrade <previous tag>`;
+with Helm, the previous `sensor.image.tag`). The sensor keeps its identity
+and does not pair again. Results it queued stay in the outbox and are sent
+by the older release. The data on the volume is read by older releases
+(checked from v0.18.0 back to v0.17.0), with two limits:
 
 - Below v0.17.0 the sensor reads the old variable names only: rename
   `SENSOR_API_URL` back to `API_URL` (and the others in the table above).

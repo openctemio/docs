@@ -49,8 +49,10 @@ sequenceDiagram
    Sensors page shows **latest**, **update available**, **unsupported** or
    unknown. An unsupported version is a critical health reason. The sensor
    still works.
-3. The operator replaces the image or binary and starts it with the same
-   data volume. No new pairing is needed.
+3. The operator reads the upgrade notes, upgrades the platform first when a
+   note asks for it, then replaces the image or binary and starts it with the
+   same data volume. No new pairing is needed. Steps for each way of running a
+   sensor: [Upgrade](../../sensors/operate.md#upgrade).
 4. The sensor sends a new tool report. Tools that ship in the sensor image
    are upgraded with it. Scanner content (templates, rules) updates on its
    own schedule, separately from sensor releases.
@@ -61,6 +63,7 @@ sequenceDiagram
 |---|---|---|
 | The new container did not get the old volume | The sensor prints a pairing code instead of its identity | Stop it and start it again with the old volume. |
 | The version is below the minimum | Health reason: unsupported version | Upgrade the sensor. |
+| The sensor release needs a newer platform | Jobs or results refused after the upgrade (for example port scans refused with `ports.allow` by sensor v0.41.1 and later on a platform older than v0.22.0) | Upgrade the platform first, or roll the sensor back. The [upgrade notes](../../sensors/operate.md#before-you-upgrade) list each such release. |
 | A new feature needs a newer sensor | Tasks that need it wait with "capability missing" or "features" | Upgrade the sensor. Older sensors keep running other work. |
 | The upgrade goes wrong | The sensor does not come back online | Start the previous image with the same volume. |
 
