@@ -73,7 +73,7 @@ What the job is told depends on how far the token got:
 | `replay` | A different token was presented under a token id that was already exchanged, or the token belongs to another organization. | Each job must exchange its own fresh token; check for copied tokens. |
 | `replay_limit` | The same token was exchanged more than 5 times. A job may exchange its own valid token again (up to 5 times) to renew its run token for the same run. | Re-run the job for a new token; check for a loop that exchanges again and again. |
 | `replay_run_closed` | The token was exchanged again after its run stopped accepting results (it was evaluated, ended or is too old). | Re-run the job for a new token. |
-| `runner_outdated` | The CI scanner is older than the minimum version. | Pin openctemio/ci v0.3.0 or later. The job log names the exact line to change (see below). |
+| `runner_outdated` | The CI scanner is older than the minimum version. | Pin openctemio/ci {{ site.data.versions.min_ci }} or later. The job log names the exact line to change (see below). |
 | `pipeline_cap` | The organization reached its number of pipelines. | Retire unused pipelines. |
 | `pipeline_rate` | This pipeline started too many runs in a short time. | Wait and retry; check for a loop in the pipeline. |
 | `run_mismatch` | The job named a run of another pipeline. | Let each pipeline run use its own run. |
@@ -98,7 +98,7 @@ The job only sees `401`.
 ## Runner version (`403 RUNNER_OUTDATED`)
 
 The platform refuses a CI runner below the minimum CI runner release
-(`CI_RUNNER_MIN_VERSION`, v0.3.0 by default from platform v0.9.6). The
+(`CI_RUNNER_MIN_VERSION`, {{ site.data.versions.min_ci }} by default). The
 message names the runner's version, the minimum and the line to pin:
 
 - GitHub: `uses: openctemio/ci/.github/workflows/scan.yml@{{ site.data.versions.ci }}`, or
@@ -133,6 +133,8 @@ sensor minimum off too.
 | `429 INGEST_QUEUE_FULL` on upload | The organization has too many unfinished ingest jobs. Retry after `Retry-After`; an operator can raise `INGEST_MAX_PENDING_PER_TENANT` or check that the ingest worker is running. |
 | The run failed with `upload_not_applied` | An upload of the run could not be applied (unreadable report, a report for another repository, or retries ran out). The upload's result names the error code; fix the report and run the job again. |
 | The job log shows results that are already false positives | The platform answered `202` and the job could not read the upload's result, or `openctem-ci` is older than the release that follows `202`; update it. |
+| `400` "Invalid JSON request body" on a `sast` upload after moving the pin to v0.5.0 | The platform is v0.28.0 or earlier and does not know the lines around data flow steps that v0.5.0 sends. Upgrade the platform first, or keep v0.4.0, or set `OPENCTEM_CODE_SNIPPETS: "false"` ([Upgrade to v0.5.0](ci-reference.md#upgrade-from-v040-to-v050)). |
+| A SAST finding shows no code | The pipeline runs a release before v0.5.0, sets `OPENCTEM_CODE_SNIPPETS` to `false`, or the file at those lines no longer holds the reported code. The job log says how many locations got their code ([Code shown with findings](ci-reference.md#code-shown-with-findings)). |
 | `REPORT_OUT_OF_SCOPE` on upload | The report names an asset other than the job's repository. |
 | `401` on upload after a long run | The 15-minute run token expired. GitHub and Azure jobs renew it. Elsewhere, the first upload starts the clock: shorten the time from the first upload to the gate. |
 | "This run is not available to you" in the console | The run's repository is not in your access. Ask an administrator. |

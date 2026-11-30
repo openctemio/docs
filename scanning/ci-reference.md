@@ -23,7 +23,7 @@ it, or the commit it points to:
 | GitLab template | `https://raw.githubusercontent.com/openctemio/ci/{{ site.data.versions.ci }}/gitlab/templates/all.yml` |
 | Image (all tools) | `ghcr.io/openctemio/ci:{{ site.data.versions.ci }}`, or its digest |
 
-The platform accepts v0.3.0 and later by default (`CI_RUNNER_MIN_VERSION`). An
+The platform accepts {{ site.data.versions.min_ci }} and later by default (`CI_RUNNER_MIN_VERSION`). An
 older runner is refused with `403 RUNNER_OUTDATED`, and the message names the
 exact line to change: the `uses:` line on GitHub, the `include` URL on GitLab,
 or the image tag elsewhere. Older runners read scanner configuration and ignore
@@ -43,9 +43,138 @@ release tag they are pinned to. When you pin a commit instead, set
 `image-tag` to the same release, or they run `edge`. The console's snippets pin the
 release the platform was built with.
 
+### Upgrade from v0.4.0 to v0.5.0
+
+openctemio/ci v0.5.0 adds the code of SAST and IaC results to what the job
+sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
+the pipeline changes: change the release in the one line that pins it.
+
+{: .warning }
+Upgrade the platform first. v0.5.0 sends the lines around each data flow
+step, which OpenCTEM v0.28.0 and earlier do not know: they refuse a SAST
+upload whose results carry a data flow trace with `400` "Invalid JSON request
+body", so the pipeline fails (the `sast` job, or the gate job when the jobs
+report into one run). On such a platform keep v0.4.0,
+or (GitLab and other CI systems) set `OPENCTEM_CODE_SNIPPETS: "false"`, which
+sends no code at all. A platform release after v0.28.0 accepts v0.5.0.
+
+GitHub, reusable workflow (`.github/workflows/openctem.yml`):
+
+```yaml
+# before
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
+# after
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.5.0
+```
+
+GitHub, action:
+
+```yaml
+# before
+      - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
+# after
+      - uses: openctemio/ci@v0.5.0   # docs-check: pinned-version
+```
+
+GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
+`iac.yml` and `container.yml`: change only the release in the path):
+
+```yaml
+include:
+  # before
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
+  # after
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.5.0/gitlab/templates/all.yml
+```
+
+Other CI systems (the image with every tool):
+
+```text
+ghcr.io/openctemio/ci:v0.5.0@sha256:39d672c6b7a7553693216e43bc917e1db745c8626f5adb73aebeeece6f37edd9  # docs-check: pinned-version
+```
+
+A GitLab template you copied into your project is updated by copying the file
+of the new release again; its image references then read
+`ghcr.io/openctemio/<image>:v0.5.0@sha256:...`. The digest of every v0.5.0
+image is in
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.5.0/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.5.0`
+(GitHub).
+
+To check the upgrade, open the job log: `openctem-ci version` prints the
+release, and a SAST or IaC job with results prints a line such as
+`[sast] code shown for 12 location(s), 0 could not be read`.
+
+The console's snippets and the release printed on these pages follow the CI
+release the platform was built with, so they can still show v0.4.0 until a
+platform release names v0.5.0.
+
 A GitHub job that calls the reusable workflow must grant
 `security-events: write`, even without `upload-sarif`
 ([why](ci-troubleshooting.md#other-symptoms)).
+
+## Code shown with findings
+
+From openctemio/ci v0.5.0, the `sast` and `iac` jobs read the code of every
+result from the checked-out repository and send it with the result: the
+flagged lines and five lines on each side, for the finding, its related
+locations and each step of its data flow trace. The finding then shows its
+code in OpenCTEM: **Evidence** > **Code context** on the finding, and each
+step on the **Data flow** tab ([Data-flow traces](data-flow-traces.md)).
+
+- **opengrep** (the default `ci-opengrep` image) already reports the flagged
+  lines; the job keeps them and adds the lines around them.
+- **semgrep** (the `ci-semgrep` image) without a login writes
+  `requires login` instead of the flagged lines, so its findings reached
+  OpenCTEM with no code before v0.5.0. They now show it.
+- When the file in the checkout does not hold the code the tool reported at
+  those lines, the tool's code is kept without the lines around it, and the
+  job log warns.
+
+Turn it off with the variable `OPENCTEM_CODE_SNIPPETS`:
+
+| Value | Effect |
+|---|---|
+| unset (the default), or any other value | `sast` and `iac` results carry their code |
+| `false`, `0`, `off` or `no` | Only the hash of the flagged lines leaves the job, as in v0.4.0 |
+
+The `secrets`, `sca` and `container` jobs never send code, whatever the
+value.
+
+Where to set it:
+
+- **GitLab**: a CI/CD variable in the project settings, or in
+  `.gitlab-ci.yml`:
+
+  ```yaml
+  variables:
+    OPENCTEM_CODE_SNIPPETS: "false"
+  ```
+
+- **Other CI systems** that run the image themselves: an environment variable
+  of the step that runs `openctem-ci scan`.
+- **GitHub**: the v0.5.0 action and reusable workflow have no input for it
+  and do not pass the variable into the scanner container, so a GitHub job
+  always sends the code. To keep code on the runner, run the image yourself
+  with the variable set (as for other CI systems), or stay on v0.4.0.
+
+Security notes:
+
+- The code leaves the runner only in the upload to OpenCTEM. The SARIF file
+  and the GitLab security report never carry code.
+- Reading stays inside the repository: no `..` path and no symbolic link
+  that leads out of the checkout.
+- It is bounded: at most 20 flagged lines (4 KB) and 40 lines of context
+  (6 KB), lines up to 1 KB, files up to 16 MB. A binary or minified line
+  gives no code.
+- Credentials in the code (passwords, tokens, keys) are masked before the
+  upload. OpenCTEM masks credentials in
+  every quoted code line again on receipt, whatever sent the report.
+- A secret finding's code is never read.
+- The finding's identity does not change: its key stays the hash of the
+  flagged lines before masking, so a finding triaged under v0.4.0 keeps its
+  decision after the upgrade.
+- Findings stored before keep what they had until their next scan.
 
 ## Capabilities
 
@@ -111,6 +240,11 @@ counting. Use an exception in `.openctem.yml` for anything else
 | `OPENCTEM_TENANT_ID` | Organization id. Unset: scan only |
 | `OPENCTEM_FAIL_ON` | Local threshold when the platform cannot decide |
 | `OPENCTEM_ID_TOKEN` | Set by the template's `id_tokens` (audience `openctem:tenant:$OPENCTEM_TENANT_ID`). Override it per job only for another audience |
+| `OPENCTEM_SCAN_ARGS` | Extra `openctem-ci scan` flags, for example `--target services/api` |
+| `OPENCTEM_SCAN_IMAGE` | Image to scan (`container.yml`; the job runs only when it is set) |
+| `OPENCTEM_ENFORCE` | `"false"` lets a job without its ID token run as a scan only; by default such a job fails and says how to fix it |
+| `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (v0.5.0 and later; see [Code shown with findings](#code-shown-with-findings)) |
+| `OPENCTEM_DISABLED` | `"true"` turns every job off |
 
 `all.yml` runs `sast`, `sca`, `secrets` and `iac` in parallel, then an
 `openctem-gate` job that judges them once. `sast.yml`, `sca.yml`,
@@ -183,7 +317,7 @@ See [a decision reopens the check](ci-blocked-pr.md#a-decision-reopens-the-check
 | Variable | Default | Meaning |
 |---|---|---|
 | `CI_RUNNER_LATEST_VERSION` | the CI release the API was built with | Snippets pin it; an older runner shows an update |
-| `CI_RUNNER_MIN_VERSION` | v0.3.0 | An older runner is refused (`RUNNER_OUTDATED`). `none` turns the minimum off |
+| `CI_RUNNER_MIN_VERSION` | {{ site.data.versions.min_ci }} | An older runner is refused (`RUNNER_OUTDATED`). `none` turns the minimum off |
 | `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS` | none | Private ranges the API may reach, for example a self-managed GitLab issuer |
 | `GITHUB_APP_*` | | The deployment's GitHub App ([GitHub App guide](https://github.com/openctemio/openctem/blob/develop/server/docs/how-to/github-app.md)) |
 

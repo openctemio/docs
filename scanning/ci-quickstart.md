@@ -122,7 +122,7 @@ variables:
 ```
 
 Pin the release (or its commit) as shown, never a branch such as `main`. The
-platform refuses a release older than v0.3.0 with `RUNNER_OUTDATED`. See [Reference](ci-reference.md#versions-to-pin).
+platform refuses a release older than {{ site.data.versions.min_ci }} with `RUNNER_OUTDATED`. See [Reference](ci-reference.md#versions-to-pin).
 
 ## 4. Push and watch the first run
 
