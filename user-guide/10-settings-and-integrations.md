@@ -822,6 +822,8 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
 
 **Ticketing** (`/settings/integrations/ticketing`) connects **Jira Cloud** to
 create and track remediation tickets.
+Step by step, with the permissions, the webhook and troubleshooting:
+[Connect Jira](connect-jira.md).
 
 1. Click **Connect Jira**. Enter a **Connection name**, the **Jira base URL**
    (for example `https://example.atlassian.net`), the **Atlassian account
@@ -831,8 +833,8 @@ create and track remediation tickets.
    - the **Default project**;
    - **Bidirectional status sync**: when a finding's status changes, move the
      linked Jira issue to match (Jira-side changes already sync back);
-   - the **Issue type**, the **Default priority** and the **Severity → Jira
-     priority** mapping (by default Critical → Highest, High → High, Medium →
+   - the **Issue types** for findings, remediation tasks and campaign epics,
+     the **Default priority** and the **Severity → Jira priority** mapping (by default Critical → Highest, High → High, Medium →
      Medium, Low → Low, Info → Lowest);
    - the Jira status names used for outbound changes, and an **inbound status
      mapping** from Jira statuses to finding statuses (confirmed, in progress or
