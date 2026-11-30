@@ -34,16 +34,17 @@ resolves its alert too.
 
 ## The list
 
-- **Summary cards** count **Open**, **Immediate**, **Digest**, **Listed**,
-  **Known exploited** and **Internet-facing** alerts. Each opens the list
-  filtered to it.
-- Filters: **Level**, **State** (**Open** or a state), **Match**
-  (**Confirmed** or **Possible**), **Internet-facing only**, and a search by
-  vulnerability id. The filters are in the address, so you can share a view.
-- Columns: **Threat**, **Score**, **Level**, **Affected** (the hosts in words,
+- **Summary cards** count the open alerts that are **Act now**, **Untriaged**
+  (nobody acknowledged them yet), **This week**, **Known exploited** and
+  **Internet-facing**. Each opens the list filtered to it.
+- Filters: **Priority**, **State** (**Open** or a state), **Match**
+  (**Confirmed** or **Possible**), **Known exploited only**, **Internet-facing
+  only**, and a search by CVE or product. The filters are in the address, so
+  you can share a view.
+- Columns: **Threat**, **Score**, **Priority**, **Affected** (the hosts in words,
   for example "3 hosts confirmed", "+1 likely", "+2 possibly affected", then
   the internet-facing hosts and the crown jewels; zeros are left out),
-  **Exploit status** (KEV, ransomware use, EPSS), **State**, **Match** and
+  **Exploit** (KEV, ransomware use, EPSS), **State**, **Match** and
   **Last change**.
 - A row opens a drawer with the same numbers (**Hosts confirmed**, with likely
   and possibly affected beside it, **Internet-facing**, **Crown jewels**), the
@@ -51,23 +52,23 @@ resolves its alert too.
   affected hosts, one row per host with its services.
 
 The **Emerging threats affecting you** widget on the dashboard shows the open
-alerts by level; each level opens this list filtered to it.
+alerts by priority; each priority opens this list filtered to it.
 
-## Score and level
+## Score and priority
 
 Each alert has a score from 0 to 100. The page shows how it is made up:
 **Severity**, **Exploitation**, **Exposure** and **Freshness**, and a
 **Confidence** multiplier that lowers the total when the match is uncertain.
 
-The score decides the level, and the level decides who is told:
+The score decides the priority, and the priority decides who is told:
 
-| Level | Meaning |
+| Priority | Meaning |
 |---|---|
-| **Immediate** | The score is at or above the immediate threshold: administrators are alerted as soon as it is found |
-| **Digest** | The score is at or above the digest threshold: included in the daily digest |
-| **Listed** | Shown on this page only, no message |
+| **Act now** | The score is at or above the **Act now threshold**: administrators are alerted as soon as it is found |
+| **This week** | The score is at or above the **This week threshold**: included in the daily digest, to plan a fix within days |
+| **Watch** | Shown on this page only, no message |
 
-By default an immediate alert needs a confirmed affected asset. A recommended
+By default an **Act now** alert needs a confirmed affected asset. A recommended
 action is shown with each alert: **Patch now** (known to be exploited and your
 assets are confirmed affected), **Patch within your SLA** (not known to be
 exploited yet) or **Confirm first** (your assets may be affected but the
@@ -96,7 +97,7 @@ Assets outside your data scope are never listed.
 ## How an alert counts
 
 Every number of an alert counts hosts, the rows of the alert page, everywhere:
-the list, the drawer, immediate messages, the daily digest and the digest
+the list, the drawer, **Act now** messages, the daily digest and the digest
 e-mail.
 
 - A host that serves several ports is one host. A server with ports 80 and 443
@@ -146,14 +147,14 @@ State changes are audited.
 | Setting | Meaning | Default and range |
 |---|---|---|
 | **Emerging-threat alerts** | Off: no alerts are created and no messages are sent | On |
-| **Immediate threshold** | Score for an immediate alert | 70, from 60 to 90 |
-| **Digest threshold** | Score for the daily digest, below the immediate threshold | 35, from 20 to 60 |
+| **Act now threshold** | Score for an **Act now** alert, sent at once | 70, from 60 to 90 |
+| **This week threshold** | Score for the daily digest, below the **Act now threshold** | 35, from 20 to 60 |
 | **Digest hour** | Hour the digest goes out, in the organization time zone | 8 |
-| **Include possible matches in immediate alerts** | Off: an immediate alert needs a confirmed affected asset | Off |
+| **Include possible matches in Act now alerts** | Off: an **Act now** alert needs a confirmed affected asset. On: a match whose version is unknown can also alert at once | Off |
 | **Use quiet hours** | Hold messages between a start and an end hour. A threat at or above the override score still alerts | Off; override score 90, from 70 to 100 |
 | **Name hosts in messages** | Off by default. When on, a message sent outside the console names at most 5 affected hosts, each once | Off |
 
-Messages are limited: at most five immediate messages an hour, then one "N
+Messages are limited: at most five **Act now** messages an hour, then one "N
 more" message. Members who receive the daily e-mail digest see host counts
 within their own data scope.
 
