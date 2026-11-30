@@ -697,13 +697,30 @@ validated and versioned.
 
 ### Source credentials
 
-**Source credentials** (`/settings/scanning/credentials`) stores, encrypted, the
-credentials stored for fetching scanner content: Git tokens, cloud keys and
-more. **Add credential** with a name, an optional expiry date (you are reminded
-before it expires) and the credential type (for example API key, basic, bearer
-token, SSH key, AWS role). Secret values are never shown again after you save
-them; when you edit, leave them empty to keep them. Integrations such as
-source control and ticketing store their own credentials on their own pages.
+**Source credentials** (`/settings/scanning/credentials`) stores credentials,
+encrypted, for fetching scanner content from outside systems: Git tokens, cloud
+keys and more. No feature reads them yet: a Git rule source takes its own token
+on the source ([Rule source credentials](../how-it-works/secrets/rule-source-credentials.md)),
+and integrations such as source control and ticketing store their own
+credentials on their own pages.
+
+- **Add credential**: a **Name**, an optional **Description (optional)**, an
+  optional **Expiration date (optional)** (the list then shows **Expiring soon**
+  and **Expired**), and the **Credential type**, one tab per type: **API** (an API key),
+  **Basic** (username and password), **Bearer** (a token, the default),
+  **SSH** (a private key with an optional passphrase), **AWS** (a role ARN with
+  an optional external ID), **GCP** (a service account JSON key), **Azure**
+  (tenant, client ID and secret), **GitHub** (a GitHub App) and **GitLab** (a
+  token). **Create credential** saves it.
+- Secret values are never shown again after you save them. **Edit** changes the
+  name, description and expiry; leave the secret fields empty to keep them.
+  Entering a new secret asks **Rotate secret** first: the old secret is not kept.
+- **Delete** removes the credential; the secret cannot be recovered.
+- Viewing needs `scans:secret_store:read`. Adding, editing and rotating need
+  `scans:secret_store:write`, deleting `scans:secret_store:delete`; all of them
+  are for owners and administrators only, ask you to confirm who you are again,
+  and adding or changing a secret needs two-factor authentication set up on
+  your account (otherwise the request is refused with `MFA_ENROLLMENT_REQUIRED`).
 
 ### Leaked credentials
 
