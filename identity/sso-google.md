@@ -43,11 +43,16 @@ platform console's own site. Other providers: [Entra ID](sso-entra-id.md), [Okta
 ## Step 2: Prove the email domain
 
 Organization SSO admits people only for email domains the organization has proven with DNS. A
-platform administrator (super admin, with a fresh authenticator code for each change) opens
-**Console > Customers > Organizations >** the organization **> Single sign-on** and, under **Verified
-domains**, adds the Workspace domain. Publish the TXT record shown, then select **Verify now**:
+platform administrator with the **Platform owner** role opens **Customers > Organizations >** the
+organization **> Single sign-on**. With the default `ADMIN_ELEVATION=required`, click **Elevate**
+first and choose **Platform owner** (reason and authenticator code); each change then asks you to
+**Confirm it is you** at most every five minutes (details in
+[Entra ID step 1](sso-entra-id.md#step-1-open-the-organization-and-elevate)).
 
-| Host | Type | Value |
+Under **Verified domains**, click **Add domain**, enter the Workspace domain and click **Add**.
+Publish the TXT record shown, click **Done**, then **Verify now** on the domain's row:
+
+| Host / Name | Type | Value |
 |---|---|---|
 | `_openctem-verify.example.com` | TXT | `openctem-domain-verification=<token>` |
 
@@ -56,21 +61,32 @@ domains and public suffixes are refused.
 
 ## Step 3: Add the identity provider
 
-On the same tab, under **Identity providers**, add a provider:
+On the same tab, under **Single sign-on (SSO)**, click **Google Workspace** to open it. **Set up at
+the identity provider** shows the **Redirect URI (type: Web)** to register in step 1. Fill in:
 
 | Field | Value |
 |---|---|
-| Provider | `google_workspace` |
-| Display name | The button label |
-| Client ID, Client secret | From step 1. The secret is stored encrypted. |
-| Scopes | `openid`, `email`, `profile`. Set them explicitly: the built-in default list also contains a Microsoft-only scope. |
-| Allowed domains | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)). |
-| Auto-provision users | On to create memberships at the first sign-in (just in time) |
-| Default role | `viewer` (default) or `member`. SSO never provisions admins or owners. |
+| **Display name** | The button label |
+| **Workspace domain** | Optional: your Workspace domain, for example `example.com`. The domains that may sign in are set by **Allowed email domains** and the verified domains. |
+| **Client ID**, **Client secret** | From step 1. The secret is stored encrypted; on a later edit leave it empty to keep it. |
+| **Allowed email domains** | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)); the first one is also sent to Google as the `hd` hint. |
+| **Auto-provision users** | On to create memberships at the first sign-in (just in time) |
+| **Default role** | **Viewer** (default) or **Member**. SSO never provisions admins or owners. |
 
-If the organization already has an owner, the change is **pending** until an owner approves it in the
-organization under **Organization settings > Sign-in and oversight > Sign-in > Joining > SSO changes** (with step-up re-authentication). Pending changes
-expire after 7 days. An organization with no owner yet gets the change applied directly.
+Click **Configure**.
+
+**Scopes.** The console form has no scopes field, so a provider created there asks for the default
+list `openid email profile User.Read`. `User.Read` is a Microsoft scope, and Google answers
+`invalid_scope`. Until the form offers scopes, connect Google Workspace with
+[SAML](sso-saml.md#google-workspace) (recommended), or set `scopes` to `["openid","email","profile"]`
+with the console API (`PUT /api/v1/admin/tenants/{tenantId}/sso/identity-providers/{id}`, platform
+owner session with step-up).
+
+If the organization already has an owner, the change is **pending** ("Submitted for approval: an
+owner of the organization must approve this change before it takes effect.") until an owner approves
+it in the organization under **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**, **SSO
+changes** (with step-up re-authentication). Pending changes expire after 7 days. An organization with
+no owner yet gets the change applied directly.
 
 Users then sign in at `https://<app>/login?org=<organization-slug>` and choose the provider.
 
@@ -110,7 +126,7 @@ through the identity provider once, and an owner has two-factor authentication o
 revokes the user API keys and AI connections that exist at that moment unless the administrator keeps
 them. Members must then sign in through the organization's identity provider; a password session, a
 social login or another organization's SSO is refused for this organization. Details:
-[Enforcing SSO](sso-entra-id.md#enforcing-sso).
+[Enforcing SSO](sso-entra-id.md#step-9-require-single-sign-on).
 
 Plan the way back in before you enforce:
 
@@ -145,7 +161,7 @@ refused with "an account with this email already exists". What to do:
 | `redirect_uri_mismatch` from Google | The authorized redirect URI does not exactly match `https://<app>/auth/sso/callback/google_workspace`. |
 | `404 SSO provider not configured` | Wrong or missing `?org=` slug, no active provider, or a pending change not yet approved by the owner. |
 | `invalid redirect URI` | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
-| `invalid_scope` from Google | The provider uses the default scope list. Set scopes to `openid`, `email`, `profile`. |
+| `invalid_scope` from Google | The provider uses the default scope list, which the console form cannot change. Use [SAML](sso-saml.md#google-workspace), or set the scopes with the console API (step 3). |
 | Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is neither verified for the organization nor in the allowed domains. |
 | "You do not have access to this organization" | Just-in-time provisioning was not allowed: verify the domain, turn on auto-provision, or invite the user. |
 | "email is registered with a different login method" | The account belongs to another sign-in method or another Google user. This is the account-takeover guard. |

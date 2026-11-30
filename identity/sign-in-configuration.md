@@ -74,7 +74,7 @@ environment variables. These variables support them:
 | `CORS_ALLOWED_ORIGINS` | `APP_URL` origin | Browser origins allowed to call the API. |
 | `SMTP_BASE_URL` | `APP_URL` | Base of the links in e-mails. |
 | `APP_ENCRYPTION_KEY` | none (required in production) | Encrypts stored identity-provider secrets and the social login client secrets kept in the console. |
-| `SSO_ENTRA_ENABLED`, `SSO_ENTRA_CLIENT_ID`, `SSO_ENTRA_CLIENT_SECRET`, `SSO_ENTRA_TENANT_ID`, `SSO_ENTRA_ALLOWED_DOMAINS`, `SSO_ENTRA_DEFAULT_ROLE`, `SSO_ENTRA_AUTO_PROVISION`, `SSO_ENTRA_DISPLAY_NAME`, `SSO_ENTRA_ALLOWED_TENANTS` | off | Optional shared Entra app for chosen organizations. See [Entra ID](sso-entra-id.md#step-3-optional-one-shared-entra-app-for-selected-organizations). |
+| `SSO_ENTRA_ENABLED`, `SSO_ENTRA_CLIENT_ID`, `SSO_ENTRA_CLIENT_SECRET`, `SSO_ENTRA_TENANT_ID`, `SSO_ENTRA_ALLOWED_DOMAINS`, `SSO_ENTRA_DEFAULT_ROLE`, `SSO_ENTRA_AUTO_PROVISION`, `SSO_ENTRA_DISPLAY_NAME`, `SSO_ENTRA_ALLOWED_TENANTS` | off | Optional shared Entra app for chosen organizations. See [Entra ID](sso-entra-id.md#optional-one-shared-entra-app-for-selected-organizations). |
 
 ## Accounts and sign-up
 
