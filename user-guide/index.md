@@ -47,7 +47,7 @@ sidebar, next to the dashboard and **My work**, because every stage uses them.
 | Stage | Goal | Chapter |
 |---|---|---|
 | **Scoping** | Decide what is in scope and attach business context | [Scoping](03-scoping.md) |
-| **Discovery** | Find assets and the exposures on them | [Discovery and the asset inventory](04-discovery.md), [Exposures and findings](05-exposures-and-findings.md), [The vulnerabilities list](vulnerabilities.md), [Known false positives](known-false-positives.md), [Closing findings](closing-findings.md), [Stop using a source](stop-using-a-source.md), [AI suggestions and approval](ai-suggestions-and-approval.md) |
+| **Discovery** | Find assets and the exposures on them | [Discovery and the asset inventory](04-discovery.md), [Asset duplicates and merge](asset-duplicates.md), [Exposures and findings](05-exposures-and-findings.md), [The vulnerabilities list](vulnerabilities.md), [Known false positives](known-false-positives.md), [Closing findings](closing-findings.md), [Stop using a source](stop-using-a-source.md), [AI suggestions and approval](ai-suggestions-and-approval.md) |
 | **Prioritization** | Rank what to fix first | [Prioritization](06-prioritization.md), [Emerging threats](emerging-threats.md) |
 | **Validation** | Prove that exposures are real and that fixes and controls work | [Validation](07-validation.md) |
 | **Mobilization** | Drive remediation to closure and automate the routine | [Mobilization](08-mobilization.md), [Exceptions](exceptions.md) |
@@ -73,6 +73,8 @@ That is the most important workflow in the product; it is covered first in
 4. [Discovery and the asset inventory](04-discovery.md): scans, scan runs and
    scan workflows, sensors, CI/CD, the attack surface, the asset inventory,
    credential leaks and software components (SBOM).
+   [Asset duplicates and merge](asset-duplicates.md): how possible duplicates
+   are found, merge or keep them separate, and what a merge keeps.
 5. [Exposures and findings](05-exposures-and-findings.md): the findings
    workbench, triage, approvals, re-verification and the exposure views.
    [The vulnerabilities list](vulnerabilities.md): one row per CVE across your
