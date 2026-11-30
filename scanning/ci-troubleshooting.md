@@ -18,7 +18,7 @@ See how it works: [CI runner identity and upload](../how-it-works/integrations/c
 ```mermaid
 flowchart TD
   s([The CI job failed or nothing arrived]) --> log{What does the job log say?}
-  log -->|"The CI token was not accepted (401)"| ref[CI/CD › Settings › Recent refused pipelines:<br/>the code and its fix, below]
+  log -->|"The CI token was not accepted (401)"| ref[CI/CD › Connections › Recent refused pipelines:<br/>the code and its fix, below]
   ref -->|nothing listed| unv[The token did not verify:<br/>audience, issuer or expiry, see below]
   log -->|403 RUNNER_OUTDATED| old[Runner version, see below]
   log -->|scans but 'uploads nothing'| nores[Tenant id unset, fork, or no id-token permission]
@@ -38,8 +38,10 @@ What the job is told depends on how far the token got:
   any rule such as owner, repository, ref, environment, event, fork, workflow
   or protected ref), the answer is the same generic `CI_TOKEN_NOT_TRUSTED`,
   so a stranger's token learns nothing about your configuration. Owners and
-  administrators see the reason in **CI/CD › Settings › Recent refused
-  pipelines** (the latest 50) and in the audit log (`ci_run.token_refused`).
+  administrators see the reason in **CI/CD › Connections**: the line
+  "N jobs refused: see why" opens **Recent refused pipelines** (the latest 50),
+  and each configuration's **Health** lists its own
+  ([A configuration's Health](ci-integration.md#a-configurations-health)) and in the audit log (`ci_run.token_refused`).
   Only tokens that verified are listed.
 - **After it admitted the token**, the caller is your own pipeline, and the
   answer carries the reason as the error code `CI_TOKEN_<REASON>` (for
@@ -57,10 +59,10 @@ What the job is told depends on how far the token got:
 |---|---|---|
 | `no_matching_configuration` | No trust configuration exists for this CI provider or issuer. | Create a trust configuration for this provider (**Connect a CI provider**). |
 | `missing_claims` | The token lacks the repository, commit, ref or id. | Run the scan in a pipeline job of the repository, not a manual or detached job. |
-| `owner_not_allowed` | The repository's organization is not in the trust configuration. | Add the organization to Owners, or check the spelling. |
-| `repository_not_allowed` | The repository is not in the trust configuration's repositories. | Add the repository, or a pattern that covers it. |
-| `ref_not_allowed` | The branch or tag is not in the allowed refs. | Add the branch to Branches and tags, or leave it empty to allow every branch. |
-| `ref_not_protected` | The configuration requires a protected branch and this one is not. | Protect the branch in the code host, or turn off the protected-branch rule. |
+| `owner_not_allowed` | The project's group or organization is not in the configuration. | Add the group or organization to the configuration, or check its spelling. |
+| `repository_not_allowed` | The project is not one of the configuration's projects. | Allow the project, or add its group to the configuration. |
+| `ref_not_allowed` | The job ran on a branch or tag this configuration does not accept. | Allow the branch in the configuration, or run the job on an allowed branch. Test the name with **Check a branch**; a GitHub pull request needs `pull/*` ([Trust rules](ci-integration.md#trust-rules-branches-and-tags)). |
+| `ref_not_protected` | The job ran on a branch that is not protected, and this configuration accepts protected branches only. | Run it on a protected branch, protect the branch in GitLab, or change the configuration's branch rule. |
 | `environment_not_allowed` | The job's deployment environment is not allowed. | Add the environment, or run the scan in an allowed one. |
 | `event_not_allowed` | The pipeline event (push, pull request, schedule) is not allowed. | Add the event to Events, or leave Events empty. |
 | `fork_pull_request` | The run comes from a pull request from a fork. | Fork runs are refused by design; they scan without reporting. Allow forks only if you accept their results. |
@@ -135,6 +137,8 @@ sensor minimum off too.
 | The job log shows results that are already false positives | The platform answered `202` and the job could not read the upload's result, or `openctem-ci` is older than the release that follows `202`; update it. |
 | `400` "Invalid JSON request body" on a `sast` upload after moving the pin to v0.5.0 | The platform is v0.28.0 or earlier and does not know the lines around data flow steps that v0.5.0 sends. Upgrade the platform first, or keep v0.4.0, or set `OPENCTEM_CODE_SNIPPETS: "false"` ([Upgrade to v0.5.0](ci-reference.md#upgrade-from-v040-to-v050)). |
 | A SAST finding shows no code | The pipeline runs a release before v0.5.0, sets `OPENCTEM_CODE_SNIPPETS` to `false`, or the file at those lines no longer holds the reported code. The job log says how many locations got their code ([Code shown with findings](ci-reference.md#code-shown-with-findings)). |
+| Every pull request is refused with `ref_not_allowed` | **Branches and tags** lists branches only. A GitHub pull request is matched as `pull/<number>`, never as its head branch: add `pull/*`. A GitLab merge request pipeline whose token names the merge request is matched as `merge-requests/<number>`: add `merge-requests/*` ([Trust rules](ci-integration.md#trust-rules-branches-and-tags)). |
+| A refused job still shows after the rule was fixed | Open the configuration's **Health**: a job the current rules admit moves to **Allowed by the current rules**. A job refused for a cause no rule decides stays under **Still refused**. Re-run the pipeline; the next run is judged again. |
 | `REPORT_OUT_OF_SCOPE` on upload | The report names an asset other than the job's repository. |
 | `401` on upload after a long run | The 15-minute run token expired. GitHub and Azure jobs renew it. Elsewhere, the first upload starts the clock: shorten the time from the first upload to the gate. |
 | "This run is not available to you" in the console | The run's repository is not in your access. Ask an administrator. |
