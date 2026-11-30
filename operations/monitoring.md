@@ -29,10 +29,13 @@ is a different feature: [Notification channels](../configuration/notifications.m
 | `GET /ready` | Inside the deployment only (404 at the gateway) | `200` with a check per dependency (`database`, `redis`) when both answer. |
 | `GET /metrics` | Inside the deployment only (404 at the gateway) | Prometheus metrics, with a token. |
 
-The API serves all three on its own port, 8080. From the Compose host:
+The API serves all three on its own port, 8080. The API image has no shell or
+`wget` (its container health check is `/app/server -healthcheck`, which asks its own
+`/health`), so ask from the gateway container, which reaches the API on the internal
+network. From the Compose host:
 
 ```bash
-docker compose exec api wget -qO- localhost:8080/ready
+docker compose exec gateway wget -qO- http://api:8080/ready
 ```
 
 The web console answers `GET /api/health` on port 3000; the gateway container's
