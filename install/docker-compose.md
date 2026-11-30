@@ -436,7 +436,7 @@ organizations without anyone installing a sensor. It adds two services:
 It takes no organization's work until a super administrator turns shared
 sensors on (platform console, **Scanning > Platform scanning**). Shared mode
 needs a sensor release built with the shared-mode SDK: the overlay's default
-`SENSOR_VERSION` is v0.23.2, which has it. A sensor without it (v0.23.0 and
+`SENSOR_VERSION` is {{ site.data.versions.sensor }}, which has it. A sensor without it (v0.23.0 and
 older) enrolls but receives no shared job, because the platform sends shared
 jobs only to a sensor that reports shared-mode isolation. See
 [Shared sensors](../sensors/shared-sensors.md) for the settings, the fleet page
