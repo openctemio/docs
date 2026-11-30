@@ -384,8 +384,8 @@ accepted risk, with an approval step.
 
 What an approval closes:
 
-- Only open work. A false-positive rule closes new, confirmed, in-progress,
-  fix-applied and not-observed findings. An accepted-risk rule leaves work in
+- Only open work. A false-positive rule closes new, confirmed, in-progress
+  and fix-applied findings. An accepted-risk rule leaves work in
   progress alone, because someone decided to fix it.
 - Never findings already decided or resolved, and never findings a person
   reported (pentest, manual, bug bounty, red team).

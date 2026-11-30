@@ -254,11 +254,11 @@ Scan approval**. When a rule catches a scan, its page shows **Needs approval
 before it runs**, with who can approve it and **Submit for approval**; when the
 scan changes after an approval, it says **Changed since the last approval** and
 asks again. The **Approvals** tab (`/scans/approvals`) is the inbox: filter
-**Pending** or all, see who requested what, which targets and why, and
+**Awaiting approval** or all, see who requested what, which targets and why, and
 **Approve** or **Reject** (with an optional note), **Remind** the approvers, or,
 when nobody else can decide, approve your own request as the owner with a reason
-and a code from your authenticator app. A request is **Pending**, **Approved**,
-**Rejected**, **Canceled**, **Expired** or **Superseded**. An **Emergency run**
+and a code from your authenticator app. A request is **Awaiting approval**, **Approved**,
+**Rejected**, **Withdrawn**, **Expired** or **Superseded**. An **Emergency run**
 skips the approval for a limited window: it asks for a reason, confirms your
 identity again, is audited as critical and tells the administrators. See also
 [Scoping](03-scoping.md#scope).
