@@ -356,7 +356,20 @@ task panel names each host and the reason:
 | kept rate-limiting the scan | The host kept pushing back even at the lowest rate, or asked to wait longer than a connection can be held. |
 | failed every request | The host did not answer or reset the connections, so the sensor stopped connecting to it. The panel adds what the sensor found when it checked again: no answer, connection refused, a TLS handshake that fails, a host that accepts connections and resets them, or one that answered on the recheck. |
 | the scan's proxy failed | The [proxy pool](../sensors/proxies.md) could not carry the connections. |
-| not fully covered | Any other reason. |
+| kept slowing the scan down | The host answered with `429` or `503`, or sent a `Retry-After`, until the sensor paused it (sensor v0.42.0 and later; see [When a target pushes back](../sensors/tool-settings.md#when-a-target-pushes-back)). |
+| sensor connection limit was full | The sensor's own per-host connection limit (the per-host budget) had no free slot for one of the tool's connections, so part of the host was not scanned. It says nothing about the target (`slots_full`, see [How hard a scan works one host](../sensors/tool-settings.md#how-hard-a-scan-works-one-host)). |
+| hit the request budget | The job's request cap ran out before its list of paths did. |
+| is protected by an edge filter | Path discovery: an edge protection challenged or blocked the requests. |
+| had no candidate left to request | Path discovery: the list was empty, or the scope refused every candidate, so no request was sent and the origin counts as not checked. |
+
+Path discovery also reports reasons that explain the result but still count
+the origin as covered: **answers every path like a real page** (every path
+answered like the site's not-found page, so only file shapes were judged),
+**puts every path behind a sign-in**, **answers missing paths differently each
+time**, **sent answers the sensor refused to read** (a response broke a size,
+ratio or time limit), **answered with a protocol error** (not HTTP/1.1) and
+**had candidates left out by scope**. Any other reason reads **not fully
+covered**.
 
 A host that is not covered stays not covered until a later scan reaches it,
 and no finding is closed because of it. If the host or its firewall blocks
