@@ -92,17 +92,17 @@ lifecycle action as its main button.
 
 Edit the charter from the cycle page. Its sections:
 
-- **Scope & objectives**: **Objectives**, **Business priorities**, **In-scope
+- **Scope and objectives**: **Objectives**, **Business priorities**, **In-scope
   services** (none means activation covers every asset) and the attacker
   profiles.
-- **Risk & success**: **Risk appetite** and the **Success criteria**.
+- **Risk and success**: **Risk appetite** and the **Success criteria**.
 - **Exclusions**: what is deliberately out of scope, picked from the exclusions
   that scans enforce.
-- **Escalation, Roles & Timeline**: **Escalation path**, **Sponsor**,
+- **Escalation, roles and timeline**: **Escalation path**, **Sponsor**,
   **Operator**, **Engineering partner** and **Timeline** (for example "90-day
   cycle, weekly triage").
 
-Click **Save Charter**.
+Click **Save charter**.
 
 ### Success criteria are checked at close
 
@@ -154,10 +154,9 @@ the business most. They get extra weight everywhere risk is ranked.
 3. Describe the **Business impact notes** (what happens if it is compromised).
 4. Confirm.
 
-The table shows each crown jewel's risk, business impact, findings, exposure
-(internet-exposed or not) and owner, with the cards **Crown jewels**,
-**Internet-exposed**, **With critical findings** and **Average risk score**.
-Open one to see its key numbers, why it is critical, its reachability from the
+The table shows each crown jewel's **Asset**, **Risk**, **Business impact**,
+**Findings**, **Exposure** and **Owner**, with the figures **Crown jewels** and
+**Internet-exposed** and a search by name or owner. Open one to see its key numbers, why it is critical, its reachability from the
 internet and its **Dependencies** (connected assets). Use **Edit** or **Remove**
 from the row menu; **Export** downloads the list.
 
@@ -386,20 +385,31 @@ approval**, **Lifted**, **Rejected**, **Ended**. Path exclusions also have a
 **Testing mode** (**Blocked**, **Read-only** or, for at most 90 days,
 **Allowed**).
 
-From the inventory, select up to 200 assets and use **Mark out of scope**:
+From the inventory (select up to 200 assets) or from an asset's page, use
+**Mark out of scope**. The dialog asks:
 
-- **Exclude from scanning** adds exclusions: **Exactly these**, or **By
-  rule** (a suggested pattern, with a preview of how many assets it
+- **Why**: **Not ours** (someone else owns it: sold, a third party, a typo in
+  an import), **Retired** (it is gone and will not come back) or **Do not
+  scan** (yours, but it must not be scanned: a fragile system, a legal hold).
+- **For how long**: **Until re-included**, or **Until** an end date, after
+  which scanning resumes by itself.
+- **What to exclude**: **Exactly these**, or **By rule** (a suggested pattern
+  such as the parent domain or a /24, with a preview of how many assets it
   matches). Exclusions win over every scope entry.
-- **Not ours** records that they are not your organization's; names found
-  again under them stay out too.
 
-Both offer **Undo**. The dialog previews what the exclusion stops, including
-the open findings it would close and the names that resolve to the excluded
-addresses. A member with limited data access can close findings only with
+**What happens** lists the effect before you confirm. Every choice stops
+scans, coverage, retests and follow-ups for these targets. A permanent **Not
+ours** or **Retired** also closes their open findings as "Asset out of scope"
+(not counted as fixed), and they leave SLA tracking; re-including them reopens
+what closed. **Do not scan**, and anything with an end date, keeps the findings
+open. When some of the assets are critical, P0 or known exploited, you must
+tick a confirmation first. **Not ours** on exactly the selection also records
+that they are not your organization's, so names found again under them stay
+out too. Every action offers **Undo** (re-including needs the scope delete
+permission). A member with limited data access can close findings only with
 exact rules (one name or address); **By rule** is then turned off with the
-reason. **Archive**, next to it, hides assets from the default list and does
-not change scanning.
+reason. **Archive** (up to 100 at once), next to it, hides assets from the
+default list and does not change scanning.
 
 ### Edge addresses
 

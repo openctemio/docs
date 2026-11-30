@@ -368,7 +368,7 @@ fix first and whether discovery keeps up.
 - **Fix first**: the most severe open external exposures, each with its
   severity, type and asset (the asset opens in its drawer). From v0.26.0 the same
   issue on many assets is one row with the latest asset and a **+N more** link to the
-  exposures narrowed to that issue. **All N open** opens the exposures list.
+  exposures narrowed to that issue. **All exposures** opens the exposures list.
 - **Discovery**: **Found, not yet decided** (with how long the oldest has
   waited), **Discovered, passive only until in scope**, **Dependency or monitor
   only**, **Domains watched in CT logs** (with how many fail) and **Oldest CT
@@ -661,12 +661,13 @@ entry; addresses are never added because a name points at them.
   **Dependency** or **Monitor only** (needs the assets write permission).
 
 {: .note }
-From v0.20.0, the one-click **Add N to scope** takes only the addresses in
-the high ownership band: an anchor your organization set, such as your own
-network, plus more evidence. Every other address is added from its own row
-(**Add**), after a person has read it. The built-in list of published edge
+From v0.20.0, an address joins scope only when a person adds it from its
+network group, or automatically after you answer **Yes, it is ours** for its
+network and the evidence is strong (through your approval rules). Addresses of
+third parties are left out of **Add selected** and **Add all** unless you tick
+them. The built-in list of published edge
 ranges now covers more CDN, WAF and front-end providers, so their addresses
-fall under **Shared, not offered**: a scope entry on a CDN edge would scan every
+are listed under **No decision needed**: a scope entry on a CDN edge would scan every
 customer of that edge, and names served by those edges get only the web ports.
 
 Discovered names join the inventory without waiting here, unless **Review
@@ -705,7 +706,7 @@ review and are never scanned; findings on them stay visible with the tag
   **Other** collects assets whose type belongs to no lens. Counts cover only
   the assets you can see. The first line of the list names the open view, its
   total and what the lens holds.
-- Every active filter is a chip under the search box ("Criticality is
+- Every active filter is a chip under the search box ("Criticality:
   Critical, High"); click its **×** to remove it. **Add filter** (or the `f`
   key) lists the filters by group with a search box; pick one and tick its
   values, and the list follows as you tick. The asset type is one of these
@@ -732,8 +733,9 @@ review and are never scanned; findings on them stay visible with the tag
   the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)). From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
   such as `0.0.0.0/0` are refused with `400`), and one filter holds at most 50 addresses or ranges.
 - The list includes what discovery found. Names awaiting a decision and
-  names marked not yours are hidden; the chip **Hiding names awaiting review
-  and not ours** says so, and its **Show** lists every name.
+  names marked not yours are hidden; the chip **N names hidden** says so, and
+  its **Show** lists every name (the chip then reads **Every name, including
+  awaiting review and not ours**).
 - Rows are one line. A long name is cut in the middle so both ends stay
   readable, and the copy button next to it copies the full name. A certificate
   shows its subject name, with its stored name (often a fingerprint) below and
@@ -747,9 +749,9 @@ review and are never scanned; findings on them stay visible with the tag
   ([Unclassified assets](../scanning/scope.md#unclassified-assets)).
 - Select rows for bulk actions (they need `assets:write`): **Assign owner**
   (a user or group, with an ownership role), **Set criticality**, **Add tag**,
-  **Add to unit**, **Add to service**, **Mark out of scope** (**Exclude from
-  scanning** or **Not ours**, up to 200 at once, with **Undo**) and
-  **Archive** (hides assets from the default list; it does not change
+  **Add to unit**, **Add to service**, **Mark out of scope** (why: **Not ours**,
+  **Retired** or **Do not scan**; up to 200 at once, with **Undo**) and
+  **Archive** (up to 100 at once; hides assets from the default list; it does not change
   scanning). See [Put out of scope](03-scoping.md#put-out-of-scope).
 - Click an asset to open its details.
 
@@ -948,7 +950,7 @@ full page `/assets/{id}`):
   vulnerability feed knows is marked **No CPE match: CVEs not checked**.
 - **Findings**: the asset's findings.
 - **Details**: ownership and scope (with "Is it yours?" when you can decide it),
-  **How this asset was found** (see below), which source decides each attribute, **Data freshness** (when DNS records,
+  **How we found this** (see below), which source decides each attribute, **Data freshness** (when DNS records,
   the web service, ports, the TLS certificate, the registration and the network
   owner were last observed, and when a name last resolved), **Coverage** (for
   each check this kind of asset needs: its state, why it was skipped, when it
@@ -960,17 +962,20 @@ full page `/assets/{id}`):
 ![The page of an asset: its type, criticality and exposure chips, the tabs, its risk and the next steps]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
 
-**How this asset was found** (on **Details**, in the drawer and on the asset
-page) shows the **Discovery chain**: the parent assets from the root down to
-**This asset**, each a link (a name, the address it resolves to, the service on
-it, the certificate it serves), with the discovery source (**Certificate logs**,
-**Passive sources**, **DNS brute force**, **DNS**, **Web crawl**, **Sensor**,
-**API discovery** or **Added by a person**) and tool, **First found** and
-**Confidence**. The reasons behind the confidence stay in the ownership and
-scope section. An asset with no parent says it is where discovery started (a
-seed, a scope entry, an import or a scan target); the chain stops after 5
-ancestors; an ancestor outside your data scope shows as **Hidden asset**, with no
-name. It needs `assets:read`.
+**How we found this** (on **Details**, in the drawer and on the asset page)
+shows the **Method** (the discovery source: **Certificate logs**, **Passive
+sources**, **DNS brute force**, **DNS**, **Web crawl**, **Sensor**, **API
+discovery** or **Added by a person**, and the tool), **First found** and
+**Confidence**, then the chain of steps, each a link: **In scope by** (the scope
+entry), **Found under** (the parent assets from the root down to **This
+asset**: a name, the address it resolves to, the service on it, the certificate
+it serves), **Discovered by** (the run that derived it), **Reported by** (the
+upload that created it) and **Last scanned by**. The reasons behind the
+confidence stay in the ownership and scope section. An asset with no parent
+says it is where discovery started (a seed, a scope entry, an import or a scan
+target). A long chain says **Earlier steps are not shown**, and a step outside
+your data scope or permissions reads **A step you cannot see**. It needs
+`assets:read`.
 
 The asset page (`/assets/{id}`) summarizes criticality, risk score, exposure and
 findings, with its properties and identity.
@@ -999,7 +1004,11 @@ scan targets and team scopes.
 5. Select groups to change their **Criticality** or **Environment**, or
    **Delete** them.
 
-Deleting a group unassigns its assets; the assets themselves are kept. A group's
+Deleting a group unassigns its assets; the assets themselves are kept. A group
+that a scan uses (as its main group or one of its groups) cannot be deleted: the
+delete, single or bulk, is refused with 409 `ASSET_GROUP_IN_USE` ("Scans use
+this asset group. Remove the group from those scans, or delete them, then delete
+the group."). A group's
 page shows its asset distribution, finding severity and risk, its assets (with
 how each one joined), its findings and its **History**. On the Assets page, a
 filter can become a group (**Save filter as group**) or be added to one
@@ -1089,19 +1098,27 @@ separate from **Exposures › Secrets** (secrets committed to your own code).
 
 1. The cards: **Total leaks**, **Active**, **Critical**, **High** and
    **Resolved**.
-2. Search; filter by status (Active, Pending, Resolved, Inactive) and source (Dark
-   web, GitHub/GitLab, Phishing, Data breach, Internal, Other; the source is
-   classified automatically).
-3. Group by **Identity** to see every leak of one email or username together, or
-   use **No grouping** for the flat list.
-4. Columns: credential, source, username, leak date, status, classification and
-   risk. **Export** downloads CSV.
-5. Click a leak for its risk score, severity, days since the leak, the leak
-   details (source, username, credential type, leak date) and the **Related** leaks
-   of the same identity. **Mark resolved** closes an active leak.
+2. Search; filter by **Status** (Active, Resolved, Inactive: accepted or false
+   positive), **Severity** and **Source** (for example Dark web, Data breach,
+   Code repository, Paste site or Phishing; the source is classified
+   automatically). Filters are in the address.
+3. **Group by** **Identity** to see every leak of one email or username
+   together, or use **No grouping** for the flat list.
+4. Columns: **Credential**, **Source**, **Username**, **Leak date**,
+   **Discovered**, **Status** and **Severity**; a leak dated within 30 days is
+   marked **Recent**. **Export** asks first (the file is personal data about
+   leaked accounts), then downloads a CSV of the leaks that match the filters;
+   it works on the ungrouped list.
+5. Click a leak for its severity, days since the leak, the **Leak details**
+   (source, username, credential type, leak date) and the **Related** leaks of
+   the same identity. **Mark resolved** closes an active leak.
 
-The leaked secret is masked. **Reveal** needs the reveal permission and a recent
-sign-in, and every reveal is recorded in the audit log.
+The leaked secret is masked. **Reveal** needs the permission to reveal
+credential secrets and a recent sign-in, and every reveal is recorded in the
+audit log. The same fingerprint means the same secret leaked again. When your
+organization keeps only the masked form and the fingerprint (**Organization
+settings › Findings and assets › Leaked credentials**), the value cannot be
+revealed.
 
 Credential leaks arrive through imports and integrations; the console does not
 add, edit or delete them by hand.
@@ -1121,8 +1138,8 @@ upload a report and from SBOM imports; there is no manual add or delete. See als
 - The header has **Export SBOM**, **Import VEX** (needs the approve permission
   on findings) and **Import SBOM** (needs the components write permission).
 - The strip shows **Packages** (with the versions and assets behind them),
-  **Vulnerable**, **Known exploited** (CISA KEV), **Fix available** and
-  **Outdated**; each of the first four filters the list. The view switch offers
+  **Vulnerable**, **Known exploited** (CISA KEV) and **Fix available**; each
+  opens the matching view of the list. The view switch offers
   **All**, **Vulnerable**, **Known exploited**, **Fixable** and **Direct
   dependencies**.
 - The list has one row per package: **Package**, **Versions** in use,
