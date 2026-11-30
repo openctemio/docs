@@ -68,6 +68,19 @@ step shows its type (Source, Propagation, Sanitizer, Sink), its file and
 line, its function and class, and its code, with buttons to copy the code or
 the file and line.
 
+Each step shows its whole code line with the tainted value marked, and a
+one-line caption in plain words, for example "Source: untrusted input enters
+here" or "Sink: the value reaches the database query here" (what the sink
+reaches comes from the finding's CWE). Steps close together in one file share
+one code block, with a numbered marker per step. When the report carried the
+lines around a step, the block shows them with their real line numbers.
+
+The CI job sends those lines from openctemio/ci v0.5.0 on
+([Code shown with findings](ci-reference.md#code-shown-with-findings)); the
+finding's own code, with the lines around it, is under **Evidence** >
+**Code context**. A step stored before keeps the single-line view until the
+next scan.
+
 **View this line at the scanned commit** opens the file at the commit the
 trace was reported for, when the repository's web address is known. The link
 never points at a branch or at a later commit, which could show other code.
