@@ -136,6 +136,7 @@ organization's roles or members, and an organization administrator can neither s
 - [Sign-up and invitations](sign-up-and-invitations.md)
 - [Roles, groups and permissions](roles-and-permissions.md)
 - [Two-factor authentication](two-factor.md)
+- [Organization sign-in security and the IP allowlist](organization-security.md)
 - [Who can see and do what](access/index.md): roles, teams, outside members, two-factor requirements, refusals and AI assistants
 
 For the security model behind these controls, see [Security](../security/index.md).
