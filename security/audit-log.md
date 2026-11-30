@@ -13,7 +13,7 @@ OpenCTEM keeps two audit trails:
 | Trail | What it records | Who reads it |
 |---|---|---|
 | Organization audit log (`audit_logs`) | Actions inside an organization, and sign-in events | Organization owners and admins (`audit:read`) whose data access is full, because entries name assets and findings; every user sees their own actions under **Organization settings > Your membership > Activity** |
-| Administrators' audit log, also called the platform audit log (`admin_audit_logs`) | Actions taken in the platform console, and sign-in events of the console | Platform administrators (any console role), in the platform console under **Security > Admin activity**. The network address, user agent and request body are returned only to roles that read the administrators or the Users directory (platform owner, platform admin, support, security auditor) |
+| Administrators' audit log, also called the platform audit log (`admin_audit_logs`) | Actions taken in the platform console, and sign-in events of the console | Platform administrators (any console role), in the platform console under **Security and audit > Admin activity**. The network address, user agent and request body are returned only to roles that read the administrators or the Users directory (platform owner, platform admin, support, security auditor) |
 
 The two are separate on purpose. The organization log belongs to the organization and is read by its
 owners and administrators. The administrators' log records what the people who run the platform did;
@@ -75,8 +75,10 @@ Over the API (tenant from the access token):
 | `GET /api/v1/audit-logs/user/{id}` | `audit:read` and full data access, or the caller's own id | Activity of one user |
 | `GET /api/v1/audit-logs/verify` | owner or admin | Verify the hash chain |
 
-**Export** on the audit log page downloads the events that match the current filters as **CSV**
-or **JSON lines**, newest first, up to 50,000 events (narrow the filters when more match). The
+**Export** on the audit log page asks first (**Export the audit log?**: the file holds members'
+e-mails and IP addresses), then **Export CSV** or **Export JSON lines** downloads the events that
+match the current filters, newest first, up to 50,000 events ("Only the newest 50,000 events were
+exported; narrow the filters"). The
 export is itself recorded in the log (`audit_log.exported`), and CSV cells that start with a
 spreadsheet formula character are neutralised. Over the API: `GET /api/v1/audit-logs/export?format=csv`
 (or `jsonl`) with the list's filters, the same permission as the list; the response carries
@@ -86,7 +88,7 @@ in as a person who holds `audit:read` and full data access. Organization API key
 audit log: a key never has full data access (see
 [API authentication](../api/authentication.md)).
 
-Platform administrators read the administrators' audit log in the platform console (**Security >
+Platform administrators read the administrators' audit log in the platform console (**Security and audit >
 Admin activity**) or with `GET /api/v1/admin/audit-logs`. `GET /api/v1/admin/audit-logs/chain`
 reports the chain state.
 
@@ -147,7 +149,7 @@ The design reference is
 
 The administrators' log is append-only: database triggers refuse updates, deletes and truncation
 of `admin_audit_logs`, the application role has no grant to change it, and every row is linked
-into a SHA-256 hash chain computed by the database. **Security > Admin activity** shows whether
+into a SHA-256 hash chain computed by the database. **Security and audit > Admin activity** shows whether
 every entry verifies. The chain report (`GET /api/v1/admin/audit-logs/chain`, and
 `bootstrap-admin verify-audit [-json]`, which exits 1 on a break) also carries the chain head: the
 position and hash of the newest row, or of the newest anchor when no row is online. A copy of the log
@@ -167,7 +169,7 @@ keep evidence where the database administrator cannot write:
   scheduled job and store its output (the chain state and the head's position and hash) in
   another system. A chain that is re-signed later cannot match a head you already recorded.
   The command exits 1 on a break: alert on that.
-- **Export the entries.** **Export** on **Security > Admin activity** downloads the filtered
+- **Export the entries.** **Export** on **Security and audit > Admin activity** downloads the filtered
   list; keep the file with the recorded head.
 
 This build has no continuous stream of the log to an external destination. The
