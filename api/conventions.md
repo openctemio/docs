@@ -191,7 +191,11 @@ is something to add.
 | `502`, `503` | an upstream service failed, or the API is not ready | `UPSTREAM_ERROR`, `SERVICE_UNAVAILABLE` |
 
 An object you may not see is always `404`, never `403`, so a response does not reveal that it
-exists.
+exists. This holds for the organization in the URL too: on `/api/v1/tenants/{tenant}/...`, a
+signed-in person who is not a member of the named organization (or who left it) gets the same
+`404` "Tenant not found" as for an organization that does not exist (v0.29.0 and later; before,
+`403` "You are not a member of this tenant" told which organizations exist). A suspended member
+still gets `403`.
 
 The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 (`application/problem+json`) instead.

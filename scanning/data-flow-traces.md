@@ -88,7 +88,12 @@ never points at a branch or at a later commit, which could show other code.
 ## API
 
 - `GET /api/v1/findings/{id}` returns the trace as `data_flow`; each trace
-  carries `commit_sha`, the commit it was reported for.
+  carries `commit_sha`, the commit it was reported for, and each location
+  carries `context_snippet` (the lines around the step) and
+  `context_start_line` (the line they start at) when the report had them
+  (platform v0.29.0 and later). The finding's own `snippet`,
+  `context_snippet` and `context_start_line` hold the code of the flagged
+  lines.
 - `GET /api/v1/findings/{id}/dataflows` returns the traces.
 
 Both apply the finding's own access check: organization, data scope and

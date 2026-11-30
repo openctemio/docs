@@ -321,6 +321,18 @@ The **Awaiting verification** button opens the verify view: fixes marked
 "Vulnerability still present"); rejected findings go back to the assignee as In
 Progress.
 
+From v0.29.0, verifying is recorded and needs a second person:
+
+- A verify (`POST /api/v1/findings/{id}/verify`) saves who verified and when,
+  writes a `finding.verified` audit entry and a timeline entry. It works only
+  on a **Resolved** finding (`409` otherwise) and keeps the first verifier
+  (`409` when the finding is already verified).
+- The person who resolved a finding cannot verify it while another person who
+  can verify it exists (an owner, an administrator, or a holder of
+  `findings:verify` with the finding in their data scope): the call is refused
+  with `403` `VERIFIER_IS_RESOLVER`. In an organization where nobody else can,
+  the resolver may verify, and the finding is recorded as self-verified.
+
 ### Import results
 
 **Import results** loads findings from a file: Nessus, Qualys (with an optional
