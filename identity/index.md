@@ -140,6 +140,7 @@ organization's roles or members, and an organization administrator can neither s
 - [Roles, groups and permissions](roles-and-permissions.md)
 - [Two-factor authentication](two-factor.md)
 - [Organization sign-in security and the IP allowlist](organization-security.md)
+- [Support access](support-access.md): let platform support read your data for a limited time
 - [Who can see and do what](access/index.md): roles, teams, outside members, two-factor requirements, refusals and AI assistants
 
 For the security model behind these controls, see [Security](../security/index.md).
