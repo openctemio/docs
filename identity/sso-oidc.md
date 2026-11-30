@@ -70,13 +70,10 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    and oversight > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
    yet).
 
-**Scopes.** The console form has no scopes field, so a provider created there asks for the default
-list `openid email profile User.Read`. `User.Read` is a Microsoft scope that Okta's authorization
-server does not know, so Okta answers `invalid_scope` and the sign-in stops at Okta. Until the form
-offers scopes, connect Okta with [SAML](sso-saml.md#okta) (recommended), or set `scopes` to
-`["openid","email","profile"]` with the console API
-(`PUT /api/v1/admin/tenants/{tenantId}/sso/identity-providers/{id}`, platform owner session with
-step-up).
+**Scopes.** A provider created in the console asks Okta for `openid email profile`. An older
+platform also asked for Microsoft's `User.Read`, which Okta's authorization server does not know, so
+Okta answered `invalid_scope` and the sign-in stopped at Okta. Upgrading the platform fixes a
+provider saved before: the platform no longer sends `User.Read` to Okta, and you change nothing.
 
 Users sign in at `https://<app>/login?org=<organization-slug>`. The email comes from Okta's
 userinfo endpoint and must be verified there (`email_verified`). Admission, account binding, SSO
@@ -87,7 +84,7 @@ enforcement and the redirect URI allow-list (`SSO_ALLOWED_REDIRECT_URIS`) work a
 
 | What you see | Cause and fix |
 |---|---|
-| Okta shows `invalid_scope` | The provider asks for the default scopes, which include Microsoft's `User.Read`. See **Scopes** above; SAML avoids it. |
+| Okta shows `invalid_scope` | The platform is older than the fix described under **Scopes** above and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Okta with [SAML](sso-saml.md#okta). |
 | Okta shows `redirect_uri` is not allowed | The sign-in redirect URI in Okta is not exactly `https://<app>/auth/sso/callback/okta`. |
 | Saving says the Okta org URL must use https or end with `.okta.com` or `.oktapreview.com` | Use the `https://<org>.okta.com` address, not a custom domain. |
 | `404` "SSO provider not configured" | Wrong `?org=` slug, no active Okta provider, or a change still waiting for the owner. |
