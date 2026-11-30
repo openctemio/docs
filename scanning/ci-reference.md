@@ -1,3 +1,5 @@
+runner is built with. The examples below pin v0.5.1.
+
 ---
 title: Reference
 parent: CI/CD integration
@@ -73,7 +75,7 @@ GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 # before
     uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
 # after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.5.0
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.5.1
 ```
 
 GitHub, action:
@@ -82,7 +84,7 @@ GitHub, action:
 # before
       - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
 # after
-      - uses: openctemio/ci@v0.5.0   # docs-check: pinned-version
+      - uses: openctemio/ci@v0.5.1   # docs-check: pinned-version
 ```
 
 GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
@@ -93,21 +95,21 @@ include:
   # before
   - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
   # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.5.0/gitlab/templates/all.yml
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.5.1/gitlab/templates/all.yml
 ```
 
 Other CI systems (the image with every tool):
 
 ```text
-ghcr.io/openctemio/ci:v0.5.0@sha256:39d672c6b7a7553693216e43bc917e1db745c8626f5adb73aebeeece6f37edd9  # docs-check: pinned-version
+ghcr.io/openctemio/ci:v0.5.1@sha256:5010ac4e18c0ca85fdeeab7ae69e95e89523f1610c7e6f3f4756896e524ee584  # docs-check: pinned-version
 ```
 
 A GitLab template you copied into your project is updated by copying the file
 of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.5.0@sha256:...`. The digest of every v0.5.0
+`ghcr.io/openctemio/<image>:v0.5.1@sha256:...`. The digest of every v0.5.1
 image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.5.0/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.5.0`
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.5.1/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.5.1`
 (GitHub).
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
