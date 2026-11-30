@@ -355,6 +355,8 @@ also appears on the Executive summary and Program health dashboards.
 
 ## Exceptions
 
+See [Exceptions](exceptions.md) for the full how-to, troubleshooting and security notes.
+
 **Mobilization › Exceptions** (`/exceptions`) holds suppression rules: an
 organization's decision that a class of findings is a false positive or an
 accepted risk, with an approval step.

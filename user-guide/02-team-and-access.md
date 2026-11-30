@@ -183,6 +183,8 @@ never what they can do.
 
 ## Teams and assignment rules
 
+See [Asset owners and assignment rules](asset-owners.md) for owners, direct access grants and assignment rules step by step.
+
 **Organization settings › People and access › Teams** (`/settings/teams`) organizes members into teams
 that control which assets they can see.
 

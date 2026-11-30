@@ -245,6 +245,8 @@ settings** (`/scans/runs?origin=system`).
 
 ### Scan approvals
 
+See [Scan profiles, windows and approvals](scan-profiles-windows-approvals.md) for the full setup and every message a held scan shows.
+
 How much human approval a scan needs is the organization's **scan approval**
 mode (**Off** by default, **On**, or **Strict**; an administrator of the platform
 can force a mode), set with its approval rules under **Organization settings › Scanning ›
@@ -1075,6 +1077,8 @@ use.
 Approving needs the assets write permission.
 
 #### Possible duplicates
+
+See [Asset duplicates and merge](asset-duplicates.md) for how duplicates are found and what a merge keeps.
 
 When the correlator flags assets that are likely the same (shared IP address,
 shared identifier, renamed host, name or IP match), **Needs attention ›
