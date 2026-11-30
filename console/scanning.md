@@ -188,19 +188,27 @@ The **Vulnerability feed address** card, next to Feed delivery, sets where the s
 vulnerability feed is downloaded from: the **release address** and up to five **mirrors**
 tried after it. The card shows the delivery mode; in relay mode the relay sensors download
 from the release address and the mirrors are marked as used in direct mode only. Addresses
-must be https, without a user name, password, query or fragment, and must not point to an
-internal network. Saving needs a platform owner, a fresh authenticator code and a reason; the
+must be https, without a user name, password, query or fragment. An address on a private
+network (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) is refused with "must not
+point to an internal network address" unless its range is allowed under
+[Private networks](settings.md#private-networks) or in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`
+on the server: allow the smallest range that holds the mirror (see
+[A mirror on a private address](../operations/vulnerability-feed-setup.md#a-mirror-on-a-private-address)).
+Loopback, link-local and cloud metadata addresses and the platform's own services are never
+allowed. Saving needs a platform owner, a fresh authenticator code and a reason; the
 change applies at the next sync without a restart, is recorded in the admin activity with the
 old and new addresses, and every administrator is told. While the server sets
 `VULNFEED_BASE_URL` or `VULNFEED_MIRRORS`, the card is locked: change it on the server, or
 remove the variables to manage the address here.
 
 **Test fetch** downloads the newest signed release index from each address and checks it
-against the signing root, without importing anything: each address shows **Verified** with
-the release number, or why it failed. Before v0.26.0 the reasons were not found, an error
-status, an internal address, or files not signed by the trusted root. From v0.26.0 the test is
-audited and an address answers only **Verified**, blocked, not verified or not configured; the exact
-cause is in the server log. It is off in relay mode and when the server reads the
+against the signing root, without importing anything. Each address shows **Verified** with
+the release number (and says so when that release is older than the one already applied),
+or one of three answers: blocked (the address is on a private range that is not allowed),
+not verified (no verified feed was found there) or not configured (the feed import is not
+available on this server). The answer never says whether the host was down, answered an
+error or served files that do not verify; that cause is in the server log. Every test is
+recorded in the admin activity. The test is off in relay mode and when the server reads the
 feed from a local folder, because the platform then makes no outbound request.
 
 Two values are only shown, never changed here: the **signing root** (**Official root** or
