@@ -75,12 +75,10 @@ the identity provider** shows the **Redirect URI (type: Web)** to register in st
 
 Click **Configure**.
 
-**Scopes.** The console form has no scopes field, so a provider created there asks for the default
-list `openid email profile User.Read`. `User.Read` is a Microsoft scope, and Google answers
-`invalid_scope`. Until the form offers scopes, connect Google Workspace with
-[SAML](sso-saml.md#google-workspace) (recommended), or set `scopes` to `["openid","email","profile"]`
-with the console API (`PUT /api/v1/admin/tenants/{tenantId}/sso/identity-providers/{id}`, platform
-owner session with step-up).
+**Scopes.** A provider created in the console asks Google for `openid email profile`. An older
+platform also asked for Microsoft's `User.Read`, and Google answered `invalid_scope`. Upgrading the
+platform fixes a provider saved before: the platform no longer sends `User.Read` to Google, and you
+change nothing.
 
 If the organization already has an owner, the change is **pending** ("Submitted for approval: an
 owner of the organization must approve this change before it takes effect.") until an owner approves
@@ -161,7 +159,7 @@ refused with "an account with this email already exists". What to do:
 | `redirect_uri_mismatch` from Google | The authorized redirect URI does not exactly match `https://<app>/auth/sso/callback/google_workspace`. |
 | `404 SSO provider not configured` | Wrong or missing `?org=` slug, no active provider, or a pending change not yet approved by the owner. |
 | `invalid redirect URI` | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
-| `invalid_scope` from Google | The provider uses the default scope list, which the console form cannot change. Use [SAML](sso-saml.md#google-workspace), or set the scopes with the console API (step 3). |
+| `invalid_scope` from Google | The platform is older than the fix described under **Scopes** (step 3) and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Google Workspace with [SAML](sso-saml.md#google-workspace). |
 | Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is neither verified for the organization nor in the allowed domains. |
 | "You do not have access to this organization" | Just-in-time provisioning was not allowed: verify the domain, turn on auto-provision, or invite the user. |
 | "email is registered with a different login method" | The account belongs to another sign-in method or another Google user. This is the account-takeover guard. |
