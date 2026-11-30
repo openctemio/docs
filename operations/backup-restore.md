@@ -22,7 +22,7 @@ See how it works: [Backup and restore flow](../how-it-works/operations/backup-re
 | The secrets | `.env` (Compose), the env file (all-in-one), or the Kubernetes Secrets | `APP_ENCRYPTION_KEY` decrypts the credentials stored in the database (integration tokens, SMTP passwords, identity-provider secrets). A database backup without it restores everything except those credentials. `AUTH_JWT_SECRET` keeps sessions valid. `FINGERPRINT_KEY` keys the identity of every secret finding: after a restore with a different value, a secret seen again opens a second finding. |
 | Attachments and the sensor CA | `api-data` volume (Compose), `/data` (all-in-one), the attachments volume or bucket (Helm) | Uploaded files, finding evidence, report templates and stored reports, and the sensor CA (`SENSOR_MTLS_CA_DIR`, `data/sensor-ca`) that signs sensor certificates. Not in the database. Without the sensor CA a new one is created and every sensor must be enrolled again. |
 | Gateway data | `gateway-data` volume (Compose), `/data` (all-in-one) | The internal CA's private key (TLS mode `internal`) and ACME account. Without it a new CA is created and sensors stop trusting the gateway. |
-| Job signer volumes | `signer-keys` and `signer-state` (Compose, with the job-signer overlay) | The key that signs sensor jobs and its sequence state. Losing `signer-state` lets sequence numbers repeat. |
+| Job signer volumes | `signer-keys` and `signer-state` (Compose; the job signer is part of the base Compose file) | The key that signs sensor jobs and its sequence state. Losing `signer-state` lets sequence numbers repeat. |
 | Bundled sensor identity | `sensor-data` volume (Compose, with `docker-compose.sensor.yml`) | The enrolled identity of the bundled sensor. `backup.sh` does not copy it: back it up like a credential, or enrol the sensor again after a loss. |
 | Audit archives | The file storage provider, namespace `audit-archive` | Archived audit-log entries, which are deleted from the database after archiving. They are the only copy: back up the file storage like the database. |
 | Administrators' audit copy | A `file:///` copy of the platform administrators' audit log that a release before v0.22.0 wrote, if you configured one | Releases from v0.22.0 write no such copy and delete none. Keep the existing file with your backups for as long as you need it as evidence. See [Audit logs](../security/audit-log.md#the-administrators-audit-log). |
@@ -59,7 +59,7 @@ files `0600`):
 | `openctem.dump` | `pg_dump -Fc` of the database, taken while the platform runs and checked with `pg_restore --list`. |
 | `api-data.tar.gz` | The `api-data` volume: uploaded attachments, finding evidence and the sensor CA. |
 | `gateway-data.tar.gz` | The `gateway-data` volume: certificates, the ACME account and the internal CA. |
-| `signer-keys.tar.gz`, `signer-state.tar.gz` | The job-signer volumes, only when the signer overlay created them. |
+| `signer-keys.tar.gz`, `signer-state.tar.gz` | The job-signer volumes (skipped when they do not exist). |
 | `env.tar.gz` | A copy of `.env`, with every secret. |
 | `VERSION` | The `OPENCTEM_VERSION` of the stack that was backed up. |
 
@@ -121,7 +121,7 @@ differs from the running `OPENCTEM_VERSION`.
 ./backup.sh restore backups/20261008T021500Z --yes
 ```
 
-Without `--yes` it refuses. It stops `gateway`, `web`, `console` and `api` (so nobody signs in to the platform
+Without `--yes` it refuses. It stops `gateway`, `web`, `console`, `api` and, when it runs, the job `signer` (so nobody signs in to the platform
 console or the organization site while the database is replaced), restores the
 database with `pg_restore --clean`, re-runs the `db-roles` job so the
 least-privilege roles get their grants on the restored schema, replaces the
