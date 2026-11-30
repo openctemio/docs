@@ -59,9 +59,11 @@ has an owner, every saved change waits for that owner's approval.
 
 ## Service Provider values
 
-In the console: **Customers > Organizations >** the organization **> Single sign-on**, section
-**SAML 2.0**, card **Service provider details**. The first time, the card says "This organization
-has no SAML address yet."; click **Create the SAML address** (audited). The card then lists:
+In the console: **Customers > Organizations >** the organization **> Single sign-on**. Choose the
+identity provider (**Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML**); the tab
+shows numbered setup steps with that provider's instructions. In step 1, **Create the sign-in
+address** (audited; choosing a provider creates nothing by itself). Step 2 then lists, each with a
+copy button:
 
 | Console label | Value | Typical IdP field |
 |---|---|---|
@@ -69,17 +71,18 @@ has no SAML address yet."; click **Create the SAML address** (audited). The card
 | **ACS (reply) URL** | `<APP_URL>/api/v1/auth/saml/<key>/acs` (HTTP-POST binding) | ACS URL, Reply URL, Single sign-on URL |
 | **Login URL (SP-initiated)** | `<APP_URL>/api/v1/auth/saml/<key>/login` | Sign on URL, Initiate login URI, Start URL |
 
-and **Download SP metadata (XML)**, a file with the same values to upload in the IdP. The SP asks
+and, for Entra ID and Other SAML, **Download the metadata file**, a file with the same values to
+upload in the IdP (Okta and Google take the values from the copy fields). The SP asks
 for the NameID format `emailAddress`; `persistent` works too (see [Attributes](#attributes)).
 
 `<key>` is a random id of the SAML connection (from v0.24.2), not the organization's name. The
 addresses never change when the organization is renamed, and an organization's slug never
 addresses another organization's connection. Saving or validating a configuration does not create
-the address; **Create the SAML address** does, and a first save without one creates it. Deleting the
+the address; **Create the sign-in address** does, and a first save without one creates it. Deleting the
 configuration retires its addresses: a new configuration gets new ones.
 
 **Configurations from before v0.24.2** keep their old address, built on the slug the organization had
-when it was upgraded, so nothing changes at the identity provider. The card says "This connection
+when it was upgraded, so nothing changes at the identity provider. Step 1 says "This connection
 uses an older address. It keeps working." Each sign-in through it logs a warning. To move to a
 permanent address, delete and recreate the configuration, then register the new address at the
 identity provider. Before upgrading, check whether an organization that uses SAML gave up its slug
@@ -87,28 +90,33 @@ and another organization took it; see [Upgrade](../operations/upgrade.md#from-v0
 
 ## Configure it
 
-1. **Verified domains** (same tab): **Add domain**, enter the organization's email domain, **Add**,
+Steps 3 to 7 of the tab, in the order that saves time (DNS can take a while):
+
+1. **Verify the email domain** (step 5): **Add domain**, enter the organization's email domain, **Add**,
    publish the TXT record shown (host `_openctem-verify.<domain>`, value
-   `openctem-domain-verification=<token>`), **Done**, then **Verify now** on the row. New people
-   are admitted only from verified domains.
-2. **Service provider details**: **Create the SAML address**, then register the values above at the
-   IdP (or upload **Download SP metadata (XML)**).
-3. **Identity provider** card. Either **Import from metadata** (paste the IdP's metadata URL and
-   click **Import**, or **Upload file**), or type the fields:
+   `openctem-domain-verification=<token>`; the step keeps showing it with copy buttons until the
+   domain is verified), **Done**, then **Verify now** on the row. New people are admitted only from
+   verified domains.
+2. Steps 1 and 2: create the sign-in address, then register the values above at the IdP (or upload
+   the metadata file).
+3. Step 3, the IdP's metadata: paste its metadata URL and click **Import**, or **Upload file**
+   (Google offers a file only). The step shows the entity ID, the sign-in URL and the signing
+   certificates with the first expiry. For an IdP without metadata, **Enter details by hand**
+   (folded) has the fields:
 
    | Field | Value |
    |---|---|
    | **IdP entity ID (issuer)** | The issuer of your IdP |
    | **IdP SSO URL** | The IdP single sign-on endpoint (redirect binding) |
-   | **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired; the card shows "The stored certificate expires on <date> (N days)." |
+   | **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired; the step shows "N, the first expires on <date> (in N days)." |
 
-   The import only fills the form ("Filled in from the metadata. Review the values, then save.");
+   The import only fills the form ("Filled in from the metadata. Check the values, then save in the next step.");
    nothing is saved until you save. It fetches the URL over https only through the platform's
    outbound address guard (no private or internal addresses, no redirect to them or to plain http),
    reads at most 1 MB, refuses a document that declares a DOCTYPE or entities, and takes
    certificates only from the signing keys of the SAML identity provider description. It does not
    refresh the certificate later on its own: when the IdP rolls its key, import again and save.
-4. **Provisioning** card:
+4. Step 4, **Turn on sign-in and save**:
 
    | Field | Value |
    |---|---|
@@ -122,7 +130,9 @@ and another organization took it; see [Upgrade](../operations/upgrade.md#from-v0
    owner approves it in the organization's app under **Organization settings > Sign-in and oversight > Sign-in**,
    tab **Joining**, **SSO changes** (with step-up), after comparing the new certificate's SHA-256
    fingerprint with the one in the IdP. Pending changes expire after 7 days.
-6. Test: open the **Login URL (SP-initiated)** in a private window.
+6. Step 6, **Test sign-in**: **Open the SAML sign-in** (the **Login URL (SP-initiated)**) in a
+   private window. The sign-in page `/login?org=<slug>` offers OIDC providers only, so give SAML
+   users this address or the app tile at the IdP. Step 7, optional: **Require single sign-on**.
 
 **Remove SAML** (top of the section) deletes the configuration after you type the organization's
 short name; it applies at once and people can no longer sign in through the IdP.
