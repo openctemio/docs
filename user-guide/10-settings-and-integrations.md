@@ -166,6 +166,16 @@ only while a limit applies. Limits are set by a platform administrator; see
 [Platform administration](11-platform-administration.md#organizations). A limit
 never removes anything: new additions over it are refused.
 
+What you see when a module or a limit stops something:
+
+| What you see | Why | What to do |
+|---|---|---|
+| A page is missing from the sidebar, or "This module is not enabled for your organization." | Its module is off for this organization (API: `403 MODULE_NOT_ENABLED`). | An owner or administrator turns it on under **Modules**. A module with a lock cannot be turned on here: see the next rows. |
+| "Not available for this organization" on a module, or "*Feature* is not available for this organization." | A platform administrator made the module or feature unavailable to this organization (API: `403 FEATURE_NOT_INCLUDED`). | Ask the administrator of this installation. |
+| "This feature is no longer available for this organization. You can still view and export its data; changes are turned off." with "Read-only until *date*" | The module was made unavailable recently. For 30 days its data can be viewed and exported; changes are refused and its jobs stop. | Export what you need before the date, or ask the administrator of this installation to keep it. |
+| "Turned off for the whole installation by its administrator." | The module is off for every organization. | Ask the administrator of this installation. |
+| "The limit is *N* *items*; *M* are in use. Remove some, or ask your administrator for more." | An addition would go over a limit (API: `403 LIMIT_REACHED`). **Usage and limits** marks the item **Over limit**. | Remove some, or ask a platform administrator to raise the limit. |
+
 ### AI
 
 **Organization settings › Organization › AI** (`/settings/ai`, shown while the AI triage module is
