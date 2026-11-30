@@ -164,7 +164,7 @@ has no pin button.
 - **Views**: save the current filters, sort, grouping, columns and density as a
   view (**Save view** in the title row, or the **Views** menu), for yourself or
   shared with your groups. Organization-wide views need the
-  **Share Findings Views with the Organization** permission (`findings:views:share`). A view shares the filters, never the
+  **Share Saved Views With the Organization** permission (`findings:views:share`). A view shares the filters, never the
   findings: everyone sees the rows they are allowed to see. When the list differs
   from the view you opened (a filter on top, other columns, another density), the
   title row shows **Modified**: **Save view** offers **Save changes** (only for
@@ -943,20 +943,42 @@ an SLA or an export counts: they keep reading the status.
 
 ### Approval requests
 
-**Approval Requests** (`/findings/approvals`, from the **Approvals** button) is
+**Approval requests** (`/findings/approvals`, from **Approvals** in the
+sidebar or the findings **More actions** menu) is
 the queue of requests to move findings to false positive or accepted risk.
 
 ![The Approval requests page on its Finding requests tab: requests waiting with the status asked for, the requester and the justification]({{ site.baseurl }}/assets/images/user-guide/finding-approvals.png)
 *Figure: Approval requests.*
 
-- Cards and tabs: **Pending**, **Approved**, **Rejected**, **Canceled** and
-  **All**; search by justification.
-- Columns: status, finding, requested status, justification, created, expires.
+- **Kind of request**: **Finding requests** (one finding each) or **Group
+  exceptions** (one request for many findings; a request that is part of a
+  group says **Part of a group exception** and is decided with its group).
+- **Status**: **Pending**, **Approved**, **Rejected**, **Canceled**,
+  **Expired** or **All**.
+- Columns: **Status**, **Finding**, **Requested status**, **Requester**,
+  **Justification**, **Approval** (the tier, with **Single person** or
+  **Self-approved** where that applies), **Created**, **Decide by**,
+  **Acceptance ends** and **Decision**.
 - On a pending request, people with `findings:approve` (owners and admins by
-  default) can **Approve** (the status changes immediately) or **Reject** with a
-  reason (up to 2,000 characters). You cannot approve your own request, and
+  default) can **Approve** (the status changes immediately, or after the
+  approvals the tier still needs) or **Reject** with a reason (up to 2,000
+  characters). You cannot approve your own request ("Your request"), and
   expired requests cannot be approved or rejected.
-- The requester can **Cancel** their own request.
+- Select several requests for **Approve selected** or **Reject selected**. Each
+  one is checked on its own, as if you decided it alone; any you may not decide
+  is skipped and listed with the reason (for example "Your own request: someone
+  else decides it" or "Needs its own sign-in check: approve it on its own").
+  Approving confirms your sign-in first; one rejection reason goes to every
+  requester.
+- The requester can **Cancel request** or **Remind approvers** on their own
+  request.
+- When nobody else can decide a request because you are the owner and only
+  active member of the organization, **Approve myself (sole member)** opens
+  **Approve your own request**: give a reason and a code from your
+  authenticator app (two-factor authentication must be on). An accepted risk
+  approved this way ends within 7 days (P0 or known exploited), 45 days (P1)
+  or 90 days. It is audited, marked **Self-approved** everywhere, and the
+  organization's notification channels and backup contact are told.
 - A request marked **Proposed by AI triage** was made by
   [AI triage](../api/ai-triage.md#false-positive-proposals), not by a person.
   Any approver may decide it; the finding does not change until a person
