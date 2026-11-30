@@ -16,6 +16,22 @@ sign-in subset. Guides: [Sign-in methods](sign-in-methods.md), [Social login](so
 1. TOC
 {:toc}
 
+## Rate limits of the sign-in routes
+
+Each public sign-in surface has its own budget per client address (v0.28.0 and later), so one never spends another's:
+
+| Routes | Budget |
+|---|---|
+| Password sign-in | 5 a minute |
+| Sign-in discovery | 20 a minute |
+| Each single sign-on step (provider list, authorize, callbacks for OIDC, OAuth and SAML, SAML login and ACS), counted on its own | 60 a minute |
+| Back-channel logout from an identity provider | 120 a minute |
+| SAML metadata | the general API limit |
+
+An office signing in through single sign-on from one address no longer gets `429` after a few people, and an
+identity provider that sends many logouts a minute no longer has them refused. The budgets are shared by every API
+replica, with a per-replica fallback when Redis is down.
+
 ## Social login (platform-wide)
 
 All are API variables.

@@ -169,6 +169,15 @@ works, but its job log shows every result, because the list of results already d
 is empty. The verdict is not affected. A pipeline that calls the API directly must read the
 `Location` (or the result read above) instead of expecting the counts in the upload's answer.
 
+## CI settings
+
+`GET /api/v1/ci/settings` returns `reopen_on_decision` (on by default) and the
+people whose reopens are paused, each with the number of reopens and of held
+requests. `PUT` takes `reopen_on_decision` and, for owners only,
+`resume_reopen_user_ids`; fields left out keep their value, and `require_oidc`
+is no longer required in a `PUT`. Changes need a recent sign-in and are audited.
+See [a decision reopens the check](ci-blocked-pr.md#a-decision-reopens-the-check).
+
 ## Platform settings (operators)
 
 | Variable | Default | Meaning |

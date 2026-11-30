@@ -95,6 +95,14 @@ sequenceDiagram
    approver; changed terms need a new acceptance.
 2. A followed public program comes from a signed feed. Narrowing applies at
    once; widening waits until a member accepts the new terms.
+   A program's in-scope items must be public internet targets. Preview, import,
+   re-import, accepting a changed scope and confirming a suggested target answer
+   `400 PROGRAM_TARGET_NOT_PUBLIC` and name the items when one is or overlaps a
+   private, carrier-grade NAT, loopback, link-local, unique-local, multicast or
+   reserved range, or is a name that exists only inside a network (`localhost`,
+   `*.local`, `*.internal`). A followed program's feed change never creates such an
+   entry. Out-of-scope items are kept as the program's exclusions. Add internal
+   networks to the organization's own scope instead (v0.28.0 and later).
 3. Program targets become assets, seen by the program's members and the
    organization's owners. A scan of a target only a program covers runs on
    your own sensors, never on platform sensors, and carries the program's
