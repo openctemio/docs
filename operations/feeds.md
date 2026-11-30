@@ -76,8 +76,8 @@ A bundle that fails a check is not imported; the previous data stays.
 | `VULNFEED_BUNDLE_DIR` | empty | Air-gapped: a directory holding the files of one release (server only; the console shows whether it is set) |
 | `FEED_CACHE_DIR` | `<system temp dir>/openctem-feeds` | Cache of verified chunks between imports |
 
-The release address and the mirrors are also managed in **Console > System > Threat
-intelligence > Vulnerability feed address** (platform owner, fresh authenticator code,
+The release address and the mirrors are also managed in **Console > Threat
+intelligence > Vulnerability feed address** (sidebar **Sensors and scanning**) (platform owner, fresh authenticator code,
 reason; audited), with a **Test fetch** that checks each address against the signing root
 without importing ([console](../console/scanning.md#vulnerability-feed-address)). The
 environment variables are the default; when either is set the console shows the address
@@ -89,7 +89,8 @@ threat-intelligence sync status stays `pending`.
 
 **Air-gapped**: on a connected machine, download a release and verify it
 with the feed's own tool, then copy the directory to the platform and point
-`VULNFEED_BUNDLE_DIR` at it:
+`VULNFEED_BUNDLE_DIR` at it (step by step, with the mount and the refresh:
+[Option 3: provide a bundle directory](vulnerability-feed-setup.md#offline-no-network-path)):
 
 ```bash
 gh release download --repo openctemio/vulnfeed-bundles --dir bundle
@@ -157,7 +158,7 @@ Set it up on an existing installation:
    it to `SIGNER_FEED_ORIGINS` on the signer **and**
    [`SENSOR_FEED_RELAY_ORIGINS`](../sensors/settings.md#SENSOR_FEED_RELAY_ORIGINS)
    on the sensor.
-3. A super administrator opens **Console > System > Threat intelligence >
+3. A super administrator opens **Console > Threat intelligence >
    Feed delivery**, selects **Relay** and picks **one to three** relay sensors,
    then saves (a fresh authenticator code is asked for; the change is audited).
    The list offers only active platform sensors that report the feed relay; the
@@ -214,7 +215,7 @@ the data itself is gets watched in every mode, relay or direct, by the freshness
 check (catalog and KEV 12 hours, EPSS 36 hours; KEV 6 hours before v0.24.2), which also shows the banner
 to every user; it replaced the relay's own 48-hour "feed out of date" alert from
 v0.24.0 ([Troubleshooting](vulnerability-feed-setup.md#troubleshooting)). From v0.24.2 the
-bundle limit is a console setting, **System > Threat intelligence > How old the data may
+bundle limit is a console setting, **Threat intelligence > How old the data may
 be** (6 to 168 hours, 12 by default); KEV follows it and EPSS gets that limit plus a day, at
 least 36 hours.
 
@@ -251,13 +252,14 @@ is not a proxy URL and never prints the password. See
 
 ## Feed status and Sync now
 
-**System > Threat intelligence** shows one card per feed (vulnerability bundles, KEV,
+**Threat intelligence** (sidebar **Sensors and scanning**) shows one card per feed (vulnerability bundles, KEV,
 EPSS) with a state computed by the server: **Up to date**, **Waiting for the publisher**
 (the feed has published nothing yet: not a failure), **Stale**, **Failing**, **Refused**
 (a download failed a check, for example a KEV or EPSS snapshot under 90 % of the stored
 catalog), **Running** or **Off**. Each card shows the last attempt and the last success
 separately, the catalog size and what the last run changed, the next scheduled run
-(vulnerability bundles every 20 minutes, KEV hourly, EPSS daily), and an error as a code
+(every 20 minutes; the KEV and EPSS cards show the next bundle run, because they arrive
+with the bundles), and an error as a code
 with an action (the raw text behind **Details**). The vulnerability card also shows the
 applied sequence, the key set and the freshness of each source.
 

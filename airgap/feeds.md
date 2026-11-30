@@ -12,8 +12,14 @@ See how it works: [Feed delivery](../how-it-works/vulnerability-intel/feed-deliv
 Besides images, the platform fetches data: vulnerability catalogs, program
 lists, content packs, release information and more. This page lists what each
 feed needs, how to feed it without internet access today, how often it runs and
-what stops working without it. Step-by-step setup of the vulnerability feed for each
-network layout: [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
+what stops working without it.
+
+**The vulnerability feed (CVE catalog, CISA KEV and EPSS)** has four ways in: outbound
+access, a mirror, a bundle directory or a relay sensor. If the console's **Threat
+intelligence** page says "Cannot reach *host*. Allow outbound access to the source, set a
+mirror, or provide a bundle directory.", follow
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md): it walks through
+each option step by step.
 
 1. TOC
 {:toc}
@@ -76,8 +82,12 @@ them. See [Vulnerability and program feeds](../operations/feeds.md).
 
 ## By manual import
 
-- **vulnfeed.** Put the signed bundle files into `VULNFEED_BUNDLE_DIR`. The
-  platform imports them on its schedule.
+- **vulnfeed.** On a connected machine, download the newest release of
+  `openctemio/vulnfeed-bundles` and verify it with `vulnfeed verify`; copy the files into a
+  folder on the server, mount it read-only into the API and point `VULNFEED_BUNDLE_DIR` at
+  it. The platform reads it every 20 minutes and checks every signature again. Refresh it
+  every few hours; a release older than 7 days is refused. Step by step:
+  [Option 3: provide a bundle directory](../operations/vulnerability-feed-setup.md#offline-no-network-path).
 - **programfeed.** Put a signed bundle into `PROGRAMFEED_DIR`, or an unsigned
   one into `PROGRAMFEED_LOCAL_BUNDLE_DIR`. An unsigned bundle is not verified:
   carry it only from a source you verified yourself.
@@ -114,8 +124,8 @@ vulnerability release. Rules for `www.cisa.gov`, `raw.githubusercontent.com` and
   hours ([how](../operations/vulnerability-feed-setup.md#offline-no-network-path));
   with a mirror, check that it keeps updating. From v0.24.2 the default KEV limit
   moves to 12 hours, and a Platform owner can raise the catalog limit (6 to 168 hours,
-  with a reason; recorded and announced) in **System > Threat intelligence > How old the
-  data may be**, so a daily or twice-weekly copy shows no banner. A higher limit also
+  with a reason; recorded and announced) in **Threat intelligence > How old the data may be**, so a daily
+  or twice-weekly copy shows no banner. A higher limit also
   accepts older KEV and EPSS copies as current.
 - Refresh the Trivy database mirror daily for the CI scan stage and for sensors.
 - A transfer by media (Path A3) should carry the feeds with each release.
