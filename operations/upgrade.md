@@ -1081,15 +1081,44 @@ for every chart version you cross.
 
 ## Rollback
 
-- **Roll the application back, leave the schema forward.** Set the previous
-  version and restart (`docker compose up -d`, `helm rollback`, or the previous
-  all-in-one tag). The previous release passes its schema check against the
-  newer schema, because the check only refuses a schema that is behind.
-- **Do not run the previous release's migration job.** From v0.16.0 an older
-  migrations image refuses a database a newer release migrated; that is expected.
+- **Roll the application back, leave the schema forward.** Start the previous
+  release without its migration step (Docker Compose and the all-in-one image
+  below, or `helm rollback`). The previous release passes its schema check against
+  the newer schema, because the check only refuses a schema that is behind.
+- **Do not run the previous release's migration job.** An older migrations image
+  refuses a database a newer release migrated ("a newer release migrated it;
+  nothing was changed") and exits with an error; that is expected.
 - **Do not run down migrations** to undo a release. Some data migrations cannot
   be reversed; the way back from those is the pre-upgrade backup.
 - `helm rollback` reverts Kubernetes objects only, never the database.
+
+**Docker Compose.** A plain `docker compose up -d` at the previous version runs the
+one-shot `migrate` service first, and the API waits for it to succeed, so the API
+does not start. Start the application services without their dependencies instead,
+in `{{ site.data.versions.backend_dir }}/deploy`:
+
+```bash
+PREV_VERSION=vX.Y.Z   # the release you go back to
+git checkout "$PREV_VERSION"
+sed -i "s|^OPENCTEM_VERSION=.*|OPENCTEM_VERSION=$PREV_VERSION|" .env
+docker compose pull signer api web console gateway
+docker compose up -d --no-deps signer api web console gateway
+docker compose ps
+```
+
+While the previous release runs on the newer schema, start or recreate services with
+`--no-deps` (or use `docker compose restart`). When you move forward again, the normal
+[upgrade commands](#docker-compose) apply. The
+[Ansible installer kit](../install/ansible.md) does the same with
+`playbooks/71-rollback.yml`.
+
+**All-in-one image.** Start the previous tag with `MIGRATE_ON_START=false`; otherwise
+its start-up migration refuses the newer database and the container exits.
+
+If the previous release misbehaves on the migrated database, restore the pre-upgrade
+backup at the previous version (`./backup.sh restore <dir> --yes`, see
+[Backup and restore](backup-restore.md#restore-docker-compose)). Data written since the
+upgrade is lost.
 
 ## After the upgrade
 
