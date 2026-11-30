@@ -87,7 +87,39 @@ something other than its scan targets. It stays off for a sensor with `SENSOR_FE
 ## Updates
 
 Sensors do not update themselves. Take each sensor release in through the same
-intake as the platform, then roll it out the way you roll out the platform.
+intake as the platform, then roll it out the way you roll out the platform:
+
+1. Read the [upgrade notes](../sensors/operate.md#before-you-upgrade) of the
+   release. Some need a newer platform first (sensor v0.41.1 and later need
+   platform v0.22.0 or later).
+2. Copy the image with its signatures and check them against the sensor
+   identity:
+
+   ```bash
+   NEW={{ site.data.versions.sensor }}
+   oras cp -r ghcr.io/openctemio/sensor:$NEW registry.example.com/openctemio/sensor:$NEW
+   cosign verify registry.example.com/openctemio/sensor:$NEW \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+     --certificate-identity "https://github.com/openctemio/sensor/.github/workflows/docker-publish.yml@refs/tags/$NEW"
+   ```
+
+   For a binary sensor, bring in the archive with `checksums.txt` and
+   `checksums.txt.sigstore.json` and verify them as in
+   [Download a release](../sensors/deploy-binary.md#download-a-release).
+3. Write the release's seccomp profile from the image itself, with no
+   internet access:
+   `docker run --rm registry.example.com/openctemio/sensor:$NEW seccomp-profile > openctem-sensor-seccomp.json`.
+4. Upgrade one sensor the way it runs ([Upgrade](../sensors/operate.md#upgrade)),
+   with your registry's address. With Helm, set `sensor.image.tag` and
+   `sensor.image.digest` of the new release.
+5. Check it ([Check the upgrade](../sensors/operate.md#check-the-upgrade)), then
+   the rest. An air-gapped platform does not know newer releases than the one it
+   shipped with, so the sensor's **Version** check may say "Newer releases may
+   exist: the platform has no current release information"; the version itself is
+   still shown.
+
+Roll back by starting the previous tag on the same volume
+([Roll back](../sensors/operate.md#roll-back)).
 
 ## Related
 

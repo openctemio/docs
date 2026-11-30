@@ -58,6 +58,13 @@ pixel and size caps. Its settings are `page_timeout`, `full_page`, `max_requests
 `max_image_kb` (per sensor). The platform asks for screenshots only while the organization has
 web screenshots turned on. The default image carries no browser.
 
+`:{{ site.data.versions.sensor }}-relay` (from v0.42.0) is a sensor that only relays the platform's
+signed feeds for a platform without outbound access: it carries no tool, reports only `feed.relay@1`,
+and the platform never places a scan on it. It must be a shared sensor of the instance with a pinned
+job-signing key, and refuses to start otherwise or with `SENSOR_FEED_RELAY=0`. Give it about
+256 MiB and half a CPU, and HTTPS to the platform and the feed origins only
+([Shared sensors](shared-sensors.md), [Feed relay sensors](../how-it-works/sensors/feed-relay.md)).
+
 Release images are signed with cosign (keyless). Verify before you run. The
 signatures use the Sigstore bundle format: use cosign v3 (cosign v2.4 and
 older report `no signatures found`):
@@ -418,11 +425,12 @@ Every setting is in the [settings reference](settings.md).
 
 ## Upgrade
 
-Pull the new tag, download the seccomp profile of that release, and recreate
+Pull and verify the new tag, download the seccomp profile of that release, and recreate
 the container with the same volume. The identity, the outbox and the content
-cache carry over. Read the release notes first: v0.17.0, for example, stops a
-sensor that still sets an old variable name. Steps, rollback and removal:
-[Upgrade, back up and remove](operate.md).
+cache carry over. Read the upgrade notes first: v0.41.1, for example, needs
+platform v0.22.0 or later. Step-by-step commands for `docker run` and Compose, the
+check after the upgrade, and rollback:
+[Upgrade, back up and remove](operate.md#upgrade).
 
 ## Run one scan without the platform
 

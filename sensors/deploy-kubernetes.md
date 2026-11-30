@@ -68,7 +68,7 @@ helm upgrade openctem openctem/openctem -n openctem --reuse-values \
 | Value | Default | Meaning |
 |---|---|---|
 | `sensor.enabled` | `false` | Run the bundled sensor |
-| `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want. A sensor from v0.36.0 sends CTIS 2.0 results and needs platform v0.19.0 or later |
+| `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want (chart 0.44.0 pins v0.42.0). A sensor from v0.41.1 needs platform v0.22.0 or later; see [Upgrade, back up and remove](operate.md#before-you-upgrade) |
 | `sensor.sandbox.seccompProfile` | `openctem` | The sensor's own seccomp profile, installed on the nodes by a DaemonSet (`sensor.sandbox.installProfile`), so scans are network-confined. `runtime-default` where a DaemonSet with a host path cannot run; tasks then run unconfined |
 | `sensor.sandbox.mode` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX`: `required` refuses to start unless every control of the tool sandbox is enforced; `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
 | `sensor.sandbox.network` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX_NETWORK`: `required` refuses to run a task unconfined, so a node that cannot confine tasks fails loudly. Set `sensor.sandbox.mode` and `sensor.sandbox.network` to `auto` only for nodes where the profile cannot be installed, and accept that tasks there may run unconfined |
@@ -331,8 +331,10 @@ profile to `Unconfined`. More in [Security notes](security.md#tool-confinement).
 
 ## Upgrade and remove
 
-Change the image tag (and, for Option B, install the seccomp profile of the
-new release on the nodes and change `localhostProfile`), then apply. The
+Change the image tag (Option A: `helm upgrade ... --reuse-values --set
+sensor.image.tag={{ site.data.versions.sensor }}`; Option B: install the seccomp profile of the
+new release on the nodes, change `image:` and `localhostProfile`), then apply. The
 `Recreate` strategy stops the old pod before the new one starts, so the
-identity and the outbox move over. Rollback, backups and removal:
-[Upgrade, back up and remove](operate.md).
+identity and the outbox move over. Commands, the check after the upgrade,
+rollback, backups and removal:
+[Upgrade, back up and remove](operate.md#kubernetes).
