@@ -480,7 +480,8 @@ Without the bundled sensor, the API downloads the feed itself and needs that acc
 `install.sh` leaves the bundled sensor out when the host is an IP address, so such an
 install starts in direct mode; `./install.sh --sensor` adds it. From v0.24.2 the
 summary at the end of `install.sh` prints the feed mode and what it needs (the hosts to
-allow, or a relay sensor to designate). Proxies, mirrors and offline sites: [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
+allow, or a relay sensor to designate). A relay sensor on another host: `./openctem
+relay-command` prints one block to paste there. Proxies, mirrors and offline sites: [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 ## Upgrading to a new release
 
