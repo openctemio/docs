@@ -473,9 +473,14 @@ win. See [Unclassified assets](../scanning/scope.md#unclassified-assets).
 
 Shown under **Strict** scan approval, or while something still waits. The
 **Approvals** list (**Show › Approvals**) is one queue for both entries ("Adds to scope") and
-exclusions ("Puts out of scope"). Click **Approve** or **Reject**, or select
-several and **Approve selected**. You can never approve your own request, and
-approving widening entries can require a fresh identity check.
+exclusions ("Puts out of scope"), one row per change: what it covers, who
+asked and when, and the approvals so far. Click **Approve** or **Reject** on a
+row; its More menu has **Remind approvers** and, when nobody else can approve,
+**Approve as the only owner**. Select several rows to **Approve** or **Reject**
+them at once: one dialog lists the changes, and changes you may not decide
+(your own requests, ones you already approved) are left out and counted. You
+can never approve your own request, and approving widening entries can
+require a fresh identity check.
 
 ![The Scope page showing approvals: a cloud account, an out-of-scope rule and repositories waiting for a second administrator]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Scope changes waiting for another administrator's approval.*
