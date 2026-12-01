@@ -239,6 +239,8 @@ Each problem under **Setup & health** links to its entry here. The fix
 snippets in the console are filled in for the sensor (its paths, tool names
 and settings); the entries below explain the check.
 
+A check shown as "The platform does not know this check yet" comes from a sensor newer than the platform: its data is shown as the sensor sent it, and the platform release that follows explains it.
+
 ### Scanner installed
 {: #tool-binary }
 
@@ -494,3 +496,104 @@ At start the sensor also removes task directories an earlier run left behind.
 but `SENSOR_TEMPLATE_SIGNING_KEYS` is not set, so the sensor refuses every
 custom template. Pin the organization's template signing public key. See
 [Custom templates](../scanning/tools.md#custom-templates).
+
+### Network owner (ASN) data
+{: #lookup-asn-dataset }
+
+`lookup.asn_dataset`. The sensor names the network (ASN) behind an address
+from a routing dataset (the public `ip2asn-combined.tsv.gz` list from
+`iptoasn.com`), which it downloads and keeps a cached copy of. The check shows
+the copy's age in hours (**Age (hours)**), where it came from (**Source**) and
+the result of the last refresh. `dataset_current` is normal.
+`dataset_stale`: the copy is older than seven days, or the last refresh
+failed; the cached copy is still used, so lookups keep working but can be out
+of date. Allow outbound HTTPS from the sensor host to `iptoasn.com`, or set
+`SENSOR_ASN_DATASET_URL` to an internal mirror of `ip2asn-combined.tsv.gz`.
+
+| Code | Meaning |
+|---|---|
+| `dataset_current` | The dataset is recent and refreshes normally. |
+| `dataset_stale` | The dataset is old, or the last refresh failed. |
+
+### Scanner adapter refused
+{: #tools-adapter }
+
+`tools.adapter.<name>` `adapter_refused`: a tool adapter found in the adapter
+directories (`SENSOR_ADAPTER_DIRS`) was not loaded because its manifest did
+not pass the sensor's checks. The sensor message shows the reason; fix the
+manifest or remove the directory.
+
+### Tool isolation
+{: #runtime-isolation }
+
+`runtime.isolation`. `strong`: a strong isolation backend ran a confined task.
+`process_only`: only the process sandbox is proven, so jobs of tools that need
+strong isolation wait for another sensor. `none_proven`: no backend could run
+a confined task; the tool output lists why each failed. See
+[Tool network confinement](#runtime-sandbox-network).
+
+### Internet egress
+{: #network-egress }
+
+`network.egress` `direct`, `proxy`, `none`, `auto`, `unknown`, `unsupported`:
+whether this host reaches the internet directly, only through a proxy, or not
+at all. Scans of internet targets go to a sensor that can reach them. When the
+sensor cannot tell (`unknown`, often because the platform is on a private
+network), declare it with `SENSOR_INTERNET` (`direct`, `proxy` or `none`).
+
+### DNS resolvers
+{: #network-dns-view }
+
+`network.dns_view`. `consistent` is normal. `split_view`: tools resolve names
+with `SENSOR_DNS_RESOLVERS` while the local policy and the egress forwarder use
+the system resolvers, so they can disagree on what a name points to; set both
+the same. `no_resolvers`: no resolver is configured. `resolv_conf_unreadable`:
+`/etc/resolv.conf` cannot be read. `unknown`: the sensor could not tell.
+
+### Declared networks and routes
+{: #network-declared-vs-detected }
+
+`network.declared_vs_detected`: compares the networks declared in
+`SENSOR_REACH` with the host's routes. `unrouted` names how many have no route
+(no default route and no route covering them); give them a route or correct
+the setting. `nothing_declared` and `routes_unknown` need no action.
+
+### Resolver search domains
+{: #network-dns-search }
+
+`network.dns_search` `search_domains` (information only): the host resolver has
+search domains, often from DHCP. The sensor looks target names up as written
+and never appends one; a tool run without confinement may.
+
+### Local store directory
+{: #storage-store-dir }
+
+`storage.store_dir`: `not_private` means other users on the host can read the
+sensor's local store directory. Restrict it to the sensor's user
+(`chmod 700`).
+
+### Local store key
+{: #storage-store-key }
+
+`storage.store_key`: `permissive` means other users can read the store's master
+key file; `chmod 600` it. `on_data_volume` means the key sits on the same
+volume as the store, so a copy of the volume carries both; set
+`SENSOR_STORE_KEY_FILE` to a file on a separate mount. `separate_key_file` is
+the goal.
+
+### Local store free space
+{: #storage-store-disk }
+
+`storage.store_disk`: `low` and `critical` mean the volume of the store is
+running out of space (the sensor stops claiming jobs before it is full); free
+space or move the store to a larger volume. `unknown`: the free space could not
+be read.
+
+### Local store on a volume
+{: #storage-store-persistent }
+
+`storage.store_persistent`: the store holds the keys of the sealed results in
+the outbox. When it is not on a mounted volume (`not_persistent`, or `unknown`
+when the sensor could not tell), recreating the container loses the keys and
+those results cannot be read again. Mount the data volume at
+`/var/lib/openctem`, or a volume on `SENSOR_STORE_DIR`.
