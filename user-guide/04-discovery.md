@@ -673,7 +673,7 @@ clear** line.
   with the number of names. To undo, open **Not ours** and decide the name
   again.
 - Old links still open the right list: `?all=1` opens **All waiting names**,
-  `?tab=rejected` opens **Not ours**. On a phone the list is the page and a
+  `?tab=rejected` opens **Not ours**. Below 1440 px wide the list is the page and a
   decision opens on its own with a back arrow.
 
 {: .note }
@@ -1074,7 +1074,7 @@ the same lists the reasons show, so they cover only assets you may open.
   criticality** in the bar. Deciding needs the assets write permission.
 - Each reason has its own address (for example
   `/assets/attention/no-owner`), so a link, a reload or the browser's Back
-  keeps your place. On a phone or a tablet the list is the page; a reason
+  keeps your place. Below 1440 px wide (a phone, a tablet or a small laptop) the list is the page; a reason
   opens on its own with a back arrow.
 
 The **Needs attention** tab shows how many reasons have work (not a number

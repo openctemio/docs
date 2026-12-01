@@ -356,7 +356,7 @@ infrastructure), `monitor_only` or `rejected`.
 
 **Attack surface > Review** (`/attack-surface/review`) collects the decisions that
 still need a person, as one work list: the decisions on the left, the selected
-one's rows beside it (on a phone, one at a time). The decisions are:
+one's rows beside it (below 1440 px wide, one at a time). The decisions are:
 
 - **Addresses your in-scope names resolve to.** Adding them scans every port
   of those addresses; today only the names are scanned. A name never makes
