@@ -105,35 +105,66 @@ for a person with the verify permission to close; only when the organization's
 retest setting `auto_resolve` is on (off by default, set through
 `/api/v1/organization/settings/retest`) does a confirmed fix close it. See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
 
-### The Verification panel: how a finding can be verified
+### Proof of fix: how a finding can be verified
 
-The finding drawer and page have a **Verification** panel. The platform works out,
-for that finding, which ways of verifying a fix apply, and the panel lists them:
+The finding page (Overview tab), the finding drawer and the remediation task view
+have a **Proof of fix** block. The platform works out, for that finding, which ways
+of verifying a fix apply, and the block lists them, one row per method:
 
 | Method | When it is available | Counts as proof |
 |---|---|---|
 | **Retest** | The finding's tool and rule can be re-run on its target by a sensor of your organization | Yes |
-| **Scan checked the asset** | A full scan with the same tool covers the asset and no longer finds it: always for a repository's default branch, and for other assets when automatic closing by scan is on. Never for secrets or for findings a person reported | Yes, the finding closes on its own |
+| **Covered scan** | A full scan with the same tool covers the asset and no longer finds it: always for a repository's default branch, and for other assets when automatic closing by scan is on. Never for secrets or for findings a person reported | Yes, the finding closes on its own |
 | **Reachability check** | An active asset with a network address (not a secret) | No, it only says whether the target answers |
 | **Rotation proof** | Leaked secrets: the credential was revoked at the provider and replaced, recorded in the checklist | Yes |
 | **Evidence review** | Any open finding: the verification checklist | Yes |
 
-A method that cannot be used says why (for example "A leaked secret is verified by
-rotating it, not by a re-check", or "No sensor of your organization can re-check
-it"). The panel also states what resolving needs for the finding's risk tier:
+The first line of the block says what resolving needs for the finding's risk tier,
+and whether the proof is there yet (**Proven**, **Retest running** or **Not proven
+yet**):
 
-- **Critical, P0 or KEV:** a passing retest, or the checklist completed by
-  **another person** than the one who resolves.
-- **High or P1:** a passing retest or the completed checklist.
-- **Everything else:** a note.
+- **Critical, P0 or KEV:** "needs a passing retest, or the checklist signed off by
+  someone other than the resolver".
+- **High or P1:** "needs a passing retest or the completed checklist".
+- **Everything else:** "a note is enough to resolve it".
 
-Proof older than the last time the finding was seen or reopened does not count.
+Each row shows the method's name, what it does, and its state in words:
 
-**Fill in the checklist:** click **Checklist** in the panel (needs the verification
-checklist permission), tick each item and add notes and evidence links. For a
+| State | Meaning |
+|---|---|
+| **Available** | The method can be used now |
+| **Not available** | It cannot be used for this finding; the row says why (for example "A leaked secret is verified by rotating it, not by a re-check", or "No sensor of your organization can re-check it") |
+| **In progress** | A retest is running, or the checklist is partly done ("In progress: 2 of 3") |
+| **Passed** | A retest confirmed the fix, or the checklist is signed off |
+| **Failed** | The last retest still found the issue |
+
+The recommended method comes first. Each row carries its own actions, shown only to
+people with the permission for them:
+
+- **Retest**: **Retest now** (or **Re-check version**; the verify permission),
+  **Import newer results** for a scanner report you imported, **Add check** to
+  attach a retest check, **Details** for the retest check and every retest of the
+  finding (with each attempt's evidence), and **Active check** when one applies. A
+  retest that is running keeps **Retest now** off and says so.
+- **Covered scan**: closes the finding on its own; a Tenable.sc finding adds
+  **Rescan** through the connector.
+- **Evidence review** (or **Rotation proof** for a secret): **Open checklist**, with
+  its progress ("Not started", "In progress: 2 of 3", "Signed off").
+- **Reachability check**: **Open validation**.
+
+One button is filled: the next step that moves the proof forward. On a phone the
+rows stack; the next step stays a button and the row's other actions open from
+its menu.
+
+Proof older than the last time the finding was seen or reopened does not count,
+and the row says so.
+
+**Fill in the checklist:** click **Open checklist** on the Evidence review row
+(needs the verification checklist permission), tick each item and add notes and
+evidence links. For a
 secret the items describe the rotation; give the key reference's last four
 characters only, never the secret. Completing every item records you as the person
-who verified the fix. For a critical finding the panel then tells you that another
+who verified the fix. For a critical finding the row then tells you that another
 person must resolve it, and their status menu offers **Resolved**.
 
 In the status menu a move you cannot make shows a lock and the reason under it
@@ -148,7 +179,8 @@ a web issue from a pentest report, a DAST finding) can get a **retest check**:
 someone on the security team reads the finding and attaches the check that
 reproduces it. **Retest now** and the automatic proof of fix then run that check.
 
-Open the finding, then **Retest check**:
+Open the finding, then **Add check** on the **Retest** row of **Proof of fix**
+(an attached check is edited from **Details**, **Edit check**):
 
 1. Write the check, in one of two ways:
    - **HTTP assertion**: the request (method GET, HEAD, POST or OPTIONS, a path

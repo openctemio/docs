@@ -670,8 +670,9 @@ raised it allows, and the button's tooltip says how:
   the CVE has already run on one of your sensors, **Active check** runs it as an
   optional extra; it is never required.
 - **A finding a person reported** (manual, pentest, bug bounty, red team): no
-  automatic retest. The button is disabled with the reason; attach a retest
-  check (below) to retest it.
+  automatic retest. The Retest row of **Proof of fix** reads **Not available**
+  with the reason, and offers **Add check**; attach a retest check (below) to
+  retest it.
 
 Through the API, `GET /api/v1/findings/{id}/retests` lists a finding's retests
 with `strategy`, `reason` and `active_check`, and `POST` takes an optional
@@ -699,8 +700,10 @@ says why and what to do next:
 
 **Retest check** (any finding, for example a pentest, bug bounty, manual or DAST
 finding that has no automatic retest): attach a check so **Retest now** and the
-proof of fix can re-run it on a sensor. **Add check** (needs the
-`findings:retest_checks:write` permission) opens an editor with two tabs:
+proof of fix can re-run it on a sensor. **Add check** on the Retest row of
+**Proof of fix** (needs the `findings:retest_checks:write` permission) opens an
+editor with two tabs; an attached check shows under **Details**, with **Edit
+check** and **Remove**:
 
 - **HTTP assertion**: method (GET, HEAD, POST or OPTIONS), a path relative to the
   finding's target, headers, a body for POST, and matchers (status codes, words or
