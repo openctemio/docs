@@ -154,13 +154,20 @@ Open an organization for its tabs:
   the 30-day grace, and SSO enforcement is switched off after that grace (the
   owners are told), so members are never locked out. Two-factor, session and
   audit controls are never features.
-- **Single sign-on**: **Require single sign-on**, **SAML 2.0** (**Identity provider** with **Import
-  from metadata**, **Provisioning**, **Service provider details** with **Create the SAML address**),
-  **Single sign-on (SSO)** (the OIDC providers Microsoft Entra ID, Okta and Google Workspace, each
-  with the redirect URI to register, built from `APP_URL`, and for Entra ID the ID token claims to
-  add) and **Verified domains** (proved by a DNS TXT record; automatic joining through SSO admits
-  only addresses on them). Any role can read the tab; changes need the **Platform owner** role,
-  acting as it ([Elevate](index.md#roles-and-elevation)), and a step-up confirmation. **Require
+- **Single sign-on**: **Which identity provider does the organization use?** (**Microsoft Entra ID**,
+  recommended, **Okta**, **Google Workspace** and **Other SAML**, all SAML with no secret to store,
+  and **OIDC (advanced)**; an organization with SSO opens on the one it uses), then that provider's
+  setup as numbered steps with a tick when done. SAML: **Create the sign-in address**, register it
+  at the provider (metadata file, addresses and claims with copy buttons), import the provider's
+  metadata (fills every field and shows the certificate expiry; **Enter details by hand** is
+  folded), **Turn on sign-in and save**. OIDC: the providers Microsoft Entra ID, Okta and Google
+  Workspace, each with the redirect URI to register, built from `APP_URL`, and for Entra ID the ID
+  token claims as copy fields. Both then: **Verify the email domain** (a DNS TXT record shown with
+  copy buttons; automatic joining through SSO admits only addresses on verified domains), **Test
+  sign-in** and, optional, **Require single sign-on**. Any role can read the tab: without the
+  permission the steps show the saved values as text and, in place of each action, the role that
+  can do it. Changes need the **Platform owner** role, acting as it
+  ([Elevate](index.md#roles-and-elevation)), and a step-up confirmation. **Require
   single sign-on** is available once a provider is set up, a domain is verified for SSO, an owner or
   admin has signed in through the provider once and an owner has two-factor on; turning it on
   revokes the existing user API keys and AI connections unless you keep them; an owner can still

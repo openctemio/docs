@@ -53,13 +53,18 @@ Microsoft" button. They do not share configuration:
 ## Step 1: Open the organization and elevate
 
 1. Sign in to the platform console and open **Customers > Organizations**, then the organization.
-2. Open the **Single sign-on** tab. From top to bottom it shows: **Require single sign-on**, a
-   **Waiting for an owner's approval** notice when changes are pending, **SAML 2.0** (the cards
-   **Identity provider**, **Provisioning** and **Service provider details**), **Single sign-on
-   (SSO)** (the OIDC providers Microsoft Entra ID, Okta and Google Workspace) and **Verified
-   domains**.
-3. If the tab says "You can view this organization's SSO setup. Changing it requires a super admin."
-   and the fields are greyed out, your session is acting read-only. With the default
+2. Open the **Single sign-on** tab. It asks **Which identity provider does the organization use?**
+   with five choices: **Microsoft Entra ID** (marked **Recommended**: SAML, no secret to store),
+   **Okta**, **Google Workspace**, **Other SAML** and **OIDC (advanced)**. Choose **Microsoft Entra
+   ID** for SAML, or **OIDC (advanced)** for step 7. An organization that already has SSO opens on
+   the provider it uses (marked **In use**). The choice opens **Set up Microsoft Entra ID**, seven
+   numbered steps, each with a tick when it is done: **Create the sign-in address**, **Download the
+   metadata file and upload it in Entra**, **Paste Entra's federation metadata URL**, **Turn on
+   sign-in and save**, **Verify the email domain**, **Test sign-in** and **Require single sign-on**
+   (optional). A **Waiting for an owner's approval** notice is above it when changes are pending.
+3. If the tab says "You can view this organization's single sign-on setup. Each step says who can
+   change it." and the steps say "You are acting as read-only. Elevate to do this." (or "Needs a
+   Platform owner."), your session is acting read-only: the steps show the saved values as text. With the default
    `ADMIN_ELEVATION=required`, every administrator acts read-only after sign-in:
    - Click **Elevate** in the header row. The **Elevate for a while** dialog opens.
    - **Role**: **Platform owner**. **For**: 15, 30 or 60 minutes. **Reason**: at least 10
@@ -83,7 +88,8 @@ organization's own audit log.
 Single sign-on admits new people only from email domains the organization has proven with DNS.
 Do this first: DNS can take a while.
 
-1. Under **Verified domains**, click **Add domain**. The **Add a verified domain** dialog opens.
+1. In the step **Verify the email domain**, click **Add domain**. The **Add a verified domain**
+   dialog opens.
 2. **Domain**: the organization's email domain, for example `example.com`. Click **Add**.
 3. The dialog shows **Verify example.com** with the record to publish (copy buttons on each line):
 
@@ -93,9 +99,10 @@ Do this first: DNS can take a while.
 
 4. Click **Done**. Publish the record at the DNS provider, then click **Verify now** on the
    domain's row (row actions).
-   When it is found the row shows **Verified** with the date. "Still pending. The TXT record for
-   example.com was not found yet." means DNS has not caught up: try again later. **Show DNS
-   record** on the row shows the record again.
+   When it is found the row shows **Verified** with the date and the step gets its tick. "Still
+   pending. The TXT record for example.com was not found yet." means DNS has not caught up: try
+   again later. While a domain is not verified, the step shows its record (**TXT record for
+   example.com**, with copy buttons).
 
 Adding and verifying a domain applies at once; no owner approval is needed. A domain can be
 verified for SSO by one organization only. Public email providers (like `gmail.com`), disposable
@@ -107,14 +114,15 @@ they join with (**Identity provider default**, **Viewer** or **Member**). Admitt
 with a higher role waits for an owner's approval; lowering applies at once. Administrators are
 never added this way.
 
-## Step 3 (SAML): Create the SAML address
+## Step 3 (SAML): Create the sign-in address
 
 The SAML addresses carry a random id of the organization's SAML connection, not its name, so they
 never change when the organization is renamed. They are created once:
 
-1. In **SAML 2.0**, the **Service provider details** card says "This organization has no SAML
-   address yet." Click **Create the SAML address** (an audited action).
-2. The card now lists, each with a copy button:
+1. In the step **Create the sign-in address**, click **Create the sign-in address** (an audited
+   action; choosing the provider creates nothing by itself).
+2. The next step, **Download the metadata file and upload it in Entra**, now lists, each with a
+   copy button:
 
    | Console label | Example | Entra ID field |
    |---|---|---|
@@ -122,9 +130,10 @@ never change when the organization is renamed. They are created once:
    | **ACS (reply) URL** | `https://app.example.com/api/v1/auth/saml/<connection-id>/acs` | **Reply URL (Assertion Consumer Service URL)** |
    | **Login URL (SP-initiated)** | `https://app.example.com/api/v1/auth/saml/<connection-id>/login` | **Sign on URL** |
 
-   and **Download SP metadata (XML)**, a file with the same values.
+   and **Download the metadata file**, a file with the same values. Below them the step repeats the
+   Entra settings of step 4, with `user.objectid` as a copy field.
 
-If the card says "The public address of the app is not set. Set APP_URL on the API to see the
+If the step says "The public address of the app is not set. Set APP_URL on the API to see the
 addresses to register.", set `APP_URL` on the API, restart it and reload the page.
 
 ## Step 4 (SAML): Create the application in Entra ID
@@ -136,7 +145,7 @@ In the Microsoft Entra admin center:
    (Non-gallery)** and click **Create**.
 2. In the new application, **Single sign-on > SAML**.
 3. **Basic SAML Configuration**: click **Upload metadata file** and choose the file from **Download
-   SP metadata (XML)**, or click **Edit** and paste the values from the table in step 3:
+   the metadata file**, or click **Edit** and paste the values from the table in step 3:
    - **Identifier (Entity ID)**: the **Metadata / Entity ID** address. Make it the default.
    - **Reply URL (Assertion Consumer Service URL)**: the **ACS (reply) URL**.
    - **Sign on URL**: the **Login URL (SP-initiated)**. Set it: it makes the application's tile in
@@ -171,15 +180,16 @@ What OpenCTEM reads from the assertion:
 | Proof of a second factor | The authentication context `http://schemas.microsoft.com/claims/multipleauthn`, which Entra sends after MFA (enforce MFA with Conditional Access) |
 | Groups and roles | Nothing: use SCIM |
 
-## Step 5 (SAML): Fill in and save the SAML form
+## Step 5 (SAML): Import Entra's metadata and save
 
-Back in the console, **SAML 2.0**:
+Back in the console:
 
-1. **Identity provider** card, **Import from metadata**: paste the **App Federation Metadata Url**
-   and click **Import** (or click **Upload file** and choose the Federation Metadata XML you
-   downloaded from Entra). The toast says "Filled in from the metadata. Review the values, then
-   save." and the card shows "Signing certificates read: N. The first expires on <date>." The import
-   fills these fields; you can also type them by hand:
+1. Step **Paste Entra's federation metadata URL**: paste the **App Federation Metadata Url** and click **Import** (or click
+   **Upload file** and choose the Federation Metadata XML you downloaded from Entra). The toast says
+   "Filled in from the metadata. Check the values, then save in the next step." The step shows
+   **Entity ID (issuer)**, **Sign-in URL** and **Signing certificates** (how many, and "the first
+   expires on <date> (in N days)"), and "Not saved yet: save in the next step." For an identity
+   provider without metadata, **Enter details by hand** (folded) has the three fields:
 
    | Field | Value from Entra (SAML Certificates and Set up section) |
    |---|---|
@@ -187,7 +197,7 @@ Back in the console, **SAML 2.0**:
    | **IdP SSO URL** | **Login URL**, `https://login.microsoftonline.com/<directory-id>/saml2` |
    | **IdP signing certificates (PEM, one or more)** | **Certificate (Base64)**, pasted as `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----`. Up to five, for example the current and the next one during a rollover. |
 
-2. **Provisioning** card:
+2. Step **Turn on sign-in and save**:
 
    | Field | Value |
    |---|---|
@@ -200,7 +210,8 @@ Back in the console, **SAML 2.0**:
    - If the organization has no owner yet, the toast says "SAML configuration saved".
    - If it has an owner, the toast says "Submitted for approval: an owner of the organization must
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
-     the top of the tab. The form shows the live configuration until the owner approves.
+     the top of the tab and next to the step. The steps show the live configuration until the owner
+     approves.
 
 **Reset** discards your unsaved edits. **Remove SAML** deletes the configuration and retires its
 addresses (you type the organization's short name to confirm); a new configuration gets new
@@ -227,7 +238,9 @@ configuration, verifying domains and requiring SSO do not wait for approval.
 
 ## Step 7 (OIDC instead of SAML)
 
-Use this instead of steps 3 to 5 when you prefer OpenID Connect.
+Use this instead of steps 3 to 5 when you prefer OpenID Connect: choose **OIDC (advanced)** on the
+**Single sign-on** tab. Its first step, **Register the app at the provider and connect it**, lists
+the providers; the steps that follow (verify the domain, test, require SSO) are the same.
 
 ### Register the application in Entra ID
 
@@ -237,8 +250,8 @@ In the Microsoft Entra admin center, **App registrations > New registration**:
 2. **Supported account types**: **Accounts in this organizational directory only**.
 3. **Redirect URI**, platform **Web**: `https://<app>/auth/sso/callback/entra_id`, exactly (scheme,
    host, port and path). The console shows it, with a copy button, when you open **Microsoft Entra
-   ID** under **Single sign-on (SSO)** (**Set up in Microsoft Entra ID**, **Redirect URI (type:
-   Web)**). A mismatch gives `AADSTS50011`.
+   ID** in that step (**Set up in Microsoft Entra ID**, **Redirect URI (type: Web)**), with the
+   `xms_edov` and `auth_time` claims as copy fields. A mismatch gives `AADSTS50011`.
 4. **Certificates & secrets > New client secret.** Copy the secret **Value** (not the Secret ID)
    and note its expiry date: sign-in stops when it expires.
 5. **Overview**: copy the **Application (client) ID** and the **Directory (tenant) ID**.
@@ -258,7 +271,8 @@ token's `oid` in your directory (`tid`), so a later email change in Entra follow
 
 ### Add the provider in the console
 
-Under **Single sign-on (SSO)**, click **Microsoft Entra ID** to open it and fill in:
+In the step **Register the app at the provider and connect it**, click **Microsoft Entra ID** to
+open it and fill in:
 
 | Field | Value |
 |---|---|
@@ -282,14 +296,16 @@ The scopes are `openid email profile User.Read`. Because the token's `tid` must 
 
 Use a private browser window and a test account that is assigned to the application.
 
-**SAML.** Open the **Login URL (SP-initiated)** from **Service provider details**, or the
+**SAML.** In the step **Test sign-in**, click **Open the SAML sign-in** (the **Login URL
+(SP-initiated)**, also with a copy button), or open the
 application's tile in My Apps (it goes to the **Sign on URL**). You are sent to Microsoft, sign in,
 and land in the organization. The sign-in page `https://<app>/login?org=<slug>` lists only OIDC
 providers, so give SAML users the Login URL (or the My Apps tile). OpenCTEM accepts only sign-ins it
 started, within 5 minutes: a response that Entra sends on its own (IdP-initiated, for example the
 tile without a Sign on URL) is refused.
 
-**OIDC.** Open `https://<app>/login?org=<organization-slug>` and choose the provider's button. Once
+**OIDC.** In the step **Test sign-in**, click **Open the sign-in page**
+(`https://<app>/login?org=<organization-slug>`) and choose the provider's button. Once
 a domain is verified for the organization, typing an email at that domain on `https://<app>/login`
 also offers the button.
 
@@ -315,8 +331,8 @@ Members** with the default role.
 
 ## Step 9: Require single sign-on
 
-When sign-in works, you can make it mandatory. The **Require single sign-on** card lists its
-preconditions; the switch turns on only when all hold:
+When sign-in works, you can make it mandatory. The step **Require single sign-on** (optional) lists
+its preconditions as checks; the switch turns on only when all hold:
 
 - a working provider exists (SAML or OIDC; otherwise "Configure SAML or an OIDC provider first.");
 - at least one domain is verified for SSO;
@@ -327,7 +343,7 @@ preconditions; the switch turns on only when all hold:
   "Waiting for an owner to turn on two-factor authentication.").
 
 Turn the switch on. By default this also revokes the user API keys and AI (MCP) connections that
-exist now (the card shows their counts); clear **Revoke the N API keys and N AI connections that
+exist now (the step shows their counts); clear **Revoke the N API keys and N AI connections that
 exist now** to keep them. Keys and connections made later from an SSO sign-in keep working. The
 toast says "SSO sign-in is now required". Turning it off asks **Allow password sign-in for
 <organization>?**; the SSO configuration is kept.
@@ -361,8 +377,9 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 ## Certificates and secrets expire
 
 - **SAML signing certificate.** The owners get an in-app alert and an email 30, 7 and 1 day(s)
-  before it expires, and when it has expired. The SAML card shows "The stored certificate expires on
-  <date> (N days)." When Entra rolls its key, click **Import from metadata** again, save, and have
+  before it expires, and when it has expired. The step **Paste Entra's federation metadata URL**
+  shows "N, the first expires on <date> (in N days)" under **Signing certificates**. When Entra
+  rolls its key, click **Import** there again, save, and have
   the owner approve. During a rollover keep both certificates (the import does this when Entra
   publishes both). See [Certificate expiry](sso-saml.md#certificate-expiry).
 - **OIDC client secret.** Create a new secret in Entra before the old one expires, paste it into
@@ -445,7 +462,7 @@ failed`.
 | "This organization requires your identity provider to confirm a second factor." (`MFA_IDP_EVIDENCE_REQUIRED`) | The organization turned on **SSO must prove two-factor**. Enforce MFA for the application with Conditional Access and sign in again. |
 | Protected actions say "sign in again" and then fail | OIDC: add the `auth_time` optional claim, or have the user enrol an authenticator. |
 | A person disabled in Entra can still use OpenCTEM | Entra sends no logout. Turn on SCIM, or remove the member (step 10). |
-| "cannot enforce SSO ..." when turning on **Require single sign-on** | A precondition in step 9 is not met; the card lists which. |
+| "cannot enforce SSO ..." when turning on **Require single sign-on** | A precondition in step 9 is not met; the step lists which. |
 
 The engineering reference is
 [configure-entraid.md](https://github.com/openctemio/openctem/blob/develop/server/docs/how-to/configure-entraid.md).
