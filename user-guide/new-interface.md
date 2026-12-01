@@ -121,8 +121,8 @@ remediation tasks, approvals and the other lists now share one pattern:
 Some names changed on the findings list: the **Dispositioned** state is now
 **Dismissed** (false positives, accepted risks and duplicates), and the KEV and
 EPSS badges are in their own **Signals and EPSS** column. The **Assets**
-inventory now opens sorted by risk, highest first, and the scoping decisions
-waiting for you are a count on its **Needs attention** tab. See
+inventory now opens sorted by risk, highest first, and its **Needs attention**
+tab shows how many reasons have work. See
 [The findings list](05-exposures-and-findings.md#the-findings-list) and
 [List toolbars](01-getting-started.md#list-toolbars).
 
