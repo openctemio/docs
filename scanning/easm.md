@@ -355,7 +355,8 @@ infrastructure), `monitor_only` or `rejected`.
   they join the inventory.
 
 **Attack surface > Review** (`/attack-surface/review`) collects the decisions that
-still need a person. Its **Waiting for your decision** section has:
+still need a person, as one work list: the decisions on the left, the selected
+one's rows beside it (below 1440 px wide, one at a time). The decisions are:
 
 - **Addresses your in-scope names resolve to.** Adding them scans every port
   of those addresses; today only the names are scanned. A name never makes
@@ -385,14 +386,18 @@ still need a person. Its **Waiting for your decision** section has:
   accepts only addresses that are on your own card
   (`POST /api/v1/easm/suggestions/addresses/add`, `/addresses/reject`,
   `/networks/ours`, `/networks/not-ours`).
-- **Assets you confirmed that are not in scope**: confirmed before
-  confirming added a scope entry, so scans skip them; add their exact
-  entries to scan them.
+- **Names outside every entry**: suggested rules as a table, with **Accept
+  as rule** and **Reject as rule**.
+- **Confirmed, not in scope**: confirmed before confirming added a scope
+  entry, so scans skip them; add a selection or all of their exact entries
+  to scan them.
+- The waiting names by the reason they were found, then **All waiting
+  names** and **Not ours** (the undo list).
 
-The list below it (views **Awaiting a decision** and **Not ours**) shows each
-name with its evidence ("Why it may be yours"). Decide one by one or in
-bulk: **Ours: add to scope**, **Not ours**, **Dependency** or **Monitor
-only**. Confirming a domain or address as yours adds its exact scope entry,
+Each list of names shows the evidence ("Why it may be yours"). Decide one by
+one from a row's menu or in bulk with **Decide**: **Ours**, **Watch only**,
+**Ours, on third-party infrastructure** or **Not ours** (asked first, with the
+count). Confirming a domain or address as yours adds its exact scope entry,
 unless your organization turned this off or uses Strict scan approval.
 
 - A name marked **Not ours** is remembered for 12 months, with every name

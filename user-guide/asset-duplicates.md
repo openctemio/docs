@@ -56,8 +56,9 @@ only the reviews where every asset is in their scope.
 
 ## Review possible duplicates
 
-1. Open **Discovery › Assets**, tab **Needs attention**, and click **Possible
-   duplicates** (`/assets/duplicates`). The asset overview also shows
+1. Open **Discovery › Assets**, tab **Needs attention**, and select **Possible
+   duplicates** in the list of reasons (`/assets/duplicates`); the sets open
+   beside the list. The asset overview also shows
    **1 duplicate set to review** (or the number of sets) when there is
    something to decide.
 2. Each row is one set:

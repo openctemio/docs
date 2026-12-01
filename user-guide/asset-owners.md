@@ -99,9 +99,9 @@ asset.
 
 ## Find assets with no owner
 
-**Discovery › Assets › Needs attention › No owner**
-(`/assets/attention/no-owner`) lists the assets with no owner at all, riskiest
-first: "Findings on these assets have nobody to assign to." Any owner type
+**Discovery › Assets › Needs attention**, reason **No owner**
+(`/assets/attention/no-owner`), lists the assets with no owner at all, riskiest
+first, beside the list of reasons: "Findings on these assets have nobody to assign to." Any owner type
 counts, so an asset with only a stakeholder is not listed; a direct access
 grant does not count. Select assets and use **Assign owner** from the bulk bar.
 When nothing is left you see **Nothing needs attention here**.
