@@ -46,6 +46,24 @@ flowchart TD
    change. A resolved finding reopens; a false positive, accepted risk or
    duplicate stays as decided.
 
+## Two checks of the same thing
+
+Two scanner templates can test the same thing at the same address. For
+example, two templates both request `/robots.txt` and match the same answer.
+Each gives its own finding, because the template is part of what the issue
+is. The platform links the two as one issue:
+
+- each finding keeps its own status, history and evidence;
+- the first finding's history says "Also found by the check ...";
+- the second raises no new notification, and the dashboard counts the issue
+  once;
+- on the asset's web paths and in the endpoint panel, the two show as one
+  item, at the higher severity, with "Also found by" naming the other check.
+
+Which templates test the same thing is a curated list that ships with the
+platform and is updated without a release. You can unlink two findings from
+either finding's page; they are not linked again.
+
 ## When something fails
 
 | What happens | What you see | What to do |
