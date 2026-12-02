@@ -318,7 +318,10 @@ retries the verdict request on `503 INGEST_PENDING`, honouring `Retry-After`, fo
 `OPENCTEM_GATE_WAIT` (default 10 minutes; a duration such as `90s` or a number of seconds, `0` to
 60 minutes; `0` asks once). Use a `openctem-ci` release that includes this; an older one still
 works, but its job log shows every result, because the list of results already decided (`known`)
-is empty. The verdict is not affected. A pipeline that calls the API directly must read the
+is empty. The verdict is not affected. Each decided result in `known` carries the console link of its
+finding (`url`) and, when an approved suppression rule covers it, the rule's name (`rule_name`,
+at most 128 characters); `openctem-ci` writes them into the SARIF suppression it records and into
+its "Hidden by decision" summary. No entry names a person. A pipeline that calls the API directly must read the
 `Location` (or the result read above) instead of expecting the counts in the upload's answer.
 
 ## CI settings

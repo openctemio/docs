@@ -75,9 +75,12 @@ The row menu has **Set as default**, **Edit**, **Clone** and **Delete**.
 "..."**. System profiles (marked **System**) cannot be edited or deleted;
 clone one to customize it.
 
-Deleting a profile is not blocked when scans use it or when it is the
-default: those scans then have no profile, and new scans use no default until
-you set one. Set another default first, then delete.
+A profile that a scan uses cannot be deleted: the request is refused with
+`SCAN_PROFILE_IN_USE`, so a scan never loses its quality gate, tool settings
+or rule sources without anyone choosing it. Choose another profile on those
+scans, or delete them, then delete the profile. Only an owner or admin may
+delete the default profile, as only they may change it. The audit entry of a
+deleted profile records its name and settings as they were.
 
 ## 2. Decide when scans may run: scan windows
 
