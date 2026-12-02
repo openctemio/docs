@@ -133,6 +133,22 @@ noise:
   failed upload) nothing is hidden. Hiding is display only: the verdict comes
   from the platform.
 
+## Needs a second look
+
+When something changes after a decision (the code around a finding, its
+risk, a match with a known sign of attack), the finding shows **Needs a
+second look** with the reasons in plain words. The decision stands until a
+person acts:
+
+- If it is still right, someone with `findings:approve` chooses **Still not a
+  real issue** (or **Keep decision** for an accepted risk or a duplicate) and
+  writes why. The note goes on the finding's timeline and the action is in
+  the audit log.
+- If it is no longer right, change the status as usual.
+
+A decision two people approved is kept by someone other than the person who
+asked for it. An AI agent or an API key never keeps a decision.
+
 ## When a decision ends
 
 - **Accepted risk always ends.** A request gets an end 90 days ahead unless
