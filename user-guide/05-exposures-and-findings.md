@@ -198,6 +198,12 @@ refresh button. The page header, search and filters
 stay, and there is no second pop-up message. While the list reloads, the rows
 stay on screen with a thin progress bar above the table.
 
+A list of more than 10,000 findings shows the page count as **10,000+**: the
+server answers only the first 10,000 rows of a filter, so the pager stops at
+the last page it can answer and **Last page** stays off. A page that is still
+too deep says so and offers **Go to page 1**. Narrow the filter to reach older
+findings.
+
 The findings list, its filters, the table controls, the bulk bar and saved views
 are translated into English and Vietnamese.
 
