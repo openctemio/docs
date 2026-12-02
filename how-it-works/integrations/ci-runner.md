@@ -89,8 +89,12 @@ sequenceDiagram
     applies it. Uploads of one repository are applied one at a time.
 12. The job reads the upload's state. Once applied, the answer lists the
     results of that report that already carry a decision (false positive,
-    duplicate, accepted risk, approved suppression), so the job leaves them
-    out of its log and its SARIF.
+    duplicate, accepted risk, approved suppression). The job leaves them out
+    of its counts and its merge request report, keeps them in its SARIF
+    marked as suppressed (a code host shows them as dismissed, not fixed),
+    and lists them in a collapsed "Hidden by decision" section of the job
+    summary. That text names the decision, the rule and a link, never a
+    person.
 
 ### From results to findings
 
