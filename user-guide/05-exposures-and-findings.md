@@ -502,6 +502,22 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 ![The Evidence tab of a finding with the reproduction request and response captured by the scanner]({{ site.baseurl }}/assets/images/user-guide/finding-evidence.png)
 *Figure: The Evidence tab: the request and response that proved the finding.*
 
+**Branches.** A finding in a repository lists every branch it was seen on,
+the default branch first, then the protected ones (marked **protected**).
+Each branch reads **Open**, **Fixed** with the date, or **Not scanned since**
+a date: the branch was not scanned for longer than your organization's
+setting (30 days by default; **Settings › Findings and assets › Branch
+status**), so its state there is unknown. When the default branch is fixed
+but a protected branch still has the finding, a line says so, for example
+"Fixed on main, still on release/1.x". The finding stays open until every
+protected branch is fixed. A finding seen only on a protected branch is not
+closed automatically: close it by hand with a reason once that branch no
+longer has it.
+
+To list every finding that is fixed on the default branch but still open on
+a protected branch (the fixes to carry over to a release line), add the
+filter **Fixed on default, open on a protected branch**.
+
 **Scanner text.** Descriptions, remediation advice and fix steps that come from
 a scanner are shown as formatted text with the scripts and commands in them
 set apart:
