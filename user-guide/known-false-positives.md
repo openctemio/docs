@@ -152,4 +152,18 @@ noise:
   earlier decision is kept and the change is audited. A change of the steps
   in between, or a report without a trace, keeps the decision. See
   [Data-flow traces](../scanning/data-flow-traces.md).
+- **Proved real after all.** When a re-check or an exploit test reproduces a
+  finding marked not a real issue, or its leaked secret still works, the
+  finding opens again as Confirmed with a new SLA clock, even when two people
+  approved the decision. The timeline shows it was the platform, the change is
+  audited, and the person who asked and everyone who approved are told. You
+  can re-check a finding marked not a real issue at any time: the re-check
+  only records its result. An organization can choose **Flag it for review**
+  instead under **Organization settings › Approvals › False positives ›
+  Proved real after all**; the decision then stands until someone reviews
+  it. That choice relaxes the policy, so it takes effect after 24 hours.
+- **A two-person decision that becomes riskier** (severity or priority up,
+  added to KEV, exploit prediction score crossing its threshold, the asset
+  newly internet exposed or a crown jewel) is flagged for review; the
+  decision stands.
 - **Reopen by hand.** A person can reopen a false positive or a duplicate.
