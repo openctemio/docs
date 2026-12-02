@@ -77,7 +77,9 @@ The subgraphs are the trust boundaries. The platform runs in the operator's
 network and accepts connections only through the gateway. The platform console
 has its own site on the gateway (a port, by default 8443, or its own host
 name), open only to the networks the operator allows. Sensors run in the
-networks they scan and only connect out. CI jobs run at the CI provider and
+networks they scan and only connect out. An edge sensor, on an internet host
+outside your network, never connects to the platform at all: it leaves sealed
+results in a mailbox, and a sensor inside your network brings them in. CI jobs run at the CI provider and
 prove who they are with the provider's OIDC token. The platform never opens a
 connection to a sensor or a CI job, and never sends probes to targets itself.
 
@@ -147,6 +149,7 @@ Details: [scan-lifecycle.md](https://github.com/openctemio/openctem/blob/develop
 | Imports | Files from other scanners (Nessus, Qualys, SARIF, trivy, nuclei, ZAP and others) uploaded in the console or the API. |
 | Connectors and integrations | SCM repositories (GitHub, GitLab), Tenable.sc, DefectDojo, Entra ID identity exposures, SIEM. |
 | Discovery jobs | Certificate Transparency logs and DNS checks of each organization's own domains, and the automatic coverage loop that plans the checks each asset type needs, run by the API. |
+| Edge sensors | An [edge sensor](../sensors/external-scanning/index.md) checks the public scope from outside your network and writes signed, encrypted pages to a mailbox (a bucket, an outbox on the edge host, or a carried folder). A sensor of the organization inside the network carries them to the platform in signed jobs; the platform checks the edge's signature, opens the pages and ingests them as evidence that never widens scope or closes another source's finding. Only the public scope goes the other way. |
 | Threat intelligence | Vulnerability bundles, EPSS scores and the CISA KEV catalog, refreshed on a schedule (bundles every 20 minutes, KEV hourly, EPSS daily) and used in prioritization. The platform fetches them directly, through an HTTPS proxy, from a bundle directory, or, in relay mode, receives them from one to three platform sensors, so that it makes no outbound request for feeds ([Feeds](../operations/feeds.md)). In every mode it verifies each file against a pinned root key before it imports it. |
 
 ### Outputs
@@ -267,6 +270,7 @@ flowchart LR
 | Automation to API | `oct_` API keys are bound to one organization and are read-only on the REST API; SCIM and CI use their own credentials. AI assistants connect to the MCP server with OAuth, as the person who approved them, within the organization's AI policy. |
 | Sensor to platform | Each sensor has its own key, bound to one organization (a shared sensor to the instance); results are treated as hostile input (validated, size-capped, bound to the key's organization, quarantined when they do not match the task). |
 | Platform to sensor | A sensor runs only the tools it has, can enforce a local policy set by the network owner (allowed targets, ports, tools, kill switch) whatever the platform sends, and accepts custom scanner templates only when signed. |
+| Edge host to platform | No connection: the edge sensor's pages go through a mailbox that sees only ciphertext, signed with the edge key pinned at pairing (a person compares a 12-digit check) and encrypted to the platform. The relay sensor holds no key that opens them. A compromised edge exposes only the public scope and public results it already had. |
 | Platform to outside services | Outbound URLs and SMTP hosts are checked against private, loopback and metadata addresses before connecting. |
 
 Security model and hardening: [Security](../security/index.md). Engineering
