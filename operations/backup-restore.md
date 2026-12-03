@@ -123,13 +123,20 @@ differs from the running `OPENCTEM_VERSION`.
 
 Without `--yes` it refuses. It stops `gateway`, `web`, `console`, `api` and, when it runs, the job `signer` (so nobody signs in to the platform
 console or the organization site while the database is replaced), restores the
-database with `pg_restore --clean`, re-runs the `db-roles` job so the
+database (into a new database that is swapped in once the restore has
+succeeded, so a broken dump leaves the running database unchanged), re-runs the `db-roles` job so the
 least-privilege roles get their grants on the restored schema, replaces the
 contents of the `api-data`, `gateway-data`, `signer-keys` and `signer-state` volumes
 (those present in the backup), and starts the stack
 again (migrations run first). It does not touch `.env`: unpack the backed-up
 `env.tar.gz` (`tar -xzf`, after decrypting it) yourself if the secrets changed since
 the backup.
+
+The database that was running is kept as `<DB_NAME>_pre_restore_<UTC time>`, and
+the restore prints the command that drops it. Until you drop it the host holds
+two copies of the database, so a restore needs that much free disk space.
+`DB_NAME` and `DB_SUPERUSER` must be plain names (letters, digits and `_`).
+This swap is what lets a restore work on a database with partitioned tables.
 
 Then check `docker compose ps`, `curl https://<host>/health`, sign in, and look
 for `permission denied` errors in the API log.

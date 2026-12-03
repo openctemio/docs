@@ -133,6 +133,22 @@ noise:
   failed upload) nothing is hidden. Hiding is display only: the verdict comes
   from the platform.
 
+## Needs a second look
+
+When something changes after a decision (the code around a finding, its
+risk, a match with a known sign of attack), the finding shows **Needs a
+second look** with the reasons in plain words. The decision stands until a
+person acts:
+
+- If it is still right, someone with `findings:approve` chooses **Still not a
+  real issue** (or **Keep decision** for an accepted risk or a duplicate) and
+  writes why. The note goes on the finding's timeline and the action is in
+  the audit log.
+- If it is no longer right, change the status as usual.
+
+A decision two people approved is kept by someone other than the person who
+asked for it. An AI agent or an API key never keeps a decision.
+
 ## When a decision ends
 
 - **Accepted risk always ends.** A request gets an end 90 days ahead unless
@@ -152,4 +168,18 @@ noise:
   earlier decision is kept and the change is audited. A change of the steps
   in between, or a report without a trace, keeps the decision. See
   [Data-flow traces](../scanning/data-flow-traces.md).
+- **Proved real after all.** When a re-check or an exploit test reproduces a
+  finding marked not a real issue, or its leaked secret still works, the
+  finding opens again as Confirmed with a new SLA clock, even when two people
+  approved the decision. The timeline shows it was the platform, the change is
+  audited, and the person who asked and everyone who approved are told. You
+  can re-check a finding marked not a real issue at any time: the re-check
+  only records its result. An organization can choose **Flag it for review**
+  instead under **Organization settings › Approvals › False positives ›
+  Proved real after all**; the decision then stands until someone reviews
+  it. That choice relaxes the policy, so it takes effect after 24 hours.
+- **A two-person decision that becomes riskier** (severity or priority up,
+  added to KEV, exploit prediction score crossing its threshold, the asset
+  newly internet exposed or a crown jewel) is flagged for review; the
+  decision stands.
 - **Reopen by hand.** A person can reopen a false positive or a duplicate.

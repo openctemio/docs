@@ -634,33 +634,47 @@ See [Automatic coverage](../scanning/asset-coverage.md).
 ### Review
 
 **Attack surface › Review** (`/attack-surface/review`) collects the decisions that
-still need a person. Confirming a name or address as yours adds its exact scope
-entry; addresses are never added because a name points at them.
+still need a person, in the same work list as Assets › Needs attention: the
+decisions on the left, the selected one's rows beside it. Confirming a name or
+address as yours adds its exact scope entry; addresses are never added because
+a name points at them. Decisions with nothing to do are named in one **All
+clear** line.
 
-- **Waiting for your decision** opens with the card **N addresses your
-  in-scope names resolve to**. Adding them scans every port of those
-  addresses; a name never makes an address yours, so add only addresses you
-  know are yours. The card groups them by network: **Your prefix** (with
-  **Add range**), **Your network**, a known network, or a /24 or /48 block
-  when the network is not known yet; each group shows its count, the names
-  behind it and its evidence, with **Add N addresses** and **Not ours**.
-  Select addresses across groups for **Add selected**, or use **Add all**;
-  every action lists what changes before it runs, and has an **Undo**.
-  **Is this network yours?** is asked once per network: **Yes** records it
-  as a network seed (its strong addresses are then added automatically,
-  through your approval rules), **No** marks it not yours and is not asked
-  again. Shared addresses (CDN, edge, hosting, provider, another
-  organization's network) are listed under **No decision needed**; one can
-  be added with **Add anyway**. A second card lists assets you confirmed
-  that are not in scope. See
+- **Addresses behind your names**: the addresses your in-scope names resolve
+  to. Adding them scans every port of those addresses; a name never makes an
+  address yours, so add only addresses you know are yours. They are grouped
+  by network: **Your prefix** (with **Add range**), **Your network**, a known
+  network, or a /24 or /48 block when the network is not known yet; each
+  group shows its count, the names behind it and its evidence, with **Add N
+  addresses** and **Not ours**. Select addresses across groups for **Add
+  selected**, or use **Add all**; every action lists what changes before it
+  runs, and has an **Undo**. **Is this network yours?** is asked once per
+  network: **Yes** records it as a network seed (its strong addresses are then
+  added automatically, through your approval rules), **No** marks it not yours
+  and is not asked again. Shared addresses (CDN, edge, hosting, provider,
+  another organization's network) are listed under **No decision needed**; one
+  can be added with **Add anyway**. See
   [Decisions](../how-it-works/attack-surface/decisions.md#one-decision-per-network).
-- The list below (views **Awaiting a decision** and **Not ours**) shows each
-  name with its state, confidence, why it may be yours (under a verified
-  domain, under a domain you listed, a target you scanned, found by one of
-  your scans, named in a TLS certificate, under a scope entry) and the scope
-  entry that covers it (or **Add to scope**).
-- Select names and decide: **Ours: add to scope**, **Not ours**,
-  **Dependency** or **Monitor only** (needs the assets write permission).
+- **Names outside every entry**: a table of suggested rules (the rule, the
+  names it decides, why they may be yours, its strength) with **Accept as
+  rule** and **Reject as rule**; each shows exactly what changes first.
+- **Confirmed, not in scope**: assets you confirmed that no scope entry
+  covers, so scans skip them. Select some and **Add to scope**, or **Add all**
+  from the head of the list; the dialog lists the exact entries.
+- The names waiting for a decision, one entry per reason they were found
+  (under a verified domain, under a domain you listed, a target you scanned,
+  found by one of your scans, named in a TLS certificate, under a scope
+  entry), then **All waiting names** and **Not ours**. Each is a table with
+  the state, confidence, why the name may be yours, the scope entry that
+  covers it (or **Add to scope**) and how long it has waited.
+- Decide a row from its menu, or select rows and use **Decide** in the bulk
+  bar: **Ours**, **Watch only**, **Ours, on third-party infrastructure** or
+  **Not ours** (needs the assets write permission). **Not ours** asks first
+  with the number of names. To undo, open **Not ours** and decide the name
+  again.
+- Old links still open the right list: `?all=1` opens **All waiting names**,
+  `?tab=rejected` opens **Not ours**. Below 1440 px wide the list is the page and a
+  decision opens on its own with a back arrow.
 
 {: .note }
 From v0.20.0, an address joins scope only when a person adds it from its
@@ -1034,28 +1048,40 @@ filter can become a group (**Save filter as group**) or be added to one
 
 ### Needs attention
 
-**Needs attention** (`/assets/attention`) is a list of the reasons an asset
-needs attention, in three groups, each row with a count and a line on why. The
-counts come from the same lists the queues show, so they cover only assets you
-may open.
+**Needs attention** (`/assets/attention`) is one work list: the reasons an
+asset needs attention on the left, the selected reason's assets beside it, so
+you work through every reason without leaving the page. The counts come from
+the same lists the reasons show, so they cover only assets you may open.
 
-- **Scoping decisions**: **Validate primary assets** (root domains your
-  discovery starts from, not yet confirmed as yours) and **Decide monitoring**
-  (names awaiting review, or found with too little evidence). Each queue lists
-  its assets with the monitoring menu to decide a row in one click. The same
-  two cards show above the inventory while assets wait in them.
-- **Fix on the asset**: **No owner** (`/assets/attention/no-owner`),
-  **Criticality not set** and **Not scanned** (no successful scan in 30 days).
-  The queue lists the assets with that gap, with the inventory's bulk actions
-  (**Assign owner**, **Set criticality**, tags) and **Open in the inventory** for
-  the same filter.
-- **Review**: **Relationships** (listed only while that module is on) and
+- **The reasons**, by impact, in a fixed order (a row never moves when a
+  number changes): **Validate primary assets** (root domains your discovery
+  starts from, not yet confirmed as yours), **Decide monitoring** (names
+  awaiting review, or found with too little evidence), **Not scanned in 30
+  days**, **No owner** (`/assets/attention/no-owner`), **Criticality not
+  set**, **Relationships** (listed only while that module is on) and
   **Possible duplicates**, described below.
+- **All clear**: reasons with nothing to do are named in one line under the
+  list instead of a row each.
+- **The selected reason** opens beside the list with its count, a line on
+  why it matters, **Open in the inventory** (the same filter in the
+  inventory), the inventory's search and table, and the bulk bar.
+  **Decide monitoring** and **Validate primary assets** lead the bulk bar
+  with **Decide**: **Ours**, **Watch only**, **Ours, on third-party
+  infrastructure** and **Not ours** (**Assign owner** and **Set criticality**
+  are under **More**). **Not ours** asks first with the number of assets;
+  they stay listed under Attack surface › Review › **Not ours**, where you can
+  decide again. The other reasons keep **Assign owner** and **Set
+  criticality** in the bar. Deciding needs the assets write permission.
+- Each reason has its own address (for example
+  `/assets/attention/no-owner`), so a link, a reload or the browser's Back
+  keeps your place. Below 1440 px wide (a phone, a tablet or a small laptop) the list is the page; a reason
+  opens on its own with a back arrow.
 
-Each reason page has a back link, the reason as a heading that opens a menu to
-switch reason (with counts), the why line and **Open in the inventory**.
+The **Needs attention** tab shows how many reasons have work (not a number
+of assets: one asset can miss an owner and a scan at once). The page says the
+same over its list, for example "3 reasons need work".
 
-![The Needs attention page: queues grouped as Scoping decisions, Fix on the asset and Review, each with a count]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
+![The Needs attention page: the reasons list on the left, the selected reason's assets beside it]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
 *Figure: Assets > Needs attention.*
 
 #### Relationships

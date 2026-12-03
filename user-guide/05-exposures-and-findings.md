@@ -198,6 +198,12 @@ refresh button. The page header, search and filters
 stay, and there is no second pop-up message. While the list reloads, the rows
 stay on screen with a thin progress bar above the table.
 
+A list of more than 10,000 findings shows the page count as **10,000+**: the
+server answers only the first 10,000 rows of a filter, so the pager stops at
+the last page it can answer and **Last page** stays off. A page that is still
+too deep says so and offers **Go to page 1**. Narrow the filter to reach older
+findings.
+
 The findings list, its filters, the table controls, the bulk bar and saved views
 are translated into English and Vietnamese.
 
@@ -502,6 +508,22 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 ![The Evidence tab of a finding with the reproduction request and response captured by the scanner]({{ site.baseurl }}/assets/images/user-guide/finding-evidence.png)
 *Figure: The Evidence tab: the request and response that proved the finding.*
 
+**Branches.** A finding in a repository lists every branch it was seen on,
+the default branch first, then the protected ones (marked **protected**).
+Each branch reads **Open**, **Fixed** with the date, or **Not scanned since**
+a date: the branch was not scanned for longer than your organization's
+setting (30 days by default; **Settings › Findings and assets › Branch
+status**), so its state there is unknown. When the default branch is fixed
+but a protected branch still has the finding, a line says so, for example
+"Fixed on main, still on release/1.x". The finding stays open until every
+protected branch is fixed. A finding seen only on a protected branch is not
+closed automatically: close it by hand with a reason once that branch no
+longer has it.
+
+To list every finding that is fixed on the default branch but still open on
+a protected branch (the fixes to carry over to a release line), add the
+filter **Fixed on default, open on a protected branch**.
+
 **Scanner text.** Descriptions, remediation advice and fix steps that come from
 a scanner are shown as formatted text with the scripts and commands in them
 set apart:
@@ -670,8 +692,9 @@ raised it allows, and the button's tooltip says how:
   the CVE has already run on one of your sensors, **Active check** runs it as an
   optional extra; it is never required.
 - **A finding a person reported** (manual, pentest, bug bounty, red team): no
-  automatic retest. The button is disabled with the reason; attach a retest
-  check (below) to retest it.
+  automatic retest. The Retest row of **Proof of fix** reads **Not available**
+  with the reason, and offers **Add check**; attach a retest check (below) to
+  retest it.
 
 Through the API, `GET /api/v1/findings/{id}/retests` lists a finding's retests
 with `strategy`, `reason` and `active_check`, and `POST` takes an optional
@@ -699,8 +722,10 @@ says why and what to do next:
 
 **Retest check** (any finding, for example a pentest, bug bounty, manual or DAST
 finding that has no automatic retest): attach a check so **Retest now** and the
-proof of fix can re-run it on a sensor. **Add check** (needs the
-`findings:retest_checks:write` permission) opens an editor with two tabs:
+proof of fix can re-run it on a sensor. **Add check** on the Retest row of
+**Proof of fix** (needs the `findings:retest_checks:write` permission) opens an
+editor with two tabs; an attached check shows under **Details**, with **Edit
+check** and **Remove**:
 
 - **HTTP assertion**: method (GET, HEAD, POST or OPTIONS), a path relative to the
   finding's target, headers, a body for POST, and matchers (status codes, words or
