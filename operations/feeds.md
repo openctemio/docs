@@ -140,15 +140,25 @@ installation keeps fetching directly until an administrator switches it.
 |---|---|---|
 | Docker Compose (`docker-compose.sensor.yml`) | the sensor-token step runs `bootstrap-admin sensor-token -feed-relay` | relay for a new install |
 | Helm chart `openctem` | `feedRelay.newInstallRelay` (passes `-feed-relay` to the enrollment Job; `false` by default, set it to `true` together with `sensor.enabled` and a platform image that knows the flag), `sensor.feedRelay.enabled` (`false` sets `SENSOR_FEED_RELAY=0`), `sensor.feedRelay.origins` (extra origins, also added to the signer's `SIGNER_FEED_ORIGINS`) | direct unless `feedRelay.newInstallRelay=true` |
-| Installer kit (openctem-ansible) | `openctem_sensor_feed_relay_origins` (extra origins for the signer's `SIGNER_FEED_ORIGINS`); the kit installs no bundled sensor, so pair a platform sensor and designate it in the console | direct |
+| Installer kit (openctem-ansible) | `openctem_feed_relay_sensor: true` runs a relay sensor beside the stack; `openctem_sensor_feed_relay_origins` (extra origins for the signer's `SIGNER_FEED_ORIGINS` and the relay) | relay for a new install with the switch on, else direct |
 
 The new-install switch never changes an existing installation: the platform
 already holds its feed delivery setting (`direct`), and the switch only writes
 one that was never written.
 
-Set it up on an existing installation:
+**Add a relay sensor** in one step, on the platform server:
+`docker-compose.relay-sensor.yml` (Compose) or `openctem_feed_relay_sensor: true` (installer
+kit) for a relay on that server, or `./openctem relay-command` / `sudo openctem-relay-command`
+for a relay on another host (it prints one block to paste there). The token a relay enrolls
+with is a **relay token**: the platform designates its sensor as soon as it enrolls and
+reports the feed relay, up to three relays, and writes a critical audit entry. A fourth is
+enrolled but not used, and the card names it. The relay's job-signing key is read on the
+platform server, never from the API. Step by step:
+[Option 4](vulnerability-feed-setup.md#option-4-relay-through-a-sensor).
 
-1. Run a **platform (shared) sensor** on a host with internet access. A shared
+Requirements and the console step:
+
+1. A **platform (shared) sensor** with internet access. A shared
    sensor with a pinned job-signing key relays by default; set
    [`SENSOR_FEED_RELAY=0`](../sensors/settings.md#SENSOR_FEED_RELAY) on a host
    that must not. An organization's sensor never relays.

@@ -182,7 +182,8 @@ there.
 | `openctem_signup_mode` | `disabled` | `disabled`, `domain` or `open` ([Sign-up and invitations](../identity/sign-up-and-invitations.md)). `open` also needs the platform e-mail and, on the internet, Turnstile keys. |
 | `openctem_api_env` | `{}` | Extra non-secret API settings, for example `ASSET_COVERAGE_DAILY_BUDGET`. The role refuses names it manages itself and secret-looking names. |
 | `openctem_feed_proxy`, `openctem_feed_no_proxy` | empty | Send the platform's own feed downloads through an HTTPS proxy, and name hosts reached directly. A proxy that needs a password: leave `openctem_feed_proxy` empty and write the whole URL to `/opt/openctem/secrets/feed_proxy_url` (mode 0400, root). See [Feeds](../operations/feeds.md). |
-| `openctem_sensor_feed_relay_origins` | `[]` | Extra https origins (a mirror) the feed relay sensor may fetch, added to the job signer's allowlist; set the same list on the sensor as `SENSOR_FEED_RELAY_ORIGINS`. The kit installs no sensor. |
+| `openctem_feed_relay_sensor` | `false` | Run a feed relay sensor beside the stack ([below](#feed-relay-sensor)). |
+| `openctem_sensor_feed_relay_origins` | `[]` | Extra https origins (a mirror) the feed relay sensor may fetch, added to the job signer's allowlist and to the kit's relay sensor; set the same list on a relay elsewhere as `SENSOR_FEED_RELAY_ORIGINS`. |
 | `openctem_job_signer` | `false` | Sign sensor jobs; the key is created on the VM. |
 | `openctem_captcha_turnstile_site_key` | empty | Public Turnstile site key for `openctem_signup_mode: open`; the secret goes in `/opt/openctem/secrets/captcha_turnstile_secret` on the VM. |
 | `openctem_admin_audit_sink` | empty | Leave it empty. It renders the API's `ADMIN_AUDIT_SINK`, which the release's own images do not support from v0.22.0: the kit's checks stop the run, before the host is touched, while it is set ([below](#hosted-service)). |
@@ -410,8 +411,24 @@ The API downloads the signed vulnerability feed itself (direct mode): allow
 `github.com`, `release-assets.githubusercontent.com` and `objects.githubusercontent.com`
 on 443, or set `openctem_feed_proxy` when a proxy is the only way out. Other settings go
 in `openctem_api_env` (for example `VULNFEED_MIRRORS`). For a platform with no outbound
-access, pair a platform sensor and designate it as a relay. Every mode, step by step:
+access, add a feed relay sensor (below). Every mode, step by step:
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
+
+### Feed relay sensor
+
+A relay sensor downloads the signed feeds so the API makes no outbound feed request.
+
+- **On the platform server:** set `openctem_feed_relay_sensor: true` (optional
+  `openctem_feed_relay_sensor_name`, `_mem`, `_cpus`) and run the OpenCTEM stage, then the
+  firewall stage. The kit verifies the relay image's signature, generates its single-use
+  token on the server (never in the inventory or the Ansible output), gives it the job
+  signer's public key from the signer's own volume, and runs it read-only with no
+  capabilities and its own network, which may reach public addresses on 443 only. The
+  platform designates it as soon as it enrolls; an existing installation then selects
+  **Relay** under Feed delivery. `openctem-verify` checks it is designated and online.
+- **On another host:** `sudo openctem-relay-command` prints one block to paste there.
+
+Details: `docs/FEED-RELAY.md` in the openctem-ansible repository.
 
 ## Monitoring
 

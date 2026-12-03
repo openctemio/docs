@@ -94,7 +94,9 @@ A deny wins over the default.
 ## Enroll a shared sensor
 
 A shared sensor enrolls with a **single-use instance enrollment token** instead
-of an approval in an organization.
+of an approval in an organization. For a **feed relay sensor** do not use this
+token: add it from the platform server instead ([Option 4](../operations/vulnerability-feed-setup.md#option-4-relay-through-a-sensor)),
+which also gives it the job-signing key and designates it when it enrolls.
 
 1. In the platform console open **Scanning > Platform sensors** (needs the
    `platform.sensors.read` permission), use the enrollment card, give
