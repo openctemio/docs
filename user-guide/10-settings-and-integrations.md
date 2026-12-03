@@ -403,6 +403,11 @@ below with the other finding settings.
   notice says **Finding approvals lowered** and names a lowered second-look
   share); a stricter change applies at once. Changing it needs `settings:write`
   and a recent sign-in.
+- **Branch status** (`/settings/branch-status`): after how many days (1 to
+  365, 30 by default) an open finding on a branch that was not scanned since
+  reads **Not scanned since** a date on the finding page. It changes no
+  status. Reading it needs `settings:read`, changing it `settings:write`; a
+  change is audited.
 - **Vulnerability matching** (`/settings/vulnerability-matching`): opens
   findings when a published CVE affects a product version your assets run.
   Changing it needs an owner or administrator (`team:update`). See

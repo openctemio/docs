@@ -120,8 +120,32 @@ flowchart TD
 - A finding is one row per fingerprint in your organization. Each branch
   that sees it adds an occurrence, so a finding on `main` and on a pull
   request is one finding with two occurrences.
-- A CI run never closes a finding. Closing by absence needs a full scan of
-  the default branch bound to a platform command.
+- A CI run closes a finding it no longer reports only with the same proof
+  as a scan the platform runs. When the run's verdict is stored, all of
+  these must hold:
+  - the run is a push (not a pull or merge request, not a fork) on the
+    repository's default branch or on a branch the repository marks
+    protected (the platform decides; a branch name such as `release/x`
+    never counts);
+  - every report the run uploaded is an explicitly full scan of the whole
+    repository and dropped nothing, no scanner failed and every upload was
+    applied;
+  - the finding was last seen by the same tool in the same pipeline, and
+    nothing saw it since.
+
+  A run that would close more than 100 findings and more than half of the
+  tool's open findings closes nothing: the findings wait in **Ready to
+  close** for an administrator. Your organization's closing mode still
+  decides each close.
+- The runner reports `coverage_type: full` for a whole-repository scan of
+  any pushed branch. The platform keeps that claim only on the default
+  branch or a protected branch and treats every other branch as partial. A
+  partial or diff scan never marks anything fixed.
+- A finding fixed on the default branch stays open while a protected branch
+  (a release line you ship) still has it. It closes when every protected
+  branch is fixed too. A sighting on a protected branch reopens a finding a
+  scan had closed; a feature branch never keeps a finding open or reopens
+  one.
 
 ### Older pipelines with a sensor key
 
