@@ -86,6 +86,14 @@ flowchart LR
 1. A crawl or web scan report stores each web service as an asset and its
    endpoints below it: method, path template and parameter names. No value
    is stored.
+   A scan finding at a path no crawl listed (for example a plugin's readme
+   file a template scan matched) proves that the path exists: it is recorded
+   as an endpoint with the source **dast** on the finding's own web service,
+   and the finding is linked to it. A finding about a parameter, a path that
+   carries a test payload (traversal, encoded slashes, quotes or brackets), an
+   answer that says the path does not exist, and a static file add nothing.
+   Such an endpoint never changes one the crawl already listed and raises no
+   change of its own: the finding is the change.
 2. The web service's page has a **Paths** tab: its endpoints as a tree of
    path segments, like folders. Each path shows how many endpoints and open
    findings lie under it, with a mark for a critical or high finding and one
