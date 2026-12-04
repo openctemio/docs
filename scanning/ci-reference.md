@@ -1,5 +1,3 @@
-runner is built with. The examples below pin v0.5.1.
-
 ---
 title: Reference
 parent: CI/CD integration
@@ -52,12 +50,16 @@ sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
 the pipeline changes: change the release in the one line that pins it.
 
 {: .note }
-Use v0.5.1 with OpenCTEM v0.29.0 and later: it is the release to pin. It
-adds nothing to what v0.5.0 sends; it fixes the `code-snippets` input of the
-action and the reusable workflow, which v0.5.0 never handed to the scanner,
-and updates the Go toolchain and linter the
-runner is built with. In the examples below, read v0.5.1 where they say
-v0.5.0; the digest of every v0.5.1 image is in `images.lock` of that release.
+Use v0.6.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
+fixed the `code-snippets` input of the action and the reusable workflow, which
+v0.5.0 never handed to the scanner. v0.6.0 also changes what a build does when
+OpenCTEM cannot be reached: a scan job that is its own gate and the `gate` job
+now pass with a loud warning that the results were not uploaded, instead of
+failing the pipeline. Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
+`--on-upload-error fail`) on a branch that must never pass unjudged; errors
+that are not an outage (a refused token, a rejected request, an untrusted
+certificate) still fail the job. The digest of every v0.6.0 image is in
+`images.lock` of that release.
 
 {: .warning }
 Upgrade the platform first. Every v0.5.x release needs OpenCTEM v0.29.0 or
@@ -75,7 +77,7 @@ GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 # before
     uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
 # after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.5.1
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.6.0
 ```
 
 GitHub, action:
@@ -84,7 +86,7 @@ GitHub, action:
 # before
       - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
 # after
-      - uses: openctemio/ci@v0.5.1   # docs-check: pinned-version
+      - uses: openctemio/ci@v0.6.0   # docs-check: pinned-version
 ```
 
 GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
@@ -95,21 +97,21 @@ include:
   # before
   - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
   # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.5.1/gitlab/templates/all.yml
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.6.0/gitlab/templates/all.yml
 ```
 
 Other CI systems (the image with every tool):
 
 ```text
-ghcr.io/openctemio/ci:v0.5.1@sha256:5010ac4e18c0ca85fdeeab7ae69e95e89523f1610c7e6f3f4756896e524ee584  # docs-check: pinned-version
+ghcr.io/openctemio/ci:v0.6.0@sha256:b2666f332ba87ab09bb357b7cca5e56453f39b348c76c5ac2270ca8ff1aeec1c  # docs-check: pinned-version
 ```
 
 A GitLab template you copied into your project is updated by copying the file
 of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.5.1@sha256:...`. The digest of every v0.5.1
+`ghcr.io/openctemio/<image>:v0.6.0@sha256:...`. The digest of every v0.6.0
 image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.5.1/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.5.1`
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.6.0/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.6.0`
 (GitHub).
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
@@ -263,6 +265,8 @@ counting. Use an exception in `.openctem.yml` for anything else
 | `OPENCTEM_ENFORCE` | `"false"` lets a job without its ID token run as a scan only; by default such a job fails and says how to fix it |
 | `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (v0.5.0 and later; see [Code shown with findings](#code-shown-with-findings)) |
 | `OPENCTEM_DISABLED` | `"true"` turns every job off |
+| `OPENCTEM_ON_UPLOAD_ERROR` | `fail` keeps a job failing when OpenCTEM cannot be reached (v0.6.0 and later). Default: the job passes with a warning that its results were not uploaded |
+| `OPENCTEM_CAPABILITIES` | The capabilities `openctem-gate` requires (v0.6.0 and later; default `sast,sca,secrets,iac`). A job turned off in the pipeline must be left out here too |
 
 `all.yml` runs `sast`, `sca`, `secrets` and `iac` in parallel, then an
 `openctem-gate` job that judges them once. `sast.yml`, `sca.yml`,

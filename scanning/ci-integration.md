@@ -23,7 +23,7 @@ image per tool. Both produce the same CTIS 2.0 reports.
 {: .note }
 Platform v0.19.x accepts CTIS 2.0 only. Use `openctem-ci` v0.4.0 or later:
 v0.3.1 and older send CTIS 1.x, and their uploads are refused. v0.5.x adds
-the code of SAST and IaC results and needs platform v0.29.0 or later (use v0.5.1)
+the code of SAST and IaC results and needs platform v0.29.0 or later (use v0.6.0)
 ([Upgrade from v0.4.0 to v0.5.0](ci-reference.md#upgrade-from-v040-to-v050)).
 
 1. TOC
