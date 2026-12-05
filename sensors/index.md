@@ -22,6 +22,7 @@ inside is described in [How sensors work](how-it-works.md).
 | You want to | Use | Runs where | Start here |
 |---|---|---|---|
 | Scan hosts, web applications and networks the platform cannot reach (ports, HTTP, nuclei templates, subdomains) | **Sensor** (`openctemio/sensor`) | A host or cluster inside the network to scan | [Quickstart](#quickstart-a-working-sensor-in-five-minutes) |
+| Check your internet-facing names and addresses from outside, with the results brought in and nothing internal leaving | **Edge sensor** (the sensor in edge mode) and a sensor inside your network as the relay | A host on the internet | [External scanning](external-scanning/index.md) |
 | Bring in the inventory of systems you run (VMware vCenter, Active Directory, Google Cloud DNS, Splunk, PRTG) | **Asset collector** (`ghcr.io/openctemio/asset-collector`, private image) | A host that can reach those systems | [Asset collector](asset-collector.md) |
 | Bring in a Tenable Security Center you run (its findings, and scans launched from OpenCTEM) | **Tenable.sc connector** (`openctemio/connector-tenable`) | A host or cluster that can reach your Tenable.sc | [Tenable.sc connector](connector-tenable.md) |
 | Scan code and dependencies in a pipeline | **CI integration** (no sensor) | GitHub Actions or GitLab CI | [CI integration](../scanning/ci-integration.md) |
@@ -29,7 +30,10 @@ inside is described in [How sensors work](how-it-works.md).
 | Follow public bug-bounty and disclosure programs | **Program feed** (`openctemio/programfeed`) | Nothing to install: the platform imports signed bundles | [Vulnerability and program feeds](../operations/feeds.md) |
 
 A sensor connects out to the platform, needs no inbound port and appears
-under **Discovery > Sensors**. The feeds are not installed on your hosts at
+under **Discovery > Sensors**. To check your public attack surface from
+outside your network, an [edge sensor](external-scanning/index.md) on an
+internet host hands sealed results to a mailbox, and a sensor inside your
+network brings them in; the platform still makes no outbound connection. The feeds are not installed on your hosts at
 all.
 
 1. TOC

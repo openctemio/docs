@@ -18,6 +18,24 @@ and no route from the platform into your network.
 | DNS | The resolvers in `/etc/resolv.conf` (the platform host name and targets), or `SENSOR_DNS_RESOLVERS` (dnsx, naabu and subfinder) | Resolving the platform and targets. dnsx, naabu and subfinder never use their built-in public resolver lists. To make the platform connection independent of DNS, pin the platform host ([Platform name resolution](host-requirements.md#platform-name-resolution)) |
 | Scan | Your targets | The scans themselves |
 
+## Edge sensors and the relay
+
+An [edge sensor](external-scanning/index.md) runs outside your network and
+never connects to the platform. It still only makes outbound connections:
+
+| Traffic | From | To | Needed for |
+|---|---|---|---|
+| Mailbox | the edge sensor | the bucket over HTTPS, or a folder on its own host (outbox and folder modes) | Sealed results out, sealed scope in |
+| Scan, DNS, content | the edge sensor | your public names and addresses inside the scope; the public sources its discovery tools read; its resolvers | The checks themselves |
+| Mailbox | the relay sensor (inside your network) | the bucket over HTTPS, or the edge host's outbox over WireGuard or TCP 443 | Carrying the sealed objects, in jobs the platform signed |
+
+The edge sensor itself listens on no port. In the private tunnel and public
+address modes a separate outbox container on the edge host listens: on the
+tunnel address only (the host opens just the WireGuard UDP port), or on TCP
+443 open only to the addresses you list. Nothing listens inside your
+network, and the platform makes no new outbound connection: the relay sensor
+does the mailbox work.
+
 ## The platform URL
 
 `SENSOR_API_URL` is the platform's API base URL. With the built-in gateway this is
