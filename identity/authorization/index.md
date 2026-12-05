@@ -26,9 +26,9 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 217 |
+| [Findings](features/findings.md) | `ai_triage` | 219 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
-| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 156 |
+| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 157 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
 | [Scope](features/scope.md) | `scope_config` | 42 |
 | [Bug-bounty programs](features/programs.md) | `scope_config` | 20 |
@@ -45,10 +45,10 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Dashboards and reports](features/dashboards-reports.md) | `reports` | 48 |
 | [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 70 |
 | [Members, roles and teams](features/access.md) |  | 99 |
-| [Organization settings and audit](features/organization.md) |  | 104 |
+| [Organization settings and audit](features/organization.md) |  | 106 |
 | [MCP and AI clients](features/mcp.md) |  | 32 |
 | [Sign-in and own account](features/account.md) |  | 80 |
-| [Platform admin console](features/admin-console.md) |  | 240 |
+| [Platform admin console](features/admin-console.md) |  | 243 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes
