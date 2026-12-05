@@ -56,6 +56,7 @@ Notes that change what a sensor does:
 
 | To | What to know |
 |---|---|
+| v0.43.0 | Adds **edge mode**: `openctemio-sensor edge pair`, `edge run`, `edge status` and `edge relay-key`, and the `-outbox` image. A sensor you run inside your network as a relay needs v0.43.0 or later and `SENSOR_EDGE_MAILBOXES` to carry an edge's results; without that setting nothing changes. Nothing to do if you do not use edge mode. See [External scanning](external-scanning/index.md). |
 | v0.42.1 | Semgrep, opengrep and trivy findings carry their code again: the flagged lines and five lines around them, read from the checked-out code (credentials masked, secret findings never read). Data flow steps keep their file. No configuration changes. |
 | v0.42.0 or later | Every scan works each target host under a per-host budget, **Standard** by default: 20 requests per second and 8 in flight per host, instead of the tools' own 150 per second per job. Scans of many sites on one host take longer. The lowest limit wins: the sensor's level ([`SENSOR_PACING_LEVEL`](settings.md#SENSOR_PACING_LEVEL): `gentle`, `standard`, `fast`), the job's signed budget, the local policy's `rate.max_host_rps` and `rate.max_host_inflight`, and a built-in ceiling. A rate a person set above the budget is lowered to it. A target that answers only 429 or 503 is paused and reported as a coverage gap `throttled`; a connection the budget had no slot for is the gap `slots_full`. nuclei marks a match found on a throttling or block answer with a verification hold instead of dropping it; platform v0.28.0 and earlier ignore the hold and file the finding as before. New image `:<version>-relay` for a feed relay sensor with no tools ([Pick an image](deploy-docker.md#1-pick-an-image)). To run faster on hosts you own, set `SENSOR_PACING_LEVEL=fast` ([How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host)). The seccomp profile is unchanged since v0.40.0. |
 | v0.41.1 or later (sdk-go v0.51.0) | A job's own files (rewritten rules, target lists, reports) are readable only by that job's tool runs. `ports.allow` is also checked when a tool connects. A large volume no longer stops claiming work while plenty of disk is free (the high watermark needs less than 15 % and less than 16 GiB free). New setting `SENSOR_COMMAND_TYPES` (the only command types the sensor accepts; unset: all it handles). |
@@ -170,7 +171,7 @@ v0.40.0 must use `--self-update`.
 ### The bundled sensor of the Compose install
 
 The overlay runs the sensor release the platform release pins (platform
-v0.28.0 pins v0.42.0, v0.29.0 pins v0.42.1). To run a newer sensor release before the next platform
+v0.28.0 pins v0.42.0, v0.29.0 to v0.31.0 pin v0.42.1). To run a newer sensor release before the next platform
 release, set it in the install directory's `.env` and recreate the sensor:
 
 ```bash

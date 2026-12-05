@@ -28,6 +28,18 @@ failed, and what to do next.
   blocking.
 - **Details** on the check opens the run in the console.
 
+The comment never notifies anybody: scanner text is escaped, so a finding
+title with an at sign (`@all`) mentions nobody, and `%`, `$` and `:` cannot
+start a milestone, snippet, math or emoji reference or a scheme link
+(platform v0.31.0 and later). A pull request that is closed, merged or locked
+gets no comment (the check or commit status is still set, and the run says why
+the comment was skipped). When the code host refuses the status, check or
+note, the run's feedback state says what to change: an expired or revoked
+GitLab token, the `api` scope and Developer role a GitLab group access token
+needs, a project outside the connected group, or the GitHub App permissions
+(Checks and Pull requests: write). Rate limits and server errors are retried
+with backoff.
+
 ## Read the run
 
 The run sheet shows the verdict, the policy that applied, how many findings

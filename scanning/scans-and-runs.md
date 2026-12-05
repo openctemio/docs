@@ -93,7 +93,10 @@ Other actions:
   **Clone as my scan** makes a copy you own.
 - Pause, activate and disable; export and import
   (`GET /api/v1/scans/{id}/export`, `POST /api/v1/scans/import`); bulk
-  activate, pause, disable and delete.
+  activate, pause, disable and delete. An export masks every value of
+  `scanner_config` that looks like a credential (`********`) for every caller, so
+  an imported scan needs its secrets entered again (platform v0.31.0 and
+  later; scans cannot be saved with credentials, so only older scans are affected).
 
 ## Starting a run
 

@@ -161,7 +161,7 @@ Related: [Tools and capabilities](../scanning/tools.md),
 
 Every tool that connects to a scan's targets runs under a **per-host budget**: 20 requests per second
 and 8 requests in flight toward one host by default (the Standard level). The budget is counted per host,
-whatever the scheme, port, path or spelling of the scan's targets. This ships with the next sensor release.
+whatever the scheme, port, path or spelling of the scan's targets. This is in sensor v0.42.0 and later.
 
 | Level | Requests per second per host | In flight per host |
 |---|---|---|
