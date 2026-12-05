@@ -46,6 +46,24 @@ flowchart TD
    change. A resolved finding reopens; a false positive, accepted risk or
    duplicate stays as decided.
 
+## Two checks of the same thing
+
+Two scanner templates can test the same thing at the same address. For
+example, two templates both request `/robots.txt` and match the same answer.
+Each gives its own finding, because the template is part of what the issue
+is. The platform links the two as one issue:
+
+- each finding keeps its own status, history and evidence;
+- the first finding's history says "Also found by the check ...";
+- the second raises no new notification, and the dashboard counts the issue
+  once;
+- on the asset's web paths and in the endpoint panel, the two show as one
+  item, at the higher severity, with "Also found by" naming the other check.
+
+Which templates test the same thing is a curated list that ships with the
+platform and is updated without a release. You can unlink two findings from
+either finding's page; they are not linked again.
+
 ## When something fails
 
 | What happens | What you see | What to do |
@@ -53,6 +71,7 @@ flowchart TD
 | Two reports send the same new finding at once | One finding, sighted twice | Nothing |
 | The same issue at a new location (for example a moved line of code) | A new finding | Mark the old one a duplicate of the new one |
 | A finding you resolved by hand is seen again on an asset the report may not change | It stays resolved | Check the asset's owner and the sensor's scope |
+| A pull request adds another copy of code that is already in the file, and the existing copy was marked not a real issue | The new copy is a new finding: it is shown in the pipeline and counted by the gate | Triage the new copy on its own |
 
 ## Security
 
@@ -62,6 +81,11 @@ flowchart TD
   key reveals nothing about the secret.
 - A report cannot choose which stored finding it updates: the tool's
   fingerprint is only a hint.
+- Identical code that appears several times in one file is told apart by its
+  order in the file. A scan that saw only some of the copies (a pull request
+  scan that reports only what the change added) never takes over the key of
+  a copy it may not have seen: its results become findings of their own, so
+  a decision on one copy never hides another.
 
 ## Related
 

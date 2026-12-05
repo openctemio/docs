@@ -18,6 +18,11 @@ builder with a palette of capabilities, or the API `/api/v1/scan-workflows`.
 They need the `scan_workflows` module and the `scans:workflows:read`,
 `scans:workflows:write` and `scans:workflows:delete` permissions.
 
+A workflow that a scan uses cannot be deleted: the request is refused with
+`SCAN_WORKFLOW_IN_USE`, so no scan is left unable to run (a scheduled scan
+would fail at its next run). Choose another workflow on those scans, or delete
+them, then delete the workflow.
+
 ## Starter workflows
 
 Every organization gets these system workflows, built only from capability
