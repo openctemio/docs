@@ -10,10 +10,12 @@ description: Run attack-surface scanning on a host outside your network and brin
 {: .no_toc }
 
 {: .note }
-> This section describes edge mode, which ships with the sensor and OpenCTEM
-> release that adds it. Check the release notes of your version: an older
-> console has no **External scanning** card, and the kit's edge plays refuse
-> to run without that sensor release.
+> Edge mode needs sensor v0.43.0 or later (on the edge host and on the relay
+> sensor) and OpenCTEM v0.31.0 or later. An older console has no **External
+> scanning** card, and the kit's edge plays refuse to run with an older
+> sensor. The sensor that OpenCTEM v0.31.0 installs with itself is v0.42.1, so
+> set `SENSOR_VERSION` to v0.43.0 or later on the relay sensor
+> ([Run a newer sensor than the platform pins](../operate.md#the-bundled-sensor-of-the-compose-install)).
 
 An **edge sensor** runs on a host outside your network, for example a small
 cloud server. It checks your internet-facing names and addresses the way

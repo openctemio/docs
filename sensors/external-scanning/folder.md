@@ -10,7 +10,7 @@ description: Carry edge sensor results into an air-gapped site on a disk.
 {: .no_toc }
 
 {: .note }
-> Edge mode ships with the sensor and OpenCTEM release that adds it. See
+> Edge mode needs sensor v0.43.0 or later and OpenCTEM v0.31.0 or later. See
 > [External scanning](index.md).
 
 For a site with no network path at all: the edge sensor writes its sealed

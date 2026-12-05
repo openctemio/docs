@@ -50,8 +50,21 @@ What the job is told depends on how far the token got:
   `repository_binding`, `owner_id_mismatch`, `pipeline_identity`,
   `legacy_audience`, `aggregate_no_run_id`, `pipeline_rate`, `pipeline_cap`,
   `replay`, `replay_limit`, `replay_run_closed` and `run_mismatch`.
+- **When the provider really signed the token but it was refused**
+  (platform v0.31.0 and later), the answer names the cause, with your own
+  token's values and never the audience you configured:
+  `CI_TOKEN_AUDIENCE_MISMATCH` (set the job's audience to the one in the
+  connection), `CI_TOKEN_EXPIRED`, `CI_TOKEN_CLOCK_SKEW` (the runner's clock
+  differs from the provider's), `CI_TOKEN_LIFETIME_TOO_LONG` and
+  `CI_TOKEN_CLAIMS_MISSING`. Tokens of hosted providers and tokens with a bad
+  signature still get the generic answer.
 - When the provider's signing keys cannot be fetched right now, the answer is
   `503 CI_ISSUER_UNAVAILABLE` with `Retry-After: 30`; retry the same token.
+  When the issuer answers but its discovery document is unusable (a
+  `jwks_uri` that is not https or is on another host or port, unreadable
+  JSON, no usable key), the reason is `discovery_invalid` instead: for a
+  self-managed GitLab behind a reverse proxy, set its `external_url` to the
+  address the proxy serves.
 
 ![Recent refused pipelines: a project outside the trust, a pipeline event the trust does not allow and a branch it does not accept, each with its fix]({{ site.baseurl }}/assets/images/scanning/ci/ci-refusals.png)
 
@@ -77,7 +90,7 @@ What the job is told depends on how far the token got:
 | `replay_run_closed` | The token was exchanged again after its run stopped accepting results (it was evaluated, ended or is too old). | Re-run the job for a new token. |
 | `runner_outdated` | The CI scanner is older than the minimum version. | Pin openctemio/ci {{ site.data.versions.min_ci }} or later. The job log names the exact line to change (see below). |
 | `pipeline_cap` | The organization reached its number of pipelines. | Retire unused pipelines. |
-| `pipeline_rate` | This pipeline started too many runs in a short time. | Wait and retry; check for a loop in the pipeline. |
+| `pipeline_rate` | This pipeline started more runs in an hour than its limit (300 by default; every job is a run). The message states the limit in force. | Wait and retry, check for a loop in the pipeline, or raise **Runs per hour limit** under **More rules** of the connection (10 to 5,000; platform v0.31.0 and later). |
 | `run_mismatch` | The job named a run of another pipeline. | Let each pipeline run use its own run. |
 | `aggregate_no_run_id` | A combined run needs the pipeline's run id, which the token does not carry. | Run one job per capability without combining, or use a provider that names the run. |
 | `legacy_audience` | The pipeline used the trust configuration's old audience, which it may no longer use (it is new, or already used the new audience once). | Update the pipeline to the current snippet: its audience names the organization (`openctem:tenant:<id>`). See [audience](ci-integration.md#trust-issuers-audience-and-keys). |

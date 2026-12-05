@@ -262,6 +262,14 @@ entry is split at `/` into parts:
 - A GitHub pull request is matched as `pull/<number>`, never as its head
   branch: `feature/*` does not admit a pull request from `feature/login`. Add
   `pull/*` to admit pull requests.
+- A GitLab merge request pipeline never counts as a run of the default
+  branch, even when its source branch is named like it (a fork's `main`):
+  such a run is recorded under `merge-requests/source/<branch>`, and its
+  results never become default-branch exposure, close findings or set the
+  first baseline (platform v0.31.0 and later). When one of your GitLab
+  connections holds the project, the platform reads the pipeline the token
+  signs from GitLab, so the merge request gets its note and its target
+  branch is the baseline.
 - A GitLab merge request pipeline is matched on its source branch. When the
   job's token names the merge request instead
   (`refs/merge-requests/<number>/head`), it is matched as
@@ -408,10 +416,52 @@ requests and metadata.
 **Connect GitLab group** takes a **group access token** (Developer role, `api`
 scope). A project access token also works. A personal access token is
 refused, so the status is never posted as a person and does not depend on
-anyone's membership. A connection made earlier with a personal token keeps
+anyone's membership. The GitLab address may carry a port and a path
+(`example.com:8443/gitlab`) for an instance under a relative URL root; it is
+still https only. A connection made earlier with a personal token keeps
 working until it is removed; reconnect it with a group access token.
 
 ![The Connect GitLab group dialog: host, group path and group access token]({{ site.baseurl }}/assets/images/scanning/ci/ci-gitlab-connect.png)
+
+### Accept every project of a self-managed GitLab
+
+A GitLab connection can accept every project of its instance instead of a
+list. It is for a self-managed GitLab only: the API refuses it on gitlab.com
+and other shared issuers. In the connection's form, turn on **Accept every
+project on this GitLab**. The console asks first, because any user of the
+instance can create a project; new projects then wait for your approval.
+**Accept jobs of new projects before approval** and **Tell administrators when
+a project of a new group appears** sit under **More rules**. A connection set
+to this mode, in the console or through the API, starts with protected
+branches and tags only and a notice for every new group; an administrator may
+turn them off by editing it.
+
+The connection then has a **New repositories** tab (platform v0.31.0 and
+later): the projects seen for the first time, grouped by top-level group, with
+their job count and when they were last seen, then the blocked projects and
+groups and the approved names. **Approve** or **Block** a project or a whole
+group. Every decision asks first: approving a project shows its full path and
+how many of its jobs were refused, and approving a group warns that a GitLab
+token carries no group id, so a renamed group's name can be taken over.
+Decisions need a recent sign-in and are audited. Turning the mode off keeps
+the approved projects and groups as the connection's list.
+
+### Runs per hour
+
+A pipeline may start at most 300 runs an hour; every job is a run, so a busy
+repository with many scan jobs per merge request can reach it. Raise it per
+connection under **More rules**, **Runs per hour limit** (10 to 5,000; empty
+keeps 300; API `rules.max_runs_per_hour`). A refused job is told the limit in
+force and how to raise it.
+
+### Two administrators editing one connection
+
+A save names the version it was made from. When someone else saved the
+connection in between, the console says **Someone else changed this
+connection** and offers **Reload**; the API answers 409 with the current
+configuration (`expected_updated_at` on the update). Approvals and **Allow**
+fixes made from an older version are refused the same way, so one change never
+silently undoes another.
 
 ## Where pipelines show up
 
@@ -420,6 +470,11 @@ that reported. A pipeline is Running, Fresh, Stale, Failing or Degraded, or
 inactive (Archived, Revoked, Never). It is never "offline". **Runs** lists
 every run with its verdict. **Coverage** shows, per repository, which
 capabilities ran recently.
+
+A Degraded pipeline names the reason on
+its row and on the run, one line per problem: `Scanner sast (semgrep) failed:`
+why and what to do, or that the runner is older than the minimum and which
+image to update to (platform v0.31.0 and later).
 
 ![The CI/CD integration page on the Pipelines tab]({{ site.baseurl }}/assets/images/scanning/ci/ci-pipelines.png)
 *Figure: Pipelines.*
@@ -465,4 +520,10 @@ organization's exposure when the code reaches a branch that counts: the
 default branch or a protected branch (a name such as `release/x` alone does
 not count). In a
 repository whose default branch is not known yet, nothing is hidden.
+
+For a GitLab project that one of your connections holds, the platform reads
+the project's `default_branch` from GitLab when the job exchanges its token
+(a project whose default is `master` or `trunk` is judged on that branch, not
+on the connection's single value) and records it on the repository. A default
+branch an administrator set is never replaced. Nothing a job sends sets it.
 Branch-only findings that no branch reports any longer expire.

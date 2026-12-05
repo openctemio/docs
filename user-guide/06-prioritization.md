@@ -174,7 +174,9 @@ Tabs:
   link to that list: **Exploit likelihood 50% or more**, **Exploit likelihood
   10% or more** (chance of exploitation in the next 30 days), **Known exploited
   (KEV)** (with how many have ransomware use and how many were added in the last
-  30 days) and **Known exploited, past due** (the CISA due date has passed).
+  30 days) and **Known exploited, past due** (the CISA due date has passed; the number opens the
+  findings list with the `kev_past_due` filter, so the number and the list are the
+  same findings).
   **Catalogs** shows how many CVEs have an EPSS score and how many KEV entries
   there are. Two cards explain EPSS and KEV and link to their sources.
 - **Threat actors**: the adversary groups your organization tracks. **Add actor**

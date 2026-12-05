@@ -10,7 +10,7 @@ description: Bring edge sensor results in through a small outbox on the edge hos
 {: .no_toc }
 
 {: .note }
-> Edge mode ships with the sensor and OpenCTEM release that adds it. See
+> Edge mode needs sensor v0.43.0 or later and OpenCTEM v0.31.0 or later. See
 > [External scanning](index.md).
 
 Use this when you have no bucket. A second, separate container on the edge

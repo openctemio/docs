@@ -10,7 +10,7 @@ description: Bring edge sensor results in through an S3-compatible bucket you ow
 {: .no_toc }
 
 {: .note }
-> Edge mode ships with the sensor and OpenCTEM release that adds it. See
+> Edge mode needs sensor v0.43.0 or later and OpenCTEM v0.31.0 or later. See
 > [External scanning](index.md).
 
 The edge sensor writes sealed results into a bucket you own and reads the
