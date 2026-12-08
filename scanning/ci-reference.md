@@ -222,6 +222,7 @@ signature before running it (`verify-signature`, on by default).
 | `image` | | Image to scan (`container`) |
 | `fail-on` | | Local threshold when the platform cannot decide |
 | `diff` | `auto` | `auto`: on a pull request, sast reports only findings new since the merge base. `off`: full scan |
+| `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (v0.7.0 and later; see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
 | `enforce` | `true` | `false` reports without failing the workflow (a scan error always fails) |
 | `upload-sarif` | `false` | Also upload SARIF to GitHub code scanning |
 | `image-tag`, `scanner-image`, `verify-signature` | | Advanced: the image tag, one image for every capability, signature check |
@@ -252,6 +253,68 @@ the repository's own file. An approved request then stops the result from
 counting. Use an exception in `.openctem.yml` for anything else
 ([Gate policies](ci-policies.md#a-repositorys-own-file)).
 
+## Tag pipelines
+
+From v0.7.0 a tag can be scanned. On GitLab set `OPENCTEM_SCAN_TAGS: "true"`
+(the jobs do not run in tag pipelines otherwise, so existing release
+pipelines gain no jobs on an upgrade). On GitHub, list the tags in the
+calling workflow's trigger (`on: push: tags: ['v*']`). A tag run:
+
+- scans in full: there is no pull request to compare with, and the secrets
+  job scans the checked-out files;
+- is recorded on the tag, not on a branch, and judged against the default
+  branch: a finding counts as new when it is not open there (and, with a
+  [gate baseline](ci-integration.md#the-gate-baseline), not in the baseline).
+  If the default branch was never scanned, every finding counts as new;
+- never closes a finding and never records a gate baseline: its report is
+  partial coverage;
+- needs a trust rule that admits the tag (`refs/tags/v*`, or leave
+  **Branches and tags** empty; see
+  [Trust rules](ci-integration.md#trust-rules-branches-and-tags)).
+
+## Scheduled scan of the whole history
+
+A secret committed and later removed from the files is still in the
+repository's history, and in every clone of it. Pull requests scan only
+their own commits and branch runs scan the checked-out files, so an old leak
+is never seen. From v0.7.0, a scheduled pipeline can scan every commit:
+
+**GitHub:**
+
+```yaml
+on:
+  schedule:
+    - cron: '17 3 * * 0'   # weekly
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+jobs:
+  history:
+    uses: openctemio/ci/.github/workflows/scan.yml@{{ site.data.versions.ci }}
+    with:
+      capabilities: secrets
+      secrets-history: all
+      enforce: false        # report; do not mark the schedule red
+      api-url: https://openctem.example.com
+      tenant-id: <organization id>
+```
+
+**GitLab:** add a pipeline schedule on the default branch with the variables
+`OPENCTEM_SECRETS_HISTORY: all` and `GIT_DEPTH: 0`.
+
+- The run is a full scan of the default branch, not a diff. A secret found
+  only in an old commit is a finding like any other: rotate it, then close
+  it. A later scan of the files that no longer sees it marks it as not
+  observed; it is never closed for that.
+- A shallow clone is scanned with a warning, and only its commits are
+  covered. A pull or merge request always scans only its own commits.
+- The trust configuration must admit the `schedule` event (leave **Events**
+  empty, or add it).
+- Raw secret values never leave the job: the results are masked and keyed as
+  in every other scan ([Secret findings](ci-integration.md#secret-findings)).
+
 ## GitLab template variables
 
 | Variable | Meaning |
@@ -264,6 +327,8 @@ counting. Use an exception in `.openctem.yml` for anything else
 | `OPENCTEM_SCAN_IMAGE` | Image to scan (`container.yml`; the job runs only when it is set) |
 | `OPENCTEM_ENFORCE` | `"false"` lets a job without its ID token run as a scan only; by default such a job fails and says how to fix it |
 | `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (v0.5.0 and later; see [Code shown with findings](#code-shown-with-findings)) |
+| `OPENCTEM_SCAN_TAGS` | `"true"` also runs the jobs in tag pipelines (v0.7.0 and later; default `"false"`; see [Tag pipelines](#tag-pipelines)) |
+| `OPENCTEM_SECRETS_HISTORY` | `all`: outside a merge request, `openctem-secrets` scans every commit of the history (v0.7.0 and later; set it on a pipeline schedule with `GIT_DEPTH: 0`) |
 | `OPENCTEM_DISABLED` | `"true"` turns every job off |
 | `OPENCTEM_ON_UPLOAD_ERROR` | `fail` keeps a job failing when OpenCTEM cannot be reached (v0.6.0 and later). Default: the job passes with a warning that its results were not uploaded |
 | `OPENCTEM_CAPABILITIES` | The capabilities `openctem-gate` requires (v0.6.0 and later; default `sast,sca,secrets,iac`). A job turned off in the pipeline must be left out here too |

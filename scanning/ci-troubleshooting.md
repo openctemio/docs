@@ -169,9 +169,10 @@ stays in the job log.
 
 | Reason | What to do |
 |---|---|
-| `scan_failed` | The scanner exited with an error. Open the job log for its message: a wrong scanner setting, or a tool missing from the runner image, shows there. |
+| `scan_failed` | The scanner exited with an error. Open the job log for its message: a wrong scanner setting, for example, shows there. Runners before v0.7.0 also report a missing tool this way. |
 | `timeout` | The scanner ran out of time. Raise the job timeout, or narrow what it scans (paths, excluded folders). |
 | `redaction_failed` | Its output could not be cleaned of secrets, so nothing was sent. The job log names the file it stopped on. |
+| `tool_missing` | The capability's tool is not installed on the runner (v0.7.0 and later), for example a `sca` job on the `ci-betterleaks` image. Use the capability's own image from the Pipeline snippet, or install the tool in your image. The scan fails; it is never skipped as if it were clean. |
 | `cache_in_checkout` | The scanner cache is inside the repository checkout. Move the cache folder outside the checkout (`TRIVY_CACHE_DIR`). |
 | `no_oidc` | The job has no OIDC token, so it cannot report. GitLab: `id_tokens`; GitHub: `permissions: id-token: write`, as in the Pipeline snippet. |
 | `not_configured` | Reporting to OpenCTEM is not set up in the job. Copy the variables from the Pipeline snippet. |
