@@ -474,7 +474,9 @@ capabilities ran recently.
 A Degraded pipeline names the reason on
 its row and on the run, one line per problem: `Scanner sast (semgrep) failed:`
 why and what to do, or that the runner is older than the minimum and which
-image to update to (platform v0.31.0 and later).
+image to update to (platform v0.31.0 and later). Every state and reason,
+and what to do about each, is in
+[Troubleshooting](ci-troubleshooting.md#a-degraded-pipeline).
 
 ![The CI/CD integration page on the Pipelines tab]({{ site.baseurl }}/assets/images/scanning/ci/ci-pipelines.png)
 *Figure: Pipelines.*
