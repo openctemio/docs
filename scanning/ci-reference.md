@@ -50,7 +50,7 @@ sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
 the pipeline changes: change the release in the one line that pins it.
 
 {: .note }
-Use v0.6.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
+Use v0.7.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
 fixed the `code-snippets` input of the action and the reusable workflow, which
 v0.5.0 never handed to the scanner. v0.6.0 also changes what a build does when
 OpenCTEM cannot be reached: a scan job that is its own gate and the `gate` job
@@ -58,7 +58,7 @@ now pass with a loud warning that the results were not uploaded, instead of
 failing the pipeline. Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
 `--on-upload-error fail`) on a branch that must never pass unjudged; errors
 that are not an outage (a refused token, a rejected request, an untrusted
-certificate) still fail the job. The digest of every v0.6.0 image is in
+certificate) still fail the job. The digest of every v0.7.0 image is in
 `images.lock` of that release.
 
 {: .warning }
@@ -77,7 +77,7 @@ GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 # before
     uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
 # after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.6.0
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.7.0
 ```
 
 GitHub, action:
@@ -86,7 +86,7 @@ GitHub, action:
 # before
       - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
 # after
-      - uses: openctemio/ci@v0.6.0   # docs-check: pinned-version
+      - uses: openctemio/ci@v0.7.0   # docs-check: pinned-version
 ```
 
 GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
@@ -97,21 +97,21 @@ include:
   # before
   - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
   # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.6.0/gitlab/templates/all.yml
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.7.0/gitlab/templates/all.yml
 ```
 
 Other CI systems (the image with every tool):
 
 ```text
-ghcr.io/openctemio/ci:v0.6.0@sha256:b2666f332ba87ab09bb357b7cca5e56453f39b348c76c5ac2270ca8ff1aeec1c  # docs-check: pinned-version
+ghcr.io/openctemio/ci:v0.7.0@sha256:4d111e83c5bba4338399e357014ad61a03d98a6b961cef28637ca1891b187289  # docs-check: pinned-version
 ```
 
 A GitLab template you copied into your project is updated by copying the file
 of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.6.0@sha256:...`. The digest of every v0.6.0
+`ghcr.io/openctemio/<image>:v0.7.0@sha256:...`. The digest of every v0.7.0
 image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.6.0/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.6.0`
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.7.0/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.7.0`
 (GitHub).
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
@@ -222,9 +222,16 @@ signature before running it (`verify-signature`, on by default).
 | `image` | | Image to scan (`container`) |
 | `fail-on` | | Local threshold when the platform cannot decide |
 | `diff` | `auto` | `auto`: on a pull request, sast reports only findings new since the merge base. `off`: full scan |
+| `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (v0.7.0 and later; see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
+| `trivy-db-repository` | | Air-gapped runners: an OCI reference of your mirror of trivy's vulnerability database, for example `registry.example.com/aquasec/trivy-db:2`. Sets `TRIVY_DB_REPOSITORY` for the `sca`, `iac` and `container` scans (v0.7.0 and later). Empty keeps trivy's default |
 | `enforce` | `true` | `false` reports without failing the workflow (a scan error always fails) |
 | `upload-sarif` | `false` | Also upload SARIF to GitHub code scanning |
 | `image-tag`, `scanner-image`, `verify-signature` | | Advanced: the image tag, one image for every capability, signature check |
+
+On a pull request the workflow checks out the full history for the `sast` and
+`secrets` jobs (v0.7.0 and later; before, only `sast` got it, and `secrets`
+scanned the checked-out files instead of the pull request's commits). With the
+action in your own job, check out with `fetch-depth: 0` for the same result.
 
 The action (`openctemio/ci@{{ site.data.versions.ci }}`) takes the same inputs plus `path`,
 `sast-rules` (default: `openctem`, the signed rules pack in the image; or a
@@ -251,6 +258,68 @@ suppression request (90 days) for the security team, when the policy allows
 the repository's own file. An approved request then stops the result from
 counting. Use an exception in `.openctem.yml` for anything else
 ([Gate policies](ci-policies.md#a-repositorys-own-file)).
+
+## Tag pipelines
+
+From v0.7.0 a tag can be scanned. On GitLab set `OPENCTEM_SCAN_TAGS: "true"`
+(the jobs do not run in tag pipelines otherwise, so existing release
+pipelines gain no jobs on an upgrade). On GitHub, list the tags in the
+calling workflow's trigger (`on: push: tags: ['v*']`). A tag run:
+
+- scans in full: there is no pull request to compare with, and the secrets
+  job scans the checked-out files;
+- is recorded on the tag, not on a branch, and judged against the default
+  branch: a finding counts as new when it is not open there (and, with a
+  [gate baseline](ci-integration.md#the-gate-baseline), not in the baseline).
+  If the default branch was never scanned, every finding counts as new;
+- never closes a finding and never records a gate baseline: its report is
+  partial coverage;
+- needs a trust rule that admits the tag (`refs/tags/v*`, or leave
+  **Branches and tags** empty; see
+  [Trust rules](ci-integration.md#trust-rules-branches-and-tags)).
+
+## Scheduled scan of the whole history
+
+A secret committed and later removed from the files is still in the
+repository's history, and in every clone of it. Pull requests scan only
+their own commits and branch runs scan the checked-out files, so an old leak
+is never seen. From v0.7.0, a scheduled pipeline can scan every commit:
+
+**GitHub:**
+
+```yaml
+on:
+  schedule:
+    - cron: '17 3 * * 0'   # weekly
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+jobs:
+  history:
+    uses: openctemio/ci/.github/workflows/scan.yml@{{ site.data.versions.ci }}
+    with:
+      capabilities: secrets
+      secrets-history: all
+      enforce: false        # report; do not mark the schedule red
+      api-url: https://openctem.example.com
+      tenant-id: <organization id>
+```
+
+**GitLab:** add a pipeline schedule on the default branch with the variables
+`OPENCTEM_SECRETS_HISTORY: all` and `GIT_DEPTH: 0`.
+
+- The run is a full scan of the default branch, not a diff. A secret found
+  only in an old commit is a finding like any other: rotate it, then close
+  it. A later scan of the files that no longer sees it marks it as not
+  observed; it is never closed for that.
+- A shallow clone is scanned with a warning, and only its commits are
+  covered. A pull or merge request always scans only its own commits.
+- The trust configuration must admit the `schedule` event (leave **Events**
+  empty, or add it).
+- Raw secret values never leave the job: the results are masked and keyed as
+  in every other scan ([Secret findings](ci-integration.md#secret-findings)).
 
 ## Trivy database cache
 
@@ -281,9 +350,11 @@ runners without a volume the database is downloaded in each job.
 `mirror.gcr.io/aquasec/trivy-java-db:1` for Java) into a registry the runner
 reaches and set `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` on the
 trivy jobs, or keep a populated cache volume and set
-`TRIVY_SKIP_DB_UPDATE: "true"`. The GitHub action passes only its own
-variables into the scanner container, so on an air-gapped GitHub runner run
-the `ci-trivy` image directly with those variables. Details and examples:
+`TRIVY_SKIP_DB_UPDATE: "true"`. On GitHub, v0.7.0 and later take the
+database mirror as the `trivy-db-repository` input of the action and the
+reusable workflow; an earlier action passes only its own variables into the
+scanner container, so on an air-gapped runner run the `ci-trivy` image
+directly with those variables. Details and examples:
 [GitHub](https://github.com/openctemio/ci/blob/main/docs/github.md#trivy-database-cache),
 [GitLab](https://github.com/openctemio/ci/blob/main/docs/gitlab.md#air-gapped-runners),
 and [mirroring images and databases](../airgap/path-ci-mirror.md).
@@ -300,6 +371,8 @@ and [mirroring images and databases](../airgap/path-ci-mirror.md).
 | `OPENCTEM_SCAN_IMAGE` | Image to scan (`container.yml`; the job runs only when it is set) |
 | `OPENCTEM_ENFORCE` | `"false"` lets a job without its ID token run as a scan only; by default such a job fails and says how to fix it |
 | `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (v0.5.0 and later; see [Code shown with findings](#code-shown-with-findings)) |
+| `OPENCTEM_SCAN_TAGS` | `"true"` also runs the jobs in tag pipelines (v0.7.0 and later; default `"false"`; see [Tag pipelines](#tag-pipelines)) |
+| `OPENCTEM_SECRETS_HISTORY` | `all`: outside a merge request, `openctem-secrets` scans every commit of the history (v0.7.0 and later; set it on a pipeline schedule with `GIT_DEPTH: 0`) |
 | `OPENCTEM_DISABLED` | `"true"` turns every job off |
 | `OPENCTEM_ON_UPLOAD_ERROR` | `fail` keeps a job failing when OpenCTEM cannot be reached (v0.6.0 and later). Default: the job passes with a warning that its results were not uploaded |
 | `OPENCTEM_CAPABILITIES` | The capabilities `openctem-gate` requires (v0.6.0 and later; default `sast,sca,secrets,iac`). A job turned off in the pipeline must be left out here too |
