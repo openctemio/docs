@@ -41,6 +41,55 @@ Store backups off the host and encrypted, and test a restore regularly. Where
 you can, keep the secrets separate from the database dumps: a dump together with
 `APP_ENCRYPTION_KEY` gives back every stored credential.
 
+## Recovery kit
+
+A database backup is only half of a restore: without `APP_ENCRYPTION_KEY`, the
+job signer's key and the certificate authorities, the restored platform cannot
+read its stored credentials and every sensor must be paired again. The recovery
+kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
+(a passphrase, scrypt), so it can be stored off the server next to nothing else.
+Available from the release after v0.31.0.
+
+| In the kit | Why |
+|---|---|
+| `.env` (Compose) or the generated secret files (Ansible kit) | `APP_ENCRYPTION_KEY`, `FINGERPRINT_KEY`, the database and Redis passwords and every other setting |
+| The job signer's key | Paired sensors accept jobs signed by this key only |
+| The internal CA root (TLS mode `internal`) and the sensor CA | Sensors pin them |
+| `backup-secrets/cipher_pass` | The key of the encrypted off-host backups |
+| A manifest | When and for which host and release it was made, a SHA-256 of every file, a check value of each key, and a 6-character check code |
+
+The kit is never written in clear (mode 0600, under a temporary name until it
+is complete), the passphrase is read at the terminal or from a file and never
+appears on a command line or in a log, and nothing is sent anywhere. The kit is
+a standard age file: `age -d kit.age | tar -x` opens it without OpenCTEM.
+
+**Make one.** The [one-command install](../install/docker-compose.md#one-command-install)
+writes it. Make a new one after any key change (encryption key rotation, a new
+signer key, a changed password, a new `cipher_pass`), in the deployment
+directory:
+
+```bash
+./openctem recovery-kit create [--out FILE] [--passphrase-file FILE]
+```
+
+**Restore drill.** Run it after every new kit and with the monthly backup drill:
+
+```bash
+./openctem recovery-kit verify /path/to/openctem-recovery-kit.age
+```
+
+It opens the kit, checks every file against the manifest, and compares each
+piece with this installation: the encryption and fingerprint keys with `.env`
+and with the running API (by check values; no key is printed), the other
+secrets of `.env`, the signer key and the certificate authorities. Exit status
+0 is a pass; 1 names the piece that is missing or differs (make a new kit); 2
+means the kit does not open (a wrong passphrase) or was changed or cut short.
+
+**Ansible kit.** Set `openctem_recovery_kit_passphrase` (in Ansible Vault) or
+`openctem_recovery_kit_recipient` (an age public key; it defaults to
+`backup_age_recipient`). The role writes the kit after the deploy and runs the
+drill on every run; see the kit's README, "Recovery kit".
+
 ## Back up (Docker Compose)
 
 `{{ site.data.versions.backend_dir }}/deploy/backup.sh` backs up a running Compose stack. Run it in
@@ -144,9 +193,13 @@ for `permission denied` errors in the API log.
 ### Restoring to a new host
 
 1. Set up the stack as in [Docker Compose](../install/docker-compose.md), at the
-   backup's `OPENCTEM_VERSION`, but put the `.env` from the backed-up `env.tar.gz` in place
-   instead of generating new secrets. A new `APP_ENCRYPTION_KEY` leaves the
-   restored credentials unreadable.
+   backup's `OPENCTEM_VERSION`, but put the `.env` from the [recovery kit](#recovery-kit)
+   (`./openctem recovery-kit extract <kit> <new directory>`) or from the backed-up
+   `env.tar.gz` in place instead of generating new secrets. A new
+   `APP_ENCRYPTION_KEY` leaves the restored credentials unreadable. The kit also
+   holds the signer key and the certificate authorities; the
+   [restore steps](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/recovery-kit.md#restore-on-a-new-host)
+   put them back into their volumes.
 2. Start it once (`docker compose up -d`) so the volumes and the database exist.
 3. Copy the backup directory to the new host and run
    `./backup.sh restore <dir> --yes`.
@@ -260,4 +313,5 @@ existing one: while the directory exists, `openctem-backup` archives it as
 Rotating `APP_ENCRYPTION_KEY` re-encrypts the stored credentials with a tool
 and keeps the old key in `APP_ENCRYPTION_KEY_PREVIOUS` during the change. Follow
 [encryption-key-rotation.md](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/encryption-key-rotation.md),
-and take a backup (with the old key) first.
+and take a backup (with the old key) first. Afterwards make and verify a new
+[recovery kit](#recovery-kit): the old one holds the old key.
