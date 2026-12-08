@@ -252,6 +252,42 @@ the repository's own file. An approved request then stops the result from
 counting. Use an exception in `.openctem.yml` for anything else
 ([Gate policies](ci-policies.md#a-repositorys-own-file)).
 
+## Trivy database cache
+
+`sca`, `iac` and `container` run trivy, which needs its vulnerability
+database (and, for `iac`, its checks bundle). Trivy downloads a newer
+database itself when the cached one is due for an update, so a cache never
+pins an old database. The cache always lives outside the checkout:
+`openctem-ci` refuses a trivy cache directory inside the scanned tree (the
+scan fails with exit 2), because a change under review could commit a
+database that the scan would then trust.
+
+**GitHub.** The action and the reusable workflow cache it with no setup:
+
+| | |
+|---|---|
+| Path | `$RUNNER_TEMP/openctem-trivy-cache`, mounted as the image's trivy cache directory |
+| Key | `openctem-trivy-<runner OS>-<run id>`, restored from the newest `openctem-trivy-<runner OS>-` entry; GitHub removes the oldest entries when the repository's cache is full |
+| Scope | a cache saved by a pull request run is visible only to that pull request, so it cannot change what a default-branch run scans |
+
+**GitLab.** The templates use no `cache:`: GitLab caches only paths inside
+the project directory. On a self-hosted runner, mount a volume outside the
+builds directory (for example `volumes = ["/cache"]` in the runner's
+`config.toml`) and set `TRIVY_CACHE_DIR: /cache/trivy` on the trivy jobs.
+There is no key to choose: trivy refreshes the database in place. On shared
+runners without a volume the database is downloaded in each job.
+
+**Runners without internet.** Mirror `mirror.gcr.io/aquasec/trivy-db:2` (and
+`mirror.gcr.io/aquasec/trivy-java-db:1` for Java) into a registry the runner
+reaches and set `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` on the
+trivy jobs, or keep a populated cache volume and set
+`TRIVY_SKIP_DB_UPDATE: "true"`. The GitHub action passes only its own
+variables into the scanner container, so on an air-gapped GitHub runner run
+the `ci-trivy` image directly with those variables. Details and examples:
+[GitHub](https://github.com/openctemio/ci/blob/main/docs/github.md#trivy-database-cache),
+[GitLab](https://github.com/openctemio/ci/blob/main/docs/gitlab.md#air-gapped-runners),
+and [mirroring images and databases](../airgap/path-ci-mirror.md).
+
 ## GitLab template variables
 
 | Variable | Meaning |
