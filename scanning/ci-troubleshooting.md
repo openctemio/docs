@@ -130,6 +130,68 @@ is refused with `RUNNER_OUTDATED`. Until the platform is upgraded to v0.9.6,
 an operator can set `SENSOR_MIN_VERSION=none` on the API. That turns the
 sensor minimum off too.
 
+## A degraded pipeline
+
+A pipeline is **Degraded** when its last evaluated run reported a scanner
+that did not finish cleanly, or when its runner is older than the minimum CI
+runner release ({{ site.data.versions.min_ci }} by default). The list row
+names the reason next to the **Degraded** status. Open the pipeline
+(**Overview**, **Execution issues**) or the run (**Scan failures**) for one
+line per problem (platform v0.31.0 and later):
+
+- `Scanner <capability> (<tool>) <what happened>: <why and what to do>`, for
+  each capability the job reported as not clean, for example
+  `Scanner sca (trivy) failed: the scanner ran out of time. Raise the job
+  timeout or narrow what it scans`.
+- `Runner <version> is older than the minimum <min>; update the image from
+  the Pipeline snippet (recommended: <latest>)`. See
+  [Runner version](#runner-version-403-runneroutdated).
+
+Every supported runner ({{ site.data.versions.min_ci }} and later) sends the
+state and reason of each capability. A job that sends only a count of failed
+scanners names none: the console then says so and points to the job log of
+the last run. Update the runner image to get one line per scanner.
+
+### What happened
+
+| State | Meaning |
+|---|---|
+| `failed` | The scanner failed. Nothing it found was uploaded. |
+| `partial` | It stopped part way. What it found before failing was uploaded, marked partial: it never counts as a clean scan and never closes a finding. |
+| `not_uploaded` | It ran, but its results did not reach OpenCTEM. |
+| `missing` | It did not run: the job recorded no result for it, for example because the scan step was skipped or removed. |
+| `failed_earlier` | It failed in an earlier attempt of the same pipeline run, and no report of it arrived since. |
+
+### Why, and what to do
+
+The reason is a fixed word the CI runner sends. The scanner's own message
+stays in the job log.
+
+| Reason | What to do |
+|---|---|
+| `scan_failed` | The scanner exited with an error. Open the job log for its message: a wrong scanner setting, or a tool missing from the runner image, shows there. |
+| `timeout` | The scanner ran out of time. Raise the job timeout, or narrow what it scans (paths, excluded folders). |
+| `redaction_failed` | Its output could not be cleaned of secrets, so nothing was sent. The job log names the file it stopped on. |
+| `cache_in_checkout` | The scanner cache is inside the repository checkout. Move the cache folder outside the checkout (`TRIVY_CACHE_DIR`). |
+| `no_oidc` | The job has no OIDC token, so it cannot report. GitLab: `id_tokens`; GitHub: `permissions: id-token: write`, as in the Pipeline snippet. |
+| `not_configured` | Reporting to OpenCTEM is not set up in the job. Copy the variables from the Pipeline snippet. |
+| `http_<status>` | OpenCTEM answered the upload with that HTTP status. The job log has the message. |
+| `refused` | OpenCTEM refused the upload. Check that the trust configuration admits the job, then run it again. |
+| `network` | The upload could not reach OpenCTEM. Check that the runner can reach the platform address. |
+
+A word the console does not know is shown as sent, next to the pointer to
+the job log. State and reason words are short labels: OpenCTEM sanitizes and
+caps them (64 characters, 64 capabilities) and never stores file paths or
+scanner output with them.
+
+### In the API
+
+`GET /api/v1/ci/pipelines/{id}` returns `scan_health` (`run_id` of the last
+evaluated run, `scan_failures`, and `problems`), `min_version` and
+`latest_version`. A run's verdict carries the same list as `scan_problems`.
+Each problem is `{name, tool, state, reason}`, where `name` is the
+capability (`sast`, `sca`, `secrets`, `iac`, `container`).
+
 ## Other symptoms
 
 | Symptom | Cause and fix |
