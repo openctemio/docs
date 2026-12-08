@@ -59,8 +59,21 @@ delete it):
 ```bash
 ./install.sh --yes --host ctem.example.com \
   --admin-email admin@example.com --backup-admin-email breakglass@example.com \
-  --credentials-file /root/openctem-first-admin.txt
+  --credentials-file /root/openctem-first-admin.txt \
+  --recovery-kit-out /root/openctem-recovery-kit.age \
+  --recovery-passphrase-file /root/recovery-passphrase.txt
 ```
+
+**Recovery kit.** From the release after v0.31.0 the installer also writes the recovery kit: one
+file, encrypted with age, with what a restore needs besides the database (the secrets of `.env`,
+the job signer's key, the internal and sensor certificate authorities and the backup key). At a
+terminal it asks a recovery passphrase twice (at least 12 characters, nothing echoed) and the file
+name (default `~/openctem-recovery-kit-<host>-<date>.age`, mode 0600), writes the kit once the
+stack is healthy, prints a 6-character check code and asks for it back; this step cannot be
+skipped. Unattended, `--recovery-passphrase-file` (the passphrase on its first line; delete the
+file afterwards) and `--recovery-kit-out` write it; without them the install finishes with one
+warning and no kit. Copy the kit off the server and keep the passphrase apart from it. See
+[Backup and restore](../operations/backup-restore.md#recovery-kit) for the restore drill.
 
 The installer is idempotent: an existing `.env` is reused and never overwritten, a rerun against a
 healthy stack recreates nothing, and an answer that differs from the existing `.env` is an error
