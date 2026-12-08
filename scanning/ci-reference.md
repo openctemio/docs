@@ -50,7 +50,7 @@ sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
 the pipeline changes: change the release in the one line that pins it.
 
 {: .note }
-Use v0.6.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
+Use v0.7.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
 fixed the `code-snippets` input of the action and the reusable workflow, which
 v0.5.0 never handed to the scanner. v0.6.0 also changes what a build does when
 OpenCTEM cannot be reached: a scan job that is its own gate and the `gate` job
@@ -58,7 +58,7 @@ now pass with a loud warning that the results were not uploaded, instead of
 failing the pipeline. Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
 `--on-upload-error fail`) on a branch that must never pass unjudged; errors
 that are not an outage (a refused token, a rejected request, an untrusted
-certificate) still fail the job. The digest of every v0.6.0 image is in
+certificate) still fail the job. The digest of every v0.7.0 image is in
 `images.lock` of that release.
 
 {: .warning }
@@ -77,7 +77,7 @@ GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 # before
     uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
 # after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.6.0
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.7.0
 ```
 
 GitHub, action:
@@ -86,7 +86,7 @@ GitHub, action:
 # before
       - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
 # after
-      - uses: openctemio/ci@v0.6.0   # docs-check: pinned-version
+      - uses: openctemio/ci@v0.7.0   # docs-check: pinned-version
 ```
 
 GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
@@ -97,21 +97,21 @@ include:
   # before
   - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
   # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.6.0/gitlab/templates/all.yml
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.7.0/gitlab/templates/all.yml
 ```
 
 Other CI systems (the image with every tool):
 
 ```text
-ghcr.io/openctemio/ci:v0.6.0@sha256:b2666f332ba87ab09bb357b7cca5e56453f39b348c76c5ac2270ca8ff1aeec1c  # docs-check: pinned-version
+ghcr.io/openctemio/ci:v0.7.0@sha256:4d111e83c5bba4338399e357014ad61a03d98a6b961cef28637ca1891b187289  # docs-check: pinned-version
 ```
 
 A GitLab template you copied into your project is updated by copying the file
 of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.6.0@sha256:...`. The digest of every v0.6.0
+`ghcr.io/openctemio/<image>:v0.7.0@sha256:...`. The digest of every v0.7.0
 image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.6.0/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.6.0`
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.7.0/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.7.0`
 (GitHub).
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
@@ -223,9 +223,15 @@ signature before running it (`verify-signature`, on by default).
 | `fail-on` | | Local threshold when the platform cannot decide |
 | `diff` | `auto` | `auto`: on a pull request, sast reports only findings new since the merge base. `off`: full scan |
 | `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (v0.7.0 and later; see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
+| `trivy-db-repository` | | Air-gapped runners: an OCI reference of your mirror of trivy's vulnerability database, for example `registry.example.com/aquasec/trivy-db:2`. Sets `TRIVY_DB_REPOSITORY` for the `sca`, `iac` and `container` scans (v0.7.0 and later). Empty keeps trivy's default |
 | `enforce` | `true` | `false` reports without failing the workflow (a scan error always fails) |
 | `upload-sarif` | `false` | Also upload SARIF to GitHub code scanning |
 | `image-tag`, `scanner-image`, `verify-signature` | | Advanced: the image tag, one image for every capability, signature check |
+
+On a pull request the workflow checks out the full history for the `sast` and
+`secrets` jobs (v0.7.0 and later; before, only `sast` got it, and `secrets`
+scanned the checked-out files instead of the pull request's commits). With the
+action in your own job, check out with `fetch-depth: 0` for the same result.
 
 The action (`openctemio/ci@{{ site.data.versions.ci }}`) takes the same inputs plus `path`,
 `sast-rules` (default: `openctem`, the signed rules pack in the image; or a
