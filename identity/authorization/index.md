@@ -26,9 +26,9 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 217 |
+| [Findings](features/findings.md) | `ai_triage` | 219 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
-| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 156 |
+| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 157 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
 | [Scope](features/scope.md) | `scope_config` | 42 |
 | [Bug-bounty programs](features/programs.md) | `scope_config` | 20 |
@@ -36,19 +36,19 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Prioritization and SLAs](features/prioritization.md) | `priority_rules` | 14 |
 | [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 95 |
 | [Scans and workflows](features/scans.md) | `scan_workflows`, `scanner_templates`, `scans`, `template_sources` | 200 |
-| [Sensors and scan zones](features/sensors.md) |  | 119 |
+| [Sensors and scan zones](features/sensors.md) |  | 120 |
 | [CI pipelines](features/ci.md) | `scans` | 51 |
 | [Penetration testing](features/pentest.md) | `pentest` | 80 |
 | [Validation and simulation](features/validation.md) | `attack_simulation`, `control_testing` | 18 |
 | [Threat intelligence](features/threat-intel.md) | `iocs`, `threat_intel` | 23 |
 | [Compliance](features/compliance.md) | `compliance` | 12 |
 | [Dashboards and reports](features/dashboards-reports.md) | `reports` | 48 |
-| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 70 |
+| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 75 |
 | [Members, roles and teams](features/access.md) |  | 99 |
-| [Organization settings and audit](features/organization.md) |  | 104 |
+| [Organization settings and audit](features/organization.md) |  | 108 |
 | [MCP and AI clients](features/mcp.md) |  | 32 |
 | [Sign-in and own account](features/account.md) |  | 80 |
-| [Platform admin console](features/admin-console.md) |  | 240 |
+| [Platform admin console](features/admin-console.md) |  | 243 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes
