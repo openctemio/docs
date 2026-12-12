@@ -256,8 +256,8 @@ too. Each connection may ask 30 times a minute (burst 10; a limited call answers
 - Pentest tools act for the key's user, with no administrator bypass: an administrator who is not a
   member of a campaign sees nothing of it. Start with `list_campaigns` or `my_work` to find a
   campaign instead of pasting ids.
-- A campaign **client** sees their campaigns with published counts only and reads published
-  findings with `get_pentest_finding`; the campaign-wide tools and prompts answer `not_found` to
+- A campaign **client** sees their campaigns with published counts only and reads only the findings published
+  to them with `get_pentest_finding` (any other finding answers `not_found`); the campaign-wide tools and prompts answer `not_found` to
   them.
 - **TLP limit.** An organization administrator sets the highest TLP sent to AI applications in
   **Organization settings > People and access > AI assistants (MCP) > Policy** (default TLP:AMBER). A campaign above it

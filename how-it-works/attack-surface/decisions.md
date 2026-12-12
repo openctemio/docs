@@ -193,8 +193,9 @@ and sends nothing to the address.
 - **Confirming is not authorizing.** Only a scope entry authorizes active
   scans. A confirmed name outside every entry stays passive until an entry
   covers it.
-- **Re-authentication.** Adding scope entries needs a fresh sign-in, and
-  every entry and decision is audited.
+- **Re-authentication.** Adding scope entries needs a fresh sign-in when
+  the organization asks for re-verification on sensitive actions (off by
+  default since v0.31.2), and every entry and decision is audited.
 - **Automation never overrides a person.** The scope join and later
   evidence only raise automatic records.
 

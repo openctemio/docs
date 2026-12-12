@@ -9,14 +9,20 @@ description: How sensitive actions ask for a fresh proof of identity inside a si
 # Step-up re-authentication
 {: .no_toc }
 
-Some actions, such as creating an API key, deleting an organization or
+A few actions, such as creating an API key, deleting an organization or
 accepting ownership, need a recent proof of identity even when the person is
 signed in. The console shows **Confirm it is you**, the person proves
 themselves once, and for the next 10 minutes the session may do such actions.
-Each organization can change how often each tier of action asks (every
-time, a longer window, or never for sensitive and routine actions; critical
-actions always ask): see the
-[re-verification policy](../../identity/two-factor.md#re-verification-policy).
+
+Since v0.31.2 only a small core of actions always asks. Every other action
+that used to ask is a sensitive action, and it asks only when the
+organization turns it on: it is off for a new organization, for one that never
+saved a re-verification policy, and for one still on the default it was
+created with. An owner turns it on at **Settings > Security > Authentication**,
+card **Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
+once per sign-in). A policy an owner saved is kept. See the
+[re-verification policy](../../identity/two-factor.md#re-verification-policy)
+for the core actions and the choices.
 
 1. TOC
 {:toc}
@@ -34,7 +40,7 @@ sequenceDiagram
     end
     U->>B: sensitive action
     B->>P: request
-    P->>P: permission check first, then proof within the last 10 minutes?
+    P->>P: permission check first, then proof within the window of the rule?
     alt recent proof
         P-->>B: done
     else no recent proof
@@ -57,7 +63,8 @@ sequenceDiagram
 
 1. The proof is stored on the session on the server. No extra token
    travels with requests.
-2. The 10-minute window starts at the proof and is not extended by use.
+2. The window (10 minutes for a core action) starts at the proof and is not
+   extended by use.
 3. With an authenticator, only a current code is accepted: not the
    password, not a recovery code, and not a code already used.
 4. For single sign-on accounts, the platform asks the provider for a fresh
@@ -79,10 +86,14 @@ sequenceDiagram
 - **Bound to the session.** A proof made in one session does not help
   another.
 - **Audit.** Every proof and every failed proof is audited.
-- **Policy floor.** Critical actions (credentials, roles, sign-in, secrets,
-  deletion, approving active scanning, exports) ask every time or once per
-  10 minutes in every organization. API keys never pass critical or
-  sensitive actions.
+- **Policy floor.** Core actions (deleting the organization, ownership,
+  security settings, SSO and SCIM changes, API keys, revealing a secret,
+  support access and privileged role grants) ask every time or once per
+  10 minutes in every organization, and cannot be turned off. API keys and
+  connected-app tokens never pass core or sensitive actions, even when
+  sensitive actions are off.
+- **Sensitive actions off.** An action that does not ask is still audited,
+  with the rule that applied. Two-factor at sign-in is not affected.
 
 ## Related
 

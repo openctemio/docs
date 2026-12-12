@@ -47,8 +47,9 @@ sequenceDiagram
     J->>J: lint, build and sign a snapshot, store it
 ```
 
-1. Setting a token needs the right to change rule sources and a fresh
-   step-up. The answer shows only whether a token is set and its last four
+1. Setting a token needs the right to change rule sources, and a fresh
+   step-up when the organization asks for re-verification on sensitive
+   actions. The answer shows only whether a token is set and its last four
    characters.
 2. The token is sealed with the source, the organization and the Git host,
    and encrypted with the installation's key.
@@ -68,7 +69,7 @@ sequenceDiagram
 |---|---|---|
 | The token is wrong or expired | The sync of the source fails | Set a new token. |
 | The host of the source changed | The stored token is cleared | Set the token again for the new host. |
-| No step-up | Setting the token is refused | Confirm your identity and retry. |
+| The organization asks for re-verification and you have not confirmed | Setting the token is refused | Confirm your identity and retry. |
 
 ## Security
 

@@ -93,7 +93,8 @@ flowchart TD
 - **No code.** The sensor prints a code and a link to **/activate**. An
   administrator enters the code, reviews and approves as above.
 - **Enrollment token** (**Sensors > Enrollment tokens**). Creating a token
-  needs the approve permission and a fresh re-authentication. Each start
+  needs the approve permission, and a fresh re-authentication when the
+  organization asks for re-verification on sensitive actions. Each start
   spends one use. A token can approve by itself, with its profile and labels,
   or leave the request for an administrator.
 - **Re-pair.** Only a code made by **Re-pair...** on a sensor replaces that

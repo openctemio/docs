@@ -59,8 +59,9 @@ flowchart TD
    sources tools query (subfinder's passive sources and others) in
    **Organization settings > Tools and sensors > Tool source keys**. They are encrypted with the
    installation's encryption key and bound to their organization and source,
-   shown only by their last four characters, and every change needs a fresh
-   step-up and is audited. A job lists the keys it may use by name; the sensor
+   shown only by their last four characters, and every change is audited and,
+   when the organization asks for re-verification on sensitive actions, needs a
+   fresh step-up. A job lists the keys it may use by name; the sensor
    fetches the values sealed for that one task. A key that names where the tool
    connects is accepted only for the provider's own service.
 3. **Values in a scan's settings.** A scan or workflow step whose tool settings

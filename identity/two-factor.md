@@ -230,59 +230,66 @@ There is no way to turn it off.
 ## Step-up re-authentication
 
 Some actions could hand the organization to someone who has stolen a session. For those, the API
-asks the person to prove their identity again. How often depends on the action's tier and on the
-organization's [re-verification policy](#re-verification-policy). The default is within the last
-**10 minutes**. These actions are critical:
+asks the person to prove their identity again, recently, in the same session. Since v0.31.2 only a
+small core of actions always asks. Everything else that used to ask is a **sensitive action**, which
+asks only when the organization turns it on. How often each kind asks is the organization's
+[re-verification policy](#re-verification-policy).
 
-- creating or deleting an API key; creating or rotating a SCIM token;
-- changing organization security settings (2FA requirement, IP allowlist, allowed domains, SSO
-  settings); approving an SSO change; turning modules on or off (including resetting them and
-  applying a preset);
-- deleting the organization; offboarding or erasing a member; removing a member's 2FA;
-- making someone an admin; transferring ownership; renaming the organization's slug;
-- from v0.24.2, creating, editing or deleting a role, applying a role template update, and
-  every way of granting a role: directly to a user (one or many), binding a role to a team,
-  changing a team's access or preset, sending an invitation, creating a user, and changing a
-  member's team role. Taking a role away is not gated;
-- changing who may join with a verified domain (**Organization settings > Sign-in and oversight > Sign-in > Joining > Verified domains**); inviting someone outside the
-  organization to a role above member; binding a role with administrative permissions to a team;
-- creating a sensor or regenerating its key; approving a sensor pairing; widening a sensor's grant;
-  allowing bearer-key sensors again;
-- approving an AI application's access on the MCP consent page, and allowing it to read all
-  organization data;
-- revealing a stored credential; creating, changing, rotating or deleting a secret in the secret
-  store; reading or rotating an inbound webhook secret; rotating an outbound webhook signing
-  secret; changing where evidence files are stored; overriding the CI security gate;
-- widening scope (creating, approving or extending scope entries, turning on discovery, removing
-  exclusions).
+These core actions always ask, once per 10 minutes, or every time if the organization chose that:
+
+- deleting the organization;
+- transferring ownership, and inviting or accepting an owner;
+- changing the organization's security settings (the 2FA requirement, SSO enforcement, the IP
+  allowlist, allowed domains and the re-verification policy itself);
+- approving an SSO change, and changing a domain's sign-up policy;
+- changing SCIM group mappings, and creating or rotating a SCIM token;
+- resetting another member's two-factor, offboarding a member or erasing their data, and deleting
+  your own account;
+- revealing a stored secret;
+- creating an API key;
+- setting up trust between organizations, and granting support access;
+- making someone an administrator or owner, and every other grant of a privileged role.
+
+Every other action that used to ask is now a sensitive action. This covers invitations and created
+users, member, team and role changes, integrations and their secrets, sensors and enrollment
+tokens, the secret store, content sources, storage settings, CI and code host settings, connected
+apps, scope, scan and retest approvals, audit export, deleting a service account or a key, and
+leaving an organization. It also covers the actions that were already sensitive: governance
+settings, finding approvals and closing several findings at once. See the
+[re-verification policy](#re-verification-policy) below for when they ask.
 
 ### Re-verification policy
 
 Owners choose how often people confirm their identity again. The setting is under
-**Organization settings > Sign-in and oversight > Sign-in**, card **Re-verification**. Each tier has its own
+**Settings > Security > Authentication**, card **Re-verification**. Each tier has its own
 rule:
 
 | Tier | Actions | Choices | Default for a new organization |
 |---|---|---|---|
-| Critical | The actions listed above | Every time, or once per 10 minutes. It cannot be turned off. | Once per 10 minutes |
-| Sensitive | Governance settings (priority rules, lifecycles, modules, risk scoring, scan and finding approval rules, content, programs, AI agents), approving false positives, accepted risk, severity and suppression requests, deleting a finding, and closing two or more findings at once | Every time, once per 10 minutes, 1 hour, 4 hours, 8 hours, once per sign-in, or never | Once per hour |
-| Routine | Closing or changing the status of one finding | The same | Never |
+| Critical (the core) | The core actions listed above | Every time, or once per 10 minutes. It cannot be turned off. | Once per 10 minutes |
+| Sensitive | Every other action that asks, as listed above, including governance settings, finding approvals and closing several findings at once | Every time, once per 10 minutes, 1 hour, 4 hours, 8 hours, once per sign-in, or off | Off |
+| Routine | Closing or changing the status of one finding | The same | Off |
 
 Notes on how the rules work:
 
-- **Older organizations.** An organization created before the setting existed keeps what it had:
-  critical and sensitive once per 10 minutes. Routine is never asked.
+- **Sensitive actions are off unless you turn them on.** They are off for a new organization, for an
+  organization that never saved a re-verification policy, and for one still on the default it was
+  created with (critical 10 minutes, sensitive 1 hour) that nobody changed. A policy an owner saved
+  stays exactly as saved. To ask again, an owner sets **Sensitive actions** to every time or one of
+  the windows and saves.
 - **One confirmation covers every tier.** Each tier keeps its own time limit, so confirming for a
-  critical action also covers sensitive actions for their time.
+  core action also covers sensitive actions for their time.
 - **"Every time".** Each action needs its own confirmation, given in the last 5 minutes. The action
   uses it up.
-- **API keys and connected apps.** They are never asked for routine actions. They can never do
-  critical or sensitive actions that need re-verification, even when the tier is set to "never".
+- **API keys and connected apps.** They are never asked for routine actions. They are still refused
+  on every core and sensitive action, even when the tier is set to off.
+- **Sign-in two-factor is separate.** The setting does not change signing in or the organization's
+  two-factor requirement.
 - **Changing the policy.** Only the owner can change it, and they must confirm their identity to
   do so. The change is recorded as `tenant.step_up_policy_changed`. Asking less often is recorded
   at high severity, and owners and administrators are told.
-- **Audit of each action.** Every audited action records the rule that let it through (`step_up`:
-  tier, mode and window).
+- **Audit of each action.** Every action is still audited, with the rule that applied (`step_up`:
+  tier, mode and window). An action allowed with the tier off records the mode `off`.
 
 When needed, the console shows one dialog and retries the action:
 
@@ -301,7 +308,7 @@ API: `GET /api/v1/auth/step-up` tells which proof the account needs; `POST /api/
 `{"totp": "123456"}` or `{"password": "..."}` opens the window. Protected routes answer
 `403 STEP_UP_REQUIRED` (with `tier`, `mode`, `window` and `window_seconds`) outside the window, and `403 STEP_UP_UNAVAILABLE` for
 callers that cannot step up, such as API keys. The policy is the `step_up` field of
-`PATCH /api/v1/tenants/{tenant}/settings/security`. A critical rule other than every time or
+`PATCH /api/v1/tenants/{tenant}/settings/security`. A core rule other than every time or
 10 minutes answers `422 STEP_UP_POLICY_BELOW_FLOOR`. A wrong code or password answers `403 STEP_UP_FAILED`.
 A code from a time step that was already used answers `403 STEP_UP_CODE_USED`: it is still refused and
 counted towards the lockout, and the next code works. An authenticator secret that cannot be read is

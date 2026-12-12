@@ -71,9 +71,10 @@ sequenceDiagram
 ## Security
 
 - Requests and approvals are read and written only within your organization.
-- Approving needs `scans:approve` and a fresh sign-in; self-approval needs a
-  fresh authenticator code and is only possible for the owner when nobody
-  else can approve.
+- Approving needs `scans:approve`. It also needs a fresh sign-in when the
+  organization asks for re-verification on sensitive actions (off by default
+  since v0.31.2). Self-approval needs a fresh authenticator code and is only
+  possible for the owner when nobody else can approve.
 - Approving a run is separate from approving scope: approved scope entries
   are also recorded by the job signer, which refuses to sign a job outside
   them. See [Signed jobs](signed-jobs.md).

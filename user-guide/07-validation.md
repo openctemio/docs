@@ -243,7 +243,11 @@ Pentest findings use the shared finding statuses plus Draft and In Review
 False Positive, Risk Accepted and Duplicate); a passed retest resolves the finding with the
 resolution method `retest_verified`. Draft and In Review are work in progress:
 they are hidden from the findings list unless you filter on them, and a campaign
-client never sees them. A finding is **published** once it reaches Confirmed.
+client never sees them. A finding is **published** once a reviewer or the lead confirms it, and
+a client keeps seeing it when it moves on (in progress, fixed, retested,
+closed as a false positive or accepted). A finding decided before it was ever
+confirmed stays with the testers, reviewers and lead; a client who opens it by
+its address gets "not found".
 
 ### The campaign list
 
@@ -399,7 +403,7 @@ skips a campaign rule asks them for a reason and is audited.
 | | Lead | Tester | Reviewer | Observer | Client |
 |---|---|---|---|---|---|
 | See drafts and findings in review | yes | yes | yes | yes | no |
-| See published findings | yes | yes | yes | yes | yes |
+| See published findings (the client only those published to them) | yes | yes | yes | yes | yes |
 | Add findings | testing, reporting | testing | reporting | no | no |
 | Edit findings | yes | own | yes | no | no |
 | Mark a draft as a duplicate | yes | no | yes | no | no |
