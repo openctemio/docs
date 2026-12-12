@@ -82,7 +82,7 @@ stateDiagram-v2
   checked again when the sensor's status changes.
 - A revoked sensor's results that were queued before the revoke are dropped
   and audited when the platform processes them.
-- Every action is audited. Delete needs a fresh re-authentication.
+- Every action is audited. Delete needs a fresh re-authentication when the organization asks for re-verification on sensitive actions.
 - Only administrators of the sensor's organization can act on it. Shared
   sensors are managed by platform administrators.
 

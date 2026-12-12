@@ -65,7 +65,7 @@ adds the API, database and code names and the Vietnamese console wording.
 | **SLA** | A remediation deadline per priority or severity, with warnings before a breach. |
 | **Stall window** | How long a running task may go without any progress (no target finished, no output, no CPU time) before the platform stops it and re-queues its unfinished targets. Between 5 minutes and 1 hour, set per task by the platform. |
 | **Step** | One step of a scan run. |
-| **Step-up** | A fresh proof of identity (an authenticator code, the password, or a new sign-in at the identity provider) that a sensitive action asks for inside a signed-in session. See [Step-up re-authentication](../identity/two-factor.md#step-up-re-authentication). |
+| **Step-up** | A fresh proof of identity (an authenticator code, the password, or a new sign-in at the identity provider) that a small core of actions always asks for, and other sensitive actions ask for when the organization turns it on, inside a signed-in session. See [Step-up re-authentication](../identity/two-factor.md#step-up-re-authentication). |
 | **Suppression rule** | An approved rule that marks matching findings as false positive or accepted risk, both the open ones when it is approved and new ones at ingest. |
 | **Tag** | A short label on an asset, for filters, groups that update themselves and rules. System tags are set by the platform and are read-only. See [Tags](../user-guide/tags.md). |
 | **Task** | One unit of sensor work within a step, for a chunk of targets. Also the word for a unit of remediation work (a **remediation task**); the console always shows which. Not called a job. |

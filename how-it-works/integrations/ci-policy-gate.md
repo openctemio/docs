@@ -107,7 +107,7 @@ sequenceDiagram
   Sec->>UI: Break-glass this commit (on the failed run)
   UI->>API: POST /ci/gate-overrides (repository, full commit, reason, hours)
   API->>API: repository in your data scope?
-  API-->>UI: step-up required
+  API-->>UI: step-up required (only when the organization asks for re-verification on sensitive actions)
   Sec->>UI: confirm with your second factor
   UI->>API: retry
   API->>API: full 40 or 64 character commit, reason 10 to 2000 characters, 1 to 168 hours

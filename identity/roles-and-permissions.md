@@ -53,11 +53,12 @@ display and sort order. Beyond these four, the
 - Making someone an admin needs an owner and a recent re-authentication
   ([step-up](two-factor.md#step-up-re-authentication)). Only an owner can change the role of
   another admin. An organization always keeps exactly one owner.
-- From v0.24.2, creating, editing or deleting a role, applying a template update and granting a
-  role in any way (directly, through a team binding, team access or preset, an invitation, a new
-  user or a member's team role) also need step-up. Outside the window the API answers
-  `403 STEP_UP_REQUIRED` and the web console asks for the code, then retries. Taking a role away
-  from a user is not gated.
+- Granting a privileged role always needs step-up. From v0.31.2, creating, editing or deleting a
+  role, applying a template update and the other ways of granting a role (directly, through a team
+  binding, team access or preset, an invitation, a new user or a member's team role) need step-up
+  only when the organization asks for re-verification on sensitive actions, which is off by default.
+  Outside the window the API answers `403 STEP_UP_REQUIRED` and the web console asks for the code,
+  then retries. Taking a role away from a user is not gated.
 - Permission changes take effect on the next request: permissions are re-read per request (cached
   in Redis and invalidated on change).
 
@@ -113,7 +114,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   `sensors:grant:narrow`, `sensors:grant:widen`) and CI trust
   (`scans:ci:write`: trust configurations, CI settings and code host connections, which admit
   upload credentials). The database refuses them too. CI gate policies and expected scans
-  (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up and an alert to every
+  (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up when the organization asks for it on sensitive actions, and an alert to every
   administrator) can be delegated: the **AppSec engineer** [role template](authorization/roles-matrix.md) carries both, with
   `scans:ci:read`. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
   `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated (the
