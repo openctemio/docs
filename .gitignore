@@ -119,3 +119,6 @@ scripts/demo-seed/.state.json
 # fallback is _snippets/.
 /_generated/
 /_data/snippets.yml
+
+# Generated command blocks have a purpose named "internal": keep them.
+!_snippets/**/internal/
