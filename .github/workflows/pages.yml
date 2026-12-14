@@ -44,6 +44,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/versions_manifest.py --verify .
 
+      # The commands the pages include come from the release itself
+      # (docs-snippets archive, signature and digests checked; fails closed).
+      - name: Commands of the release (signed snippets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/snippets.py --verify .
+
       - name: Release change pages
         run: python3 scripts/release_pages.py .
 

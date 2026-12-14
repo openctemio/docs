@@ -84,7 +84,12 @@ link to approve it on and its fingerprint.
    Linux service.
    The dialog shows **Run this command on the host**: copy it and paste it on
    the host. A platform behind a private certificate authority gets a command
-   that pins that authority (the dialog names its SHA-256).
+   that pins that authority (the dialog names its SHA-256). The Docker command
+   uses `sudo` to write `/etc/openctem` (the seccomp profile, the CA, the host
+   owner's policy file and kill switch); on a host without `sudo` or with a
+   read-only `/etc`, pick Docker Compose, which keeps its files in the
+   current directory. Every form, as the release renders it, is on
+   [Run the sensor](run-the-sensor.md#start-the-sensor).
 2. The sensor starts, creates its key and prints:
 
    ```
@@ -215,7 +220,7 @@ grant profile.
 A sensor that serves every organization of the installation (a
 [shared sensor](shared-sensors.md)) is not approved in an organization. A super
 administrator issues a single-use enrollment token in the admin console
-(**Scanning > Platform scanning > Enroll a shared sensor**), and the sensor
+(**Scanning > Platform sensors > Enroll a platform sensor**), and the sensor
 starts with `SENSOR_INSTANCE_ENROLLMENT_TOKEN`: it pairs with its own key and is
 enrolled without a further approval, with no organization and the
 least-privilege grant. The token cannot be combined with
@@ -322,6 +327,7 @@ openctemio-sensor pair -repair
 or with Docker, run it with the sensor's data volume while the daemon is
 stopped:
 
+<!-- docs-check: hand-written sensor command: one-shot pair -repair on the stopped sensor's volume -->
 ```bash
 docker stop openctem-sensor
 docker run --rm -it -e SENSOR_API_URL=https://openctem.example.com \

@@ -1,0 +1,12 @@
+{
+ "version": "v1.2.3",
+ "strings": [
+  "Add sensor",
+  "Approve into {name}",
+  "Discovery",
+  "Docker",
+  "Sensors",
+  "Show the command",
+  "Where will it run?"
+ ]
+}

@@ -106,6 +106,7 @@ which also gives it the job-signing key and designates it when it enrolls.
    and works for one sensor.
 3. Start the sensor in shared mode with the token, within its lifetime:
 
+   <!-- docs-check: hand-written sensor command: shared sensor started with an enrollment token from the platform console, not rendered by the console's Add sensor -->
    ```bash
    docker run -d --name openctem-shared-sensor --restart unless-stopped \
      --read-only --tmpfs /tmp --cap-drop ALL \

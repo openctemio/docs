@@ -51,87 +51,58 @@ the platform's commands and enables every tool in the image that works.
 ### What you need
 
 - A Linux host with Docker, inside the network you want to scan, that can
-  reach the platform on TCP 443.
-- The platform URL: the address you open the console with, for example
-  `https://openctem.example.com` (or `https://203.0.113.10`). Check it from
-  the sensor host:
-
-  ```bash
-  curl -fsS https://openctem.example.com/health
-  ```
-
-  If `curl` reports an unknown certificate authority, the platform uses its
-  own CA (TLS mode `internal`, the default for IP addresses and LANs). Copy
-  `ca/openctem-root-ca.crt` from the platform host to the sensor host and
-  repeat with `--cacert openctem-root-ca.crt`.
+  reach the platform on TCP 443, and `sudo` on it (the command writes to
+  `/etc/openctem`; on a host without `sudo` or with a read-only `/etc`, use the
+  Docker Compose form instead).
 - An account with the **Pair sensors** and **Approve sensors** permissions
   (owners and administrators have both), and the **Widen sensor grants**
   permission to promote the sensor afterwards.
-- The address ranges or domains this sensor may scan.
 
-### 1. Start the sensor
+You do not copy a CA file, a key or a code: the console's command carries what
+the host needs.
 
-Download the sensor's seccomp profile for the release you run, then start the
-container:
+### 1. Run the console's command
 
-```bash
-curl -fsSLo openctem-sensor-seccomp.json \
-  https://raw.githubusercontent.com/openctemio/sensor/{{ site.data.versions.sensor }}/docker/seccomp/sensor.json
+1. In the console open **Discovery > Sensors > Add sensor** and answer **What
+   will this sensor scan?** (**Internet-facing**, **Internal networks** or
+   **Both**).
+2. Under **Where will it run?** pick **Docker**, choose **Show the command**
+   and **Copy**, and paste it on the sensor host.
 
-docker run -d --name openctem-sensor --restart unless-stopped \
-  --stop-timeout 45 \
-  --read-only --tmpfs /tmp --cap-drop ALL \
-  --security-opt no-new-privileges:true \
-  --security-opt seccomp="$PWD/openctem-sensor-seccomp.json" \
-  -e XDG_CONFIG_HOME=/tmp/.config -e XDG_CACHE_HOME=/tmp/.cache \
-  -e SENSOR_API_URL=https://openctem.example.com \
-  -e SENSOR_ALLOWED_RANGES='203.0.113.0/24,*.example.com' \
-  -e SENSOR_SANDBOX_NETWORK=required \
-  --dns-search . \
-  -v openctem-sensor-data:/var/lib/openctem \
-  ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}
-```
-
-Change three things:
-
-- `SENSOR_API_URL`: your platform URL, without a path.
-- `SENSOR_ALLOWED_RANGES`: what this sensor may scan (CIDRs, addresses,
-  `example.com`, `*.example.com`). Optional: the sensor refuses every job
-  outside it, whatever the platform sends. **Without a list or a
-  [policy file](network.md#sensor-local-policy) the sensor follows the
-  platform's signed scope**; list ranges only to narrow it.
-- To scan private addresses (RFC 1918, IPv6 ULA), list them and add
-  `-e SENSOR_ALLOW_PRIVATE_TARGETS=1`.
-
-The console's **Add sensor** gives one command that already carries a
-single-use code, so you can skip step 2: paste it, and the dialog finds the
-sensor by itself ([Pairing](pairing.md#add-a-sensor-one-command-one-approval)).
-`SENSOR_PAIRING_CODE=XXXX-XXXX` is that code; the variable is ignored once the
-sensor is paired and is never logged.
-
-If the platform uses its own CA, add these two lines before the image name:
+For an internet-facing sensor on a platform with a publicly trusted
+certificate, the release's command is the following; your console fills in your
+platform's address and a fresh single-use pairing code (`ABCD-2345` here):
 
 ```bash
-  -v "$PWD/openctem-root-ca.crt:/certs/openctem-ca.pem:ro" \
-  -e SENSOR_CA_CERT_FILE=/certs/openctem-ca.pem \
+{% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-What the other flags do:
+What changes with the answers (each variant is on [Run the sensor](run-the-sensor.md)):
+
+- **Internal networks** and **Both** add `SENSOR_ALLOW_PRIVATE_TARGETS=1` with
+  a comment that explains it: running the command is the host owner's consent
+  to scan private addresses (RFC 1918, IPv6 ULA). **Internet-facing** never
+  adds it.
+- **Also restrict this host to these networks** (internal only) adds
+  `SENSOR_ALLOWED_RANGES`: the sensor then refuses every target outside those
+  networks. Without it the sensor follows your organization's signed scope; a
+  [policy file](network.md#sensor-local-policy) can narrow it further.
+- A platform that uses its own certificate authority (an install on an IP
+  address) gets a command that writes that CA to
+  `/etc/openctem/certs/openctem-root-ca.crt` and pins its root
+  (`SENSOR_CA_SHA256`), so a sensor never trusts another authority.
+
+What the flags do:
 
 - `--security-opt seccomp=...` lets the sensor give every scan its own
   network namespace, so a scanner reaches only the job's targets
-  ([Tool confinement](security.md#tool-confinement)). nuclei scans of a host
-  with an excluded path run **only** on a confined sensor.
-  `SENSOR_SANDBOX_NETWORK=required` makes the sensor refuse to start when it
-  cannot confine its tools. The default, `auto`, confines them when the host
-  allows it and otherwise runs them unconfined with
-  `Warning: tool network not confined`.
-- `--dns-search .` makes the tools look target names up exactly as written,
-  never with the host's search domain appended. Recommended, not required.
+  ([Tool confinement](security.md#tool-confinement)). The command downloads
+  the profile from your platform and checks its SHA-256. nuclei scans of a
+  host with an excluded path run **only** on a confined sensor.
 - `--read-only`, `--tmpfs /tmp`, `--cap-drop ALL` and `no-new-privileges`
-  are the least-privilege settings the platform's own install snippet uses.
-  Add `--cap-add NET_RAW` only for naabu SYN scans.
-- `--stop-timeout 45` gives running scans time to finish on `docker stop`.
+  are least privilege. Add `--cap-add NET_RAW` only for naabu SYN scans.
+- `/etc/openctem` is mounted read-only for the host owner: a narrowing policy
+  file and the kill switch (no job runs while `/etc/openctem/STOP` exists).
 
 {: .warning }
 Keep the `openctem-sensor-data` volume. After pairing its `state/` directory
@@ -139,11 +110,19 @@ holds the sensor's private key, its only credential. Back it up like a
 password and never mount it into a second sensor
 ([Back up and restore](operate.md#back-up-and-restore)).
 
-### 2. Read the pairing code
+**Starting on the host first.** Without a code from the console, the sensor
+prints one. The release's command for that case:
 
 ```bash
-docker logs openctem-sensor
+{% include generated/snippets/sensor/host/internet/docker.sh %}
 ```
+
+On a platform with its own certificate authority, use the console's command:
+it carries the CA and pins its root, so nothing is copied between hosts.
+
+### 2. Read the pairing code
+
+The command ends by following the sensor's log until it is paired:
 
 ```
 Pair this sensor: open https://openctem.example.com/activate?code=K7QM-4ZTD
@@ -154,26 +133,25 @@ In the console, pick this fingerprint and approve. Waiting for approval...
 ```
 
 A code is valid for 10 minutes; the sensor starts a new one when it expires.
+`docker logs openctem-sensor` shows it again.
 
 ### 3. Approve it in the console
 
-1. Open the link the sensor printed (it opens **Approve a sensor**), or open
-   **Discovery > Sensors > Add sensor** and use the command there; the
-   dialog finds the sensor by itself. If you have only the code, enter it on
-   the approve page.
+1. The **Add sensor** dialog shows **Waiting for the sensor** and moves to the
+   approval by itself. Or open the link the sensor printed (it opens
+   **Approve a sensor**); with only the code, enter it on that page.
 2. Check the organization the sensor joins and the address the request came
    from. If anything is not what you expect, reject the request.
 3. Pick the fingerprint the sensor's log shows among the three offered. A
    wrong pick closes the request and notifies the administrators.
 4. Under **More options** pick the scan zones and **What it may do** (the
    default, *Internal network scanner*, fits most sensors),
-   re-authenticate and **Approve**.
+   re-authenticate and approve.
 
 ![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Adding a sensor.*
 
-Details, and starting from a code made first, are in
-[Pairing](pairing.md).
+Details are in [Pairing](pairing.md).
 
 ### 4. Check that it works
 
@@ -183,7 +161,6 @@ start-up lines:
 ```
 Paired: sensor "sensor-scan01" (...) in organization .... Identity saved in /var/lib/openctem/state/identity.
   Identity: key-bound sensor ... (key SHA256:...)
-  Local policy: enforced from SENSOR_ALLOWED_RANGES/SENSOR_ALLOWED_PORTS (sha256:...): targets allow 2, ...
   Tool network: confined (each task reaches only its targets, through its forwarder)
   Transport: https (platform_without_grpc)
   Preflight: 15 passed, 0 warning(s), 0 failed (the platform shows them under the sensor's Setup & health)

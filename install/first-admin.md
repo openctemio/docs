@@ -9,9 +9,11 @@ nav_order: 6
 
 See how it works: [Install paths](../how-it-works/operations/install.md), [Platform console and break-glass](../how-it-works/identity/platform-console.md).
 
-A new installation has no accounts and no sign-up page. You create the first
-**platform administrators** and, usually, the first **organization** with its
-owner from the command line, with `bootstrap-admin`.
+A new installation has no accounts and no sign-up page. The first **platform administrators** are
+created on the host with `bootstrap-admin`. The [one-command install](docker-compose.md#one-command-install)
+runs it for you and prints each administrator's temporary password once; you then create the first
+**organization** in the platform console ([Create an organization](#create-an-organization)). Run the
+tool yourself for a by-hand install, to add an organization from the host, or for automation.
 
 1. TOC
 {:toc}
@@ -105,7 +107,7 @@ address in [Sign in](#sign-in), not on the organization sign-in page.
 ![The set-password page a new account owner reaches from the one-time link]({{ site.baseurl }}/assets/images/install/set-password.png)
 *Figure: The page the one-time set-password link opens.*
 
-1. Each administrator signs in to the **platform console**, not to the
+1. Each administrator signs in to the platform console, not to the
    organization sign-in page: it is its own site, with its own sign-in page.
    Where it is depends on how you installed
 (`setup.sh` prints the address; for what the console offers once you are in, see
@@ -118,12 +120,33 @@ address in [Sign in](#sign-in), not on the organization sign-in page.
    | Kubernetes | `admin.site.host` (host mode), or `kubectl port-forward` in port mode; see [Kubernetes](kubernetes.md). |
    | Ansible kit | The console host or port you chose (`openctem_admin_host`); behind Cloudflare it first asks for the Cloudflare Access login. The kit's wrapper is `sudo openctem-bootstrap-admin`, see [Install with Ansible](ansible.md#first-administrator). |
 
-   Sign in with the email and the temporary password, change the password and
-   enroll an authenticator app (TOTP). The console asks for a TOTP code at every
-   sign-in.
+   Sign in with the email and the temporary password. The console then asks, in this order:
+   1. **Set up two-step verification. It is required for every administrator.** Add the setup key
+      to an authenticator app (TOTP) and type the code. It comes before the password change, so a
+      temporary password seen by someone else never gets to set the account's secrets.
+   2. **Change your temporary password**: the temporary one, then the new one twice. This ends every
+      session.
+   3. Sign in again with the e-mail, the new password and a code. The console asks for a code at
+      every sign-in.
 2. The owner opens the set-password link, chooses a password, signs in at
    `https://<host>/login` (the organization sign-in page, on the main address), and then invites users or configures SSO for the
    organization (see [Identity and access](../identity/index.md)).
+
+## Create an organization
+
+The platform console is read-only until you elevate: **Organizations** shows
+**No organizations yet** and no button until then.
+
+1. Choose **Elevate** (top right): the role (**Platform owner** or **Platform admin**), how long
+   (15, 30 or 60 minutes), a reason of at least 10 characters and your authenticator code. The
+   session acts with that role until the time is up, then is read-only again; every elevation is in
+   the administrator audit log.
+2. In **Organizations** choose **New organization**: the name (the short name is derived from it),
+   the owner's e-mail, and optionally the owner's name and a description. Choose
+   **Create organization**.
+3. A new owner account gets a one-time set-password link. Without platform e-mail (a fresh install)
+   the console shows the link once: copy it and give it to the owner over a trusted channel, or open
+   it yourself if you are the owner. With e-mail configured it is e-mailed instead.
 
 ## Options
 
@@ -177,8 +200,8 @@ is told by e-mail when a new administrator signs in for the first time.
 `SIGNUP_MODE` is the installation's sign-up ceiling. The default,
 `disabled`, suits a self-hosted install where the operator decides which
 organizations exist: nobody signs up on their own, and only a platform
-administrator creates further organizations in the platform console,
-**Organizations**, **Create**. `domain` lets people with an address on an
+administrator creates further organizations in the platform console
+([Create an organization](#create-an-organization)). `domain` lets people with an address on an
 organization's verified domain sign up and join it; `open` lets anyone sign up
 and create an organization (a hosted service). `domain` and `open` need the
 platform e-mail. The old `TENANT_CREATION_MODE` variable is gone and stops the

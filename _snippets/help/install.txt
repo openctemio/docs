@@ -1,0 +1,55 @@
+install.sh: install and start OpenCTEM with Docker Compose in one command,
+from a bare host to a running, healthy stack and the first sign-in.
+
+  ./install.sh                       # asks a few questions, Enter accepts
+  ./install.sh --yes --host ctem.example.com --admin-email admin@example.com \
+    --backup-admin-email breakglass@example.com --credentials-file ./first-admin.txt
+
+What it does, in order (stops at the first problem and says how to fix it):
+  1. Docker Engine and the Compose plugin (offers to install them on Ubuntu)
+  2. the answers: host name, TLS, first administrator, bundled sensor
+  3. host checks: memory, disk, ports, the stack's network, DNS, the clock
+  4. .env through setup.sh (generated secrets, mode 0600); an existing .env
+     is reused and never overwritten
+  5. the image signatures (keyless cosign, in a container pinned by digest)
+  6. pull, configuration check, start, wait until healthy
+  7. the first platform administrator (bootstrap-admin, credentials shown once)
+  8. the bundled sensor's enrollment, and a summary with the URLs
+
+docker-compose.override.yml: put your own Compose changes there. When that
+file exists next to this script, it is added at the end of COMPOSE_FILE in
+.env (new install and rerun), because Compose ignores it once COMPOSE_FILE
+is set. A file that does not exist is never listed.
+
+Options (each also as an environment variable, for automation):
+  --host NAME                  DNS name or IP address browsers and sensors
+                               use (OPENCTEM_INSTALL_HOST)
+  --acme EMAIL                 Let's Encrypt certificate for a public DNS
+                               name; default: the gateway's own CA
+                               (OPENCTEM_INSTALL_ACME_EMAIL)
+  --admin-email EMAIL          first platform administrator
+                               (OPENCTEM_INSTALL_ADMIN_EMAIL)
+  --backup-admin-email EMAIL   break-glass administrator, required with
+                               --admin-email (OPENCTEM_INSTALL_BACKUP_ADMIN_EMAIL)
+  --org-name NAME --org-owner-email EMAIL
+                               also create the first organization and its owner
+  --sensor | --no-sensor       bundled shared sensor (OPENCTEM_INSTALL_SENSOR=yes|no;
+                               default yes for a DNS name, no for an IP address)
+  --credentials-file PATH      without a terminal: write the administrators'
+                               one-time credentials to this new file (0600)
+                               (OPENCTEM_INSTALL_CREDENTIALS_FILE)
+  --version vX.Y.Z             the release (default: this bundle's VERSION)
+  --set NAME=VALUE             any other .env setting for a new .env (repeatable)
+  --admin-site, --admin-host, --admin-port, --admin-cidrs, --admin-public
+                               the platform console's site (see setup.sh -h)
+  --timeout SECONDS            readiness deadline (default 900;
+                               OPENCTEM_INSTALL_TIMEOUT)
+  --no-verify                  skip the image signature check (says so loudly)
+  --force                      continue past failed host checks
+  --install-docker             install Docker without asking (Ubuntu)
+  -y, --yes                    no questions: defaults and the answers given;
+                               a missing required answer is an error
+
+Without a terminal on stdin it never asks: give every answer as an option
+or a variable. It never prints a secret; the administrators' one-time
+credentials appear once, on the terminal (or in --credentials-file).

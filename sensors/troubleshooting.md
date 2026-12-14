@@ -208,6 +208,7 @@ were refused for good, or were dropped by the size or age cap.
 
 With the sensor stopped, inspect the outbox on the same volume:
 
+<!-- docs-check: hand-written sensor command: one-shot outbox commands on the stopped sensor's volume -->
 ```bash
 docker run --rm -v openctem-sensor-data:/var/lib/openctem \
   ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }} -outbox-status

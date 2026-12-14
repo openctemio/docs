@@ -126,9 +126,10 @@ See [Reference](ci-reference.md#versions-to-pin).
 Platform releases up to v0.9.5 compare the CI runner's version with the
 **sensor** minimum (`SENSOR_MIN_VERSION`, default v0.9.0) instead. Every
 `openctem-ci` release is below it, so every exchange from a released runner
-is refused with `RUNNER_OUTDATED`. Until the platform is upgraded to v0.9.6,
-an operator can set `SENSOR_MIN_VERSION=none` on the API. That turns the
-sensor minimum off too.
+is refused with `RUNNER_OUTDATED`. Upgrade the platform: there is no setting to
+work around it on a current release. `SENSOR_MIN_VERSION` is retired, and the
+API refuses to start while it is set; the versions a platform accepts come from
+its release ([Versioning](../operations/versioning.md)).
 
 ## A degraded pipeline
 

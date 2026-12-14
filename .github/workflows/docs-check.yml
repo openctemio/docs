@@ -23,8 +23,28 @@ jobs:
         run: python3 scripts/versions_manifest.py --verify .
       - name: Environment variable tables of the release
         run: python3 scripts/env_reference.py .
+      - name: Commands of the release (signed snippets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/snippets.py --verify .
       - name: Check Markdown
         run: python3 scripts/docs_check.py .
+
+      # Hand-written sensor install commands drift from the console's: pages
+      # include the release's generated commands instead.
+      - name: No hand-written sensor docker run (self-test)
+        run: python3 scripts/check_sensor_commands.py --self-test
+      - name: No hand-written sensor docker run
+        run: python3 scripts/check_sensor_commands.py .
+
+      # Bold UI labels, flags and variables on the first-day pages exist in
+      # the release (its web strings, help texts and settings reference).
+      - name: Labels, flags and variables of the release (self-test)
+        run: python3 scripts/check_release_refs.py --self-test
+      - name: Labels, flags and variables of the release
+        run: python3 scripts/check_release_refs.py .
+      - name: Snippet archive checks (self-test)
+        run: python3 scripts/snippets_test.py
 
       # Install guides print releases from the generated _data/versions.yml,
       # never a hard-coded one.
@@ -69,6 +89,10 @@ jobs:
         run: python3 scripts/versions_manifest.py --verify .
       - name: Environment variable tables of the release
         run: python3 scripts/env_reference.py .
+      - name: Commands of the release (signed snippets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/snippets.py --verify .
       - name: Release change pages
         run: python3 scripts/release_pages.py --count 2 .
       - name: Build with Jekyll (same action as the Pages deploy)

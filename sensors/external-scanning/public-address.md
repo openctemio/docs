@@ -72,6 +72,7 @@ The steps are those of [the private tunnel](wireguard.md#by-hand) without
 WireGuard. Start the outbox on all interfaces with `--public` and your relay's
 range (it prints the warning again when it starts):
 
+<!-- docs-check: hand-written sensor command: edge outbox daemon, not rendered by the console's Add sensor -->
 ```bash
 docker run -d --name openctem-outbox --restart unless-stopped -p 443:8443 --read-only --cap-drop ALL --security-opt no-new-privileges -v /srv/openctem-outbox:/etc/openctem-outbox:ro -v /srv/openctem-edge/outbox:/srv/outbox:ro -v /srv/openctem-edge/inbox:/srv/inbox ghcr.io/openctemio/sensor:<version>-outbox --listen 0.0.0.0:8443 --public --allow-from 203.0.113.0/28 --outbox-dir /srv/outbox --inbox-dir /srv/inbox --tls-key-file /etc/openctem-outbox/tls.key --client-pin <relay pin>
 ```

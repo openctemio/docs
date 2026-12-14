@@ -35,12 +35,42 @@ the site links to them.
 
 ```bash
 python3 scripts/versions_manifest.py .        # current releases (add --offline without network)
+python3 scripts/snippets.py .                 # the release's commands (add --offline without network)
+python3 scripts/env_reference.py .            # the release's settings tables
 python3 scripts/release_pages.py --count 2 .  # optional: the release change pages
 docker run --rm -it -p 4000:4000 -v "$PWD":/site -w /site ruby:3.1 \
   bash -c "bundle install && bundle exec jekyll serve --host 0.0.0.0"
 ```
 
 Then open http://localhost:4000.
+
+## Commands come from the release
+
+Every command a reader copies (the one-command install, every Add sensor command, the help of
+`install.sh`, `setup.sh`, `bootstrap-admin` and the sensor) is included from the platform release the
+site documents, never written by hand:
+
+```bash
+{% include generated/snippets/sensor/console/internet/docker.sh %}
+```
+
+Each release attaches `docs-snippets-vX.Y.Z.tar.gz`, rendered by the release's own code and signed
+with its other archives. `scripts/snippets.py --verify` downloads it at build time, checks the
+signature of the release's checksums (the release workflow at exactly that tag), the archive's
+checksum and every file's digest, and fails the build on any mismatch. Releases made before the
+archive existed use the committed copy in `_snippets/` (its `SOURCE.json` says how it was made). The
+paths of the archive are listed in its `index.json`; the layout is described in the openctem
+repository, `server/docs/development/docs-snippets.md`.
+
+Docs CI also refuses:
+
+- a hand-written `docker run` of the sensor image outside an include
+  (`scripts/check_sensor_commands.py`); a one-shot command that is not an install may stay with a
+  `<!-- docs-check: hand-written sensor command: <reason> -->` line before its block;
+- on the first-day pages, a bold UI label in a step or a menu path that the release's web console
+  does not have, a flag the release's help does not list, and a retired setting
+  (`scripts/check_release_refs.py`; labels that come from server data are listed with a reason in
+  `scripts/release_refs_allow.txt`).
 
 ## Screenshots
 

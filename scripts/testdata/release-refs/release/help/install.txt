@@ -1,0 +1,4 @@
+  --host NAME                  DNS name or IP address
+  --admin-email EMAIL          first platform administrator
+  --backup-admin-email EMAIL   break-glass administrator
+  -y, --yes                    no questions

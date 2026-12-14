@@ -21,67 +21,67 @@ answers only your administrators' networks.
 ## Before you start
 
 - A Linux host sized as in [Sizing](sizing.md).
-- Docker Engine with the Compose plugin, version 2.24 or later
-  (`docker compose version`).
+- Docker Engine 24 or later with the Compose plugin 2.24 or later (`docker compose version`). On
+  Ubuntu the installer offers to install them.
 - Port 443 free on the host, and the DNS name or IP address clients will use.
-- `git` and `openssl`.
+- For the [by-hand install](#by-hand-install) only: `git` and `openssl`.
 
 ## One-command install
 
-From v0.23.0 the release ships a signed Compose bundle and an installer that takes a Linux host from
-nothing to a running, healthy stack. It checks Docker Engine (24 or later) and the Compose plugin, the
-host's memory, disk, ports, network, DNS and clock, asks at most five questions with defaults (the host
-name, Let's Encrypt or the built-in certificate authority, the first administrator, a break-glass
-administrator, the bundled sensor), writes `.env` through `setup.sh`, verifies the keyless signature of
-every release image, runs the configuration check, starts the stack, waits until it is healthy,
-creates the first administrators and prints the addresses and the first sign-in. Download the bundle,
-verify it, then run it; nothing runs before the checksum signature and the checksum pass:
+The release ships a signed Compose bundle and an installer that takes a Linux host from nothing to a
+running, healthy stack. Run this in an empty directory (the block is the release's own, rendered for
+{{ site.data.snippets.version }}):
 
 ```bash
-v={{ site.data.versions.platform }} u=https://github.com/openctemio/openctem/releases/download/$v
-curl -fsSLO "$u/openctem-compose-$v.tar.gz" -fsSLO "$u/checksums-sha256.txt" -fsSLO "$u/checksums-sha256.txt.sigstore.json" &&
-cosign verify-blob checksums-sha256.txt --bundle checksums-sha256.txt.sigstore.json \
-  --certificate-identity "https://github.com/openctemio/openctem/.github/workflows/release.yml@refs/tags/$v" \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com &&
-sha256sum --ignore-missing -c checksums-sha256.txt &&
-tar -xzf "openctem-compose-$v.tar.gz" && cd "openctem-compose-$v" && ./install.sh
+{% include generated/snippets/install/one-command.sh %}
 ```
 
-From a git checkout of a release tag, `cd {{ site.data.versions.backend_dir }}/deploy && ./install.sh` does
-the same; a checkout that is not at a release tag needs `--version vX.Y.Z`. Never pipe a downloaded
-script into a shell.
+Nothing runs before two checks pass: the keyless signature of the release's `checksums-sha256.txt`
+(it must name the release workflow at exactly this tag; cosign runs in the container the installer
+pins by digest, so the host needs no cosign) and the bundle's SHA-256. Never pipe a downloaded script
+into a shell.
 
-Without a person at a terminal, give every answer as an option or an `OPENCTEM_INSTALL_*` variable
-(`./install.sh --help`); a missing required answer is an error and `--yes` never asks. The one-time
-credentials then go only to a new file given with `--credentials-file` (mode 0600; read it, then
-delete it):
+The installer checks Docker Engine and the Compose plugin, the host's memory, disk, ports, network,
+DNS and clock, and asks at most five questions with defaults: the host name or address, the e-mail
+for a Let's Encrypt certificate (asked only for a DNS name; empty keeps the gateway's own certificate
+authority), the first administrator, a break-glass administrator (a different e-mail) and the bundled
+sensor. It prints its plan and asks before it changes anything. Then it writes `.env` through
+`setup.sh`, verifies the keyless signature of every release image, runs the configuration check,
+starts the stack, waits until it is healthy, creates the two platform administrators and prints the
+addresses (the app, the platform console) and each administrator's temporary password, once.
+
+It creates no organization unless you pass `--org-name` and `--org-owner-email`: create it in the
+platform console ([Quickstart](../quickstart.md#3-create-the-first-organization)).
+
+All options, as the release prints them (`./install.sh --help`):
+
+```text
+{% include generated/snippets/help/install.txt %}
+```
+
+Without a person at a terminal, give every answer as an option or an `OPENCTEM_INSTALL_*` variable; a
+missing required answer is an error and `--yes` never asks. The one-time credentials then go only to
+a new file given with `--credentials-file` (mode 0600; read it, then delete it):
 
 ```bash
 ./install.sh --yes --host ctem.example.com \
   --admin-email admin@example.com --backup-admin-email breakglass@example.com \
-  --credentials-file /root/openctem-first-admin.txt \
-  --recovery-kit-out /root/openctem-recovery-kit.age \
-  --recovery-passphrase-file /root/recovery-passphrase.txt
+  --credentials-file /root/openctem-first-admin.txt
 ```
-
-**Recovery kit.** From the release after v0.31.0 the installer also writes the recovery kit: one
-file, encrypted with age, with what a restore needs besides the database (the secrets of `.env`,
-the job signer's key, the internal and sensor certificate authorities and the backup key). At a
-terminal it asks a recovery passphrase twice (at least 12 characters, nothing echoed) and the file
-name (default `~/openctem-recovery-kit-<host>-<date>.age`, mode 0600), writes the kit once the
-stack is healthy, prints a 6-character check code and asks for it back; this step cannot be
-skipped. Unattended, `--recovery-passphrase-file` (the passphrase on its first line; delete the
-file afterwards) and `--recovery-kit-out` write it; without them the install finishes with one
-warning and no kit. Copy the kit off the server and keep the passphrase apart from it. See
-[Backup and restore](../operations/backup-restore.md#recovery-kit) for the restore drill.
 
 The installer is idempotent: an existing `.env` is reused and never overwritten, a rerun against a
 healthy stack recreates nothing, and an answer that differs from the existing `.env` is an error
 naming the line to change. It records the compose file set in `.env` (`COMPOSE_FILE`), so later
 `docker compose` commands and upgrades use the same files. `setup.sh --set NAME=VALUE` (and
-`install.sh --set`) writes any other setting into a new `.env`; a typed secret is checked for characters
-that would break a connection URL or Compose, and for its length. Back up `.env` after it
-finishes. The steps below are what the installer runs, for operators who prefer to run them by hand.
+`install.sh --set`) writes any other setting into a new `.env`; a typed secret is checked for
+characters that would break a connection URL or Compose, and for its length. Back up `.env` after it
+finishes.
+
+## By-hand install
+
+The steps below are what the installer runs, for operators who prefer to run them by hand or work
+from a git checkout. From a git checkout of a release tag, `cd {{ site.data.versions.backend_dir }}/deploy && ./install.sh`
+also works; a checkout that is not at a release tag needs `--version vX.Y.Z`.
 
 ## 1. Get the deployment files
 
@@ -498,12 +498,32 @@ relay-command` prints one block to paste there. Proxies, mirrors and offline sit
 
 ## Upgrading to a new release
 
-Check out the new release, read its upgrade notes, and run
-`docker compose pull && docker compose up -d` (see [Upgrading](../operations/upgrade.md)).
+Read the new release's upgrade notes first ([Upgrading](../operations/upgrade.md)), and back up
+(`./backup.sh`, see [Backup and restore](../operations/backup-restore.md)).
+
+**An install from the bundle** (the one-command install) has no git checkout. The release has no
+upgrade command yet; upgrade by hand:
+
+1. In a new, empty directory, download and check the new release's bundle: the one-command block
+   above with `v=` set to the new release, without the final `cd ... && ./install.sh`. Never run
+   `./install.sh` against your existing `.env` with another release: it stops and points here.
+2. Copy the files your install created from the old bundle directory into the new one: `.env`,
+   `ca/`, and those you have of `certs/`, `sensor/sensor-policy.yaml`, `backup-secrets/` and
+   `docker-compose.override.yml`.
+3. In the new directory set `OPENCTEM_VERSION=` to the new release in `.env`, then run
+   `docker compose pull && docker compose up -d`. The stack's Compose project is always `openctem`
+   (named in `docker-compose.yml`), so the new directory uses the same volumes and data. The one-shot
+   `migrate` service applies the database migrations before the API starts.
+4. Check `docker compose ps` and the sign-in page, then keep the old directory until you no longer
+   need to roll back.
+
+**An install from a git checkout**: check out the new release tag, set `OPENCTEM_VERSION` in `.env`,
+and run `docker compose pull && docker compose up -d`.
+
 The `db-roles` and `db-grants` jobs re-apply
 `postgres/least-privilege-roles.sql` on every `up` using `DB_SUPERUSER`, so new
-tables get their grants without a manual step. This includes the console's new
-tables in v0.11.0 (`admin_approvals`) when `DB_ADMIN_USER` is set. If you run
+tables get their grants without a manual step (the console's tables too, when
+`DB_ADMIN_USER` is set). If you run
 your own PostgreSQL and the `db-roles` job does not connect as a superuser, run
 the script yourself after every upgrade, with the `admin_user` and
 `admin_password` variables when you use `DB_ADMIN_USER`:
