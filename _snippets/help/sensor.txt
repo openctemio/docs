@@ -1,0 +1,101 @@
+# openctemio-sensor -h of ghcr.io/openctemio/sensor:v0.42.1
+Usage:
+  openctemio-sensor [flags]                 the daemon (default), or one scan with -tool/-target/-push/-json/-output
+  openctemio-sensor pair [flags] [CODE]     pair this sensor with the platform
+  openctemio-sensor policy <command> ...    validate, explain or install the sensor-local policy
+  openctemio-sensor tools manifests [--json]
+                                      print the tool-contract manifests this sensor enforces
+
+Run "openctemio-sensor <subcommand> -help" for a subcommand's flags.
+
+Flags:
+  -agent-id string
+    	Deprecated: use -sensor-id (still applied, with a warning)
+  -api-key string
+    	API key for authentication (or SENSOR_API_KEY env)
+  -api-url string
+    	API base URL (or SENSOR_API_URL env)
+  -bootstrap-token string
+    	Removed with platform mode; ignored
+  -check-tools
+    	Check if required tools are installed and show installation instructions
+  -config string
+    	Path to config file
+  -content-force
+    	With -content-refresh: download even when the source offers the installed version
+  -content-refresh
+    	Refresh the managed scanner content now, print it and exit (-content-force downloads even unchanged content)
+  -content-status
+    	Print the managed scanner content (trivy DB, nuclei templates, semgrep rules) and exit
+  -credentials string
+    	Path to the credentials file the renewed API key is kept in (daemon default: sensor-credentials.json in SENSOR_STATE_DIR, /var/lib/openctem/state, where a ~/.openctem one is moved)
+  -daemon
+    	Deprecated: the daemon is the default mode (one-shot when -tool, -target, -push, -json or -output is given); -daemon=false forces one run
+  -disable-doorbell
+    	Daemon: ignore the heartbeat doorbell and poll for commands on a fixed interval
+  -enable-assets
+    	Removed with platform mode; ignored
+  -enable-commands
+    	Deprecated: a daemon takes platform commands by default; -enable-commands=false (or sensor.enable_commands: false, or -standalone) opts out
+  -enable-pipeline
+    	Removed with platform mode; ignored
+  -enable-recon
+    	Removed with platform mode; ignored
+  -enable-secrets
+    	Removed with platform mode; ignored
+  -enable-vulnscan
+    	Removed with platform mode; ignored
+  -install-tools
+    	Interactively install missing tools (requires sudo for some tools)
+  -job string
+    	Run the one platform command with this id and exit (a Kubernetes Job; or SENSOR_JOB_ID env). Always the daemon with platform commands; mount the outbox on a persistent volume
+  -json
+    	Output results as JSON
+  -key-autorenew
+    	Renew the sensor API key before expiry and when the platform asks; -key-autorenew=false turns it off (or SENSOR_KEY_AUTORENEW=true|false). Daemon default: on when the state directory (SENSOR_STATE_DIR, /var/lib/openctem/state) is on a persistent volume, else off. The renewed key is kept in the -credentials file
+  -list-tools
+    	List available tools
+  -local-policy string
+    	Daemon: the sensor-local policy file the network owner wrote, read-only (or SENSOR_LOCAL_POLICY env; default /etc/openctem/sensor-policy.yaml when it exists). Jobs outside it are refused whatever the platform sends; a policy that cannot be loaded stops the sensor
+  -max-concurrent int
+    	Cap on concurrent jobs, 1-100 (or SENSOR_MAX_JOBS env, sensor.max_jobs in the config file). Default: no cap (slots follow the CPU, memory and tool costs)
+  -name string
+    	Sensor name, or SENSOR_NAME env (auto-generated if not specified)
+  -outbox-dir string
+    	Outbox directory for undelivered results (default /var/lib/openctem/outbox, or SENSOR_OUTBOX_DIR env)
+  -outbox-requeue-dead
+    	Move the outbox's dead letters back to pending (after fixing the cause) and exit
+  -outbox-status
+    	Print the outbox state (pending results, dead letters) and exit
+  -output string
+    	Output file path (instead of stdout)
+  -platform
+    	Removed: platform mode is gone; run the daemon (the default mode)
+  -protocol string
+    	Sensor protocol: auto (default) or v2, which are the same; v1 is retired and refused (or SENSOR_PROTOCOL env)
+  -push
+    	Push results to API
+  -region string
+    	Deployment region (or SENSOR_REGION, AWS_REGION env)
+  -retry-dir string
+    	Deprecated: an old retry-queue directory to import results from once (or RETRY_DIR env)
+  -retry-queue
+    	Deprecated: turns the outbox on for a one-shot run (or RETRY_QUEUE=true)
+  -sensor-id string
+    	Sensor ID for tracking (or SENSOR_ID env)
+  -shared
+    	Daemon: shared mode, for a sensor that runs jobs of many tenants (or SENSOR_SHARED_MODE=1): the tool sandbox, network confinement and a local policy are required, no writable state is shared between jobs, and private targets stay refused unless the operator allows them and the job's zone contains them
+  -standalone
+    	Standalone mode - no server communication
+  -target string
+    	Target directory to scan (default ".")
+  -tenable-sc-config string
+    	Removed: the Tenable.sc connector moved to ghcr.io/openctemio/connector-tenable (kept so an old command line still starts; prints a notice)
+  -tool string
+    	Tool to run (semgrep, trivy-fs, betterleaks, etc.)
+  -tools string
+    	One-shot: comma-separated list of tools to run. Daemon: deprecated, only narrows the detected tools (or SENSOR_TOOLS env); use the local policy's tools.allow
+  -verbose
+    	Verbose output
+  -version
+    	Show version

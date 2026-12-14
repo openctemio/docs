@@ -80,79 +80,41 @@ with the same arguments.
 
 ## 2. Start it
 
-Download the seccomp profile of the same release (see
-[Tool confinement](#tool-confinement)):
+Take the command from the console: **Discovery > Sensors > Add sensor**, answer **What will this
+sensor scan?**, pick **Docker** or **Docker Compose** under **Where will it run?** and choose
+**Show the command**. It downloads the sensor's seccomp profile from your platform and checks its
+SHA-256 (see [Tool confinement](#tool-confinement)), starts the sensor with a single-use pairing code
+and follows its log until it is paired.
+
+The commands below are the release's own, rendered with example values (the platform
+`https://openctem.example.com`, the code `ABCD-2345`); your console fills in yours. For an
+internet-facing sensor with `docker run`:
 
 ```bash
-curl -fsSLo openctem-sensor-seccomp.json \
-  https://raw.githubusercontent.com/openctemio/sensor/{{ site.data.versions.sensor }}/docker/seccomp/sensor.json
+{% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-With `docker run`:
+For **Internal networks** the command adds `SENSOR_ALLOW_PRIVATE_TARGETS=1` with a comment that
+explains it, and with **Also restrict this host to these networks** (here `10.20.0.0/16`) the pin
+`SENSOR_ALLOWED_RANGES`:
 
 ```bash
-docker run -d --name openctem-sensor --restart unless-stopped \
-  --stop-timeout 45 \
-  --read-only --tmpfs /tmp --cap-drop ALL \
-  --security-opt no-new-privileges:true \
-  --security-opt seccomp="$PWD/openctem-sensor-seccomp.json" \
-  -e XDG_CONFIG_HOME=/tmp/.config -e XDG_CACHE_HOME=/tmp/.cache \
-  -e SENSOR_API_URL=https://openctem.example.com \
-  -e SENSOR_ALLOWED_RANGES='203.0.113.0/24,*.example.com' \
-  -e SENSOR_SANDBOX_NETWORK=required \
-  --dns-search . \
-  -v openctem-sensor-data:/var/lib/openctem \
-  ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}
+{% include generated/snippets/sensor/console/internal-pinned/docker.sh %}
+```
+
+The same sensor with Docker Compose (save it as `compose.yaml` in an empty directory and follow the
+steps in its comments):
+
+```yaml
+{% include generated/snippets/sensor/console/internet/compose.yaml %}
 ```
 
 No mode or tool flags are needed: the image's default command is `-verbose`,
 the sensor runs as the daemon that takes platform commands, and it enables
-every tool in the image whose binary passes its check.
-
-Or with Docker Compose (`compose.yaml` next to `openctem-sensor-seccomp.json`,
-then `docker compose up -d`):
-
-```yaml
-services:
-  sensor:
-    image: ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}
-    container_name: openctem-sensor
-    restart: unless-stopped
-    # Least privilege: read-only root filesystem, no capabilities (add
-    # NET_RAW to cap_add only for naabu SYN scans), no privilege escalation.
-    # The seccomp profile lets the sensor confine each scan's network.
-    read_only: true
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
-      - seccomp=./openctem-sensor-seccomp.json
-    tmpfs: [/tmp]
-    # Look target names up exactly as written (no host search domain).
-    dns_search: .
-    environment:
-      SENSOR_API_URL: https://openctem.example.com
-      # Refuse to start unless each scan's network can be confined.
-      SENSOR_SANDBOX_NETWORK: required
-      # SENSOR_PAIRING_CODE: "K7QM-4ZTD"           # attach to the code of the Add sensor command
-      # Optional: narrows what this sensor may scan. Without it (or a policy
-      # file) the sensor follows the platform's signed scope.
-      SENSOR_ALLOWED_RANGES: "203.0.113.0/24,*.example.com"
-      XDG_CONFIG_HOME: /tmp/.config
-      XDG_CACHE_HOME: /tmp/.cache
-      # SENSOR_ALLOW_PRIVATE_TARGETS: "1"           # to scan RFC 1918 / ULA ranges
-      # SENSOR_CA_CERT_FILE: /certs/openctem-ca.pem # platform with its own CA
-    volumes:
-      # state/ (the sensor's key), outbox/ (undelivered results) and
-      # content/ (scanner cache): keep it and back it up
-      - data:/var/lib/openctem
-      # - ./openctem-root-ca.crt:/certs/openctem-ca.pem:ro
-    stop_grace_period: 45s
-    logging:
-      driver: json-file
-      options: {max-size: "50m", max-file: "5"}
-volumes:
-  data:
-```
+every tool in the image whose binary passes its check. Optional additions:
+`--stop-timeout 45` (Compose: `stop_grace_period: 45s`), `--dns-search .`
+(Compose: `dns_search: .`), and `-e SENSOR_SANDBOX_NETWORK=required` to refuse
+to start unless each scan's network can be confined (see below).
 
 - The image's default command is `-verbose`: the sensor runs as the daemon and
   takes platform commands. Without `SENSOR_API_URL` the container exits with
@@ -184,6 +146,7 @@ volumes:
   sensor is paired, and is never logged. Or run the `pair` command once, with
   the same data volume and CA settings, before you start the daemon:
 
+  <!-- docs-check: hand-written sensor command: one-shot pair command on the volume, before the daemon starts -->
   ```bash
   docker run --rm -it \
     -e SENSOR_API_URL=https://openctem.example.com \
@@ -437,6 +400,7 @@ check after the upgrade, and rollback:
 Arguments after the image replace the default command, so the same image can
 run a single scan and print the results:
 
+<!-- docs-check: hand-written sensor command: one-shot standalone scan, no platform involved -->
 ```bash
 docker run --rm ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }} \
   -standalone -tool nuclei -target https://app.example.com

@@ -39,6 +39,7 @@ ansible-playbook -i $INV playbooks/70-edge-sensor.yml -K -e apply_edge_sensor=tr
 
 Edge host:
 
+<!-- docs-check: hand-written sensor command: edge sensor daemon, not rendered by the console's Add sensor -->
 ```bash
 docker run -d --name openctem-edge --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=/etc/openctem-edge/sensor-seccomp.json -v openctem-edge:/var/lib/openctem -v /srv/openctem-edge/dir:/srv/mailbox -e SENSOR_EDGE_MAILBOX=dir:/srv/mailbox -e SENSOR_EDGE_PAIR_CODE=XXXX-XXXX-XXXX-XXXX ghcr.io/openctemio/sensor:<version> edge run
 ```

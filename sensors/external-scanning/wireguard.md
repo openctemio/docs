@@ -78,6 +78,7 @@ Bring up WireGuard yourself (the edge host listens on UDP 51820 with address
 `10.77.0.1`; the relay host dials it with address `10.77.0.2`, `AllowedIPs`
 of the other side's address only). Then, on the **edge host**:
 
+<!-- docs-check: hand-written sensor command: one-shot outbox init on the edge host -->
 ```bash
 install -d -o 999 -g 999 -m 0700 /srv/openctem-edge/outbox /srv/openctem-edge/inbox /srv/openctem-outbox
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -v /srv/openctem-outbox:/etc/openctem-outbox ghcr.io/openctemio/sensor:<version>-outbox init --tls-key-file /etc/openctem-outbox/tls.key
@@ -86,6 +87,7 @@ docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -v /
 `init` prints the certificate the relay pins. On the **relay host**, make the
 relay's outbox key (it prints the pin):
 
+<!-- docs-check: hand-written sensor command: one-shot relay key command on the relay's volume -->
 ```bash
 docker run --rm -v openctem-sensor-data:/var/lib/openctem ghcr.io/openctemio/sensor:<version> edge relay-key
 ```
@@ -93,6 +95,7 @@ docker run --rm -v openctem-sensor-data:/var/lib/openctem ghcr.io/openctemio/sen
 Back on the **edge host**, start the outbox with that pin, then the edge
 (the console's code in the edge command):
 
+<!-- docs-check: hand-written sensor command: edge outbox daemon, not rendered by the console's Add sensor -->
 ```bash
 docker run -d --name openctem-outbox --restart unless-stopped --network host --read-only --cap-drop ALL --security-opt no-new-privileges -v /srv/openctem-outbox:/etc/openctem-outbox:ro -v /srv/openctem-edge/outbox:/srv/outbox:ro -v /srv/openctem-edge/inbox:/srv/inbox ghcr.io/openctemio/sensor:<version>-outbox --outbox-dir /srv/outbox --inbox-dir /srv/inbox --tls-key-file /etc/openctem-outbox/tls.key --client-pin <relay pin>
 docker run -d --name openctem-edge --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=/etc/openctem-edge/sensor-seccomp.json -v openctem-edge:/var/lib/openctem -v /srv/openctem-edge/outbox:/srv/outbox -v /srv/openctem-edge/inbox:/srv/inbox:ro -e SENSOR_EDGE_MAILBOX=outbox:/srv/outbox -e SENSOR_EDGE_INBOX=/srv/inbox -e SENSOR_EDGE_PAIR_CODE=XXXX-XXXX-XXXX-XXXX ghcr.io/openctemio/sensor:<version> edge run

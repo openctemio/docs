@@ -1,0 +1,326 @@
+{
+  "schema": "openctem.io/docs-snippets/v1",
+  "version": "v0.31.2",
+  "generated_at": "2026-12-12T18:13:38Z",
+  "example_values": {
+    "api_url": "https://openctem.example.com",
+    "pairing_code": "ABCD-2345",
+    "allowed_ranges": [
+      "10.20.0.0/16"
+    ]
+  },
+  "files": [
+    {
+      "path": "help/bootstrap-admin.txt",
+      "sha256": "cbb851b08a3a9db19f250e2039a89073bc8776b8dab7e7a66b9d2e7bb1835d55"
+    },
+    {
+      "path": "help/install.txt",
+      "sha256": "f60994199f565de0868093ff4ce11e472e3d30c41b728bbd966fc6e3ba8c0830"
+    },
+    {
+      "path": "help/sensor.txt",
+      "sha256": "5cd4b8e6a5766e88050698346e4589458c1f860d588d427b4dec16520d78d00c"
+    },
+    {
+      "path": "help/setup.txt",
+      "sha256": "ab905894027b7612b2d966be1789f8d89a86552675bf15d82a9018d7d40c9898"
+    },
+    {
+      "path": "install/one-command.sh",
+      "sha256": "80f121b76c642eb81b20e03a63afa3f59fc74920392f14f66910e2f4ec2049e9"
+    },
+    {
+      "path": "sensor/console/both/compose.yaml",
+      "sha256": "0e07b080ab44a63c10ee810fbc85125d412326bbd35bdc50b06fe6dc16cc13c4"
+    },
+    {
+      "path": "sensor/console/both/docker.sh",
+      "sha256": "f596839c7a750577ad619110dfba974411b763266628a67b25094873c362e061"
+    },
+    {
+      "path": "sensor/console/both/kubernetes.yaml",
+      "sha256": "0b6d57007da2cb3fb1bd732d6c568d800851aa1a2ab2fcbcab21bffc1db1395d"
+    },
+    {
+      "path": "sensor/console/both/linux-service.sh",
+      "sha256": "fe7745843cd3efbb6c8bc5d4e2f8687e08c7e1f9fdddeadc86a31cb4c7b4f6a7"
+    },
+    {
+      "path": "sensor/console/both/multi.sh",
+      "sha256": "e32479d2d8496d374130de3b2657fb61b1528a13ae05bf0ee270da6600c873c2"
+    },
+    {
+      "path": "sensor/console/both/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/console/internal-pinned/compose.yaml",
+      "sha256": "ce61309f0b124ed091ace43208df5f65e9fea7aee4296ae5fb15fd53c533e864"
+    },
+    {
+      "path": "sensor/console/internal-pinned/docker.sh",
+      "sha256": "62293c77e25b921c51bf24201dd25a352e6f2dfa1f12585cfe03a059d1b8601e"
+    },
+    {
+      "path": "sensor/console/internal-pinned/kubernetes.yaml",
+      "sha256": "dc9b2eab7050ddbe1df04ff1aa9690a5b0ea4121b35dbf94689e1da48ccb9afc"
+    },
+    {
+      "path": "sensor/console/internal-pinned/linux-service.sh",
+      "sha256": "2179c65ee1e7da16dc92d2a91a88d3066182d599fe05b6afbc58d4b8c2b4c519"
+    },
+    {
+      "path": "sensor/console/internal-pinned/multi.sh",
+      "sha256": "432b70264de39af872ad6fb3527da67c77594afb16a3fbce9005168218624e3f"
+    },
+    {
+      "path": "sensor/console/internal-pinned/policy.yaml",
+      "sha256": "b332349d02d284509f6a89d4baf5f4fc33ee181bb50ff09deac9c1e6760c760e"
+    },
+    {
+      "path": "sensor/console/internal/compose.yaml",
+      "sha256": "0e07b080ab44a63c10ee810fbc85125d412326bbd35bdc50b06fe6dc16cc13c4"
+    },
+    {
+      "path": "sensor/console/internal/docker.sh",
+      "sha256": "f596839c7a750577ad619110dfba974411b763266628a67b25094873c362e061"
+    },
+    {
+      "path": "sensor/console/internal/kubernetes.yaml",
+      "sha256": "0b6d57007da2cb3fb1bd732d6c568d800851aa1a2ab2fcbcab21bffc1db1395d"
+    },
+    {
+      "path": "sensor/console/internal/linux-service.sh",
+      "sha256": "fe7745843cd3efbb6c8bc5d4e2f8687e08c7e1f9fdddeadc86a31cb4c7b4f6a7"
+    },
+    {
+      "path": "sensor/console/internal/multi.sh",
+      "sha256": "e32479d2d8496d374130de3b2657fb61b1528a13ae05bf0ee270da6600c873c2"
+    },
+    {
+      "path": "sensor/console/internal/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/console/internet/compose.yaml",
+      "sha256": "4c15c5f4fe94276ec2ae2d6c78cecf16d02a174af90731a2a613577084c8a755"
+    },
+    {
+      "path": "sensor/console/internet/docker.sh",
+      "sha256": "d532c5639af45c5d695cf6126eb97b47d638d6ef0fa3d14976c240c1a3791f6a"
+    },
+    {
+      "path": "sensor/console/internet/kubernetes.yaml",
+      "sha256": "ef66d1ed73f5bb9744c6627c202d9ce60620f02b918442a6b9baea3c59e1ce5d"
+    },
+    {
+      "path": "sensor/console/internet/linux-service.sh",
+      "sha256": "cf886681c1cf7e3b1ccb791b61c53b9d5167cb965effecf8260f68f6d8b8912a"
+    },
+    {
+      "path": "sensor/console/internet/multi.sh",
+      "sha256": "b4111b6b5ebc49b5c46945d3c2ef09f3213726f361e3620301ce8642def48d89"
+    },
+    {
+      "path": "sensor/console/internet/policy.yaml",
+      "sha256": "eb2272d2436e333abd9b1db237583179726bb358b2be599167ee7c82bf72d72a"
+    },
+    {
+      "path": "sensor/host/both/compose.yaml",
+      "sha256": "a9de04ec64e070e4d8e3eaad2e13d5606e3ac18b2300c87f8dd122c91296a299"
+    },
+    {
+      "path": "sensor/host/both/docker.sh",
+      "sha256": "cb6e95539642ae913e213149d6011f7fefbefdadcfceb0427174827867d36b81"
+    },
+    {
+      "path": "sensor/host/both/kubernetes.yaml",
+      "sha256": "da966702281b538939a90e355a953419f3830aaeceab44c81cbe0f6410da54f1"
+    },
+    {
+      "path": "sensor/host/both/linux-service.sh",
+      "sha256": "a8f2846357c048146aca79520439b7ab30db2d5da44606a3f76f0864fb1ab133"
+    },
+    {
+      "path": "sensor/host/both/multi.sh",
+      "sha256": "82a8244646da7b9bec972d694db54f87d5d38e4009ddc2d70f1fa08f3664fb57"
+    },
+    {
+      "path": "sensor/host/both/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/host/internal-pinned/compose.yaml",
+      "sha256": "f025797d19bf3fd272123ba0f9d317ee5478c86acb69bae3a160478dfb3119e8"
+    },
+    {
+      "path": "sensor/host/internal-pinned/docker.sh",
+      "sha256": "55d0e69d00da0666918d92d8afd2ad2cc0f2dad845e0d86d613948115d36046a"
+    },
+    {
+      "path": "sensor/host/internal-pinned/kubernetes.yaml",
+      "sha256": "220400a24c99fc4ba47f0c1b5a0ebfb77284b293c78ac577b87e63581528cea2"
+    },
+    {
+      "path": "sensor/host/internal-pinned/linux-service.sh",
+      "sha256": "3e1c002e3696ed79e14e032b8b3b657cb22242b3f31740ca4fa6543336c00d6e"
+    },
+    {
+      "path": "sensor/host/internal-pinned/multi.sh",
+      "sha256": "1b8c2614c78fc6c013c5854cf54734e2803e13f734ebb17aa05ac695f1008942"
+    },
+    {
+      "path": "sensor/host/internal-pinned/policy.yaml",
+      "sha256": "b332349d02d284509f6a89d4baf5f4fc33ee181bb50ff09deac9c1e6760c760e"
+    },
+    {
+      "path": "sensor/host/internal/compose.yaml",
+      "sha256": "a9de04ec64e070e4d8e3eaad2e13d5606e3ac18b2300c87f8dd122c91296a299"
+    },
+    {
+      "path": "sensor/host/internal/docker.sh",
+      "sha256": "cb6e95539642ae913e213149d6011f7fefbefdadcfceb0427174827867d36b81"
+    },
+    {
+      "path": "sensor/host/internal/kubernetes.yaml",
+      "sha256": "da966702281b538939a90e355a953419f3830aaeceab44c81cbe0f6410da54f1"
+    },
+    {
+      "path": "sensor/host/internal/linux-service.sh",
+      "sha256": "a8f2846357c048146aca79520439b7ab30db2d5da44606a3f76f0864fb1ab133"
+    },
+    {
+      "path": "sensor/host/internal/multi.sh",
+      "sha256": "82a8244646da7b9bec972d694db54f87d5d38e4009ddc2d70f1fa08f3664fb57"
+    },
+    {
+      "path": "sensor/host/internal/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/host/internet/compose.yaml",
+      "sha256": "0b62cb4846890baff5d297290cfb59f00b9f680c23d656058457b1f2c0653b15"
+    },
+    {
+      "path": "sensor/host/internet/docker.sh",
+      "sha256": "55f56fccf40694af83805bfcd1f55b9a387ac8d2862595683ace84a473e89151"
+    },
+    {
+      "path": "sensor/host/internet/kubernetes.yaml",
+      "sha256": "dda20a151e120d3b9ebcfa1511378322ee85fb54b78e8aecd8c04cbdfe912480"
+    },
+    {
+      "path": "sensor/host/internet/linux-service.sh",
+      "sha256": "7eb759a4c3822616184255546f97df61d5e5a31ef2d603239a09bd3dbf300c62"
+    },
+    {
+      "path": "sensor/host/internet/multi.sh",
+      "sha256": "2b4215d9ad1fa0ef07f73c83651c8a7ad4c15210103812bcb5f72f4c69758dbb"
+    },
+    {
+      "path": "sensor/host/internet/policy.yaml",
+      "sha256": "eb2272d2436e333abd9b1db237583179726bb358b2be599167ee7c82bf72d72a"
+    },
+    {
+      "path": "sensor/private-ca/both/compose.yaml",
+      "sha256": "1dc0ec1e5de8bf7efd33995d796d95f8d7b19162bafa1704bad07aaece2a88dc"
+    },
+    {
+      "path": "sensor/private-ca/both/docker.sh",
+      "sha256": "d76381bd65a9d8f107224ec3ee6497d3fccbb4ad276a20fb6fba03b40b95f6d8"
+    },
+    {
+      "path": "sensor/private-ca/both/kubernetes.yaml",
+      "sha256": "e75bcbe17590cfce705cebbbeb029b2cace12463df555e568040881a4f341e67"
+    },
+    {
+      "path": "sensor/private-ca/both/linux-service.sh",
+      "sha256": "94001df194fc34265099198be394dbc584e86f3bf391d380ae7ed1b9a8443af3"
+    },
+    {
+      "path": "sensor/private-ca/both/multi.sh",
+      "sha256": "a29c90533286469ff3eb1cbe366c9634c1293a82b417488e15614d94081156f1"
+    },
+    {
+      "path": "sensor/private-ca/both/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/compose.yaml",
+      "sha256": "e8a08f0c2458e03b1ed966189c4af027c313b1b29c1625dbd4ca5fdc0fed133d"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/docker.sh",
+      "sha256": "29a9c06742947841ec959fc8db34411824d90bc6ebae2f51fb764934fa741f50"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/kubernetes.yaml",
+      "sha256": "d6a5dcc2992c9870521372820294c43940f388ce9f42f156f82086a9ffc9b40e"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/linux-service.sh",
+      "sha256": "56769857d4649ef4214e4a919ead6bf96ff8a739a7cc120269fffcebcb7b6310"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/multi.sh",
+      "sha256": "075f61931c27aecbf7a3227743e357656fc7834d94ba56afa32976e44c251910"
+    },
+    {
+      "path": "sensor/private-ca/internal-pinned/policy.yaml",
+      "sha256": "b332349d02d284509f6a89d4baf5f4fc33ee181bb50ff09deac9c1e6760c760e"
+    },
+    {
+      "path": "sensor/private-ca/internal/compose.yaml",
+      "sha256": "1dc0ec1e5de8bf7efd33995d796d95f8d7b19162bafa1704bad07aaece2a88dc"
+    },
+    {
+      "path": "sensor/private-ca/internal/docker.sh",
+      "sha256": "d76381bd65a9d8f107224ec3ee6497d3fccbb4ad276a20fb6fba03b40b95f6d8"
+    },
+    {
+      "path": "sensor/private-ca/internal/kubernetes.yaml",
+      "sha256": "e75bcbe17590cfce705cebbbeb029b2cace12463df555e568040881a4f341e67"
+    },
+    {
+      "path": "sensor/private-ca/internal/linux-service.sh",
+      "sha256": "94001df194fc34265099198be394dbc584e86f3bf391d380ae7ed1b9a8443af3"
+    },
+    {
+      "path": "sensor/private-ca/internal/multi.sh",
+      "sha256": "a29c90533286469ff3eb1cbe366c9634c1293a82b417488e15614d94081156f1"
+    },
+    {
+      "path": "sensor/private-ca/internal/policy.yaml",
+      "sha256": "870c8feaebb93bc2e6ba2926a9356fc2d17896823c5b1bfe03289a45e1a5e989"
+    },
+    {
+      "path": "sensor/private-ca/internet/compose.yaml",
+      "sha256": "11814cc537aa966dfaa2ffcf9c957e81eceaa0311bbabb33af0695ab66eedc0a"
+    },
+    {
+      "path": "sensor/private-ca/internet/docker.sh",
+      "sha256": "8ef00dfd1cb0a08382be1cbb3302bbb1ee19b1f099b3b5965d3a98a08598c24b"
+    },
+    {
+      "path": "sensor/private-ca/internet/kubernetes.yaml",
+      "sha256": "b987a14c9024a6473697f9bbeb452f338ae6ad8a44bc192e2bd3e2f330007b8a"
+    },
+    {
+      "path": "sensor/private-ca/internet/linux-service.sh",
+      "sha256": "6d06b4bb7922184e398cd96d702f307400a2105b102e325117484739be7bfd7b"
+    },
+    {
+      "path": "sensor/private-ca/internet/multi.sh",
+      "sha256": "42dfb68342a4858d5e170ccb433227dfaf1f32b93f5394be33c5e08ab37e137c"
+    },
+    {
+      "path": "sensor/private-ca/internet/policy.yaml",
+      "sha256": "eb2272d2436e333abd9b1db237583179726bb358b2be599167ee7c82bf72d72a"
+    },
+    {
+      "path": "ui-strings-en.json",
+      "sha256": "5bbefad0e2239cb76a21b72b71f165c1c16e13e8b65c148f97f69ef172ac1819"
+    }
+  ]
+}

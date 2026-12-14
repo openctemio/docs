@@ -318,6 +318,7 @@ A paired sensor has no secret to rotate on a schedule: its private key never
 leaves the volume. Replace it when it may have leaked (a lost backup, a
 compromised host):
 
+<!-- docs-check: hand-written sensor command: one-shot pair -repair on the stopped sensor's volume -->
 ```bash
 docker stop openctem-sensor
 docker run --rm -it \
@@ -370,6 +371,7 @@ jobs until it is enabled again.
 The default image has no shell. Run its commands on the stopped sensor's
 volume:
 
+<!-- docs-check: hand-written sensor command: one-shot commands on the stopped sensor's volume -->
 ```bash
 docker run --rm -v openctem-sensor-data:/var/lib/openctem \
   ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }} -outbox-status          # results waiting, dead letters

@@ -156,6 +156,7 @@ By hand: write the sensor's seccomp profile, and the edge's bucket settings
 in `/etc/openctem-edge` (folder 0700 and files 0600, owner 999; the same JSON
 as the relay's, with the edge's key files):
 
+<!-- docs-check: hand-written sensor command: edge sensor daemon, not rendered by the console's Add sensor -->
 ```bash
 docker run --rm ghcr.io/openctemio/sensor:<version> seccomp-profile > /etc/openctem-edge/sensor-seccomp.json
 docker run -d --name openctem-edge --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=/etc/openctem-edge/sensor-seccomp.json -v openctem-edge:/var/lib/openctem -v /etc/openctem-edge:/etc/openctem-edge:ro -e SENSOR_EDGE_MAILBOX=/etc/openctem-edge/mailbox.json -e SENSOR_EDGE_PAIR_CODE=XXXX-XXXX-XXXX-XXXX ghcr.io/openctemio/sensor:<version> edge run

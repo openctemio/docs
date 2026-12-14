@@ -28,7 +28,7 @@ The design is in [Security](../security/index.md).
 | A fake platform answers the sensor's first contact | TLS to the platform, the CA pinned at pairing, optional `SENSOR_PLATFORM_KEY` | Trust the platform CA explicitly ([below](#tls-and-pinning)) |
 | Someone pairs their own sensor into your organization | The approver picks the fingerprint the host shows (a wrong pick closes the request), the review names the organization, the approver re-authenticates; new sensors are **New** (passive work only) | Pick the fingerprint from the host you started; promote only after review |
 | The sensor's key is copied | The key never leaves the volume; two processes with one identity are flagged `identity_cloned` | Back the volume up encrypted; [re-pair](operate.md#rotate-the-sensors-key) after a leak |
-| The sensor process is compromised | Non-root user, read-only root filesystem, no capabilities, `no-new-privileges` | Keep the hardened flags of the [quickstart](index.md#1-start-the-sensor) |
+| The sensor process is compromised | Non-root user, read-only root filesystem, no capabilities, `no-new-privileges` | Keep the hardened flags of the [quickstart](index.md#1-run-the-consoles-command) |
 
 ## Tool confinement
 

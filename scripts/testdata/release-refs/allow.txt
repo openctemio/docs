@@ -1,0 +1,2 @@
+# Labels that come from server data, not from the web console strings.
+Standard recon	fixture: a starter workflow name from the server catalog

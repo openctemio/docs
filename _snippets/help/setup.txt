@@ -1,0 +1,40 @@
+setup.sh: write .env for a first start of the Compose stack: the host name
+clients use and freshly generated secrets. Nothing else needs editing; every
+other setting has a default, and e-mail, sign-in providers and the like are
+set in the admin console after the first sign-in.
+
+  ./setup.sh ctem.example.com                       # TLS from the gateway's own CA
+  ./setup.sh ctem.example.com --acme you@example.com # Let's Encrypt (public DNS name)
+  ./setup.sh ctem.example.com --admin-host admin.ctem.example.com
+                                 # the platform console on its own host name
+                                 # (recommended for production)
+
+The release it installs (OPENCTEM_VERSION in .env) is the one this checkout
+is: server/deploy/VERSION (present in a release tag's checkout), else the tag
+checked out. From a branch checkout there is none: name it with
+--version vX.Y.Z (or the OPENCTEM_VERSION environment variable).
+  --version vX.Y.Z             the release to install
+
+The platform console (OPENCTEM_ADMIN_* in .env) has its own site:
+  --admin-site port|host|off   port: https://<host>:<port> (default, no DNS
+                               needed); host: its own DNS name (implied by
+                               --admin-host; the strongest isolation from
+                               the main site); off: no console site
+  --admin-host <name>          the console's DNS name (host mode)
+  --admin-port <port>          the console's port (port mode, default 8443)
+  --admin-cidrs "<cidrs>"      client networks that may reach it, space-
+                               separated (default: private networks only)
+  --admin-public               every network (not recommended: keep it on a
+                               VPN or behind your access gateway instead)
+
+Any other .env setting, written into the new file (repeatable; checked
+first: a typed secret must be safe in a connection URL and in Compose, and
+long enough):
+  --set NAME=VALUE             e.g. --set GATEWAY_HTTPS_PORT=4443
+
+install.sh runs this script, then checks the host, verifies the image
+signatures and starts the stack: the one-command install.
+
+It never overwrites an existing .env and never prints a secret. The file is
+created mode 0600: keep it (and a backup of APP_ENCRYPTION_KEY) safe, the
+stored credentials cannot be decrypted without that key.

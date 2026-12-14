@@ -44,36 +44,74 @@ offers before approving ([Pairing](pairing.md#add-a-sensor-one-command-one-appro
 
 ## Start the sensor
 
-Use a **named volume** for `/var/lib/openctem`. Docker creates it with the
-sensor's owner, so there is nothing to `chown`.
+Paste the console's command on the host. It uses a **named volume** for `/var/lib/openctem`
+(Docker creates it with the sensor's owner, so there is nothing to `chown`), downloads the sensor's
+seccomp profile from your platform and checks it, starts the sensor and follows its log until it is
+paired.
+
+The commands below are the release's own ({{ site.data.snippets.version }}), rendered with example
+values: the platform `https://openctem.example.com` and the pairing code `ABCD-2345`. Your console
+fills in yours. Each answer to **What will this sensor scan?** and each choice under
+**Where will it run?** gives one of them.
+
+### Docker
 
 ```bash
-SENSOR_VERSION={{ site.data.versions.sensor }}   # the release to run
-docker run --rm "ghcr.io/openctemio/sensor:${SENSOR_VERSION}" seccomp-profile > openctem-sensor-seccomp.json
-
-docker run -d --name openctem-sensor --restart unless-stopped \
-  --stop-timeout 45 \
-  --read-only --tmpfs /tmp --cap-drop ALL \
-  --security-opt no-new-privileges:true \
-  --security-opt seccomp="$PWD/openctem-sensor-seccomp.json" \
-  --dns-search . \
-  -e XDG_CONFIG_HOME=/tmp/.config -e XDG_CACHE_HOME=/tmp/.cache \
-  -e SENSOR_API_URL=https://openctem.example.com \
-  -e SENSOR_PAIRING_CODE=XXXX-XXXX \
-  -e SENSOR_ALLOWED_RANGES='203.0.113.0/24,*.example.com' \
-  -v openctem-sensor-data:/var/lib/openctem \
-  "ghcr.io/openctemio/sensor:${SENSOR_VERSION}"
-
-docker logs -f openctem-sensor
+{% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-With Compose, use [`docker-compose.example.yml`](https://github.com/openctemio/sensor/blob/main/docker-compose.example.yml)
-(it matches this guide): put `SENSOR_API_URL` and `SENSOR_PAIRING_CODE` in a
-`.env` file next to it, then `docker compose up -d`.
+**Internal networks** adds `SENSOR_ALLOW_PRIVATE_TARGETS=1` (and, with **Also restrict this host to
+these networks**, `SENSOR_ALLOWED_RANGES`); see
+[Deploy with Docker](deploy-docker.md#2-start-it).
+
+### Platform with its own certificate authority
+
+An install on an IP address uses the gateway's own CA. The console's command then writes that CA on
+the host and pins its root with `SENSOR_CA_SHA256` (the example CA below is for documentation only):
+
+```bash
+{% include generated/snippets/sensor/private-ca/internet/docker.sh %}
+```
+
+### Docker Compose
+
+```yaml
+{% include generated/snippets/sensor/console/internet/compose.yaml %}
+```
+
+### Kubernetes
+
+```yaml
+{% include generated/snippets/sensor/console/internet/kubernetes.yaml %}
+```
+
+### Linux service
+
+```bash
+{% include generated/snippets/sensor/console/internet/linux-service.sh %}
+```
+
+### Several sensors on one host
+
+```bash
+{% include generated/snippets/sensor/console/internet/multi.sh %}
+```
+
+### Started without a code
+
+A sensor started without a code prints one, with the link and its fingerprint:
+
+```bash
+{% include generated/snippets/sensor/host/internet/docker.sh %}
+```
 
 The log should end with `Tool network: confined` and `Preflight: ... 0
 failed`, and the console shows the sensor online. After the first start the
 pairing code is ignored.
+
+The image tag is the sensor release in the catalog of platform
+{{ site.data.snippets.version }}. A running platform's console can name a newer
+sensor release once it has learned of one; both are accepted.
 
 ### A bind mount instead of a named volume
 
@@ -175,6 +213,7 @@ job slots from what it sees.
 
 ## Upgrade
 
+<!-- docs-check: hand-written sensor command: one-shot seccomp-profile export during an upgrade -->
 ```bash
 docker pull ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}
 docker run --rm ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }} seccomp-profile > openctem-sensor-seccomp.json

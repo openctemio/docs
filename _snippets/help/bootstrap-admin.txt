@@ -1,0 +1,33 @@
+Usage of bootstrap-admin:
+  -backup-email string
+    	Break-glass backup admin email (or set ADMIN_BACKUP_EMAIL env)
+  -backup-name string
+    	Break-glass backup admin name (defaults to email prefix)
+  -db string
+    	Database URL. Testing only: the password then shows in ps and the shell history; use DATABASE_URL or DB_* env
+  -email string
+    	Admin email (or set ADMIN_EMAIL env)
+  -force
+    	Delete and re-create the existing -email admin (new account and temporary password; keeps its role unless -role is given; never touches the backup)
+  -force-backup
+    	Delete and re-create the existing break-glass backup admin (-backup-email)
+  -link
+    	Only link the existing admin with this email (one from v0.8 or older) to a new sign-in account and reactivate it (keeps role and authenticator)
+  -name string
+    	Admin name (defaults to email prefix)
+  -no-backup
+    	Do not create a break-glass backup admin (not recommended)
+  -org-name string
+    	Create the first organization with this name (or set ORG_NAME env); needs -org-owner-email
+  -org-owner-email string
+    	Owner of the first organization (or set ORG_OWNER_EMAIL env); a new account gets a one-time set-password link
+  -org-owner-name string
+    	Owner's display name for a new account (or set ORG_OWNER_NAME env)
+  -org-slug string
+    	URL slug of the first organization (or set ORG_SLUG env; derived from -org-name when empty)
+  -print-secrets
+    	Print the temporary passwords and set-password link even when stdout is not a terminal (they then reach whatever stdout is: a file, a pipe, a log)
+  -role string
+    	Admin role: super_admin, ops_admin, readonly. A new admin defaults to super_admin; with -force the existing role is kept unless -role is given
+  -yes
+    	Confirm -force/-force-backup without typing the email back (needed without a terminal)

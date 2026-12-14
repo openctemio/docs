@@ -115,3 +115,7 @@ scripts/demo-seed/.state.json
 /versions.json
 /operations/releases/
 /_includes/generated/
+# The release's commands as included (scripts/snippets.py); the committed
+# fallback is _snippets/.
+/_generated/
+/_data/snippets.yml
