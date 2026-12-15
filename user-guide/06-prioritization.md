@@ -22,6 +22,9 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   can be less urgent than a high one that is being exploited in the wild.
 - **CISA KEV** (Known Exploited Vulnerabilities): CVEs **known to be exploited**.
   Being in KEV is the strongest priority signal.
+- **CISA SSVC exploitation** (from v0.32.0): CISA's assessment of each CVE, from
+  the signed vulnerability feed: `active` (exploited in the wild), `poc` (a public
+  proof of concept) or `none`.
 - **Reachability**: whether an attacker can actually reach the asset (internet
   accessible, reachable through tracked relationships, or on a modeled threat
   path).
@@ -55,6 +58,17 @@ How the platform decides, in order (the first match wins):
   or critical or high severity); or critical or high severity but unreachable; or
   EPSS 0.1 or more and reachable; or medium severity and reachable.
 - **P3**: everything else.
+
+CISA SSVC exploitation counts next to KEV and EPSS: `active` gets the KEV
+treatment (P0 when reachable or on a crown jewel, P1 when reachability is
+unknown, at least P1 after controls and rules), `poc` raises a P3 or P2 finding
+one level, never into P0, and `none` changes nothing. The value is stored on the
+finding with its source and the publisher's date (`exploit_feed`,
+`exploit_feed_source`, `exploit_feed_at`), apart from the scanner's own
+`exploit_available`; the priority explanation names it `feed_exploitation`, and
+the finding's **Why it matters** panel shows the feed evidence with its source.
+When the stream first reaches an installation, findings that change priority
+from it are not notified one by one (a move into P0 still notifies).
 
 Then a few adjustments apply: a finding with significant business impact (for
 example a high CIA rating or compliance impact) can move up one class (never
@@ -186,12 +200,13 @@ Tabs:
   `CVE-2021-44228`) to see its EPSS score, percentile and model version, and its
   CISA KEV entry (vendor and product, name, description, required action, due
   date), or "This CVE is not in the CISA KEV catalog".
-- **Sync status** (**Data sync**): each feed (EPSS, CISA KEV and the
-  **Vulnerability feed**) with its last sync result, time, record count and
-  next sync. Turn a feed on or off, or **Sync now**.
+- **Sync status** (**Data sync**): each feed (GitHub advisories, NVD, OSV,
+  advisory cards, the program feed, EPSS and CISA KEV) with its name, a
+  description, its last sync result, time, record count and next sync; a next
+  import in the past reads "overdue". From v0.32.0 the tab is read only: the
+  platform runs the feeds, so it has no **Sync now** and no on/off switch.
 
-EPSS and KEV sync automatically; sync by hand only when you need fresh data at
-once. This page is an input to prioritization; it does not change any finding's
+EPSS and KEV sync automatically. This page is an input to prioritization; it does not change any finding's
 priority by itself.
 
 A finding follows the catalog in both directions. When its CVE leaves the CISA KEV
@@ -302,8 +317,12 @@ To create a rule:
 3. Pick the **Set priority to** (P0 to P3), the **Rule order**
    (default 50; higher runs first) and whether it is **Active**.
 4. **Add condition** for each condition. The operator list and the value input
-   follow the field's type.
-5. Click **Test run** to preview, then save.
+   follow the field's type. A rule with no condition cannot be switched on.
+5. Click **Create**. From v0.32.0 a new rule that would be active first opens the
+   preview of the findings it re-prioritizes, before anything is saved; from
+   there choose **Create and activate**, **Save as inactive**, or go back to the
+   form. A rule whose **Active** switch is off, and an edit of an existing rule,
+   are saved at once.
 
 The table lists the rules in evaluation order with their target class,
 conditions, order and an **Active** switch. Each row's menu has **Edit**, **Test
@@ -313,7 +332,8 @@ run** and **Delete** (permanent).
 anything. The server evaluates the full rule (severity, EPSS, KEV, asset context,
 compensating controls) exactly as a live classification would, and shows the
 would-be priority distribution and a sample of findings with their current and
-new class. It also works on a rule you have not saved yet.
+new class. From v0.32.0 the sample and the headline count only findings whose
+class would really change (`changed` in the answer). It also works on a rule you have not saved yet.
 
 Saving, changing or deleting a rule re-classifies the organization's findings
 automatically in the background.

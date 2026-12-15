@@ -119,7 +119,11 @@ against the metrics it measured between activation and close, and records one of
 
 The **Outcome** tab shows each verdict and the cycle's **Completion rate**:
 met ÷ (met + unmet). Not-measurable criteria are left out; a cycle whose criteria
-are all not measurable has no completion rate.
+are all not measurable has no completion rate. The criteria are measured on the
+whole organization, not only on the cycle's scope: from v0.32.0 the outcome says
+"Measured on the whole organization", with a notice when the cycle's scope is
+smaller than the organization, and the **Close** confirmation says the same
+before the irreversible close.
 
 Metrics a criterion can name (case and spacing do not matter):
 

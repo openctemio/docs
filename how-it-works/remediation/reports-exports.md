@@ -58,6 +58,16 @@ sequenceDiagram
    more than 2,000 findings is refused: narrow it by severity or status.
 3. Images are embedded only when they are evidence of that campaign's
    findings, retests or the campaign itself. A report never fetches a URL.
+   From v0.32.0 a PDF prints Arabic text as written (joined letters, right to
+   left; Hebrew and Arabic lines are ordered after wrapping), writes an emoji or
+   symbol the font cannot draw as its name in square brackets ("[rocket]"),
+   still prints letters of a script the font lacks (Han or Thai, for example) as
+   a mark and then ends with a note naming those scripts and pointing to the
+   HTML and JSON versions, and never prints direction marks or overrides from
+   finding text. Text the font cannot draw no longer makes generation fail.
+   **Deliver report** marks the reports ticked in its dialog (the newest
+   generated report by default) delivered once the campaign moves to
+   remediation, so the client can read them.
 4. The file is stored once, in your organization's file storage, and its
    SHA-256 is checked on every download. Downloads return those bytes, so a
    delivered report never changes when the campaign does.
@@ -117,7 +127,11 @@ flowchart LR
    person runs at a time. Each row carries a fixed set of columns: no
    evidence, code snippets, stack traces or secret details. Cells a
    spreadsheet would run as a formula are neutralized. Every export is in the
-   audit log with the filter's field names, never its values.
+   audit log with the filter's field names, never its values. From v0.32.0
+   **Export as CSV** writes the header row in words, in the console's language
+   (Title, Priority, Known exploited); **Export as CSV (raw column names)**
+   keeps the API's column names (`display_title`, `priority_class`,
+   `is_in_kev`) for scripts. Only the header row differs.
 2. **Executive summary** (**Insights > Reports**, **Program** tab,
    **Download CSV**) gives the window's risk score, finding counts, SLA and
    MTTR figures and the top risks, counted within your data scope.
@@ -133,6 +147,8 @@ flowchart LR
 | The campaign has more than 2,000 findings | The report could not be generated | Pick statuses or severities to narrow it |
 | The report is larger than 50 MiB | The report could not be generated | Leave out evidence images or narrow the content |
 | A report made before reports were stored | Download answers 409 | Generate a new report |
+| A report stayed "Generating" (the request ended before it finished) | After 15 minutes it is shown as **Failed** with the reason | **Generate again** (same type, format and options; the failed one is removed once the new one exists) or **Delete** |
+| The PDF writer stopped on a finding | The report is **Failed**, and the reason names the finding | Edit that finding's text, or generate HTML or JSON |
 | The report was delivered | Delete is refused | Nothing; a delivered report is the record of what the client got |
 | You have no Export Findings permission | "You cannot export findings" | Ask an organization administrator |
 | Another export of yours is running | "An export of yours is still running" | Wait for it to finish |

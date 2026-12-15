@@ -41,6 +41,61 @@ Store backups off the host and encrypted, and test a restore regularly. Where
 you can, keep the secrets separate from the database dumps: a dump together with
 `APP_ENCRYPTION_KEY` gives back every stored credential.
 
+## Recovery kit
+
+A database backup is only half of a restore: without `APP_ENCRYPTION_KEY`, the
+job signer's key and the certificate authorities, the restored platform cannot
+read its stored credentials and every sensor must be paired again. The recovery
+kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
+(a passphrase, scrypt), so it can be stored off the server next to nothing else.
+Available from v0.32.0 for the Docker Compose install. Kubernetes (Helm) and the
+all-in-one image do not write a kit yet: back up their secret and volumes as
+their guides say.
+
+| In the kit | Why |
+|---|---|
+| `.env` | `APP_ENCRYPTION_KEY`, `FINGERPRINT_KEY`, the database and Redis passwords and every other setting |
+| The job signer's key | Paired sensors accept jobs signed by this key only |
+| The internal CA root (TLS mode `internal`) and the sensor CA | Sensors pin them |
+| `backup-secrets/cipher_pass` | The key of the encrypted off-host backups |
+| A manifest | When and for which host and release it was made, a SHA-256 of every file, a check value of each key, and a 6-character check code |
+
+The kit is never written in clear (mode 0600, under a temporary name until it
+is complete, never over an existing file), the passphrase (at least 12
+characters) is read at the terminal or from a file and never appears on a
+command line or in a log, and nothing is sent anywhere. The kit is a standard
+age file: `age -d kit.age | tar -x` opens it without OpenCTEM. Keep the kit off
+the server and the passphrase apart from it: whoever has both can read every
+stored credential.
+
+**Make one.** The [one-command install](../install/docker-compose.md#one-command-install)
+writes it. An installation made before v0.32.0 makes its first kit after the
+upgrade, and every installation makes a new one after any key change (encryption
+key rotation, a new signer key, a changed password, a new `cipher_pass`), in the
+deployment directory:
+
+```bash
+./openctem recovery-kit create [--out FILE] [--passphrase-file FILE]
+```
+
+**Restore drill.** Run it after every new kit and with the monthly backup drill:
+
+```bash
+./openctem recovery-kit verify /path/to/openctem-recovery-kit.age
+```
+
+It opens the kit, checks every file against the manifest, and compares each
+piece with this installation: the encryption and fingerprint keys with `.env`
+and with the running API (by check values; no key is printed), the other
+secrets of `.env`, the signer key and the certificate authorities. It prints
+PASS or the piece that is missing or differs. Exit status 0 is a pass; 1 names
+the piece that is missing or differs (make a new kit); 2 means the kit does not
+open (a wrong passphrase) or was changed or cut short.
+
+**Open it on a new host.** `./openctem recovery-kit extract <kit> <new directory>`
+verifies the API image's signature and unpacks the kit in a container with no
+network (see [Restoring to a new host](#restoring-to-a-new-host)).
+
 ## Back up (Docker Compose)
 
 `{{ site.data.versions.backend_dir }}/deploy/backup.sh` backs up a running Compose stack. Run it in
@@ -144,12 +199,19 @@ for `permission denied` errors in the API log.
 ### Restoring to a new host
 
 1. Set up the stack as in [Docker Compose](../install/docker-compose.md), at the
-   backup's `OPENCTEM_VERSION`, but put the `.env` from the backed-up
-   `env.tar.gz` in place instead of generating new secrets. A new
-   `APP_ENCRYPTION_KEY` leaves the restored credentials unreadable.
+   backup's `OPENCTEM_VERSION`, but put the `.env` from the [recovery kit](#recovery-kit)
+   (`./openctem recovery-kit extract <kit> <new directory>`, then copy `env/.env`
+   and `backup-secrets/cipher_pass`) or from the backed-up `env.tar.gz` in place
+   instead of generating new secrets. A new `APP_ENCRYPTION_KEY` leaves the
+   restored credentials unreadable. The kit also holds the signer key and the
+   certificate authorities; the
+   [restore steps](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/recovery-kit.md#restore-on-a-new-host)
+   put them back into their volumes when there is no `backup.sh` archive.
 2. Start it once (`docker compose up -d`) so the volumes and the database exist.
 3. Copy the backup directory to the new host and run
    `./backup.sh restore <dir> --yes`.
+4. With a recovery kit, run the drill against the restored stack
+   (`./openctem recovery-kit verify <kit>`) and delete the unpacked directory.
 
 ### Outside Compose
 
@@ -260,4 +322,19 @@ existing one: while the directory exists, `openctem-backup` archives it as
 Rotating `APP_ENCRYPTION_KEY` re-encrypts the stored credentials with a tool
 and keeps the old key in `APP_ENCRYPTION_KEY_PREVIOUS` during the change. Follow
 [encryption-key-rotation.md](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/encryption-key-rotation.md),
-and take a backup (with the old key) first, and back up the new `.env` afterwards.
+and take a backup (with the old key) first. Afterwards make and verify a new
+[recovery kit](#recovery-kit): the old one holds the old key.
+
+From v0.32.0, `rekey -apply` refuses (exit 4, nothing written) while a sensor
+that is not revoked holds a content or template signing key derived from
+`APP_ENCRYPTION_KEY` and `APP_CONTENT_SIGNING_KEY` or `APP_TEMPLATE_SIGNING_KEY`
+is unset: those keys would change with the rotation, and paired sensors would
+stop accepting content packs and custom templates. The dry run lists the same
+keys. Before the rotation, run `rekey -write-signing-keys DIR` (it writes the
+values the current key derives into mode-600 files, never printed, no database
+needed) and set them as `APP_CONTENT_SIGNING_KEY` and `APP_TEMPLATE_SIGNING_KEY`:
+the keys then stay the same and sensors notice nothing. `-accept-sensor-re-pair`
+rotates anyway when every listed sensor will be paired again. The sensor pairing
+key still follows the encryption key: paired sensors keep working, but pairing
+requests in progress start again, and `SENSOR_PLATFORM_KEY` must be updated
+where it is set.

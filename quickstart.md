@@ -72,11 +72,18 @@ the gateway's own certificate authority). The installer prints its plan and asks
 then checks the host, writes `.env` with generated secrets, verifies the signature of every image,
 pulls, starts the stack and waits until it is healthy. On a fast network this takes 2 to 6 minutes.
 
+From v0.32.0 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
+where to write the recovery kit, then writes the kit once the stack is healthy: one encrypted file
+with the keys a restore needs besides the database. It shows a 6-character check code and asks you
+to type it back. Copy the kit off the server and keep the passphrase apart from it
+([Recovery kit](operations/backup-restore.md#recovery-kit)).
+
 It ends with a summary: the app address (`App URL`, here `https://ctem.example.com`), the platform
 console address (`Console URL`, here `https://ctem.example.com:8443`, reachable from private networks
 only), the path of the platform's CA certificate (`ca/openctem-root-ca.crt`) when it uses its own,
-and a temporary password for each of the two administrators. Copy the passwords now: they are shown once. Back up
-`.env` as well: `APP_ENCRYPTION_KEY` cannot be recovered, and `FINGERPRINT_KEY` must be kept with it.
+and a temporary password for each of the two administrators. Copy the passwords now: they are shown once. The
+recovery kit holds `.env` (`APP_ENCRYPTION_KEY` cannot be recovered, and `FINGERPRINT_KEY` must be kept with it);
+without a kit, back up `.env` yourself.
 
 The installer creates the administrators, not an organization: you create it in the console in
 step 3. The full installer reference (unattended installs, options, reruns) is in

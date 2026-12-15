@@ -92,7 +92,11 @@ Installation details: [Docker Compose](../install/docker-compose.md),
    **Verification code** from your authenticator app, or **Use a recovery code**.
    Two-step verification is required for every administrator. The first time,
    scan the QR code (or type the **Setup key**) and click **Verify and finish
-   setup**.
+   setup**. Recovery codes are a factor of their own: from v0.32.0 they
+   can be generated and are accepted at sign-in also on a console without
+   security keys (no `ADMIN_PUBLIC_URL` or `APP_URL`), and the second step offers
+   a recovery code once you hold unused ones. Security keys still need the
+   console's own address.
 3. With a temporary password (only the first administrator, created with
    `bootstrap-admin`, has one), the console asks you to change it first. Changing
    it signs you out everywhere; sign in again with the new password.
@@ -165,8 +169,9 @@ after sign-in. To change anything, click **Elevate**, choose one of your **Roles
 type your authenticator code, all in one dialog (from v0.20.0 no second "Confirm it is you"
 dialog opens on top; a wrong code shows under the code field, and an administrator with a
 security key can leave the code empty and confirm with the key). From v0.20.0 the state is a
-compact control in the header row with the role and the end time, and **End now** returns
-to read-only (before, a full-width banner read **Acting as {role} until {time}**).
+compact control in the header row with the role and the end time, and **End elevation**
+(**End now** before v0.32.0) returns to read-only and confirms "Elevation ended. You are
+read-only again." (before v0.20.0, a full-width banner read **Acting as {role} until {time}**).
 Elevating needs a fresh authenticator code or security-key
 confirmation given within the last minute (an earlier step-up does not count);
 that proof also opens the step-up window, so the first protected action after
@@ -223,7 +228,7 @@ On a settings page the sidebar shows the **settings rail** with a way back to th
 
 | Rail section | Pages |
 |---|---|
-| **General** | **Configuration**, **Legal** |
+| **General** | **Configuration**, **Keys and trust**, **Private networks**, **Legal** |
 | **Sign-in and sign-up** | **Sign-up**, **Social login**, **CAPTCHA**, **Admin sign-in** |
 | **Organizations** | **Limits**, **Two-factor** |
 | **Scanning** | **Scan approval**, **Scan identification**, **Platform scanning** |

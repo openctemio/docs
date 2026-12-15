@@ -180,11 +180,11 @@ is something to add.
 
 | Status | When | Common codes |
 |---|---|---|
-| `400` | malformed input | `BAD_REQUEST`, `INVALID_FILTER`, `INVALID_INCLUDE` |
+| `400` | malformed input | `BAD_REQUEST`, `INVALID_FILTER`, `INVALID_INCLUDE`, `TOO_MANY_IDS` |
 | `401` | not authenticated, or the credential is invalid, expired or revoked | `UNAUTHORIZED` |
 | `403` | authenticated but not allowed; module turned off for the organization; read-only API key | `FORBIDDEN`, `MODULE_NOT_ENABLED`, `APPROVAL_REQUIRED`, `STEP_UP_REQUIRED`, `IP_NOT_ALLOWED` |
 | `404` | does not exist, **or** outside your organization or data scope | `NOT_FOUND` |
-| `409` | state conflict | `CONFLICT` |
+| `409` | state conflict, or a value that must be unique is taken | `CONFLICT`, `ORGANIZATION_URL_NOT_AVAILABLE` |
 | `422` | semantically invalid | `VALIDATION_FAILED`, `UNPROCESSABLE_ENTITY` |
 | `429` | rate limited (see `Retry-After`) | `RATE_LIMIT_EXCEEDED` |
 | `500` | server error (details are logged, never returned) | `INTERNAL_ERROR` |
@@ -196,6 +196,30 @@ signed-in person who is not a member of the named organization (or who left it) 
 `404` "Tenant not found" as for an organization that does not exist (v0.29.0 and later; before,
 `403` "You are not a member of this tenant" told which organizations exist). A suspended member
 still gets `403`.
+
+From v0.32.0 one mapping turns every service error into its status, so the same kind of error
+gets the same status everywhere: not found `404`, a duplicate or conflicting change `409`, invalid
+input `400`, a refusal `403`, a query that took too long `503`. A request that would repeat a
+unique value (a second business unit of the same name, a custom tool named like a platform tool, a
+taken group slug) answers `409` "Resource conflict", never naming the constraint or the value;
+before, some of these answered `500` (a taken group slug `400`). Creating an organization,
+changing its URL and creating the first organization at sign-up answer `409`
+`ORGANIZATION_URL_NOT_AVAILABLE` when the URL is taken or reserved (it was a `400` validation
+error); the answer names no URL and no organization. Errors written by middleware (an unsupported
+or unreadable compressed body, a recovered failure) use the JSON envelope too. Every other `5xx`
+keeps a generic message; the error stays in the server log with the request id.
+
+A query problem for an unknown value carries `field` and, when no allowed value is close, the
+allowed values as suggestions.
+
+### Lists of ids
+
+From v0.32.0 every list of ids in a request body (`asset_ids`, `finding_ids`, `ids`, `zone_ids`
+and the others) has a ceiling. The list is trimmed and de-duplicated, and a longer one answers
+`400 TOO_MANY_IDS`; `message` and `details.params.max` name the ceiling (for example 500 for
+linking assets or findings to a compensating control, 100 for attacker profiles on a cycle). The
+ceilings follow what the console sends (one page of rows for a bulk bar); use the by-filter routes
+below for more. Bulk dismiss keeps its own code, `BULK_DISMISS_TOO_LARGE`.
 
 The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 (`application/problem+json`) instead.

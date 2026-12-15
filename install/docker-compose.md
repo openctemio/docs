@@ -45,9 +45,10 @@ The installer checks Docker Engine and the Compose plugin, the host's memory, di
 DNS and clock, and asks at most five questions with defaults: the host name or address, the e-mail
 for a Let's Encrypt certificate (asked only for a DNS name; empty keeps the gateway's own certificate
 authority), the first administrator, a break-glass administrator (a different e-mail) and the bundled
-sensor. It prints its plan and asks before it changes anything. Then it writes `.env` through
+sensor; from v0.32.0 it then asks the recovery passphrase and the kit's file name. It prints its plan and asks before it changes anything. Then it writes `.env` through
 `setup.sh`, verifies the keyless signature of every release image, runs the configuration check,
-starts the stack, waits until it is healthy, creates the two platform administrators and prints the
+starts the stack, waits until it is healthy, writes the [recovery kit](#recovery-kit) (from
+v0.32.0), creates the two platform administrators and prints the
 addresses (the app, the platform console) and each administrator's temporary password, once.
 
 It creates no organization unless you pass `--org-name` and `--org-owner-email`: create it in the
@@ -66,8 +67,23 @@ a new file given with `--credentials-file` (mode 0600; read it, then delete it):
 ```bash
 ./install.sh --yes --host ctem.example.com \
   --admin-email admin@example.com --backup-admin-email breakglass@example.com \
-  --credentials-file /root/openctem-first-admin.txt
+  --credentials-file /root/openctem-first-admin.txt \
+  --recovery-kit-out /root/openctem-recovery-kit.age \
+  --recovery-passphrase-file /root/recovery-passphrase.txt
 ```
+
+<a id="recovery-kit"></a>**Recovery kit.** From v0.32.0 the installer also writes the recovery kit: one file, encrypted with
+age, with what a restore needs besides the database (the secrets of `.env`, the job signer's key, the
+internal and sensor certificate authorities and the backup key). At a terminal it asks a recovery
+passphrase twice (at least 12 characters, nothing echoed) and the file name (default
+`~/openctem-recovery-kit-<host>-<date>.age`, mode 0600, never written over an existing file), writes
+the kit once the stack is healthy, prints a 6-character check code and asks for it back; this step
+cannot be skipped. Unattended, `--recovery-passphrase-file` (the passphrase on its first line; delete
+the file afterwards) and `--recovery-kit-out` write it; without them the install writes no kit and
+finishes with one warning naming the command to run. The installer also creates
+`backup-secrets/cipher_pass` (mode 0600) when it is missing. Copy the kit off the server and keep the
+passphrase apart from it. See [Backup and restore](../operations/backup-restore.md#recovery-kit) for
+the restore drill.
 
 The installer is idempotent: an existing `.env` is reused and never overwritten, a rerun against a
 healthy stack recreates nothing, and an answer that differs from the existing `.env` is an error
@@ -516,14 +532,18 @@ upgrade command yet; upgrade by hand:
    `migrate` service applies the database migrations before the API starts.
 4. Check `docker compose ps` and the sign-in page, then keep the old directory until you no longer
    need to roll back.
+5. Coming from a release before v0.32.0, make the first recovery kit in the new directory:
+   `./openctem recovery-kit create` ([Recovery kit](../operations/backup-restore.md#recovery-kit)).
 
 **An install from a git checkout**: check out the new release tag, set `OPENCTEM_VERSION` in `.env`,
-and run `docker compose pull && docker compose up -d`.
+and run `docker compose pull && docker compose up -d` (from `{{ site.data.versions.backend_dir }}/deploy`; make
+the first recovery kit there as in step 5).
 
 The `db-roles` and `db-grants` jobs re-apply
 `postgres/least-privilege-roles.sql` on every `up` using `DB_SUPERUSER`, so new
 tables get their grants without a manual step (the console's tables too, when
-`DB_ADMIN_USER` is set). If you run
+`DB_ADMIN_USER` is set). From v0.32.0 the script's grant sections run as one
+transaction, so a running API never sees its privileges missing while it runs. If you run
 your own PostgreSQL and the `db-roles` job does not connect as a superuser, run
 the script yourself after every upgrade, with the `admin_user` and
 `admin_password` variables when you use `DB_ADMIN_USER`:

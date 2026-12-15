@@ -454,7 +454,15 @@ the trigger skipped is not looked at again.
   decide their own false positives. An automation never marks a finding a
   false positive, accepted, resolved or duplicate itself.
 - Notifications go through a notification integration (Slack, Teams, webhook)
-  or by email.
+  or by email. **Send by** picks the kind; from v0.32.0 a Slack, Teams or webhook
+  step has **Send to**, which lists the organization's configured channels of that
+  kind by name (with **Add channel** when there is none), so no channel id has to
+  be typed into the settings box.
+- From v0.32.0 saving an automation writes the automation, its steps and its
+  connections in one transaction: a save that fails part way leaves the previous
+  graph as it was.
+- For a person who may not change automations, **Edit in builder**, **Run now**
+  and **Duplicate** are offered disabled with the permission they need.
 - An automation that holds a step type the platform removed (for example the
   old HTTP request action) is switched off and shows **Removed type**; replace
   the step to switch it on again.

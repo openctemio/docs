@@ -157,6 +157,11 @@ with its own assets, findings, members and settings.
 
 - **Several organizations:** you land on **Select an organization**. Click the
   organization to work in. A search box appears when you belong to more than six.
+  From v0.32.0 the organization opened last in this browser is listed first,
+  marked "opened last" and focused, so Enter opens it (only its id is kept, in
+  the browser). An organization a platform administrator suspended is listed
+  last, marked **Suspended**, and cannot be chosen; the organization switcher
+  shows the same list.
   **Sign out and use a different account** is at the bottom.
 - **No organization:** the onboarding page offers what applies to you, after
   your email address is verified:
@@ -170,7 +175,10 @@ with its own assets, findings, members and settings.
     **Organization URL** is filled in for you; it may contain lowercase letters,
     numbers and hyphens), an optional **Description** and optionally **Products**
     (leave it empty to get every module), then **Create organization**. The data region is shown and fixed once
-    the organization exists.
+    the organization exists. From v0.32.0 the starting set you pick is applied to
+    the new organization (before, it got every module), and when the organization
+    requires two-step verification from its owner you set it up in place and the
+    organization opens, instead of being signed out.
   - On installations where only the platform administrator creates
     organizations (the default) and nothing else applies, you see **You are not a
     member of any organization yet**: ask your administrator to add you, or open
@@ -719,8 +727,12 @@ always the total of the list it opens.
 lists the in-app notifications sent to you.
 
 1. The header says how many are unread ("3 unread").
-2. **Mark all as read** appears when something is unread. **Settings** opens your
-   notification preferences (`/settings/me/notifications`).
+2. **Mark all as read** appears when something is unread. Under a severity filter it
+   marks only the unread notifications of that severity, and says so ("Mark all
+   Critical as read"); a list filtered to read notifications offers no button.
+   `POST /api/v1/notifications/read-all` takes the list's `severity` and `type` for
+   this; without them it marks everything. **Settings** opens your notification
+   preferences (`/settings/me/notifications`).
 3. Filter by severity (**All severities**, Critical, High, Medium, Low, Info) and
    by read state (**All**, **Unread**, **Read**). The filters and the page are in
    the address, so you can share a view. Changing a filter returns to the first
@@ -823,6 +835,9 @@ See also [Two-factor authentication](../identity/two-factor.md).
   **Discard**.
 
 The avatar menu also has **Language** and **Theme**, which change them at once.
+From v0.32.0 theme and language are one setting per person, kept on the account:
+every switch saves it, and every browser you sign in to applies it (the sign-in
+sets the saved language before the first page).
 
 ### Notifications
 

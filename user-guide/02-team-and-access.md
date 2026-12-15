@@ -55,7 +55,14 @@ There are two ways:
   roles. The person receives a link to set their password (see
   [Accounts created by an administrator](01-getting-started.md#accounts-created-by-an-administrator)).
   If they lose it, the member's menu offers **Get setup link** while setup is
-  pending.
+  pending. Add user works only for an address on a verified domain of the
+  organization, for someone with no account yet: with no verified domain the
+  button is disabled with the reason, and when an address is outside the
+  organization, on an unverified domain or already has an account, the dialog
+  says so and offers **Invite instead**, which opens the invite form with the
+  address filled in (from v0.32.0; the API answers 400
+  `EXTERNAL_NEEDS_INVITATION` or `DIRECT_ADD_NEEDS_VERIFIED_DOMAIN`, or 409 with
+  `details.reason: account_exists`).
 
 A member can hold several roles (up to ten). At least one role is required. Only
 the organization **owner** can make someone an administrator.
@@ -127,9 +134,11 @@ organization. A service account cannot own an organization.
 
 Any member, whatever their role, can leave from **Organization settings › Your membership ›
 Membership**, **Leave organization**: access
-ends at once and the member's API keys for this organization are revoked. The
-only owner cannot leave: the button is disabled and says to transfer ownership
-first.
+ends at once and the member's API keys for this organization are revoked. From
+v0.32.0 leaving no longer signs you out: the sessions that organization's identity
+provider started end, other sessions stay, and with no organization left you land
+in your account space. The only owner cannot leave: the button is disabled, says
+to transfer ownership first and offers **Transfer ownership**.
 
 ## Roles
 

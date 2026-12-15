@@ -254,11 +254,13 @@ its address gets "not found".
 **Validation › Pentest campaigns** (`/pentest/campaigns`) plans, runs and tracks
 penetration-testing engagements.
 
-1. The metrics: **All campaigns**, **Planning**, **Testing**, **Reporting**,
-   **Remediation**, **Critical findings** and **Findings**. A planning campaign
-   whose readiness checks pass shows **Ready to start**.
-2. Search, and filter by **Status** and by what is tested (**Targets**). Archived
-   campaigns are listed only when you filter on them.
+1. The figures above the list (from v0.32.0): **Open campaigns**, **Testing**,
+   **Reporting**, **Remediation** and **Closed**, which opens the closed
+   campaigns. Planning is a status in the **Filters** panel. A canceled campaign
+   is not counted or listed among the open ones. A planning campaign whose
+   readiness checks pass shows **Ready to start**.
+2. Search, and filter by **Status** and by what is tested (**Targets**). Closed
+   campaigns are listed under **Closed** or when you filter on them.
 3. **My campaigns** shows only the campaigns you are on. If you are on none, the
    page says so and offers **Show all campaigns**.
 4. A row's menu: **View details**, **Duplicate**, the phase actions (see
@@ -352,7 +354,7 @@ action in words:
 | Testing | In progress | the lead and testers | **Finish testing** |
 | Reporting | Reporting | the lead and reviewers (late additions, audited) | **Deliver report** |
 | Remediation | Completed | nobody: findings are fixed, retested and closed | **Close campaign** |
-| Closed | Archived | nobody: read-only | **Unarchive** returns it to Remediation |
+| Closed | Closed | nobody: no new findings | **Reopen campaign** returns it to Remediation |
 
 - **Planning**: scope, rules, the authorization letter and the team are
   prepared. Under the stepper, **Ready to start** appears once the dates, the
@@ -562,7 +564,7 @@ The save buttons follow your campaign role:
 |---|---|---|
 | **Save draft** (or **Save draft and start another**) | Draft: only the team sees it. | Lead, tester |
 | **Submit for review** | In Review: waits for a reviewer or the lead. | Lead, tester |
-| **Publish** | Confirmed: published, visible to the client, the remediation deadline starts. | On a new finding: the lead (and organization owners and administrators). On a finding in review: the lead or a reviewer. |
+| **Confirm** (**Publish** before v0.32.0) | Confirmed: published, visible to the client, the remediation deadline starts. The toast says "Finding confirmed." | On a new finding: the lead (and organization owners and administrators). On a finding in review: the lead or a reviewer. |
 
 #### Confirm with a proof basis
 
@@ -674,7 +676,13 @@ The **Report** view generates the engagement deliverable (the lead):
    optional watermark. Reports carry the campaign's TLP label; the built-in
    PDF and HTML reports also show the methodology checklist coverage.
 4. **Generate report**, then **Download**. **Mark delivered** records that the
-   report went to the client.
+   report went to the client. From v0.32.0 **Deliver report** also marks the
+   reports ticked in its dialog (the newest generated one by default) delivered,
+   and a client sees each delivered report as **Delivered** with **Download**
+   and **Preview**. **Generate report** is offered to the campaign lead and to
+   organization administrators; a tester or observer sees it disabled with the
+   reason. A report left generating shows as **Failed** after 15 minutes and
+   offers **Generate again**.
 
 Every campaign's reports are also listed under **Insights › Reports › Pentest**.
 
@@ -691,8 +699,13 @@ step: after the developers report a fix, a tester checks that the issue is gone.
    rate**.
 2. Search, and filter by severity and campaign (or **All campaigns**).
 3. **Pending** lists findings being fixed (In Progress) or fixed and waiting for
-   the retest (Fix Applied); **History** lists the retests recorded, each with
-   the finding's status before and after it.
+   the retest (Fix Applied); **History** lists closed findings with the retests
+   recorded, each with the finding's status before and after it ("Not retested"
+   for a closed finding never retested). A pending finding whose latest retest
+   passed says **Waits for a lead or reviewer to close it**. From v0.32.0 a
+   recorded retest shows on its row at once: the finding lists carry each
+   finding's retest figures (`retest_summary` on `GET /api/v1/pentest/findings`
+   and the campaign's findings, for a caller who holds `pentest:retests:read`).
 4. **Retest** (needs the retest write permission) opens **Record retest
    result**:
    - **Result**: **Passed**, **Failed**, **Partial** or **Unable to verify**.

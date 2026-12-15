@@ -1007,8 +1007,9 @@ the queue of requests to move findings to false positive or accepted risk.
   else decides it" or "Needs its own sign-in check: approve it on its own").
   Approving confirms your sign-in first; one rejection reason goes to every
   requester.
-- The requester can **Cancel request** or **Remind approvers** on their own
-  request.
+- The requester can **Withdraw request** or **Remind approvers** on their own
+  request. A withdrawn request reads **Withdrawn** (before v0.32.0 the action was
+  called Cancel request and the status Canceled).
 - When nobody else can decide a request because you are the owner and only
   active member of the organization, **Approve myself (sole member)** opens
   **Approve your own request**: give a reason and a code from your
@@ -1051,7 +1052,7 @@ resolve, accept or dismiss them.
 5. On a **high or critical** exposure, **Accept risk** and **False positive**
    take two people. The first click stores a request, and the exposure shows
    **Awaiting approval**. A different approver opens it and clicks **Approve**
-   or **Reject**; the requester can **Cancel request**. When nobody else in
+   or **Reject**; the requester can **Withdraw request**. When nobody else in
    the organization can approve, the owner may confirm their own request, and
    that is recorded as a critical audit event. Low and medium exposures change
    at once.

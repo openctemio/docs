@@ -59,7 +59,13 @@ sequenceDiagram
 3. After 5 failures in a row the account is locked for 15 minutes. Each
    further run of 5 failures doubles the lock, up to 24 hours. Wrong
    authenticator codes and wrong step-up attempts count too. The counter
-   resets only after a complete sign-in.
+   resets only after a complete sign-in. The password step still answers a
+   locked account like a wrong password; after three refused passwords the
+   sign-in page explains, for every account, that repeated failures lock an
+   account for a few minutes. Where the person has already proved the password
+   (the second-factor step, step-up, changing the password), `403 ACCOUNT_LOCKED`
+   carries the end of the lock (`details.params.until`, from v0.32.0) and the
+   console says when to try again.
 4. A person may have at most 10 sessions. A new one ends the oldest.
 5. The organization token is issued only when the person is a member, the
    organization is not suspended, and its rules are met: single sign-on,
