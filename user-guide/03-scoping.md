@@ -119,7 +119,11 @@ against the metrics it measured between activation and close, and records one of
 
 The **Outcome** tab shows each verdict and the cycle's **Completion rate**:
 met ÷ (met + unmet). Not-measurable criteria are left out; a cycle whose criteria
-are all not measurable has no completion rate.
+are all not measurable has no completion rate. The criteria are measured on the
+whole organization, not only on the cycle's scope: from v0.32.0 the outcome says
+"Measured on the whole organization", with a notice when the cycle's scope is
+smaller than the organization, and the **Close** confirmation says the same
+before the irreversible close.
 
 Metrics a criterion can name (case and spacing do not matter):
 
@@ -571,6 +575,12 @@ accept its terms and confidentiality, and every view of it is audited. Program
 targets are scanned only from your organization's own sensors, never from shared
 sensors. Events about a private program's assets reach only the notification
 channels you attach to it.
+
+A program's scope can also be synced from the program's published scope file or
+its platform's researcher API. From v0.32.1 both are read from public addresses
+only (a private range the platform operator opened for integrations does not
+apply to them), and a failed sync says what went wrong in one fixed sentence,
+for example "could not connect" or "credentials refused".
 
 **Scoping › Scope › Letters** (`/scope/letters`) keeps your **letters of
 authorization**. **Upload letter** takes the signed letter with a **Title**,

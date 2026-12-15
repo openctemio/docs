@@ -810,6 +810,12 @@ Bitbucket or Azure DevOps so you can import repositories for scanning.
 A row's menu also has **Test connection**, **Edit** and **Delete** (deleting a
 connection keeps the imported repositories but stops syncing them).
 
+From v0.32.1 a failed connection test or sync of an integration, a ticket move
+and a notification delivery say what went wrong in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error),
+never the network error or the remote server's answer; the detail is in the
+server log. A URL whose host does not resolve and one whose host resolves to an
+address the platform does not connect to get the same answer.
+
 ### Vulnerability scanners
 
 **Vulnerability scanners** (`/settings/integrations/scanners`) imports Nessus and

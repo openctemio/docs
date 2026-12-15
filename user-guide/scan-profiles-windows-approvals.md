@@ -227,6 +227,17 @@ opens** with **Check scan windows**, and the task list says **Waiting for scan
 window ..., which never opens: fix the policy.** Change the policies or remove
 those targets from the scan.
 
+From v0.32.0 such a scan can still be saved (a workflow or a single check): the
+New scan review counts those targets as skipped, with their own reason and the
+fix, and the wizard saves the scan without running it. Starting it stays refused
+until a policy changes.
+
+A window policy whose saved windows, selector or dates cannot be read (a row an
+older release, a restore or an import left) is still listed, and fails closed:
+such an allow window is never open and such a blackout is always in force, for
+every target. It cannot be edited in place; create it again and delete the
+unreadable one.
+
 ### Held for approval
 
 | Where | Message | What to do |

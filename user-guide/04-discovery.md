@@ -180,9 +180,17 @@ scanner), schedule and next run, last run and run count.
   scan type, schedule and tags; search by name. **Show one-off scans** includes
   quick scans saved as scans.
 - A row's menu: **View details**, **Edit**, **Clone**, **Pause** / **Resume**
-  and **Delete**. **Edit** and **Clone** are also on the scan's page. A
+  (from v0.32.0 only on a scan that has a schedule) and **Delete**. **Edit** and
+  **Clone** are also on the scan's page. A
   clone keeps every setting and starts paused; editing a scan's targets
   under scan approvals needs a new approval.
+- The headline counts above the list count the same scans as the list
+  (archived scans and unsaved quick scans are left out, from v0.32.0).
+- A scheduled scan whose saved step settings this release cannot read is taken
+  out of its schedule and shows a missed run with the reason "its saved step
+  settings could not be read". It still lists and opens, but it cannot be run or
+  activated, and an edit is refused until those settings are set again, so it
+  never runs with default settings. Other scans run as usual.
 - Select several to **Activate**, **Disable** or **Delete** them.
 - **Origin** filters the list to scans made by **People** or by the **System**.
   Scans of the **System** origin are the platform's own continuous coverage and
@@ -752,6 +760,21 @@ review and are never scanned; findings on them stay visible with the tag
   names marked not yours are hidden; the chip **N names hidden** says so, and
   its **Show** lists every name (the chip then reads **Every name, including
   awaiting review and not ours**).
+- The scope chip of a row reads **In scope** only when a scope entry covers the
+  asset (from v0.32.0, the same rule as the asset's page and the scan dispatcher;
+  `triage.scope_status` on `GET /assets?with_triage=true`). Otherwise it reads
+  **Not in scope** (its tooltip says whether scans still reach the asset under
+  your setting for assets outside scope), **Excluded** or **Internal**.
+- **Add asset** and **Edit** check a typed name against the type (from
+  v0.32.0): a host name for a domain or subdomain, an address for an IP address,
+  a web address for a website, an HTTP service or a discovered URL, `host:port`
+  for an open port, and a real range for a network written as one. What is wrong
+  shows under the field and nothing is stored (`POST /assets` and
+  `PUT /assets/{id}` answer 422 `VALIDATION_FAILED`). Letter case, a scheme, a
+  port or a path around a host name and a trailing dot are still cleaned up;
+  free-text types (host, application, API, repository and others) take any
+  name; an edit that keeps the stored name is never refused; and scanners,
+  sensors, connectors and imports keep every name they report.
 - Rows are one line. A long name is cut in the middle so both ends stay
   readable, and the copy button next to it copies the full name. A certificate
   shows its subject name, with its stored name (often a fingerprint) below and

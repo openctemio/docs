@@ -67,7 +67,8 @@ sequenceDiagram
 
 | What happens | What you see | What to do |
 |---|---|---|
-| The token is wrong or expired | The sync of the source fails | Set a new token. |
+| The token is wrong or expired | The sync of the source fails with "credentials refused" | Set a new token. |
+| The source cannot be reached | From v0.32.1 a failed test or sync says what went wrong in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error), never the network error or the Git host's answer; the detail is in the server log. A host that does not resolve and one that resolves to an address the platform does not connect to get the same answer | Check the URL; for a private Git host, ask the platform operator to open its range |
 | The host of the source changed | The stored token is cleared | Set the token again for the new host. |
 | The organization asks for re-verification and you have not confirmed | Setting the token is refused | Confirm your identity and retry. |
 

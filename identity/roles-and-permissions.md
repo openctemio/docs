@@ -85,6 +85,17 @@ from it. The role records the template and its version; when the template change
 shows **Template update available** with what it adds and removes, and your own edits are kept when
 you apply it. Every role shows a risk tier and what it views or changes.
 
+In the role editor, **All read** selects only view-only permissions: reads that are not secret reads
+(the API marks each permission `view_only` on `GET /api/v1/permissions`). Before v0.32.0 it matched
+permission names and also selected approve, fix-apply, evidence reveal and people and role management
+permissions, and counted them as reads. Roles saved before keep their permissions: review custom roles
+that were widened with **All read** (the Roles list shows each role's risk and areas). A permission
+without the mark counts as a change.
+
+A role that members still hold offers no delete: the dialog says how many hold it now (also through a
+team), says to remove them first and opens the role's member list. Delete, with the role's name typed,
+is offered once nobody holds it.
+
 v0.18.0 adds three templates, each also offered as a team preset:
 
 | Template | For | Adds | Never |

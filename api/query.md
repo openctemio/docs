@@ -17,7 +17,12 @@ findings where state = open and severity = critical and is_in_kev = true
 
 The query language is available over the REST API (`/api/v1/query/*`). The web console has no
 general query editor; it uses the language in one place, **New task from a filter** in the remediation
-hub, which selects the findings of a remediation task with a query and shows a live check and a preview.
+hub, which selects the findings of a remediation task with a query and shows a live check and a preview. From
+v0.32.0 it reads a condition typed without `findings where`, such as
+`severity in (critical, high) and status = new`, as that condition (text that is not a condition stays
+a text search), says so when a value is not one of the field's, and suggests a task title from the
+conditions in words. A query problem for an unknown value carries `field` and, when no allowed value
+is close, the allowed values as suggestions.
 
 1. TOC
 {:toc}

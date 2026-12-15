@@ -76,8 +76,12 @@ sequenceDiagram
      under the title "Data exposure finding".
 6. **Where it goes (Jira).** The project named in the request, else the
    first routing rule that matches the finding (severity, tag, asset scope,
-   asset criticality), else the connection's default project. With none of
-   these, the create is refused: the platform never guesses.
+   asset criticality, asset group), else the connection's default project. With
+   none of these, the create is refused: the platform never guesses. From
+   v0.32.0 an asset group condition matches a group of the finding's asset by
+   its id or its name (before, such a rule never matched). From v0.32.0 an
+   organization can also save one [route table](#one-route-table-across-jira-sites)
+   that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
    (or that GitHub repository) returns the existing issue. Each issue the
    platform files carries a marker: a Jira issue property and the label
@@ -91,6 +95,33 @@ sequenceDiagram
 9. **The link.** The issue is linked to the finding and shown under its
    tickets. Status changes then flow both ways; see
    [Ticket two-way sync](ticket-sync.md).
+
+### One route table across Jira sites
+
+From v0.32.0 an organization can keep one ordered table of routes across all of
+its Jira connections, through the API (`GET` and `PUT /api/v1/integrations/ticket-routes`;
+the console editor is not there yet). Until the table is saved, the
+per-connection routing rules apply as before, and the table starts from them.
+
+- **A route** has conditions (severity, priority class, KEV, source, finding type,
+  tool, CWE, tag, asset scope, criticality and type, the asset itself, its asset
+  groups, its owner teams), a destination (connection, project, optional issue
+  type), a mode (`suggest`: where a create that names no destination goes;
+  `never`: never sent automatically) and an optional restriction to that
+  destination. The first enabled match wins; at most 200 routes.
+- **Every create follows it**: a person's **Create ticket**, a workflow's
+  `create_ticket` and the release of held findings. The create policy, daily cap
+  and holds are those of the destination connection. A `never` route, a
+  restricted route asked for another destination, or a route whose connection was
+  deleted refuses the create instead of sending it elsewhere.
+- **Where would it go?** `GET /api/v1/findings/{id}/ticket-route` says where a
+  finding's issue would go and why; `POST /api/v1/findings/{id}/ticket-route/test`
+  tries draft routes (it also needs `integrations:manage`).
+- **Saving checks each destination** against Jira with the connection's own
+  credentials (the project exists; the issue type exists in that project and is
+  not a sub-task type; its required fields are filled by the built-in create or
+  a published field mapping) and is audited (`ticket_routes.updated`, with the
+  before and after). A save over a newer revision answers 409.
 
 ### Held findings
 

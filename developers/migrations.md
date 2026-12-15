@@ -127,6 +127,17 @@ scripts/check-migrations.sh                              # against the base bran
 scripts/check-migrations.sh migrations/2026*_add_owner_email.up.sql   # specific files
 ```
 
+From v0.32.0 the same step also fails a new migration on statements that lock a populated table
+for long: an index built without `CONCURRENTLY`, a foreign key or check added without `NOT VALID`
+or validated in the same file, `SET NOT NULL` without a validated check, a column type change, and
+a top-level `UPDATE` or `DELETE`. A reviewed statement opts out with a line before it:
+
+```sql
+-- lock-ok(<rule>): <reason>
+```
+
+Merged migrations are not checked.
+
 **SQL Schema Drift** (`server/scripts/check-sql-schema.sh`) also prepares every SQL statement in the
 code against a database that only ran the migrations, so a query that names a missing column fails
 in CI instead of in production. **Tests (least-privilege DB role)** applies the migrations as the
@@ -163,6 +174,16 @@ make migrate-up && make migrate-down && make migrate-up
   with the same-version image `ghcr.io/openctemio/migrations:<version>`, as the schema-owner role
   (`DB_MIGRATE_USER`); the API runs as a DML-only role. Compose and the Helm chart do this ordering
   for you. See [Upgrading](../operations/upgrade.md).
+
+### Waiting for a lock
+
+From v0.32.0 `openctem-migrate` runs every migration file with a PostgreSQL `lock_timeout`
+(flag `-statement-lock-timeout`, default `10s`; `0` waits forever), so a migration that cannot get
+a table lock fails fast instead of making every query on that table wait behind it. A file that runs
+as one transaction is tried 3 times; after that nothing of it is applied and the database is left
+clean (not `dirty`), so the next `up` runs it again. A file that builds or drops an index
+`CONCURRENTLY` runs without the timeout. On a busy database, run the migration job again when the
+table is quieter, or pass a larger `-statement-lock-timeout`.
 
 ### A failed migration
 

@@ -91,7 +91,9 @@ Open the row's menu and choose **Configure**:
 
 **Routing rules** in the row's menu send issues to other projects by
 severity, asset scope, asset criticality or finding tags. The rules are
-checked from the top and the first match wins.
+checked from the top and the first match wins. From v0.32.0 one route table can
+also send issues across several Jira sites, through the API: see
+[One route table across Jira sites](../how-it-works/remediation/tickets.md#one-route-table-across-jira-sites).
 
 ## 3. Map fields (optional)
 

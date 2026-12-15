@@ -44,7 +44,10 @@ the token's own session on every request, whatever organization the token was is
 seconds per session and organization, failing closed).
 
 The console keeps the access token in a cookie (`auth_token`) and calls the API through its own
-server, which adds the session. Token lifetimes are set with `AUTH_ACCESS_TOKEN_DURATION` (default
+server, which adds the session. From v0.32.0 the web console's own session refresh no longer returns the access
+token in its response body and the browser keeps no copy of it: every browser request, file uploads
+included, goes through the same-origin server, which adds the token from the httpOnly cookie. Tabs
+share a refresh by announcing the signed-in user and the session expiry, never a token. Token lifetimes are set with `AUTH_ACCESS_TOKEN_DURATION` (default
 `15m`) and `AUTH_REFRESH_TOKEN_DURATION` (default `168h`); see
 [Environment variables](../configuration/environment-variables.md).
 

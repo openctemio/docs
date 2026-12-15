@@ -454,6 +454,18 @@ path carries the same codes:
 | `zone_none`, `zone_no_sensor`, `zone_sensor_mismatch` | Scan-zone routing | Add or fix a zone |
 | `out_of_data_scope`, `not_an_asset` | The person may not act on this target | |
 
+From v0.32.0 a target typed as a URL or `host:port` follows the rule of a bare name: a host that is
+a single label (`https://db`, `https://cache:6379`) is `invalid_target`, in the scope check, scan
+create and every dispatch. The platform never resolves a name only a network knows (a single label, a
+special-use suffix such as `.local`, `.internal` or `.svc`, a name in its own hosts file), and looks
+every other name up without its resolver's search domains. Zone routing treats such a name as
+unresolved unless one of your sensors resolves it, and the shared-sensor check treats it as internal.
+The answer never shows the address a refused name resolved to (`resolved` is not set).
+
+A scan that picked its scan zone is checked inside that zone: a target that several sites' zones hold
+(the same private range at two sites) is not refused as ambiguous once the zone is picked
+(`scan_zone_id` on `POST /api/v1/scope/check`).
+
 For each refused target the answer also lists `remedies`, best first: run
 on your own sensor (when one is online), verify the domain, lower the
 intensity (when the target is allowed at that tier), and remove it. The

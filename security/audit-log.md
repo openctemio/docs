@@ -84,7 +84,10 @@ spreadsheet formula character are neutralised. Over the API: `GET /api/v1/audit-
 (or `jsonl`) with the list's filters, the same permission as the list; the response carries
 `X-Export-Truncated: true` when the cap cut it short. To archive the log in another system, run the
 export or page through `GET /api/v1/audit-logs` with a `since` filter from a scheduled job, signed
-in as a person who holds `audit:read` and full data access. Organization API keys cannot read the
+in as a person who holds `audit:read` and full data access. From v0.32.0 each exported row ends
+with a `message` and a `metadata` column, and a row records the acting person's address: rows
+stored before with only the actor's id fall back to the user's address in the list, the detail and
+the export, so only a row with no actor reads as the system. Organization API keys cannot read the
 audit log: a key never has full data access (see
 [API authentication](../api/authentication.md)).
 

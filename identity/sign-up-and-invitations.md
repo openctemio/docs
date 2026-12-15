@@ -162,7 +162,9 @@ bound is reached the person keeps the normal "create your organization" step. Ea
 ### Requesting access
 
 With organization creation limited to administrators and **Let people request access** on, the "not
-set up" page offers a request form (`/request-access`). Every accepted submission gets the same
+set up" page offers a request form (`/request-access`). The sign-in page shows "Need access? Request access" and the closed sign-up page offers
+**Request access**. When the installation takes sign-ups (or takes no requests at all), the request page says so
+before anyone fills the form in, with a **Sign up** button where sign-up is open. Every accepted submission gets the same
 answer; limits per address (3 an hour) and per domain (5 a day) and disposable addresses drop
 requests silently, and the requester confirms by an emailed link first. Platform administrators see
 the queue under **Customers › Access requests** in the platform console; an ops admin approves (the

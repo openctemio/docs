@@ -60,6 +60,24 @@ organization exists**, and never changes afterwards; set it before you create th
 first organization if you run in more than one region. `DEPLOYMENT_REGION` on the
 server locks it.
 
+## Keys and trust
+
+**Keys and trust** (in the **General** group, from v0.32.0) lists the installation's keys,
+certificates and signature roots in one place, read-only: the job signer's keys and root, the
+sensor CA, the platform CA, the pairing, content and template signing keys, the organizations'
+SAML certificates, the encryption and fingerprint keys and the keys derived from the encryption
+key. For each one the page shows what it is for, where it comes from (generated, set on the
+server, set in an organization's settings or derived), its public key id or certificate
+fingerprint, its expiry, a status (**healthy**, **expires soon**, **expired** or **unknown**) and
+how many sensors follow it. Keys that must never be rotated (the encryption and fingerprint keys)
+show a lock and the reason.
+
+The page never shows key material or a secret value; a secret only shows whether it is set.
+Every console role can read it (`platform.settings.read`, `GET /api/v1/admin/keys`); there is
+nothing to change here. Before you rotate `APP_ENCRYPTION_KEY`, read
+[Rotating the encryption key](../operations/backup-restore.md#rotating-the-encryption-key): the
+content and template signing keys follow it unless they are set on the server.
+
 ## Private networks
 
 **Private networks** (in the **General** group) lists the private address ranges the
@@ -67,7 +85,9 @@ platform's outbound requests may reach: webhooks, integrations, CI identity issu
 relays and the vulnerability feed mirrors. Everything else on 10.0.0.0/8, 172.16.0.0/12,
 192.168.0.0/16 and fc00::/7 stays blocked. Use it for hosts on your own network, for example
 a self-managed GitLab or a mail relay. Every organization's webhooks, integrations and CI
-connections can reach a range opened here, so open only the hosts the platform needs.
+connections can reach a range opened here, so open only the hosts the platform needs. From
+v0.32.1 a bug-bounty program's scope file and researcher API never use these ranges: they are
+read from public addresses only.
 
 - **Set on the server** shows the ranges of `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, read
   only ("Changed only in the server's environment ... and a restart").
@@ -109,7 +129,8 @@ to an existing organization through its single sign-on is not affected.
   organization, with them as owner, once their address is verified (needs
   **Anyone who signs up**; [details](../identity/sign-up-and-invitations.md#personal-organization-on-sign-up)).
 - **Let people request access**: when only administrators create organizations,
-  people who cannot sign in may ask for one ([Access requests](organizations-and-users.md#access-requests)).
+  people who cannot sign in may ask for one ([Access requests](organizations-and-users.md#access-requests)). While anyone who signs up creates an organization, the switch is disabled with the reason
+  (requests are only taken when administrators create organizations); the stored choice is kept.
 
 ![The Sign-up page of the platform console with the server setting and the account and organization choices]({{ site.baseurl }}/assets/images/identity/admin-system-signup.png)
 *Figure: Settings, Sign-up, on a server with `SIGNUP_MODE=disabled`.*

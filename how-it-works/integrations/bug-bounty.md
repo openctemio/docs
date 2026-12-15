@@ -119,6 +119,7 @@ sequenceDiagram
 | The report link is not https or has odd characters | 400 naming the field | Fix the link |
 | AI triage from an automation on a report | 403 `AI_POLICY_RESTRICTED` | A person asks for triage |
 | A program import with a stale terms hash | Refused | Preview again and accept the current terms |
+| A scope sync cannot read the program's scope file or researcher API | The sync fails in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error); the detail is in the server log | Check the address and the token. From v0.32.1 both are read from public addresses only: a range opened under the console's **Private networks** does not apply, so a scope file on a private address, or on a name that resolves to one, fails with "could not connect" |
 | Two programs set different headers for one target | `PROGRAM_RULES_CONFLICT` | Narrow the scan to one program's targets |
 
 ## Security

@@ -51,9 +51,11 @@ rules bound to assets outside it.
 ## Ask for a rule
 
 1. Open **Mobilization › Exceptions** and click **New exception**.
-2. In **New suppression rule**, fill in:
+2. In **New exception**, fill in:
    - **Name**, for example `Ignore test-fixture secrets`.
    - **Type**: **False positive**, **Accepted risk** or **Won't fix**.
+   - **Reason**: the reason code (see [Reason codes](#reason-codes)). The list
+     follows the type, as in the finding dismiss flows.
    - **Description**: why the findings are safe to suppress. Write a real
      sentence: a rule that matches high or critical findings needs at least 20
      characters.
@@ -65,7 +67,8 @@ rules bound to assets outside it.
      - **Tool name** (optional) narrows the match to one scanner.
    - **Ends**: when the rule stops. It starts at 90 days from now and can be
      at most 365 days ahead.
-3. Click **Create rule**. You see **Suppression rule submitted for approval**,
+3. Click **Create exception**. A missing field is marked under it and nothing is
+   sent until it is filled. You see **Exception submitted for approval**,
    and the rule is listed with the state **Pending** and **Waiting for
    approval**.
 
@@ -82,9 +85,8 @@ Every rule carries a reason code from the closure reason list of its type.
 | False positive | `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code` |
 | Accepted risk, Won't fix | `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` |
 
-The **New suppression rule** form does not ask for a reason code, so a rule
-created from it is refused (see [Troubleshooting](#troubleshooting)). Until
-it does, create the rule with the API:
+Before v0.32.0 the form did not ask for a reason code, so every create from it
+was refused; from v0.32.0 it asks for one. With the API:
 
 ```bash
 curl -X POST https://openctem.example.com/api/v1/suppressions \
@@ -110,16 +112,24 @@ like one made in the console.
    **Ending in 30 days**, **Approved** and **Expired**.
 2. Click a rule to open it. Check **Description** and **Matching criteria**
    (**Tool**, **Rule ID**, **Path pattern**, **Asset**).
-3. Click **Approve**. The dialog **Approve the suppression rule "..."?**
+3. Click **Approve**. The dialog **Approve the exception "..."?**
    counts what the approval does now, for example **This will close 12 open
    findings.**, and lists examples within your access. Findings on assets you
    cannot see are counted, never listed.
-4. Click **Approve** in the dialog. You see **Rule approved; 12 open findings
-   closed.** (or **Rule approved.** when nothing matched yet).
+4. Click **Approve** in the dialog. You see **Exception approved; 12 open findings
+   closed.** (or **Exception approved.** when nothing matched yet).
 
-To refuse, click **Reject**, give a reason in **Reject suppression rule** and
-click **Reject**. You see **Suppression rule rejected**, and the rule never
-applies.
+When the approval policy does not let you approve (you asked for the exception,
+you own the asset it matches, or you already approved), the sheet and the row
+menu say **You cannot approve this exception** with the reason, and offer no
+**Approve**. The API still checks everything when an approval is sent.
+
+To refuse, click **Reject**, give a **Reason for rejection** in **Reject
+exception** and click **Reject**. You see **Exception rejected**, and the rule
+never applies.
+
+On a phone each card opens the exception on a tap and carries the same menu as
+the table row.
 
 Some rules need more than one approver. How many depends on the worst open
 finding the rule matches and on your organization's approval policy
@@ -192,9 +202,9 @@ its end).
 ## Delete a rule
 
 1. On **Exceptions**, open the rule's actions menu (or the rule) and click
-   **Delete** (**Delete rule** in the rule).
-2. Type the rule name to confirm and click **Delete rule**. You see
-   **Suppression rule deleted**.
+   **Delete** (**Delete exception** in the rule).
+2. Type the rule name to confirm and click **Delete exception**. You see
+   **Exception deleted**.
 
 The rule stops matching at once, and the findings it closed come back exactly
 as when a rule expires. From v0.29.0 the platform does not erase the rule: it keeps it,
@@ -215,11 +225,11 @@ identity as its requester; approve it like any other rule. See
 
 | What you see | Why | What to do |
 |---|---|---|
-| **Failed to create suppression rule** with `validation error: reason_code is required: one of [...]` | The rule has no reason code; the console form does not send one | Create the rule with the API and a `reason_code` (see [Reason codes](#reason-codes)) |
+| `validation error: reason_code is required: one of [...]` (API) | The request has no reason code | Send a `reason_code` (see [Reason codes](#reason-codes)); the console form asks for it from v0.32.0 |
 | `validation error: description is required: say why the rule is safe` | The **Description** is empty | Write why the findings are safe to suppress |
 | `validation error: this rule needs a description of at least 20 characters (security tier)` | The rule matches high or critical findings | Write a longer description |
-| **Provide a rule ID or a path pattern so the rule can match findings.** | Neither criterion is set | Fill in **Rule ID**, **Path pattern** or both |
-| **A rule ends within 365 days.** or **The end must be in the future.** | **Ends** is out of range | Pick a date within the next 365 days |
+| **Provide a rule ID or a path pattern so the exception can match findings.** | Neither criterion is set | Fill in **Rule ID**, **Path pattern** or both |
+| **An exception ends within 365 days.** or **The end must be in the future.** | **Ends** is out of range | Pick a date within the next 365 days |
 | `Rule is not in pending status` | Only a pending rule can be edited | Ask for a new rule instead |
 | `forbidden: a suppression rule must be approved by someone other than its requester` | You asked for this rule | Another approver must approve it |
 | `you own the asset of this finding; another person must approve` (`APPROVER_NOT_ELIGIBLE`) | The rule matches findings on an asset you own | Another approver must approve it |
