@@ -576,6 +576,12 @@ targets are scanned only from your organization's own sensors, never from shared
 sensors. Events about a private program's assets reach only the notification
 channels you attach to it.
 
+A program's scope can also be synced from the program's published scope file or
+its platform's researcher API. From v0.32.1 both are read from public addresses
+only (a private range the platform operator opened for integrations does not
+apply to them), and a failed sync says what went wrong in one fixed sentence,
+for example "could not connect" or "credentials refused".
+
 **Scoping › Scope › Letters** (`/scope/letters`) keeps your **letters of
 authorization**. **Upload letter** takes the signed letter with a **Title**,
 **Issued by**, **Valid from** and **Valid until** and an optional reference. A

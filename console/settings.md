@@ -85,7 +85,9 @@ platform's outbound requests may reach: webhooks, integrations, CI identity issu
 relays and the vulnerability feed mirrors. Everything else on 10.0.0.0/8, 172.16.0.0/12,
 192.168.0.0/16 and fc00::/7 stays blocked. Use it for hosts on your own network, for example
 a self-managed GitLab or a mail relay. Every organization's webhooks, integrations and CI
-connections can reach a range opened here, so open only the hosts the platform needs.
+connections can reach a range opened here, so open only the hosts the platform needs. From
+v0.32.1 a bug-bounty program's scope file and researcher API never use these ranges: they are
+read from public addresses only.
 
 - **Set on the server** shows the ranges of `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, read
   only ("Changed only in the server's environment ... and a restart").
