@@ -1,5 +1,5 @@
 {
- "version": "v0.32.0",
+ "version": "v0.32.1",
  "strings": [
   " (a run takes the {max} seen most recently)",
   " (comma-separated)",
@@ -18632,7 +18632,7 @@
   "The host kept pushing back (429, 503 or slow answers) even at the lowest rate, or asked to wait longer than a connection can be held.",
   "The host kernel refuses unprivileged user namespaces (kernel.unprivileged_userns_clone=0, or user.max_user_namespaces=0), so no container profile can allow them; the check's excerpt lists the values the sensor read. The host admin sets kernel.unprivileged_userns_clone=1 (or a positive user.max_user_namespaces) in /etc/sysctl.d and runs sysctl --system. Keep kernel.apparmor_restrict_unprivileged_userns=1 and the container's docker-default AppArmor profile so unconfined local processes stay restricted; never set the restriction to 0. If confinement still fails with the restriction on and docker-default applied, give the sensor container an AppArmor profile that grants userns. On a shared machine a dedicated host or VM for the sensor is the cleanest option. Until then jobs that need confinement (a web scope) go to other sensors.",
   "The host lets it scan private addresses.",
-  "The host name of {issuer} did not resolve from the platform. Check the name and the DNS the platform uses, or paste the keys in the connection.",
+  "The host name of {issuer} does not resolve to an address the platform connects to: the name does not resolve, or it resolves to a private network address that is not opened. Check the name; a platform administrator opens a private range under System, Private networks; or paste the keys in the connection.",
   "The host name, with its port when it is not 443 (gitlab.example.com:8443). Empty means gitlab.com. A GitLab served under a path (example.com/gitlab) cannot be connected yet.",
   "The host owner adds this line to the sensor's environment and restarts it:",
   "The host owner removes the stop file:",
