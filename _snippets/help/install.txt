@@ -13,8 +13,11 @@ What it does, in order (stops at the first problem and says how to fix it):
      is reused and never overwritten
   5. the image signatures (keyless cosign, in a container pinned by digest)
   6. pull, configuration check, start, wait until healthy
-  7. the first platform administrator (bootstrap-admin, credentials shown once)
-  8. the bundled sensor's enrollment, and a summary with the URLs
+  7. the recovery kit: one file encrypted to a recovery passphrase you set,
+     with what a restore needs besides the database (the keys in .env, the
+     job signer's key, the CAs); you type back its 6-character check code
+  8. the first platform administrator (bootstrap-admin, credentials shown once)
+  9. the bundled sensor's enrollment, and a summary with the URLs
 
 docker-compose.override.yml: put your own Compose changes there. When that
 file exists next to this script, it is added at the end of COMPOSE_FILE in
@@ -38,6 +41,16 @@ Options (each also as an environment variable, for automation):
   --credentials-file PATH      without a terminal: write the administrators'
                                one-time credentials to this new file (0600)
                                (OPENCTEM_INSTALL_CREDENTIALS_FILE)
+  --recovery-kit-out PATH      where the recovery kit is written (a new file;
+                               default ~/openctem-recovery-kit-<host>-<date>.age)
+                               (OPENCTEM_INSTALL_RECOVERY_KIT_OUT)
+  --recovery-passphrase-file PATH
+                               without a terminal: the recovery passphrase is
+                               the first line of this file (at least 12
+                               characters; delete the file afterwards)
+                               (OPENCTEM_INSTALL_RECOVERY_PASSPHRASE_FILE).
+                               Without it, an install with no terminal writes
+                               no kit and says so loudly
   --version vX.Y.Z             the release (default: this bundle's VERSION)
   --set NAME=VALUE             any other .env setting for a new .env (repeatable)
   --admin-site, --admin-host, --admin-port, --admin-cidrs, --admin-public
@@ -52,4 +65,5 @@ Options (each also as an environment variable, for automation):
 
 Without a terminal on stdin it never asks: give every answer as an option
 or a variable. It never prints a secret; the administrators' one-time
-credentials appear once, on the terminal (or in --credentials-file).
+credentials appear once, on the terminal (or in --credentials-file). The
+recovery passphrase is never echoed and never put on a command line.

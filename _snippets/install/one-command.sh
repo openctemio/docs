@@ -1,9 +1,9 @@
-# Install OpenCTEM v0.31.2 with Docker Compose. The host needs Docker only.
+# Install OpenCTEM v0.32.0 with Docker Compose. The host needs Docker only.
 # This downloads the signed Compose bundle, checks the signature of the
 # release checksums (cosign runs in the container the installer pins by
 # digest) and the bundle's checksum, then starts the installer. Nothing runs
 # before both checks pass.
-v=v0.31.2 u=https://github.com/openctemio/openctem/releases/download/$v
+v=v0.32.0 u=https://github.com/openctemio/openctem/releases/download/$v
 curl -fsSLO "$u/openctem-compose-$v.tar.gz" -fsSLO "$u/checksums-sha256.txt" -fsSLO "$u/checksums-sha256.txt.sigstore.json" &&
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges:true \
   --user "$(id -u):$(id -g)" --tmpfs /tmp:size=64m -e HOME=/tmp -v "$PWD:/work:ro" -w /work \
