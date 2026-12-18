@@ -79,6 +79,62 @@ profile, with a read-only root filesystem and no capabilities; it listens on
 no port. Keep `/var/lib/openctem` on a volume: it holds the identity and the
 outbox of results not yet delivered.
 
+## Where the connector runs
+
+{: .note }
+> The "This platform" choice is available from the next OpenCTEM release. The Ansible kit and the Helm chart add it from their next releases.
+
+When you connect Tenable.sc (**Organization settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
+
+- **A connector of your own (a sensor you run).** The steps under [Install](#install).
+- **This platform (no connector to install).** The platform runs the connector for you, next to itself. You type the Tenable.sc address and the API keys in the dialog and nothing else is installed.
+
+| | This platform | A connector of your own |
+|---|---|---|
+| Installations | One organization only | Any |
+| What to install | Nothing (the installer did) | The connector image next to Tenable.sc, paired as a sensor |
+| Where the API keys live | In the platform, encrypted and write-only; sent sealed to the connector for each job | In the connector's own config file, never in the platform |
+| Network path to Tenable.sc | From the platform's host | From wherever you run the connector (any network segment) |
+| Key rotation (recycle, purge) | Refused, because it needs an administrator key | Allowed with the keys the connector holds |
+
+Pick **This platform** when your installation has one organization and the platform's host can reach Tenable.sc: it is the shortest path. Pick **A connector of your own** when Tenable.sc sits in a network the platform cannot reach, when the keys must never leave your network, when you need key rotation, or when the installation has more than one organization.
+
+### Using "This platform"
+
+Fill in:
+
+- **Tenable.sc address**: `https://sc.example.com`. Only https is accepted.
+- **Access key** and **Secret key**: stored encrypted and write-only (the console never shows them again). They are sent only to the platform's own connector, for each job.
+- **Repositories**: required. Nothing is read without them.
+- Under **More options**: **CA certificate** (for an address signed by your own authority), **Allow scans** with the scan policies, scan repositories and scan zones the platform may use.
+
+The option can be shown disabled. The dialog gives the reason:
+
+- **Not installed**: this installation does not run the platform's connector.
+- **Not connected yet**: the connector has not connected. An administrator runs the installer again.
+- **Offline**: the connector is not answering. Check that its container is running.
+- **More than one organization**: see below.
+
+### Installations with more than one organization
+
+These installations use a connector of their own for each organization. A connector run by the installation would hold the keys of one organization next to the jobs of another, and one organization's Tenable.sc address could aim the installation's network at another's systems. A connector the organization runs avoids both. The console does not offer "This platform" there, and the API refuses it.
+
+### What the platform's connector can reach
+
+It can reach the platform, and, outbound, whatever the platform's host can reach. That is where Tenable.sc must be.
+
+It cannot reach the database, the cache, the API, the job signer or the console containers. It refuses the installation's own address ranges even if they are routed, and loopback, link-local and cloud metadata addresses always.
+
+### For administrators
+
+| Installer | Default | Notes |
+|---|---|---|
+| [Docker Compose](../install/docker-compose.md) | On when the platform has a host name | `./install.sh --no-tenable-connector` leaves it out. The single-use enrollment token is `TENABLE_CONNECTOR_ENROLLMENT_TOKEN` in `.env`. `TENABLE_CONNECTOR_DENY_EXTRA` adds address ranges it must refuse, for example the host's own. |
+| [Ansible](../install/ansible.md) | On (from the next kit release) | It goes out through the platform's public URL, like the kit's relay sensor. |
+| [Helm](../install/kubernetes.md) | Off (from the next chart release) | Set `tenableConnector.enabled`. |
+
+If the organization is created after the install, run the installer, the playbook or `helm upgrade` again: it registers the token and restarts the connector.
+
 ## What the platform can ask, and what you decide
 
 | | OpenCTEM decides | You decide in the config |
