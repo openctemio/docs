@@ -60,7 +60,7 @@ All options, as the release prints them (`./install.sh --help`):
 {% include generated/snippets/help/install.txt %}
 ```
 
-The installer also sets up the platform's own Tenable.sc connector when the platform has a host name (from the next release): pass `--no-tenable-connector` to leave it out, or `--tenable-connector` to ask for it. See [Where the connector runs](../sensors/connector-tenable.md#where-the-connector-runs).
+The installer also runs the platform's own Tenable.sc connector, as its own container, when the platform has a host name (v0.33.2 and later; it is used only on an installation with one organization): pass `--no-tenable-connector` to leave it out, or `--tenable-connector` to ask for it. See [Where the connector runs](../sensors/connector-tenable.md#where-the-connector-runs).
 
 Without a person at a terminal, give every answer as an option or an `OPENCTEM_INSTALL_*` variable; a
 missing required answer is an error and `--yes` never asks. The one-time credentials then go only to

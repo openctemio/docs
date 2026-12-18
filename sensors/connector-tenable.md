@@ -82,7 +82,7 @@ outbox of results not yet delivered.
 ## Where the connector runs
 
 {: .note }
-> The "This platform" choice is available from the next OpenCTEM release. The Ansible kit and the Helm chart add it from their next releases.
+> "This platform" is available from OpenCTEM v0.33.2. It exists only on installations with a single organization: an installation with several organizations connects Tenable.sc through a sensor (a connector of its own). The installer runs the platform's connector as its own container, and the Ansible kit and the Helm chart do the same.
 
 When you connect Tenable.sc (**Organization settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
 
@@ -129,9 +129,9 @@ It cannot reach the database, the cache, the API, the job signer or the console 
 
 | Installer | Default | Notes |
 |---|---|---|
-| [Docker Compose](../install/docker-compose.md) | On when the platform has a host name | `./install.sh --no-tenable-connector` leaves it out. The single-use enrollment token is `TENABLE_CONNECTOR_ENROLLMENT_TOKEN` in `.env`. `TENABLE_CONNECTOR_DENY_EXTRA` adds address ranges it must refuse, for example the host's own. |
-| [Ansible](../install/ansible.md) | On (from the next kit release) | It goes out through the platform's public URL, like the kit's relay sensor. |
-| [Helm](../install/kubernetes.md) | Off (from the next chart release) | Set `tenableConnector.enabled`. |
+| [Docker Compose](../install/docker-compose.md) | On when the platform has a host name; its own container, `docker-compose.tenable-connector.yml` | `./install.sh --no-tenable-connector` leaves it out. The single-use enrollment token is `TENABLE_CONNECTOR_ENROLLMENT_TOKEN` in `.env`. `TENABLE_CONNECTOR_DENY_EXTRA` adds address ranges it must refuse, for example the host's own. |
+| [Ansible](../install/ansible.md) | On | `openctem_tenable_connector_enabled: false` leaves it out. It goes out through the platform's public URL, like the kit's relay sensor. |
+| [Helm](../install/kubernetes.md) | Off | Set `tenableConnector.enabled=true`. |
 
 If the organization is created after the install, run the installer, the playbook or `helm upgrade` again: it registers the token and restarts the connector.
 
