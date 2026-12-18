@@ -75,9 +75,16 @@ language (English or Vietnamese).
 
 **Message templates** use a closed set of variables: `title`, `severity`, `asset`, `asset_type`,
 `what`, `why`, `next_step`, `organization`, `count`, `description`. A template with any other
-variable is refused on save (400), and a stored template that no longer validates falls back to
-the default layout. The channel dialog previews a template live
+variable is refused on save (400). The channel dialog previews a template live
 (`POST /api/v1/integrations/notifications/preview`).
+
+Templates saved by earlier versions may use `{severity_emoji}`, `{body}`, `{url}` or
+`{timestamp}`. Messages still use such a template: `{body}` shows the description, and the other
+three stay empty because the channel adds the severity marker, the link and the time itself. The
+channel list says the template uses old variables; replace `{body}` with `{description}` and remove
+the others before you save it again. A stored template that is still not valid (another unknown
+variable, a misplaced brace, too long) is not used: messages use the default layout, and the
+channel list and edit dialog say why until you fix it.
 
 ### Webhook payload
 
