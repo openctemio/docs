@@ -1022,8 +1022,10 @@ the queue of requests to move findings to false positive or accepted risk.
   called Cancel request and the status Canceled).
 - When nobody else can decide a request because you are the owner and only
   active member of the organization, **Approve myself (sole member)** opens
-  **Approve your own request**: give a reason and a code from your
-  authenticator app (two-factor authentication must be on). An accepted risk
+  **Approve your own request**: give a reason and confirm it is you with any
+  way you sign in (a passkey or security key, an authenticator code or your
+  password; from v0.33.2 an authenticator code is no longer the only one, so an
+  account that signs in with a passkey only can approve too). An accepted risk
   approved this way ends within 7 days (P0 or known exploited), 45 days (P1)
   or 90 days. It is audited, marked **Self-approved** everywhere, and the
   organization's notification channels and backup contact are told.

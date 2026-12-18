@@ -158,11 +158,12 @@ You cannot approve:
 
 When the owner is the only person who can approve, the owner may approve
 their own rule. Clicking **Approve** on your own rule opens **Approve your own
-request**: enter why the rule may take effect without a second person and a
-code from your authenticator app, then click **Approve**. This needs an
-authenticator app on your account, is not allowed within 7 days of a member
-being suspended or removed, and is recorded in the audit log as a critical
-event.
+request**: enter why the rule may take effect without a second person, then click
+**Approve** and confirm it is you with any way you sign in: a passkey or
+security key, an authenticator code, or your password (from v0.33.2 an
+authenticator code is no longer the only one). It is not allowed within 7 days
+of a member being suspended or removed, and is recorded in the audit log as a
+critical event.
 
 ## What happens to the matching findings
 
@@ -247,7 +248,7 @@ identity as its requester; approve it like any other rule. See
 | `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Organization settings › Approvals** or give the approve permission to another person |
 | **Confirm your identity to continue** (`STEP_UP_REQUIRED`) | Security-tier approvals need a recent sign-in check | Confirm your identity and approve again |
 | `conflict: the rule changed since you reviewed it; review it again` | The rule was edited after you opened it | Reload the page and review it again |
-| `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs an authenticator app | Set up two-factor authentication on your account |
+| `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs a way to confirm your identity again, and none is set up on your account | Set up two-factor authentication or a passkey on your account |
 | `forbidden: a member of the organization was suspended or removed in the last 7 days` | Sole-owner approval is paused after a removal | Wait 7 days, or have another person approve |
 | `Suppression rule not found` | The rule is in another organization or bound to an asset outside your data scope | Check the organization you are in and your data scope |
 | `conflict: the suppression rule was deleted` (409) | The rule was already deleted; deleted rules are kept read only | Ask for a new rule if you still need one |

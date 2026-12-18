@@ -483,8 +483,10 @@ row; its More menu has **Remind approvers** and, when nobody else can approve,
 **Approve as the only owner**. Select several rows to **Approve** or **Reject**
 them at once: one dialog lists the changes, and changes you may not decide
 (your own requests, ones you already approved) are left out and counted. You
-can never approve your own request, and approving widening entries can
-require a fresh identity check.
+can never approve your own request as an ordinary approver, and approving
+widening entries can require a fresh identity check. As the only owner you
+confirm it is you with any way you sign in (from v0.33.2 an authenticator code
+is no longer the only one).
 
 ![The Scope page showing approvals: a cloud account, an out-of-scope rule and repositories waiting for a second administrator]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Scope changes waiting for another administrator's approval.*
