@@ -106,7 +106,7 @@ expire soon or are unused, idle directory sync tokens, sensor job opt-ins, a ver
 active support access. Each check says **Passed**, **Warning**, **Risk** or **Information**, with a
 link to the page that fixes it, and the page shows a score out of 100 (the two two-factor checks
 weigh three times as much as the others; information checks do not count). The same score and the
-first three things to fix appear under **Needs attention** at the top of the settings overview.
+first three things to fix appear under **Needs attention** at the top of the settings overview. Below the checks, **Rules you can tighten** (from v0.33.2) lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
 
 ## Security notes
 

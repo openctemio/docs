@@ -204,8 +204,10 @@ removed in platform v0.15.0.
 
 Custom nuclei templates reach a sensor only when all of these hold:
 
-1. The organization allows them: **Organization settings > Organization > General**,
-   "Allow custom templates in sensor jobs". Off by default.
+1. The organization allows them: **Settings > Scanning > Sensor job safety**,
+   "Custom templates". On by default from v0.33.2: an organization that never
+   turned it off now runs scans with its own templates, and one that turned it
+   off keeps it off. Turn it off there to refuse custom templates.
 2. The template passed upload checks: the `code`, `javascript`, `headless` and
    `file` protocols and self-contained templates are refused.
 3. The sensor's local policy sets `allow_custom_templates: true`.

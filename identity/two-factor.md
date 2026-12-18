@@ -46,7 +46,7 @@ a recovery code; using one is audited and emailed to you.
 
 ### Entering a code
 
-Every screen that asks for a code (sign-in, set-up, step-up, self-approvals, the platform console)
+Every screen that asks for a code (sign-in, set-up, step-up, the platform console)
 uses the same field:
 
 - The six digits show in separate boxes, but it is one field: paste the whole code (spaces or dashes

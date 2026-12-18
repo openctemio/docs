@@ -13,7 +13,10 @@ A connector reads a security product you already run and reports what it
 finds to OpenCTEM. Connectors that pull from a system inside your network
 run there, as a sensor of their own: the product's keys and address stay on
 that host, and the platform only sends it commands. The Tenable.sc connector
-works this way. Administrators register it once; after that the platform
+works this way. (On an installation with a single organization it can instead
+run beside the platform, as "This platform"; see
+[Tenable.sc connector](../../sensors/connector-tenable.md#where-the-connector-runs).)
+Administrators register it once; after that the platform
 syncs it on a schedule or when someone clicks **Sync now**.
 
 1. TOC
@@ -139,6 +142,11 @@ Its targets pass the same scope and active-probe checks as any scan
   no person decided on it. By default this runs as a dry run that only
   logs and audits.
 - A sync never closes a finding because Tenable.sc stopped reporting it.
+- From v0.33.2 a mitigated result in the connector's current format (a
+  `resolved` status with the time Tenable.sc fixed it) is read like the older
+  form: findings Tenable.sc marked fixed resolve at the next sync whose window
+  still covers the fix, and the closing mode decides as before (a full sync
+  reads the last 30 days of mitigations by default).
 
 ## Related
 

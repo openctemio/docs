@@ -17,7 +17,8 @@ What it does, in order (stops at the first problem and says how to fix it):
      with what a restore needs besides the database (the keys in .env, the
      job signer's key, the CAs); you type back its 6-character check code
   8. the first platform administrator (bootstrap-admin, credentials shown once)
-  9. the bundled sensor's enrollment, and a summary with the URLs
+  9. the bundled sensor's enrollment, the installation's own Tenable.sc
+     connector's enrollment, and a summary with the URLs
 
 docker-compose.override.yml: put your own Compose changes there. When that
 file exists next to this script, it is added at the end of COMPOSE_FILE in
@@ -38,6 +39,13 @@ Options (each also as an environment variable, for automation):
                                also create the first organization and its owner
   --sensor | --no-sensor       bundled shared sensor (OPENCTEM_INSTALL_SENSOR=yes|no;
                                default yes for a DNS name, no for an IP address)
+  --tenable-connector | --no-tenable-connector
+                               the installation's own Tenable.sc connector, for
+                               "This platform" in the Tenable.sc integration
+                               dialog (OPENCTEM_INSTALL_TENABLE_CONNECTOR=yes|no;
+                               new install: yes for a DNS name, no for an IP
+                               address; a rerun keeps what the install has). It
+                               does nothing until the organization chooses it
   --credentials-file PATH      without a terminal: write the administrators'
                                one-time credentials to this new file (0600)
                                (OPENCTEM_INSTALL_CREDENTIALS_FILE)

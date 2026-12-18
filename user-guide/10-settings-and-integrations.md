@@ -270,7 +270,7 @@ access. Each check says **Passed**, **Warning**, **Risk** or **Information**,
 with a link to the page that fixes it, and the page shows a score out of 100
 (the two two-factor checks weigh three times as much as the others; information checks do not count). The same
 score and the first three things to fix are shown under **Needs attention** at the
-top of the settings overview.
+top of the settings overview. Below the checks, **Rules you can tighten** (from v0.33.2) lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
 
 ![The security overview: a score out of 100 and the checks grouped by area]({{ site.baseurl }}/assets/images/user-guide/settings-security-overview.png)
 *Figure: Organization settings, Security overview.*
@@ -543,7 +543,10 @@ narrow what is sent.
 - **Private targets need a sensor-local policy**: jobs that scan private
   addresses go only to sensors whose network owner installed a local policy.
 - **Allow out-of-band callbacks (interactsh)** and **Allow custom templates**:
-  off by default; turning one on is audited at critical severity.
+  callbacks are off by default and turning them on is audited at critical
+  severity. Custom templates are on by default from v0.33.2 (an organization
+  that turned them off keeps them off); the templates stay signed and bound by the
+  tier ceiling.
 - **Refuse tools that skip TLS certificate verification**. The User-Agent and
   headers your scans send moved to **Organization settings > Scanning > Scan
   identification** ([Scan identification](../scanning/scan-identification.md)).
