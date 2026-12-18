@@ -218,7 +218,7 @@ that control which assets they can see.
     notifications). Removing an asset removes the team's access to it.
   - **Access**: the presets that give members what they can do and see, then the
     team's **Custom roles**: see [Give a team access](#give-a-team-access).
-  - **Scope rules**: **Add Rule** to assign assets to the team automatically,
+  - **Scope rules**: **Add Rule** (from v0.33.1 the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
     either by **Tag Match** (up to ten tags, **Any (OR)** or **All (AND)**) or by
     **Asset Group Match** (up to five asset groups), with an ownership type and a
     priority (0 to 100, higher first). **Preview** shows how many assets a rule

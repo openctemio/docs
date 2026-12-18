@@ -76,8 +76,8 @@ sensors: **Discovery > Sensors > Install sensor**, role **Collector**. The key
 
 A new collector gets the **Collector** grant profile, but the platform refuses
 its reports until it is **trusted**. Open the sensor and choose **Promote to
-Trusted** (when installing with a key you can tick **Trust this collector to
-push asset reports** instead). Both need the right to widen sensor grants,
+Trusted** (when installing with a key, **Trust this collector to
+push asset reports** is ticked by default from v0.33.1; untick it to start New). Both need the right to widen sensor grants,
 are audited at high severity and notify every administrator.
 
 A trusted collector:

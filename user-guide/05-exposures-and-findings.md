@@ -745,9 +745,12 @@ check; its template stays in the library. Rules:
   matched this finding once (**Calibrated**); until then a no-match reads "not
   reproduced", not fixed. A check that cannot load or run is inconclusive and
   never resolves the finding.
-- An intrusive (T2) check runs only after a second person with scope approval
-  rights clicks **Approve** (a recent sign-in is asked for). The author of a
-  version cannot approve it. Editing a check resets its approval and calibration.
+- An intrusive (T2) check runs only after a person with scope approval rights
+  clicks **Approve** (a recent sign-in is asked for). Who that may be follows the
+  organization's scan approval (from v0.33.1): under **Off**, the default, the author
+  approves their own check; under **On**, the scan approval rules decide (a check no
+  rule catches is the author's to approve, one a rule catches needs a second person);
+  under **Strict** a second person approves it, and an author cannot approve their own. Editing a check resets its approval and calibration.
 - While the template awaits approval for your sensors, a note links to the
   template library. Retest history shows "Checked with custom check <name>
   (sha256:…)" for retests that ran the check.
@@ -841,7 +844,7 @@ stateDiagram-v2
 | `new` | open | The first report from a scan, an import or an integration; or the platform when the suppression rule that closed a finding is deleted or expires. |
 | `confirmed` | open | A person; or the platform when a closed finding is seen again, a retest finds it still vulnerable, an accepted risk expires, or a re-scan reports another taint source for a false positive or accepted risk. |
 | `in_progress`, `fix_applied` | in progress | A person, or a Jira or GitHub issue linked to the finding. |
-| `resolved` | closed | A person with the verify permission, a passing retest (only when the organization's retest setting `auto_resolve` is on, which is off by default and set through `/api/v1/organization/settings/retest`; otherwise a passing retest only records that the finding is not reproducible and waits for a person), or a scan that no longer sees it when the operator enables coverage auto-resolve (`INGEST_COVERAGE_AUTO_RESOLVE=enforce`; the default `dry_run` only records what it would resolve). |
+| `resolved` | closed | A person with the verify permission, a passing retest (from v0.33.1 it follows the organization's closing mode unless the organization saved `auto_resolve` through `/api/v1/organization/settings/retest`: a saved `false` keeps the finding waiting for a person), or a scan that no longer sees it (`INGEST_COVERAGE_AUTO_RESOLVE=enforce`, the default from v0.33.1; `dry_run` only records what it would resolve). |
 | `false_positive`, `accepted` | closed | An approved request, or an approved [suppression rule](08-mobilization.md#exceptions). |
 | `duplicate` | closed | A person. |
 | `draft`, `in_review` | open, hidden | Pentest findings before publication; left out of dashboards and the open findings list. |
@@ -961,13 +964,20 @@ an SLA or an export counts: they keep reading the status.
 - Resolving a finding by hand needs the verify permission.
 - Who approves, and how many people, is set under **Organization settings ›
   Approvals** (see [Settings](10-settings-and-integrations.md#approvals)).
-  The **False positives** and **Accepted risks** rows have two separate settings, each **Always** (a second person, the default), **Only
+  The **False positives** and **Accepted risks** rows have two separate settings, each **Always** (a second person), **Only
   for serious findings** (a second person for critical or high findings, known
   exploited vulnerabilities, P0 or P1, a validated exploit, or a crown-jewel or
   internet-exposed asset) or **Never** (anyone with approval permission decides
-  alone). Bulk changes, suppression rules, task exceptions, imports and
-  automation always need a second person. A decision made by one person is
-  audited, listed in the next daily approvals digest of the other approvers and
+  alone). From v0.33.1 an organization that never saved a level has one person
+  decide: anyone with the approve permission marks a false positive or accepts a
+  risk alone, and so for the decisions that follow those levels (lowering a
+  finding's severity or an asset's exposure, criticality or crown-jewel flag, bulk
+  dismissals, and high or critical exposure dispositions). A level the
+  organization saved is kept, **Always** included. A person who owns the asset,
+  a member without the approve permission, API keys, connected-app (MCP) tokens,
+  imports and requests made by automation or AI still wait for a second person.
+  Suppression rules and task exceptions follow the same two levels. A decision made by one person is
+  audited (`decided_alone`; the findings list has the filter **Decided by one person**), listed in the next daily approvals digest of the other approvers and
   flagged for review when the finding later becomes more serious. Their editors
   also tier approvals by the risk of the finding; the **Approvers** and **Deadline
   and high risk** rows set a security pool and an expiry for the decision.

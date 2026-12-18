@@ -75,7 +75,7 @@ What the job is told depends on how far the token got:
 | `owner_not_allowed` | The project's group or organization is not in the configuration. | Add the group or organization to the configuration, or check its spelling. |
 | `repository_not_allowed` | The project is not one of the configuration's projects. | Allow the project, or add its group to the configuration. |
 | `ref_not_allowed` | The job ran on a branch or tag this configuration does not accept. | Allow the branch in the configuration, or run the job on an allowed branch. Test the name with **Check a branch**; a GitHub pull request needs `pull/*` ([Trust rules](ci-integration.md#trust-rules-branches-and-tags)). |
-| `ref_not_protected` | The job ran on a branch that is not protected, and this configuration accepts protected branches only. | Run it on a protected branch, protect the branch in GitLab, or change the configuration's branch rule. |
+| `ref_not_protected` | The job ran on a branch that is not protected, and this configuration accepts protected branches only. | Run it on a protected branch, protect the branch in GitLab, or switch off **Tighten: protected branches and tags only** in the configuration (new connections accept every branch). |
 | `environment_not_allowed` | The job's deployment environment is not allowed. | Add the environment, or run the scan in an allowed one. |
 | `event_not_allowed` | The pipeline event (push, pull request, schedule) is not allowed. | Add the event to Events, or leave Events empty. |
 | `fork_pull_request` | The run comes from a pull request from a fork. | Fork runs are refused by design; they scan without reporting. Allow forks only if you accept their results. |

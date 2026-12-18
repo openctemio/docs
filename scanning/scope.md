@@ -224,7 +224,8 @@ under every scan approval setting.
 - **Review discovered assets first**: off (the default), what discovery
   finds joins the inventory at once. On, names outside every permanent entry
   wait in **Attack surface > Review** before they join the inventory.
-  It never changes what may be scanned.
+  From v0.33.1 this also applies to names pasted into an asset group and hosts of an
+  imported recon directory. It never changes what may be scanned.
 - **Confirming an asset adds it to scope**: a person who confirms a domain,
   subdomain or public address as yours also adds the scope entry for exactly
   that name, with the same re-authentication, notice and audit. Addresses
@@ -346,7 +347,7 @@ The platform operator sets these; no organization can change them.
 | Require a verified domain before platform sensors scan a target | Admin console, **Scanning > Platform scanning**. Off by default. On: platform sensors scan only targets at or under a verified domain of the organization, and intrusive (T2) probes need one on any sensor. Changing it needs a super administrator, a fresh authenticator code and a reason; it is audited and the other platform administrators are emailed. (The environment variable `SCOPE_ACTIVE_PROOF` of earlier releases is retired: the API refuses to start while it is set.) |
 | Scan approval policy | Admin console, **Scanning > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
 | Public suffixes | No entry may be, or wildcard, a public suffix (`*.com`, `*.co.uk`, `*.azurewebsites.net`) |
-| Government and military names | Refused |
+| Government and military names | Refused. From v0.33.1 an organization that has verified such a domain (**Settings > Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
 | Shared provider apexes | Refused as wildcard roots (`*.amazonaws.com`); exact names under them stay allowed |
 | `0.0.0.0/0`, `::/0`, link-local and metadata addresses | Refused |
 | `SCOPE_DENY_EXTRA` | The operator's own comma-separated domains and CIDRs that no organization may target |

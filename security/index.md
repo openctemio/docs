@@ -260,8 +260,9 @@ notified to admins.
 **Results.** The organization always comes from the sensor's identity. A report is bound to a job when
 it names a job assigned to that sensor, and a bound report can change only the existing assets its
 job covers. Unsolicited reports are accepted from collector and CI roles; from other sensors they are
-quarantined for review (the default for new organizations) or applied with limits and audited, by
-organization policy. Unsolicited reports never reopen findings a person resolved and never close
+quarantined for review, or applied with limits and audited, by organization policy; from v0.33.1 an
+organization that never saved the policy applies the reports of its own trusted sensors (new, shared and
+other organizations' sensors stay quarantined). Unsolicited reports never reopen findings a person resolved and never close
 findings. A scan closes findings by coverage only on the assets its job covered. Sensor-supplied text is
 length-capped, and it is rendered as text in the console, in exports, in tickets (including ticket
 comments) and in notifications.

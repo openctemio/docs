@@ -128,7 +128,10 @@ sequenceDiagram
 2. **Request exception** asks for one decision about all the task's open
    findings, for example "no maintenance window until 1 December". It takes
    the strictest approval tier of any finding, and only approvers who may
-   approve every finding. Each finding's acceptance ends at the requested date
+   approve every finding. From v0.33.1, when the approval levels let you decide
+   every member alone (you may approve findings, no member is on an asset you own,
+   and the request is not made by automation or an AI agent), the exception applies
+   at once (**Apply exception**) and each finding is recorded as decided by one person. Each finding's acceptance ends at the requested date
    or its own limit, whichever is first. Findings that join the task later
    are not covered.
 

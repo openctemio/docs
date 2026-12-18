@@ -61,9 +61,9 @@ For GitLab, leave **Your GitLab address** empty for gitlab.com, or enter the
 address of a self-managed GitLab exactly as its tokens carry it (https, no
 trailing slash). Then choose **Which projects may send results** (**Every project
 in these groups, subgroups included**, **Projects directly in these groups** or
-**Only these projects**) and **Which branches** (**Only protected branches and
-tags (safest)** by default, **Only the default branch**, or **Every branch, merge
-requests included**).
+**Only these projects**) and **Which branches** (**Every branch, merge requests
+included** by default for GitLab from v0.33.1, **Only the default branch**, or
+**Only protected branches and tags (safest)**).
 
 **Connect** saves the trust configuration and asks for your second
 factor. If a trust configuration already admits these organizations, the
@@ -154,7 +154,7 @@ there is one (for example **Allow branch** or **Add this pipeline file**). Every
 
 ## Next
 
-- Start the gate in **Warn** mode while teams get used to it:
+- The gate starts in **Warn** mode (the default from v0.33.1); switch it to **Enforce** when teams are used to it:
   [Gate policies](ci-policies.md).
 - Admit only your central workflow, and leave fork pull requests off:
   [Organization rollout](ci-rollout.md).

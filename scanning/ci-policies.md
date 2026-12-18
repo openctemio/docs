@@ -45,7 +45,7 @@ flowchart TD
   bu -->|yes| st[The strictest of them]
   bu -->|no| org{Organization policy?}
   org -->|yes| op[Organization policy]
-  org -->|no| def["Built-in default: enforce, high and above,<br/>new findings only, KEV fails"]
+  org -->|no| def["Built-in default: warn, high and above,<br/>new findings only, KEV reported"]
   rp & st & op & def --> file{Policy allows the repository's .openctem.yml?}
   file -->|yes| tight[File values that are stricter apply]
   file -->|no| done[Policy as is]
@@ -53,9 +53,18 @@ flowchart TD
 
 ## Settings
 
+From v0.33.1 the built-in policy, used when no policy of yours is saved, **warns**:
+the run reports what would fail (new findings of high severity and above, KEV,
+live secrets) and passes. Every reason is still shown in the verdict, the job log
+and the pull request feedback, and the Gate tab says that pipelines are not
+failed yet and how to fail them. An organization whose pipelines the built-in
+policy already failed under enforce keeps enforce, and a saved mode (organization,
+business unit or repository) always wins. To fail pipelines, choose **Set policy**
+and mode **Enforce**.
+
 | Setting | Values | Default |
 |---|---|---|
-| Mode | **Enforce** (fail the run) or **Warn** (report what would fail and pass) | Enforce |
+| Mode | **Enforce** (fail the run) or **Warn** (report what would fail and pass) | Warn (see below) |
 | Fail on severity | critical, high, medium, low, or none (only secrets, KEV and EPSS fail) | high and above |
 | New findings only | Only findings the change introduced count, compared with the target branch | On |
 | Known exploited (KEV) fails | A vulnerability on the CISA KEV list fails, whatever its severity | On |

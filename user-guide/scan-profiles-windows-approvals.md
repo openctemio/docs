@@ -30,7 +30,7 @@ and [Scan approvals](../how-it-works/scans/scan-approvals.md).
 | Set the default profile, change a pass/fail rule | `scans:profiles:write` and the owner or admin role |
 | See window policies and why a target waits | `scans:read` |
 | Create, edit and delete window policies | `scans:windows:manage` |
-| Override windows in an emergency | `scans:windows:override` and an authenticator app |
+| Override windows in an emergency | `scans:windows:override` and a recent re-verification of your sign-in |
 | See the approval mode, rules and requests | `scans:read` |
 | Change the approval mode | the owner role, after confirming your identity |
 | Change the approval rules | the owner or admin role, after confirming your identity |
@@ -44,8 +44,8 @@ Owners and admins hold all of these by default.
 
 - At least one sensor that can run the scan's tools (see
   [Sensors](../sensors/index.md)).
-- For window overrides and the sole-owner approval path: an authenticator app
-  on your account.
+- For the sole-owner approval path: an authenticator app on your account. A window
+  override needs only that you confirm it is you (below).
 - Decide your time zone and your maintenance or change-freeze periods before
   you write window policies.
 
@@ -125,8 +125,10 @@ testing windows apply on top of your policies.
 1. On **Scan windows**, under **Overrides**, click **Override windows**.
 2. In **Override scan windows**, choose **Windows to lift** (**Every policy**
    or **One policy**), how long (**For**: 15 minutes to 24 hours), a
-   **Reason** (10 to 500 characters) and the **Authentication code** from your
-   authenticator app. Click **Override**.
+   **Reason** (10 to 500 characters). Click **Override**. From v0.33.1 you confirm it is you
+   with any way you sign in (a passkey or security key, an authenticator code or your
+   password) in the console's re-verification dialog, so an account that signs in with a
+   passkey only can override too.
 3. You see **Scan windows overridden**, and the banner **Scan windows are
    overridden** shows on **Scans**, **Runs** and **Scan windows** until it
    ends. **End now** ends it early.
@@ -147,7 +149,7 @@ never lifted.
    Confirm **Change scan approval?** with a reason. If your platform
    administrator enforces a mode, the page says **In force: ..., set by your
    platform administrator.**
-2. Under **Approval rules**, click **Add rule**, or **Start from a preset**
+2. Under **Approval rules**, click **Add rule**. The form opens with a short **Suggested** list: each line is one rule in plain words with a **Use** button that fills the form (nothing is saved until you save it). Suggestions come from your own data first (production-like asset tags, crown jewels, high and critical assets), then from templates; a rule an existing rule covers is left out, and rules that hold something new read **Tighten: ...**. Or use **Start from a preset**
    (**Light**, **Standard**, **Strict**; it replaces the rules after you give a
    reason). A rule holds a scan when all its conditions match, for example the
    intensity, the tools, asset tags or criticality, crown jewels, more than a
@@ -265,8 +267,8 @@ A refused **Run now** creates no run; a refused scheduled run is recorded as
 | `scan approval is off for this organization` | The mode is **Off** | Nothing to approve |
 | `your platform administrator sets scan approval for this organization` (`SCAN_APPROVAL_FORCED`) | The mode is enforced for the installation | Ask the platform administrator |
 | `only an owner or administrator may start an emergency run` | Emergency runs are for owners and admins | Ask one of them |
-| **That code is not valid. Enter the current code from your authenticator app.** | Wrong or reused override code | Enter the current code |
-| **An override needs a code from an authenticator app, and your account has none.** | No authenticator app | Set one up in account security |
+| **That code is not valid. Enter the current code from your authenticator app.** | A code sent with an API override is wrong or reused | Enter the current code, or omit it and re-verify |
+| **Confirm it is you** (the re-verification dialog) | The override needs a recent re-verification | Confirm with a passkey, an authenticator code or your password; an organization that asks every time under **Sign-in** asks again for each override |
 | `a bug-bounty program's testing windows cannot be overridden` | Program windows are never lifted | Wait for the program's window |
 | `an organization can have at most 50 scan window policies` | Policy limit reached | Combine or delete policies |
 | **A selected group, unit, zone, scope entry or program no longer exists. Remove it and save again.** | A target filter points at something deleted | Remove it and save |
@@ -281,8 +283,8 @@ A refused **Run now** creates no run; a refused scheduled run is recorded as
   was approved: any change needs a new one.
 - **Mode changes are owner-only** and rule changes owner- or admin-only, both
   after confirming your identity and with a reason.
-- **Overrides are short and loud.** At most 24 hours, with a reason and an
-  authenticator code; every owner and administrator is notified, and
+- **Overrides are short and loud.** At most 24 hours, with a reason and a
+  re-verification of your sign-in; every owner and administrator is notified, and
   bug-bounty windows always stay.
 - **Everything is audited**: profile changes, window policy changes and
   overrides, deferred and refused runs, approval requests, sign-offs,

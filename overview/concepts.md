@@ -134,8 +134,7 @@ diagram, including regression reopen, is in
 
 A decision such as false positive or accepted risk stays with the finding
 when it is reported again, also by another scanner engine. On a finding,
-such a decision is a request that a second person approves (a false positive
-and an accepted risk by default, each at the level the organization sets under
+such a decision is a request that a second person approves where the organization asks for one (from v0.33.1 an organization that never chose has one person decide; each level is set under
 **Organization settings > Approvals**; on an exposure event, when it is high or
 critical), and repository ignore comments become requests for the security
 team. See

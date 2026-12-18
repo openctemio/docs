@@ -24,7 +24,7 @@ open.
 flowchart TD
   A["A scan task finished<br/>and its results are applied"] --> CE{"Operator setting<br/>for automatic closing"}
   CE -- off --> K["Nothing closes"]
-  CE -- "dry run (default) or enforce" --> R{"Complete scan? finished cleanly,<br/>nothing quarantined, full coverage<br/>declared, one tool"}
+  CE -- "enforce (default) or dry run" --> R{"Complete scan? finished cleanly,<br/>nothing quarantined, full coverage<br/>declared, one tool"}
   R -- no --> K
   R -- yes --> CA["Covered hosts: the task's targets,<br/>minus hosts not fully covered"]
   CA --> CD["Open findings of the same tool and profile<br/>on those hosts, not in this scan,<br/>not from people (pentest, manual, bounty)"]
@@ -42,8 +42,9 @@ flowchart TD
   RTC --> PER["A person confirms or keeps it open"]
 ```
 
-1. The operator's setting comes first. With the default dry run, nothing
-   closes; the platform records what it would have closed.
+1. The operator's setting comes first. It defaults to enforce from v0.33.1,
+   so your closing mode decides; an operator who keeps a dry run closes
+   nothing, and the platform records what it would have closed.
 2. The scan must be complete: finished cleanly, nothing quarantined, full
    coverage declared, one tool. A partial or blocked scan proves nothing.
 3. Only hosts the task really covered count. A host that blocked the scan,
@@ -62,15 +63,16 @@ flowchart TD
 
 {: .note }
 > A held scan proposes its findings in **Ready to close** even when your
-> closing mode is **Off**. A passing retest (with the retest setting
-> `auto_resolve`) and a source that reports an issue as mitigated close
-> findings without reading the closing mode.
+> closing mode is **Off**. From v0.33.1 a passing retest (unless the
+> organization saved `auto_resolve` as off) and a source that reports an issue
+> as mitigated read the closing mode too: **Automatic** closes, **Review first**
+> proposes, **Off** keeps the finding open.
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
-| Nothing closes after a clean scan | The run's receipt says why (dry run, partial, another tool) | Check the operator setting and the scan's coverage |
+| Nothing closes after a clean scan | The run's receipt says why (dry run, partial, another tool, or a closing mode of Review first or Off) | Check the operator setting and the scan's coverage |
 | Many findings held | Entries in **Ready to close** marked as held | Check that the scan really saw the hosts, then confirm or keep |
 | A finding closed wrongly | **Recently auto-closed** | Reopen it within 7 days with one click |
 

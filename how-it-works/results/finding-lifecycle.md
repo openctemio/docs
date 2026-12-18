@@ -98,8 +98,9 @@ sequenceDiagram
 
 - Every move checks your organization, your membership, the permission and
   your data scope; a finding outside it is answered as not found.
-- Approvals need a second person unless your organization's approval levels
-  say otherwise; the requester cannot approve their own request.
+- Approvals need a second person only where your organization's approval levels
+  ask for one (an organization that never saved a level has one person decide,
+  from v0.33.1); the requester cannot approve their own request.
 - Every status move a person or the platform makes writes the timeline and
   an audit log entry. A move made by a retest writes only the timeline today.
 

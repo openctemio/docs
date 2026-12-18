@@ -136,8 +136,9 @@ link to approve it on and its fingerprint.
      once. Offered only for a sensor started with the code this console
      made (never for a code the sensor printed itself, an enrollment token
      or a re-pair), for the internal scanner, external attack surface and
-     scanner connector profiles, and to someone who may widen grants. It is
-     audited and announced exactly like a promotion.
+     scanner connector, AI worker and collector profiles, and to someone who may widen
+     grants. It is ticked by default from v0.33.1; untick it to keep the sensor New.
+     It is audited and announced exactly like a promotion.
 7. Under **More options** choose the type, **What it may do** (the grant
    profile, below) and existing scan zones, then **Approve into** the
    organization, re-authenticating (your authenticator code, or your password;
@@ -404,7 +405,12 @@ The approver picks a profile as the starting grant:
 
 Every new sensor starts at trust level **New**, whether it was paired or
 installed with a key, unless its approver ticked **Trusted for active
-scanning** (above):
+scanning** (above). From v0.33.1 that box is ticked by default when a person
+approves a pairing code of their own organization (fingerprint compared,
+re-verified, allowed to widen sensor grants) for a profile that receives no
+credentials; untick it to keep the sensor New. A sensor approved with an enrollment
+token, a re-pair, and a profile that receives credentials still start New. A sensor
+that starts New:
 
 - it receives **passive (T0) work only**: subdomain discovery, DNS
   resolution, code, dependency and image analysis. Active tools such as

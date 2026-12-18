@@ -44,8 +44,9 @@ sequenceDiagram
 ```
 
 1. Scopes are read permissions only, and the creator must hold each one.
-2. The organization sets the longest allowed expiry (90 days by default, at
-   most 365). The person is told a week before a key expires.
+2. The organization sets the longest allowed expiry (365 days, the ceiling, unless
+   the organization chose a shorter one; it was 90 days before v0.33.1). It can be at
+   most 365. The person is told a week before a key expires.
 3. If the creation cannot be audited, the key is revoked and the request
    fails.
 4. Keys are never accepted in the URL. They cannot be used for account,

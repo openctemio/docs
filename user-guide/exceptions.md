@@ -107,6 +107,15 @@ like one made in the console.
 
 ## Approve or reject a rule
 
+From v0.33.1 a rule follows **Organization settings > Approvals** like a decision on
+one finding: the **False positives** level for a false-positive rule, the **Accepted
+risks** level for an accepted-risk or won't-fix rule, judged on the worst open
+finding the rule matches. Where the level lets you decide alone (you may approve
+rules, you own no matched asset, and the rule was not made by automation or an AI
+agent), your rule is approved at once and applies to the matching findings. Set both
+levels to **Always** to make every rule wait for a second person. Rules made by
+automation always wait for a person.
+
 1. On **Exceptions**, click **Pending approval** in the strip at the top to
    list the rules that wait. The strip also shows **Ending in 7 days**,
    **Ending in 30 days**, **Approved** and **Expired**.

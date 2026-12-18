@@ -235,7 +235,7 @@ ports:
   allow: "80,443,8000-8999"
 checks:
   allow: [scan, validate, retest, refresh_content]
-allow_custom_templates: false
+allow_custom_templates: true     # set false to never run custom templates on this host
 allow_interactsh: false
 rate:
   max_rps: 100
@@ -250,7 +250,7 @@ kill_switch_file: /etc/openctem/STOP
 | `ports.allow` | Ports a job may name |
 | `tools.allow` | Tools that may run; others are neither run nor reported. This replaces the deprecated `SENSOR_TOOLS` |
 | `checks.allow` | Job types: `scan`, `validate`, `retest`, `collect`, `refresh_content` |
-| `allow_custom_templates`, `allow_interactsh` | Platform-supplied custom templates (off unless `true`); out-of-band callbacks (from sensor v0.38.4 they follow the platform's job unless `allow_interactsh: false`; before, off unless `true`) |
+| `allow_custom_templates`, `allow_interactsh` | Platform-supplied custom templates (off unless `true`; the policy the console renders from v0.33.1 sets it to `true`, and files already installed are not changed); out-of-band callbacks (from sensor v0.38.4 they follow the platform's job unless `allow_interactsh: false`; before, off unless `true`) |
 | `rate.max_rps`, `rate.max_job_seconds` | Request rate ceiling; longest job run |
 | `rate.max_host_rps`, `rate.max_host_inflight` | The operator's ceiling for **one target host**: requests per second (1 to 200) and requests in flight (1 to 50). One of the limits of a job's per-host budget, of which the lowest wins: no job and no sensor level is above it. See [How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host) |
 | `kill_switch`, `kill_switch_file` | Stop every job (while the file exists) |

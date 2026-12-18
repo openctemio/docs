@@ -361,7 +361,11 @@ access and never signs in.
 approvals** under Findings and assets) decides who approves false positives and
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
-below with the other finding settings.
+below with the other finding settings. An organization that never saved a
+  false positive or risk acceptance level has one person decide (from v0.33.1);
+  the page says so, and **Always** asks for a second person. The switch
+  **High-risk automations and AI knowledge need a second person** sits on this page
+  too; it is off by default and only the owner changes it.
 
 - **Who approves** has one row per approval type: **False positives**,
   **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
@@ -427,7 +431,7 @@ below with the other finding settings.
 
 **Organization settings › Findings and assets › License policy** (`/settings/license-policy`) sets
 which open-source licenses your packages may use. Turn on **Evaluate licenses**,
-then add ordered rules, each matching one SPDX license id or a category
+then add ordered rules (**Add rule** opens with **Suggested** rules for the copyleft, weak copyleft and proprietary licenses your packages declare, each with a **Use** button; nothing is saved until you save), each matching one SPDX license id or a category
 (permissive, weak copyleft, copyleft, proprietary, public domain, unknown) with
 the action **Allow**, **Review** or **Deny**, and choose the verdict for a known
 license no rule matches. Denied licenses open findings; review verdicts open

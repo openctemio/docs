@@ -311,7 +311,7 @@ The dialog tells you whether the entry needs approvals (Strict only) or takes
 effect at once; you are asked to confirm your identity first. Under Strict, a
 member's request is limited to one name or address (no wildcard or range), is
 always one-off and at most T1. Some targets are always refused, whatever the settings: public suffixes,
-government and military names, shared-provider apexes used as wildcard roots,
+government and military names (unless the organization has verified that domain, below), shared-provider apexes used as wildcard roots,
 link-local and cloud-metadata addresses, and very large public ranges.
 
 The In scope table shows each entry's kind, status (**Active**, **Pending
@@ -542,7 +542,9 @@ approval mode and that scope checks are always on.
   confirms them (a scope entry still lets scans reach them).
 - **Review discovered assets first** makes names outside every permanent
   entry wait in **Attack surface › Review** before they join the
-  inventory. It never changes what may be scanned.
+  inventory. From v0.33.1 it applies to names pasted into an asset group and to
+  hosts of an imported recon directory too: off, they join the inventory as discovered
+  and get passive checks only. It never changes what may be scanned.
 - **Confirming an asset adds it to scope** adds the exact entry when a
   person confirms a domain, subdomain or public address as yours. Under
   Strict scan approval, confirming records ownership only.
