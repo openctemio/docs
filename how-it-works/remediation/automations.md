@@ -82,8 +82,10 @@ flowchart TD
 3. **Publish** stores the draft as a version and makes it **Live**. Publishing
    needs Publish Automations (`automations:publish`) and the permission of
    every step. The riskier the steps, the more it needs: signing in again,
-   and for high risk a second person with the publish permission who approves
-   that exact version.
+   and, for high risk, a second person with the publish permission who approves
+   that exact version when the organization turned on **High-risk automations and
+   AI knowledge need a second person** (off by default from v0.33.1; off, the
+   publisher who signed in again publishes it, audited with its risk class).
 4. A live automation runs its published version. Editing the draft changes
    nothing until it is published again; a run in progress keeps the version
    it started with.

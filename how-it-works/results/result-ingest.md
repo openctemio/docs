@@ -58,7 +58,13 @@ sequenceDiagram
    and handed out again is refused.
 4. The report must be CTIS 2.x and valid, from a tool the sensor declared. A
    report from a sensor with no task goes through the
-   [results quarantine](../../sensors/security.md).
+   [results quarantine](../../sensors/security.md), except that from v0.33.1 an
+   organization that never saved its result policy applies the unsolicited reports of
+   its own trusted sensors with the unsolicited limits (existing assets and findings a
+   person resolved are left alone; audited and counted). New sensors, shared sensors
+   and other organizations' sensors stay in quarantine. To hold every unsolicited
+   report for review again, save the policy mode `quarantine`
+   (`PUT /api/v1/sensors/result-policy`).
 5. When your organization already has a lot queued, the sensor is asked to
    try again later; it keeps the report and retries.
 6. The worker applies the report: [assets](asset-identity.md), then

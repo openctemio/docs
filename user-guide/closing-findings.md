@@ -39,7 +39,7 @@ Owners and administrators choose how the platform handles a close in
 
 | Mode | What happens |
 |---|---|
-| **Automatic** | A covered scan that no longer finds an issue closes it. Critical findings wait for review. |
+| **Automatic** | A covered scan that no longer finds an issue closes it. Critical findings wait for review. This is the mode of an organization that never saved one (from v0.33.1, older organizations included); when the closing policy cannot be read, the platform uses **Review first**. |
 | **Review first** | Every close the platform would make waits in **Ready to close** until a person confirms it. |
 | **Off** | Only a person closes findings. |
 
@@ -97,9 +97,9 @@ stricter applies at once.
 ### Platform ceiling
 
 The operator of the platform decides whether scans may close findings at all
-on the installation. While automatic closing is in a dry run, nothing closes
-automatically, whatever your organization chose: the platform only records
-what it would have closed.
+on the installation. From v0.33.1 scans close by default; while an operator keeps
+automatic closing in a dry run, nothing closes automatically, whatever your
+organization chose: the platform only records what it would have closed.
 
 Self-hosted operators set this with the environment variable
 `INGEST_COVERAGE_AUTO_RESOLVE` (see
@@ -108,11 +108,36 @@ Self-hosted operators set this with the environment variable
 | Value | Meaning |
 |---|---|
 | `off` | No automatic closing anywhere. |
-| `dry_run` (default) | Dry run: the platform logs, counts and audits what it would close, and closes nothing. |
-| `enforce`, or its alias `tenant` | Each organization's closing mode applies: in **Automatic**, a covered scan closes standard and high findings and proposes critical, P0 and known exploited ones; in **Review first**, every close is proposed; in **Off**, nothing closes. |
+| `dry_run` | Dry run: the platform logs, counts and audits what it would close, and closes nothing. |
+| `enforce` (default from v0.33.1), or its alias `tenant` | Each organization's closing mode applies: in **Automatic**, a covered scan closes standard and high findings and proposes critical, P0 and known exploited ones; in **Review first**, every close is proposed; in **Off**, nothing closes. |
 
 Proposed closes are stored in **Ready to close** only with `enforce` (or
 `tenant`).
+
+`INGEST_SOURCE_RESOLVE` (a connector such as Tenable.sc reporting a finding
+mitigated) and `INGEST_VEX` (a VEX `not_affected` statement) also default to
+`enforce` from v0.33.1, and a source's mitigated finding now passes the same
+closing mode: **Automatic** closes it, **Review first** proposes it, **Off**
+keeps it. A VEX statement opens a false-positive request that a person with
+`findings:approve` decides. An installation that set a value keeps it; to keep the
+old behaviour set the three variables to `dry_run` (or `off`).
+
+**A confirmed retest** follows the closing mode too when the organization never saved
+its retest settings: **Automatic** resolves the finding, **Review first** proposes
+it in **Ready to close**, **Off** keeps it open. A saved `auto_resolve` of `true` or
+`false` is kept as saved.
+
+### Proof needed to close
+
+**Settings > Finding lifecycle > Proof needed to close** decides what a person
+needs to close a finding by hand: **A note is enough** (the default from v0.33.1),
+**Proof for critical findings**, or **Proof for high and critical findings** (the
+rule before v0.33.1). With the default, a person who holds **Verify findings**
+closes a critical, P0, known exploited, high or P1 finding with a note. The close
+is recorded as **Closed without proof**, a re-check is queued where one exists,
+and a re-check or later scan that still finds the issue reopens it. Lowering the
+level asks for a recent sign-in, is audited high and tells owners and
+administrators; raising it applies at once.
 
 ## What counts as a covered scan
 

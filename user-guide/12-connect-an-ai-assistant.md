@@ -531,8 +531,11 @@ For security reviewers.
   once (replay cache), and a stolen token alone is useless. **Require proof of possession (DPoP)**
   makes this mandatory for the organization; bearer-only clients are then refused at token issue and
   at refresh, and existing bearer grants stop working.
-- **Writes.** Three tools write, each behind its own scope that is off by default and allowed only
-  by the policy. `add_finding_comment` (scope shown as **Add comments to findings**) returns a
+- **Writes.** Three tools write, each behind its own scope that the policy allows or not. An organization that never
+  narrowed the policy allows every scope, write scopes included (from v0.33.1); an
+  owner or administrator opens **Policy**, unticks the scopes under **Change** and
+  saves to allow read scopes only. An assistant asks for a write scope only when it
+  needs one, and every write still waits for the person's confirmation. `add_finding_comment` (scope shown as **Add comments to findings**) returns a
   confirmation link on its first call; the person sees the exact comment and visibility in
   OpenCTEM and confirms within 5 minutes, and the assistant repeats the call with the
   confirmation. `propose_finding_status` (**Proposals**) only files an approval request for a

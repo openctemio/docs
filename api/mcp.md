@@ -86,7 +86,7 @@ them to the API):
   offered up front and shown on the consent page. Write: `mcp:findings.comment`
   (`findings:comment`), `mcp:findings.propose` (`findings:write`) and `mcp:pentest.draft`
   (`pentest:findings:write`), never offered up front: granted only through an `insufficient_scope`
-  challenge and only when the organization's policy lists them (off by default). On every request a
+  challenge and only when the organization's policy allows them (from v0.33.1 an organization that never narrowed its policy allows them; one that saved a narrower list keeps it). On every request a
   token can do at most what its scopes allow and the person still holds; suspending, blocking or
   removing the person, or the membership passing its end date, ends it at once. A password reset, a
   password change and "sign out all others" revoke the person's connections in every organization
@@ -222,7 +222,7 @@ again with the same arguments plus `confirmation_id`. A confirmation is bound to
 tool and the arguments, lasts five minutes and is used once. The comment is internal and never sent
 to integrations; on a pentest finding it is visible to the campaign team only, unless `visibility`
 is `client`, which only the campaign lead or a reviewer may set. Text with hidden characters is
-refused. The organization must list the write scope in its policy (off by default). Requests,
+refused. The organization's policy must allow the write scope (it does when the organization never narrowed it, from v0.33.1). Requests,
 confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
 `mcp_action.refused`).
 

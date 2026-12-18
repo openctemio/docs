@@ -301,8 +301,10 @@ text in one part (`a**b`): the message names the entry. Repositories
 (`owner/name`, `owner/*`, `owner/**`) and the ref part of pipeline files under
 **More rules** use the same matching.
 
-To admit only protected branches and tags, turn on **Protected branches and
-tags only** instead of listing them.
+A new connection accepts every branch, merge requests included. To admit only
+protected branches and tags, turn on **Tighten: protected branches and tags
+only** instead of listing them. A connection keeps the value it has stored; from
+v0.33.1 the server saves the switch as sent and no longer forces it on.
 
 ### Check a branch
 
@@ -429,15 +431,18 @@ A GitLab connection can accept every project of its instance instead of a
 list. It is for a self-managed GitLab only: the API refuses it on gitlab.com
 and other shared issuers. In the connection's form, turn on **Accept every
 project on this GitLab**. The console asks first, because any user of the
-instance can create a project; new projects then wait for your approval.
-**Accept jobs of new projects before approval** and **Tell administrators when
-a project of a new group appears** sit under **More rules**. A connection set
-to this mode, in the console or through the API, starts with protected
-branches and tags only and a notice for every new group; an administrator may
-turn them off by editing it.
+instance can create a project. From v0.33.1 a new connection of this kind starts
+on **Every project on this GitLab, new projects accepted automatically**, every
+branch and tag, and needs only the address. A project seen for the first time is
+accepted at once, bound to the project id it was first seen with, audited, and
+listed under **Accepted automatically** with a **Block** button. To tighten,
+switch **Tighten: protected branches and tags only**, and under **More rules**
+**Tighten: hold new projects until an administrator approves them**; the latter
+makes a new project wait for approval as described below. **Tell administrators
+when a project of a new group appears** also sits under **More rules**.
 
 The connection then has a **New repositories** tab (platform v0.31.0 and
-later): the projects seen for the first time, grouped by top-level group, with
+later): the projects accepted automatically, the projects seen for the first time that wait for a decision, grouped by top-level group, with
 their job count and when they were last seen, then the blocked projects and
 groups and the approved names. **Approve** or **Block** a project or a whole
 group. Every decision asks first: approving a project shows its full path and

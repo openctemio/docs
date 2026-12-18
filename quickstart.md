@@ -190,10 +190,10 @@ Pair this sensor: open https://ctem.example.com/activate?code=ABCD-2345
    shows among the three offered: a wrong pick closes the request and alerts every administrator.
 5. Re-authenticate and approve (**Approve into** your organization). The sensor is online within
    seconds.
-6. A new sensor gets passive work only. Open it and choose **Trust this sensor**, then **Promote**, so
-   it may run active checks; the readiness list (**Ready to scan?**) turns green. For a sensor started
-   from this console's command, the approve page also offers **Trusted for active scanning** under
-   **Set it up for scanning**.
+6. From v0.33.1 the approve page ticks **Trusted for active scanning** (under **Set it up for scanning**)
+   by default, so the sensor may run active checks at once. If you unticked it, the sensor gets passive
+   work only: open it and choose **Trust this sensor**, then **Promote**; the readiness list
+   (**Ready to scan?**) turns green.
 
 A new sensor may show **Degraded** for a minute while it refreshes the scanner content baked into its
 image; it clears by itself.

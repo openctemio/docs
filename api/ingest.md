@@ -189,7 +189,7 @@ What to expect:
   import refused (`failed`).
 - A member with a restricted data scope only adds findings to assets in their scope and creates
   no new assets.
-- VEX `not_affected` statements never set a status on their own. `INGEST_VEX` (default `dry_run`)
+- VEX `not_affected` statements never set a status on their own. `INGEST_VEX` (default `enforce` from v0.33.1, `dry_run` before)
   decides: `off` stores them, `dry_run` also counts what would happen, and `enforce` files a pending
   false-positive request (actor `vex`, with the statement's justification) that a person with
   `findings:approve` decides, like any other false positive. Findings from pentests and other human

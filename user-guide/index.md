@@ -146,9 +146,10 @@ That is the most important workflow in the product; it is covered first in
   [Organization settings › Organization › Modules](10-settings-and-integrations.md#modules).
 - **Most assets come from scans and integrations.** You enrich them with
   context: criticality, owner, business unit, crown-jewel status.
-- **Sensitive actions need a second person.** Accepting a risk always goes
-  through an approval request, and so does marking a finding a false positive
-  (at the level your organization sets under **Organization settings > Approvals**).
+- **Sensitive actions can need a second person.** Accepting a risk and marking a
+  finding a false positive go through an approval request at the level your
+  organization sets under **Organization settings > Approvals**; until it chooses,
+  one person with the approve permission decides.
   Verifying a fix is a separate permission from triaging it.
 - **Lists start empty.** Until the first scan or import, most data pages show an
   honest empty state with a suggested next step, not sample numbers.

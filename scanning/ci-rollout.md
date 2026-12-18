@@ -46,7 +46,7 @@ configuration per repository. Narrow it only when you need to:
 | Branches and tags | Admit only some refs: `main`, `release/*`, `feature/**`. A GitHub pull request is matched as `pull/<number>` (add `pull/*`), a GitLab merge request pipeline by its source branch or as `merge-requests/<number>`. See [Trust rules](ci-integration.md#trust-rules-branches-and-tags) |
 | Events, Environments | Admit only some triggers or deployment environments |
 | Pipeline files (**More rules**) | Admit only jobs that run your central workflow (see below) |
-| Protected branches and tags only | Deploy-grade trust: GitLab reads `ref_protected`. On GitHub, list environments whose deployment branch rules admit only protected refs |
+| Tighten: protected branches and tags only (off by default) | Deploy-grade trust: GitLab reads `ref_protected`. On GitHub, list environments whose deployment branch rules admit only protected refs |
 | Admit fork pull requests | Leave it off. `pull_request_target` and `workflow_run` run fork code with your repository's identity |
 
 ![The Connections tab: the GitHub Actions trust for example-corp and the GitLab CI trust for example-platform]({{ site.baseurl }}/assets/images/scanning/ci/ci-trust.png)
@@ -116,7 +116,8 @@ of every pipeline on a commit, so a second workflow cannot turn it green.
 
 ## 8. Enforce
 
-Switch the policy to **Enforce**. A change that loosens it later asks for
+The gate warns until you decide: with no saved policy it reports what would fail
+and lets the pipeline pass. Switch the policy to **Enforce** to fail pipelines. A change that loosens it later asks for
 step-up and notifies every administrator.
 
 ## Who does what
