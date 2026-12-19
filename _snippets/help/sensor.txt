@@ -1,4 +1,4 @@
-# openctemio-sensor -h of ghcr.io/openctemio/sensor:v0.43.0
+# openctemio-sensor -h of ghcr.io/openctemio/sensor:v0.43.1
 Usage:
   openctemio-sensor [flags]                 the daemon (default), or one scan with -tool/-target/-push/-json/-output
   openctemio-sensor pair [flags] [CODE]     pair this sensor with the platform

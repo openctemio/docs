@@ -17,7 +17,7 @@ description: Run attack-surface scanning on a host outside your network and brin
 > v0.42.1, so on those releases set `SENSOR_VERSION` to v0.43.0 or later on the
 > relay sensor
 > ([Run a newer sensor than the platform pins](../operate.md#the-bundled-sensor-of-the-compose-install)).
-> From v0.32.0 the bundled sensor is v0.43.0.
+> From v0.32.0 the bundled sensor is v0.43.0, and from v0.33.3 it is v0.43.1.
 
 An **edge sensor** runs on a host outside your network, for example a small
 cloud server. It checks your internet-facing names and addresses the way
