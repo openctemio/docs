@@ -1,46 +1,46 @@
 {
   "schema": "openctem.io/versions/v1",
-  "generated_at": "2026-12-18T14:20:23.563407177Z",
+  "generated_at": "2026-12-19T05:18:11.861562457Z",
   "platform": {
-    "version": "v0.33.2",
-    "published_at": "2026-12-18T14:19:17Z",
-    "notes_url": "https://github.com/openctemio/openctem/releases/tag/v0.33.2",
+    "version": "v0.33.3",
+    "published_at": "2026-12-19T05:15:11Z",
+    "notes_url": "https://github.com/openctemio/openctem/releases/tag/v0.33.3",
     "upgrade_url": "https://docs.openctem.io/operations/upgrade/",
     "images": [
       {
         "name": "migrations",
-        "ref": "ghcr.io/openctemio/migrations:v0.33.2",
-        "digest": "sha256:2c35da339d282275d2926b76c8623df0deac66db5d56d769262f8fe3e8abb05a"
+        "ref": "ghcr.io/openctemio/migrations:v0.33.3",
+        "digest": "sha256:c778e271930af6bafd68d83de1b0fe77977a08f7da3807ba4bacc19d6f40c756"
       },
       {
         "name": "openctem",
-        "ref": "ghcr.io/openctemio/openctem:v0.33.2",
-        "digest": "sha256:0ff867c81555f3303c7c5de9706bc44e8d68d96d739bc9e8fc3471ef88be5695"
+        "ref": "ghcr.io/openctemio/openctem:v0.33.3",
+        "digest": "sha256:44fcb67b003c6fecddb21509ed74d59d5d2a0a0fed42b0ff396592f2eef6989f"
       },
       {
         "name": "openctem-console",
-        "ref": "ghcr.io/openctemio/openctem-console:v0.33.2",
-        "digest": "sha256:3c1ee458ba3af13a76c5b02c8bd572e9ed794bfce4720fe7878b793301fabad7"
+        "ref": "ghcr.io/openctemio/openctem-console:v0.33.3",
+        "digest": "sha256:5831582ff69f50f6ac81c088de0ba06ab962a1c95e6f036094955674f6c861f8"
       },
       {
         "name": "openctem-gateway",
-        "ref": "ghcr.io/openctemio/openctem-gateway:v0.33.2",
-        "digest": "sha256:786bf50fbd16fa632e1d62afc1a8e5d4f77bcd6c7c5b67c05d32c78d3cffa0da"
+        "ref": "ghcr.io/openctemio/openctem-gateway:v0.33.3",
+        "digest": "sha256:8dff8d865e686e922e85799853c3d38b17396d5cb25009c224d36204d793d0c9"
       },
       {
         "name": "openctem-server",
-        "ref": "ghcr.io/openctemio/openctem-server:v0.33.2",
-        "digest": "sha256:ca0cbf58835b1060ad7e43f218c02c3d940f6ab62b206e819675d722f4fc4a18"
+        "ref": "ghcr.io/openctemio/openctem-server:v0.33.3",
+        "digest": "sha256:16ce15c181b659a537c85194df1cee39725dd1f12a14f96e3c690933f585ca8e"
       },
       {
         "name": "openctem-web",
-        "ref": "ghcr.io/openctemio/openctem-web:v0.33.2",
-        "digest": "sha256:c8aa862ce4265c89a5fe391a01a4a15ed8ba5c3b9fe7fc9871d71661797108a9"
+        "ref": "ghcr.io/openctemio/openctem-web:v0.33.3",
+        "digest": "sha256:d34c19d6091453ab75b8be9451d085f317b63f37bd550a37b882cddfb8e51319"
       },
       {
         "name": "seed",
-        "ref": "ghcr.io/openctemio/seed:v0.33.2",
-        "digest": "sha256:280c56269b94691aa79b0aec33d43099960e92392d27e434f620da7c4a19130e"
+        "ref": "ghcr.io/openctemio/seed:v0.33.3",
+        "digest": "sha256:37f3aba7b2de6d13490c8a1afac60915f1bbf2da4d84e646a8279206470e50e5"
       }
     ],
     "accepts": {
@@ -50,6 +50,11 @@
       "sensor": "v0.36.0"
     },
     "previous": [
+      {
+        "version": "v0.33.2",
+        "published_at": "2026-12-18T14:19:17Z",
+        "notes_url": "https://github.com/openctemio/openctem/releases/tag/v0.33.2"
+      },
       {
         "version": "v0.33.1",
         "published_at": "2026-12-18T06:22:45Z",
@@ -94,11 +99,6 @@
         "version": "v0.30.1",
         "published_at": "2026-12-04T05:49:48Z",
         "notes_url": "https://github.com/openctemio/openctem/releases/tag/v0.30.1"
-      },
-      {
-        "version": "v0.30.0",
-        "published_at": "2026-12-02T17:10:23Z",
-        "notes_url": "https://github.com/openctemio/openctem/releases/tag/v0.30.0"
       }
     ]
   },
@@ -106,11 +106,11 @@
     {
       "component": "sensor",
       "repository": "openctemio/sensor",
-      "version": "v0.43.0",
-      "published_at": "2026-12-05T18:46:51Z",
-      "notes_url": "https://github.com/openctemio/sensor/releases/tag/v0.43.0",
+      "version": "v0.43.1",
+      "published_at": "2026-12-18T20:47:26Z",
+      "notes_url": "https://github.com/openctemio/sensor/releases/tag/v0.43.1",
       "image": "ghcr.io/openctemio/sensor",
-      "digest": "sha256:1eeeb060673f0989413dde1b534890f9f989331af916676bc7e6504251e027b9",
+      "digest": "sha256:8a5a279d637c5c5b47cefa160aee6f0dac2ebf968bc4c07c16669ef46fbfaaea",
       "requires_platform": "v0.22.0",
       "requirements": [
         {
