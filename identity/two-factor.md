@@ -248,7 +248,9 @@ These core actions always ask, once per 10 minutes, or every time if the organiz
 - revealing a stored secret;
 - creating an API key;
 - setting up trust between organizations, and granting support access;
-- making someone an administrator or owner, and every other grant of a privileged role.
+- making someone an administrator or owner, and every other grant of a privileged role;
+- changing a proxy pool: creating, editing or deleting one, its proxies or credentials, turning the
+  organization default on or off, and setting a sensor's network path (since v0.33.3).
 
 Every other action that used to ask is now a sensitive action. This covers invitations and created
 users, member, team and role changes, integrations and their secrets, sensors and enrollment

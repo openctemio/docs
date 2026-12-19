@@ -107,6 +107,16 @@ http://proxy.example.com:3128#backup
   port are unchanged. A line you remove is deleted; a new line starts in
   probation.
 
+### Changing a pool asks you to confirm it is you
+
+From platform v0.33.3, creating, editing or deleting a pool, changing its
+proxies or credentials, turning the organization default on or off and setting
+a sensor's network path ask for **Confirm it is you** first, like the other
+[core actions](../identity/two-factor.md#re-verification-policy). This cannot
+be turned off: a pool decides where every scan's traffic goes. Reading pools,
+the **Test** button and the address check are unchanged. API keys cannot
+change pools.
+
 ### Credentials are encrypted and write-only
 
 Credentials are stored encrypted. No page, API response, audit entry or log
@@ -202,7 +212,11 @@ score (0 to 100 %) and a state:
   hosts the pool could not carry (`proxy_unavailable`), that fault is charged
   to exactly those proxies. 5 faulted jobs within 30 minutes, or more than half
   of at least 5 jobs, quarantine a proxy. A sensor cannot name a proxy it was
-  not handed, and target-side failures never count.
+  not handed, and target-side failures never count. From platform v0.33.3,
+  a job that lost only some hosts while the proxy kept carrying
+  other connections lowers its score but no longer quarantines it: a proxy
+  that drops a few connections is not a dead one. A job the pool carried
+  nothing for still quarantines it.
 - A proxy that jobs of several sensors used in the last 30 minutes is
   quarantined from job results only when at least two different sensors
   reported faults through it, so one sensor's own network problem does not take
@@ -210,7 +224,13 @@ score (0 to 100 %) and a state:
 - Every quarantine is written to the audit log (`proxy_pool.endpoint_quarantined`;
   `source: task_reports` when job results decided it).
 - If one proxy fails during a job, the sensor tries the next ranked proxy, at
-  most once per proxy.
+  most once per proxy. From sensor v0.43.1, a connection the proxy
+  failed to set up is first tried once more through the same proxy after a
+  short pause, and when every proxy of the pool is briefly out the sensor
+  waits a few seconds for one instead of failing the connection. A pool with
+  a single proxy recovers within seconds of a short outage.
+- A pool with one proxy has nothing to fail over to. The pool card says so
+  ("No failover"): add a second proxy to keep scans running when one fails.
 - Rotation never reacts to a target's answers (rate limits, blocks). Choosing a
   different proxy to get around a target's defence is not something the
   platform does.
@@ -291,8 +311,11 @@ A scan never silently leaves a proxy:
   proxy failed") and the scan ends **partial**. A scan
   that reached nothing never reads as "no findings", and never closes
   findings.
-- If every proxy of the pool is quarantined, a job fails with the reason
-  `egress_unavailable`. It does not run directly.
+- If every proxy of the pool is quarantined, the job waits until the first
+  proxy is back (the run page's "Why waiting?" says
+  `egress_pool_quarantined`, with the pool and the time), from platform
+  v0.33.3; before, it failed with `egress_unavailable`. It never runs
+  directly.
 - A pool is never combined with "direct" as a fallback.
 
 ## Controls on the sensor host
@@ -355,6 +378,8 @@ a sandbox without network confinement, or CI mode.
 |---|---|
 | A sensor takes no scan jobs after you turn proxies on | The sensor lacks proxy support (the run page says `egress_unsupported`), or a pool is assigned to a sensor set to `SENSOR_SCAN_EGRESS=direct-only`. Upgrade it, set its Network path to Direct, or to Inherit for a direct-only sensor |
 | A proxy is quarantined although the pool's own health looked fine | Jobs through it reported hosts it could not carry. Run **Test** on the pool, fix the proxy, then **Reset health** |
+| The pool card says "Scans through this pool are missing hosts" | Some jobs in the last 24 hours could not reach hosts through the pool, or a proxy was quarantined and is back. Check the proxy's last error, run **Test**, and add a second proxy if the pool has only one |
+| Jobs wait with `egress_pool_quarantined` | Every proxy of the pool is quarantined. They start when the first proxy is back; to start sooner, fix the proxy and use **Reset health** |
 | **Test** says no sensor can run it | No online sensor of the organization accepts platform proxy pools. Upgrade a sensor to v0.27.0 or later, and check it is not set to `direct-only` |
 | A test shows **No answer from the test page** | The proxy works but cannot reach the platform's test page. Check `PROXY_TEST_ECHO_URL` and that the proxy may reach that https origin |
 | Jobs fail with `egress_unavailable` | Every proxy of the pool is quarantined. Check the last error in the table, fix the proxy, use **Reset health** |
