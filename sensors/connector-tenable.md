@@ -86,10 +86,10 @@ outbox of results not yet delivered.
 
 When you connect Tenable.sc (**Organization settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
 
-- **A connector of your own (a sensor you run).** The steps under [Install](#install).
-- **This platform (no connector to install).** The platform runs the connector for you, next to itself. You type the Tenable.sc address and the API keys in the dialog and nothing else is installed.
+- **My own connector.** A sensor you run next to Tenable.sc. The steps under [Install](#install).
+- **This platform.** No connector to install: the platform runs the connector for you, next to itself. You type the Tenable.sc address and the API keys in the dialog and nothing else is installed.
 
-| | This platform | A connector of your own |
+| | This platform | My own connector |
 |---|---|---|
 | Installations | One organization only | Any |
 | What to install | Nothing (the installer did) | The connector image next to Tenable.sc, paired as a sensor |
@@ -97,7 +97,7 @@ When you connect Tenable.sc (**Organization settings > Integrations > Vulnerabil
 | Network path to Tenable.sc | From the platform's host | From wherever you run the connector (any network segment) |
 | Key rotation (recycle, purge) | Refused, because it needs an administrator key | Allowed with the keys the connector holds |
 
-Pick **This platform** when your installation has one organization and the platform's host can reach Tenable.sc: it is the shortest path. Pick **A connector of your own** when Tenable.sc sits in a network the platform cannot reach, when the keys must never leave your network, when you need key rotation, or when the installation has more than one organization.
+Pick **This platform** when your installation has one organization and the platform's host can reach Tenable.sc: it is the shortest path. Pick **My own connector** when Tenable.sc sits in a network the platform cannot reach, when the keys must never leave your network, when you need key rotation, or when the installation has more than one organization.
 
 ### Using "This platform"
 
