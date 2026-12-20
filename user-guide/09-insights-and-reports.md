@@ -187,7 +187,10 @@ controls it satisfies.
 4. Click a control for its description, evidence, open findings, owner, due
    date, last assessment and notes.
 5. **Update status** sets the **Status**, **Priority**, **Owner**, **Due date**
-   and **Notes**; click **Save changes**. This needs the compliance assessment
+   and **Notes**; click **Save changes**. **Owner** is a searchable picker of the
+   organization's members; you can also type a name as it is, for an owner
+   outside the organization. The owner is saved as a name, and a stored owner
+   that is not a member's name is shown and kept until someone changes it. This needs the compliance assessment
    write permission.
 6. **Export** downloads the current framework's filtered controls as CSV.
 

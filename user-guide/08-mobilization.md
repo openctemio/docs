@@ -328,6 +328,12 @@ guidance, never a secret from the finding.
   days after it is first seen as known exploited, whatever its priority; 14 by
   default), the **Warning threshold (%)** and **Deadline notifications**. Click
   **Create policy**.
+- **New SLA policy** opens with a **Suggested** list on top, marked
+  **Tighten: ...**: a 14 day cap for known exploited vulnerabilities (first when
+  such findings are open), shorter windows for critical findings when they are
+  open, and a common compliance baseline. **Use** fills the form; nothing is
+  saved until you save it. A policy an existing policy already covers is left
+  out.
 - A new policy applies to no finding until you choose **Make default** from its
   menu in the policy list; only the default applies to findings, and the
   default policy cannot be deleted. A policy set through the API for one asset

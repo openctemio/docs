@@ -95,6 +95,12 @@ checked from the top and the first match wins. From v0.32.0 one route table can
 also send issues across several Jira sites, through the API: see
 [One route table across Jira sites](../how-it-works/remediation/tickets.md#one-route-table-across-jira-sites).
 
+The routing rules dialog also offers conditions to route by, each with the open
+findings it matches: critical and high findings, findings on external, cloud,
+partner, vendor or unmanaged assets, and findings on critical assets. **Use**
+adds the rule and you pick the project. A condition an existing rule already
+uses is left out.
+
 ## 3. Map fields (optional)
 
 Without a mapping, an issue gets the built-in fields: summary, description,
@@ -103,6 +109,12 @@ severity. To fill custom fields or map statuses per project and issue type,
 open **Organization settings > Integrations > Ticket field mapping**, create a
 draft for the Jira site, project, issue type and what it maps (findings or
 remediation tasks), then publish it. Publishing asks for a recent sign-in.
+
+When you create a draft, the form opens with a **Suggested** list of the Jira
+projects your ticketing integrations already send findings to (the default
+project and each routing rule's project) that have no field mapping yet.
+**Use** fills the site and the project; you pick the issue type. Nothing is
+saved until you save it.
 
 ## 4. Decide when automations file issues
 

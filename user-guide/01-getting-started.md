@@ -607,6 +607,8 @@ The gallery also offers these widgets:
 | **Certificate expiry** | Certificates in scope that have expired or expire within 7, 30 or 90 days. |
 | **Accepted risks ending** | Risk acceptances that end within 7 days, in 8 to 30 days, or later; the finding reopens when one ends. |
 | **Discovery coverage** | The share of tracked assets with a recent successful scan; the uncovered assets are split by cause (no eligible sensor, sensor or proxy failure, paused, target did not answer, never run, overdue, out of scope), each opening the matching asset list. |
+| **Sensors by state** | Your organization's sensors by state now: online, needs attention, late, stale, offline, idle, never connected, disabled or revoked, counted as the Sensors page counts them. Each state opens the sensors list filtered to it. It needs the sensors permission and is hidden while the sensors module is off. |
+| **Compliance benchmarks** | The share of checked controls that passed, per benchmark, over the assets you can see. Benchmarks with the most failures come first. |
 
 Each band or row opens the list it counts and follows your data scope on a
 personal dashboard. Widgets of a module that is turned off for your
@@ -615,7 +617,10 @@ stored before the module was turned off.
 
 A scope with no finding yet shows every findings widget in one compact **No
 data yet** state with the next step (import results or set up a scan), never
-zeros or an empty chart, and the widget takes one row.
+zeros or an empty chart, and the widget takes one row. Other empty widgets offer
+the step that fills them: **Set up a scan** for emerging threats, attack
+surface posture and compliance benchmarks, **Add a sensor** for the sensor
+fleet and **Start a campaign** for campaign progress.
 
 ![The Dashboards page: your dashboards and the templates to start from]({{ site.baseurl }}/assets/images/user-guide/dashboards.png)
 *Figure: Dashboards.*

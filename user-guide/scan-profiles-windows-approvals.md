@@ -113,6 +113,13 @@ With no policy, scans run at any time. A policy is one of two kinds:
 3. Check the **Preview**: matching assets, **Next openings** and whether the
    policy is open or blocking now. Then click **Create policy**.
 
+The form opens with a **Suggested** list on top. Each line reads
+**Tighten: ...**: a blackout on weekdays 08:00 to 18:00 for active scans of the
+production-like or regulated tags you use and of your critical assets, and no
+intrusive scans in those hours. **Use** fills the form; nothing is saved until
+you save it. A policy an existing policy already covers is left out, and counts
+cover only the assets you may see.
+
 The list shows each policy's state: **Open now**, **Closed, opens ...**,
 **Closed, never opens**, **Blocks now** or **Disabled**. Turning **Enabled**
 off makes a policy govern nothing and releases what it held. Deleting a policy
