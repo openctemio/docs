@@ -248,7 +248,10 @@ projects are not affected.
 
 Required on the create screen: Summary, Description, Severity, System,
 Environment, Finding Source. Everything else stays optional; Triage asks for
-Assignee and Priority.
+Assignee and Priority. Jira refuses an OpenCTEM issue that leaves a required
+field empty, so if OpenCTEM will not fill System or Environment (see
+[Map the fields](#4-map-the-fields)), make them optional on create; the
+Triage screen still asks for them.
 
 **Priority from Severity** (the same grid OpenCTEM uses by default):
 
@@ -343,8 +346,9 @@ Yes/no markers are labels, not fields. Use a short, fixed list:
 | `possible-secret` | text looks like a key or personal data | rule |
 | `import-2026-12-01` | came from one bulk import | the person importing |
 
-Do not remove the labels OpenCTEM adds: `openctem`, `security`, the severity,
-and `openctem-ref-...`.
+Do not remove the labels OpenCTEM adds: `openctem-ref-...` on every issue it
+creates, and `openctem`, `security` and the severity on issues created
+without a mapping.
 
 ### 10. Automation rules
 
@@ -425,10 +429,11 @@ default:
 
 | Level | Who can see the issue |
 |---|---|
-| Restricted (default) | Security verdicts, the reporter, the assignee, Participants, the security lead group |
+| Restricted (default) | Security verdicts, Viewers, the reporter, the assignee, Participants, the security lead group |
 | Confidential | Security verdicts, the assignee, the security lead group |
 
-Use Confidential for critical findings on production systems (rule 6), red
+Developers see the findings they report, are assigned or are added to as
+Participants. Use Confidential for critical findings on production systems (rule 6), red
 team work and anything with personal data. The OpenCTEM account is in
 Security verdicts, so it can still see and move every issue. Without that it
 cannot read the issues it created.
@@ -573,8 +578,8 @@ Suggested rows for the simple setup:
 | Priority | `finding.severity` | value table, as the grid above |
 | Due date | `finding.sla_deadline` | attribute (the OpenCTEM SLA) |
 | Location | `finding.location` | attribute |
-| System | `finding.asset_name` | value table from asset names to your System values, or leave it to Security at triage |
-| Environment | a fixed value | constant, for example Production, or leave it to Security at triage |
+| System | `finding.asset_name` | value table from asset names to your System values; or no row, if System is optional on create and Security sets it at triage |
+| Environment | a fixed value | constant, for example Production; or no row, if Environment is optional on create |
 | Finding Source | `finding.source` | value table: pentest → Pentest, dast → VA scan, sast → CI scan, bug_bounty → Bug bounty or external report, and so on |
 | Vulnerability ID | `finding.cve_ids` | join with ", " |
 | CVSS score | `finding.cvss_score` | number |
