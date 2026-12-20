@@ -85,12 +85,12 @@ Asset names are moved by the server on its first start. To see what would change
 dry run, which prints counts only, on a copy of the database or read-only on production:
 
 ```bash
-docker compose exec api asset-canonical
+docker compose exec api /app/asset-canonical
 ```
 
 An asset is renamed, or merged into the asset of the same type that already has the canonical
 name (references move, findings are folded, triage is kept). An asset whose canonical name an
-asset of another type holds is left as it is and recorded. `asset-canonical -apply` runs it by
+asset of another type holds is left as it is and recorded. `docker compose exec api /app/asset-canonical -apply` runs it by
 hand; it is idempotent and writes one audit entry per changed organization.
 
 Allow extra time on the first start for a large installation, and watch the migration job log

@@ -534,7 +534,11 @@ upgrade command yet; upgrade by hand:
    `migrate` service applies the database migrations before the API starts.
 4. Check `docker compose ps` and the sign-in page, then keep the old directory until you no longer
    need to roll back.
-5. Coming from a release before v0.32.0, make the first recovery kit in the new directory:
+5. Coming from a release before v0.33.2, the copied `.env` keeps its old `COMPOSE_FILE`, which
+   does not list the platform's own Tenable.sc connector, so **This platform** shows **Not
+   installed**. To add it, run `./install.sh --tenable-connector` once in the new directory
+   ([Tenable.sc connector](../sensors/connector-tenable.md#where-the-connector-runs)).
+6. Coming from a release before v0.32.0, make the first recovery kit in the new directory:
    `./openctem recovery-kit create` ([Recovery kit](../operations/backup-restore.md#recovery-kit)).
 
 **An install from a git checkout**: check out the new release tag, set `OPENCTEM_VERSION` in `.env`,
