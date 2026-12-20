@@ -36,7 +36,7 @@ AI triage is available in platform mode when the operator configured at least on
 `OPENAI_API_KEY` or `GEMINI_API_KEY`; the provider and model of platform mode are
 `AI_PLATFORM_PROVIDER` and `AI_PLATFORM_MODEL`, see
 [Environment variables](../configuration/environment-variables.md)) and the AI triage module is
-turned on for the organization. `AI_TRIAGE_ENABLED` is deprecated and ignored. Automatic triage of
+turned on for the organization. The API refuses to start while `AI_TRIAGE_ENABLED` is set: unset it, and turn AI triage on per organization in the organization settings (**AI**). Automatic triage of
 new findings is an organization setting (platform defaults `AI_AUTO_TRIAGE_DEFAULT_ENABLED`, off,
 and `AI_AUTO_TRIAGE_DEFAULT_SEVERITIES`, `critical,high`).
 

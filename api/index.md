@@ -46,7 +46,7 @@ and a user's API key cannot submit sensor results.
 | Auth | `/api/v1/auth/...`, `/api/v1/invitations` | browsers, identity providers | none (rate limited) |
 | Admin | `/api/v1/admin/...` | the platform admin console (its own app and site) | admin console session |
 | Sensor | `/api/v2/sensor/...`, `/api/v3/sensor/...` | sensors | sensor key `octs_...`, enrollment token `octe_...` |
-| Inbound webhooks | `/api/v1/webhooks/incoming/...` | Jira, GitHub | HMAC signature per organization |
+| Inbound webhooks | `/hooks/...`, `/api/v1/hooks/github-app` | Jira, GitHub, rule sources | a secret or signature per integration |
 | SCIM | `/scim/v2/...` | your identity provider | SCIM bearer token |
 | MCP | `/api/v1/mcp`, `/oauth/...`, `/.well-known/oauth-...` | AI clients | OAuth access token, or `oct_` API key |
 | Ops | `/health`, `/openapi.yaml`, `/docs` (and `/ready`, `/metrics` on the internal network only) | load balancers, people | none for `/health`; see [The OpenAPI document](#the-openapi-document) |
@@ -66,7 +66,7 @@ API through the web console, which authenticates the session cookie. A request t
 cookie, is sent straight to the API. `/metrics` and `/ready` are never served publicly.
 
 Some older routes still live under prefixes that are now closed to new routes
-(`/api/v1/tenants/{tenant}/...`, `/api/v1/users/me/...`, `/api/v1/webhooks/incoming/...`). They
+(`/api/v1/tenants/{tenant}/...`, `/api/v1/users/me/...`). They
 keep working until they are replaced; see [Versioning and stability](#versioning-and-stability).
 The sensor protocol v1 prefixes (`/api/v1/agent/...`, `/api/v1/agents/...`) are retired and serve
 nothing.

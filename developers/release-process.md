@@ -8,7 +8,7 @@ nav_order: 7
 
 How a version of OpenCTEM is cut and published. The policy for operators (what a version number
 means, how long a release is supported, how to upgrade) is in
-[Versioning and releases](../operations/versioning.md). The design is RFC-037.
+[Versioning and releases](../operations/versioning.md). The design is [RFC-037](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-037-versioning-and-release-train.md).
 
 ## The rules
 

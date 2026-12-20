@@ -20,9 +20,9 @@ has its own setup page.
 | Method | Who it is for | Who sets it up | Where it is configured | Setup page |
 |---|---|---|---|---|
 | **Email and password** (local account, optional authenticator-app 2FA) | Everyone by default | Nobody; users create their own password after an invitation or sign-up | Built in | [Two-factor authentication](two-factor.md) |
-| **Social login** (Google, GitHub, Microsoft) | The whole installation: a convenience button on the login page | The operator of the installation | Platform console (**Settings > Social login**, from v0.16.0) or API environment variables | [Social login](social-login.md) |
+| **Social login** (Google, GitHub, Microsoft) | The whole installation: a convenience button on the login page | The operator of the installation | Platform console (**Settings > Sign-in and sign-up > Social login**, from v0.16.0) or API environment variables | [Social login](social-login.md) |
 | **Organization SSO** (OpenID Connect with Google Workspace, Microsoft Entra ID or Okta; SAML 2.0) | The members of one organization, with that organization's own directory | A platform administrator, approved by the organization owner | Platform console, organization, **Single sign-on** tab | [Google Workspace](sso-google.md), [Entra ID](sso-entra-id.md), [Okta](sso-oidc.md), [SAML 2.0](sso-saml.md) |
-| **Platform administrator sign-in** | The people who run the installation | The first administrator, then a platform owner who invites the others | The platform console's own sign-in page; optional identity provider under **Security > Admin sign-in** | [Admin sign-in](../console/security.md#admin-sign-in) |
+| **Platform administrator sign-in** | The people who run the installation | The first administrator, then a platform owner who invites the others | The platform console's own sign-in page; optional identity provider under **Settings > Sign-in and sign-up > Admin sign-in** | [Admin sign-in](../console/security.md#admin-sign-in) |
 
 ## When to use which
 

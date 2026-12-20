@@ -369,7 +369,7 @@ curl -H "Authorization: Bearer $OPENCTEM_SENSOR_KEY" \
 
 The protocol, including the limits, is specified in
 [sensor-protocol-v2.yaml](https://github.com/openctemio/openctem/blob/develop/server/api/openapi/sensor-protocol-v2.yaml)
-and RFC-026.
+and [RFC-026](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-026-sensor-results-ingest.md).
 
 ## What happens to the data
 

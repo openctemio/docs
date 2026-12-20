@@ -275,6 +275,8 @@ unsigned or badly signed request is `401`, and nothing is read from it.
 |---|---|---|---|
 | `POST /hooks/jira-integrations/{integration_id}` | Jira | `X-Hub-Signature` (`sha256=` and the hex HMAC-SHA256 of the raw body, the header Jira sends for a webhook with a secret) under that Jira integration's own secret | issue updates sync the linked finding's status |
 | `POST /hooks/github-integrations/{integration_id}` | GitHub | `X-Hub-Signature-256` (GitHub's scheme) under that GitHub integration's own secret | `issues` events (closed, reopened) move the linked findings; `push` events update branch state; other events (including `ping`) are acknowledged |
+| `POST /api/v1/hooks/github-app` | GitHub App | `X-Hub-Signature-256` under the app's webhook secret, plus a required `X-GitHub-Delivery` header (a repeated delivery id is acknowledged and ignored) | installation, repository and check run events; a re-run of the gate check re-judges the pull request |
+| `POST /hooks/content-sources/{id}` | A rule source's Git host | The source's webhook secret in the `X-OpenCTEM-Webhook-Token` header (`X-Gitlab-Token` is accepted too) | queues a sync of that rule source; the body is ignored, and every refusal is the same `401` |
 
 ### Jira
 

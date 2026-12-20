@@ -109,13 +109,13 @@ public sign-up closes while the platform e-mail does not work. Open sign-up also
 CAPTCHA is set up: the Cloudflare Turnstile keys in the console (**Settings › CAPTCHA**) or on the
 server (`CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`), unless the server sets
 `SIGNUP_CAPTCHA=off-i-understand` (the API logs a warning while it is closed for this reason). Self-service organizations start with the limits in
-`SELF_SERVICE_START_LIMITS` until a super admin saves limits under **Settings › Limits** in the platform console. The old
+`SELF_SERVICE_START_LIMITS` until a **Platform owner** saves limits under **Settings › Limits** in the platform console. The old
 `TENANT_CREATION_MODE` and `AUTH_ALLOW_REGISTRATION` variables are gone: remove them from the
 environment (`TENANT_CREATION_MODE` stops start-up while set).
 
-**2. The sign-up policy**, a runtime switch below the ceiling. A super admin changes it in the admin
+**2. The sign-up policy**, a runtime switch below the ceiling. A **Platform owner** changes it in the admin
 console under **Settings › Sign-up** (a fresh authenticator code is required; every change is audited at
-critical severity and emailed to the other administrators; opening sign-up needs a second super admin's
+critical severity and emailed to the other administrators; opening sign-up needs a second **Platform owner**'s
 approval when there is one, see [Approvals](../console/security.md#approvals)). Any administrator can read it. The page
 shows the server setting and what is in force.
 
@@ -212,7 +212,7 @@ add further users to an organization that has an owner. The installation command
 installing administrator (never the break-glass one).
 
 If no owner of an organization can act (every owner's membership is suspended, or their account is
-blocked or erased), a super admin can create a recovery owner. The link is only emailed, never shown,
+blocked or erased), a **Platform owner** can create a recovery owner. The link is only emailed, never shown,
 and the action is audited at critical severity in the organization.
 
 ## Inviting people
@@ -289,7 +289,7 @@ Owners set these under **Organization settings > Sign-in and oversight > Sign-in
   does not contain your own address is refused. It does not apply to sensors, SCIM or inbound
   integration webhooks. For correct client addresses behind proxies, see
   [Hardening](../security/hardening.md#cookies-cors-csrf-and-proxies).
-- **Require two-factor authentication** and **SSO enforcement**: see
+- **Two-factor authentication** (**Require for everyone**) and **SSO enforcement**: see
   [Two-factor authentication](two-factor.md) and [Entra ID](sso-entra-id.md#step-9-require-single-sign-on).
 
 ## Verified domains and just-in-time provisioning

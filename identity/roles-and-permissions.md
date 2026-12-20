@@ -75,7 +75,7 @@ should read attack paths needs the new scope, and an MCP application asks for `m
 ## Custom roles
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under
-**Organization settings > People and access > Roles** (`/api/v1/roles`). **New role > Start from a template** begins from one of the
+**Organization settings > People and access > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
 role templates (CTEM program lead, Security analyst, Vulnerability manager, Remediation owner,
 Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer,
 Validation lead, Detection engineer, External tester, Researcher, Bug-bounty triager, Threat
@@ -121,7 +121,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   removing `owner`, `admin`, `member` or `viewer` there is refused with 400.
 - Some permissions are reserved for owners and admins and can never be part of a custom role:
   sensor management (`sensors:write`, `sensors:delete`, `sensors:zones:write`,
-  `sensors:zones:delete`, `sensors:pair`, `sensors:approve`, `sensors:revoke`,
+  `sensors:zones:delete`, `sensors:egress:write`, `sensors:egress:delete`, `sensors:pair`, `sensors:approve`, `sensors:revoke`,
   `sensors:grant:narrow`, `sensors:grant:widen`) and CI trust
   (`scans:ci:write`: trust configurations, CI settings and code host connections, which admit
   upload credentials). The database refuses them too. CI gate policies and expected scans
@@ -149,26 +149,27 @@ system role, accepts an empty list) and `POST /api/v1/roles/{roleId}/members/bul
 ## Permissions
 
 Permissions are named `module[:resource]:action`, for example `findings:triage` or
-`attack_surface:scope:approve`. There are 180. The groups:
+`attack_surface:scope:approve`. There are 185. The groups:
 
 | Group | Resources and actions |
 |---|---|
-| Core | `dashboard:read`, `dashboard:aggregate`, `audit:read`, `settings:read`, `settings:write` |
+| Core | `dashboard:read`, `dashboards:org:view`, `dashboards:org:manage`, `audit:read`, `settings:read`, `settings:write` |
 | Assets | `assets:read/write/delete/import/export`; `assets:groups:*`; `assets:components:*` |
-| Findings | `findings:read/write/delete/assign/comment/triage/severity/status/export/bulk_update/approve/fix_apply/verify`; `findings:lifecycles:write`; `findings:retest_checks:write`; `findings:exposures:*` and `findings:exposures:triage`; `findings:suppressions:read/write/delete/approve`; `findings:vulnerabilities:read`; `findings:credentials:read/write/reveal`; `findings:evidence:reveal`; `findings:remediation:read/write` |
+| Findings | `findings:read/write/delete/assign/comment/triage/severity/status/export/bulk_update/approve/fix_apply/verify`; `findings:lifecycles:write`; `findings:sources:retire`; `findings:views:share`; `findings:retest_checks:write`; `findings:exposures:*` and `findings:exposures:triage`; `findings:suppressions:read/write/delete/approve`; `findings:vulnerabilities:read`; `findings:credentials:read/write/reveal`; `findings:evidence:reveal`; `findings:remediation:read/write` |
 | Automations | `automations:read`, `automations:write` (drafts, preview, validate, manual runs), `automations:publish` (go live, approve another person's version, roll back, pause, delete) |
-| Scans | `scans:read/write/delete/execute/approve`; `scans:profiles:*`, `scans:sources:*`, `scans:tools:*`, `scans:templates:*`, `scans:secret_store:*`, `scans:workflows:*`; `scans:content:read/write`; `scans:tenant_tools:read/write`; `scans:windows:manage/override`; `scans:ci:read/write/policy/override` |
+| Scans | `scans:read/write/delete/execute/approve`; `scans:profiles:*`, `scans:sources:*` and `scans:sources:approve`, `scans:tools:*`, `scans:templates:*`, `scans:secret_store:*`, `scans:workflows:*`; `scans:content:read/write`; `scans:tenant_tools:read/write`; `scans:windows:manage/override`; `scans:ci:read/write/policy/override` |
 | Content catalog | `content:read`, `content:install`, `content:publish` |
-| Sensors | `sensors:read/write/delete`; `sensors:commands:read/write`; `sensors:zones:*`; `sensors:pair`, `sensors:approve`, `sensors:revoke`; `sensors:grant:narrow`, `sensors:grant:widen` |
-| Team | `team:read/update/delete`; `team:members:read/invite/write`; `team:groups:read/write/delete/members/assets`; `team:roles:read/write/delete/assign`; `team:assignment_rules:*` |
+| Sensors | `sensors:read/write/delete`; `sensors:commands:read/write`; `sensors:zones:*`; `sensors:egress:read/write/delete`; `sensors:pair`, `sensors:approve`, `sensors:revoke`; `sensors:grant:narrow`, `sensors:grant:widen` |
+| Team | `team:read/update/delete`; `team:members:read/invite/write`; `service_accounts:manage`; `team:groups:read/write/delete/members/assets`; `team:roles:read/write/delete/assign`; `team:assignment_rules:*` |
 | Integrations | `integrations:read/manage`; `integrations:scm:*`; `integrations:notifications:*`; `integrations:api_keys:read/write/delete` |
 | Settings | `settings:sla:*` |
 | Attack surface | `attack_surface:scope:read/write/delete/approve`; `attack_surface:scope:exclusions:approve`; `attack_surface:programs:read/write`; `attack_surface:paths:read` |
 | Validation and pentest | `validation:read/write`; `pentest:campaigns:*`, `pentest:findings:*`, `pentest:retests:read/write`, `pentest:templates:read/write`, `pentest:checklists:manage`, `pentest:reports:write` |
 | Compliance | `compliance:frameworks:read`; `compliance:assessments:read/write`; `compliance:mappings:read/write` |
-| Reports, threat intel | `reports:read/write`; `threat_intel:read/write` |
+| Reports, threat intel | `reports:read/write/manage`; `threat_intel:read/write` |
 | CTEM | `ctem:cycles`, `ctem:attacker_profiles`, `ctem:business_services`, `ctem:compensating_controls`, `ctem:priority_rules`, `ctem:verification_checklists` (each read and write) |
 | AI triage | `ai_triage:read`, `ai_triage:trigger` |
+| AI knowledge | `ai_knowledge:read`, `ai_knowledge:manage` |
 
 `*` stands for the read, write and delete actions of that resource. AI assistants (MCP) have their own
 access settings (**Organization settings > People and access > AI assistants (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
@@ -215,10 +216,10 @@ Notes:
   the reader can see.
 - Dashboards and their summaries (finding counts, the executive summary, MTTR, threat-intel EPSS and
   KEV counts, validation and scan coverage, attack-path summaries) count the reader's own scope. A
-  restricted reader whose role holds `dashboard:aggregate` gets the organization's totals instead,
+  restricted reader whose role holds `dashboards:org:view` gets the organization's totals instead,
   with breakdown buckets under 5 left out; lists of findings (top risks, recent activity) stay in
   their own scope either way. Organization-wide history (risk trend, program metrics, CTEM cycle
-  trends and a cycle's charter evaluation) needs `dashboard:aggregate` or full data access. See
+  trends and a cycle's charter evaluation) needs `dashboards:org:view` or full data access. See
   [Whose data the dashboard shows](../user-guide/01-getting-started.md#scope-and-freshness).
 - Pentest findings follow the campaign: anyone who is not an owner or admin sees and counts a pentest
   finding only as a member of its campaign, and the campaign's client role never sees a draft or

@@ -16,8 +16,8 @@ They add up: one satisfied rule does not switch off another.
 
 | Rule | Who it applies to | Set by |
 |---|---|---|
-| **Require two-factor authentication** (`mfa_required`) | Every member who signs in with a password | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
-| **Require two-factor authentication for owners and administrators** (`mfa_required_for_admins`) | Owners and administrators. On for every organization created recently; older organizations keep it off until an owner turns it on. It is on and locked while the first switch is on. | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
+| **Require for everyone**, under **Two-factor authentication** (`mfa_required`) | Every member who signs in with a password | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
+| **Require for owners and administrators**, under **Two-factor authentication** (`mfa_required_for_admins`) | Owners and administrators. On for every organization created recently; older organizations keep it off until an owner turns it on. It is on and locked while the first switch is on. | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
 | **Personal accounts: Allowed with two-factor** (`allowed_with_mfa`) | Members with a personal address. The default for new organizations. The other values are **Allowed** and **Blocked**. | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
 | **SSO must prove two-factor** | Members who must use two-factor and sign in through the organization's own identity provider | Owner, **Organization settings > Sign-in and oversight > Sign-in** |
 | **Platform two-factor floor** (`auth.mfa`: `none`, `admins` or `everyone`) | With `admins`: owners, administrators and members whose roles give more than the built-in Member role ([who counts](../two-factor.md#who-counts-as-an-administrator)). With `everyone`: every member. After a grace period (14 days for existing members, 7 for new accounts). | The platform owner ([details](../two-factor.md#the-platform-two-factor-floor)). An organization can require more, never less. |
@@ -68,7 +68,7 @@ organization. To recover on those releases:
 Notes:
 
 - If the person is a personal-address member and **Personal accounts** is **Allowed with
-  two-factor**, or **Require two-factor authentication** is on, the viewer step does not help,
+  two-factor**, or **Require for everyone** is on, the viewer step does not help,
   because those rules apply to every role. They need two-factor first: for example by turning it on
   in another organization they belong to (it follows the account), or by upgrading to v0.15.4 or later.
 - Never weaken an organization-wide switch to let one person in.
