@@ -8,7 +8,7 @@ nav_order: 2
 
 These rules hold across the tenant API (`/api/v1`). The style guide new routes follow is
 [api-conventions.md](https://github.com/openctemio/openctem/blob/develop/server/docs/architecture/api-conventions.md)
-(RFC-041); some older routes still differ and converge over time, so check the
+([RFC-041](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-041-api-path-design.md)); some older routes still differ and converge over time, so check the
 [OpenAPI document](index.md#the-openapi-document) for the exact shape of an endpoint.
 
 ## Requests and responses
@@ -64,7 +64,7 @@ curl -H "Authorization: Bearer $OPENCTEM_API_KEY" \
 
 ## Filtering
 
-Findings (and web endpoints) use the **list query contract** (RFC-048). Other lists accept the
+Findings (and web endpoints) use the **list query contract** ([RFC-048](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-048-list-query-contract.md)). Other lists accept the
 filters listed for them in the OpenAPI document.
 
 - A filter parameter is the singular name of the response field; several values are separated by

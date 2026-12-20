@@ -435,8 +435,8 @@ failed`.
 
 | What you see | Cause and fix |
 |---|---|
-| The tab says "Changing it requires a super admin" and the fields are greyed out | Your session is read-only. **Elevate** as **Platform owner** (step 1). Without that role, ask a platform owner. |
-| "Your console role cannot do this. Ask a super admin." | The session is not acting as Platform owner, or the elevation ended. Elevate again. |
+| The tab says "You are acting as read-only. Elevate to do this." (or "Needs a Platform owner.") and the fields are greyed out | Your session is read-only. **Elevate** as **Platform owner** (step 1). Without that role, ask a platform owner. |
+| "Your console role cannot do this. Ask a platform owner." | The session is not acting as Platform owner, or the elevation ended. Elevate again. |
 | "Enter a fresh code from your authenticator." (`STEP_UP_REQUIRED`) | The five-minute confirmation window ended or the code was already used. Type a new code. |
 | **Service provider details** says the public address is not set | `APP_URL` is not set on the API. Set it and restart. |
 | Save fails with "invalid SAML configuration" | A required field is empty, the IdP SSO URL is not a URL, the certificate is not PEM, every certificate has expired, or there are more than five. Import the metadata again. |

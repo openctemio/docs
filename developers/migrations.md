@@ -18,7 +18,7 @@ writing migrations. How operators apply them during an upgrade is in
 server/migrations/
 ├── 001146_baseline.up.sql      the whole schema up to 001146, plus built-in rows
 ├── 001146_baseline.down.sql    refuses: the baseline is never reverted
-├── 001147_<name>.up.sql        legacy six-digit versions (no new ones; the last is 001148)
+├── 001147_<name>.up.sql        legacy six-digit versions (no new ones; the last is 003555)
 ├── 001147_<name>.down.sql
 ├── ...
 ├── 20261030064455_<name>.up.sql   every new change: a UTC timestamp version
@@ -43,7 +43,7 @@ server/migrations/
 
 ## The baseline
 
-The early chain of migrations was squashed into one baseline file (RFC-053), generated with
+The early chain of migrations was squashed into one baseline file ([RFC-053](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-053-migration-baseline.md)), generated with
 `pg_dump` from a database that ran the whole chain. It carries the tables, indexes, constraints,
 functions, triggers, comments, the row-level-security policies (defined but not enabled) and the
 built-in rows (permission catalogue, system roles, modules, tools), without owners or grants.
@@ -145,7 +145,7 @@ migrator role and runs the suite as the DML-only application role.
 
 ## Commands
 
-From `api/` (they read `DB_*` from `.env`):
+From `server/` (they read `DB_*` from `.env`):
 
 | Command | Does |
 |---|---|

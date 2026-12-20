@@ -63,7 +63,7 @@ Some closed sets are defined once in YAML and generated into Go and TypeScript, 
 console cannot disagree. Edit the YAML, run the generator, and commit the YAML and the generated
 files together.
 
-| Source | Generated | Command (from `api/`) |
+| Source | Generated | Command (from `server/`) |
 |---|---|---|
 | `configs/asset-types.yaml` (asset types, classes, inventory lenses) | `pkg/domain/asset/registry_generated.go`, `web/src/features/asset-types/registry.generated.ts` | `make generate-asset-types` |
 | `configs/relationship-types.yaml` (asset relationship types and constraints) | `pkg/domain/asset/relationship_types_generated.go`, `web/src/features/assets/types/relationship.types.generated.ts` | `make generate-relationships` |
@@ -85,6 +85,6 @@ and [relationship-types.md](https://github.com/openctemio/openctem/blob/develop/
 
 | What | Command | Output |
 |---|---|---|
-| Filter parameter annotations of list endpoints, from the field registry (RFC-048) | `GOWORK=off go run ./tools/gen/filterparams` in `api/`, then `make swagger` | the `@Param` lines between `// filterspec-params:` markers in handler files (committed) |
+| Filter parameter annotations of list endpoints, from the field registry ([RFC-048](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-048-list-query-contract.md)) | `GOWORK=off go run ./tools/gen/filterparams` in `server/`, then `make swagger` | the `@Param` lines between `// filterspec-params:` markers in handler files (committed) |
 | Test mocks | `make -C server generate` (`go generate ./...`) | mock packages |
-| Gateway plane matchers | `UPDATE_GATEWAY_PLANES=1 go test ./internal/infra/http/routes/plane/` in `api/` | `server/deploy/gateway/planes.caddy` (committed; a test fails when it disagrees with the plane table) |
+| Gateway plane matchers | `UPDATE_GATEWAY_PLANES=1 go test ./internal/infra/http/routes/plane/` in `server/` | `server/deploy/gateway/planes.caddy` (committed; a test fails when it disagrees with the plane table) |

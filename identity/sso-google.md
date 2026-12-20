@@ -10,7 +10,9 @@ nav_order: 6
 See how it works: [Single sign-on with OIDC](../how-it-works/identity/sso-oidc.md).
 
 Lets the members of one organization sign in with their Google Workspace (or Cloud Identity) accounts.
-It is configured per organization by a platform administrator and is different from the installation-wide
+This page covers the OpenID Connect way. In the console, **Google Workspace** in the provider
+picker opens the guided SAML steps instead: follow [SAML 2.0](sso-saml.md#google-workspace) for
+those. For OIDC, choose **OIDC (advanced)** (step 3 below). It is configured per organization by a platform administrator and is different from the installation-wide
 [Sign in with Google button](social-google.md).
 
 | | Organization SSO with Google Workspace | [Social "Sign in with Google"](social-google.md) |
@@ -49,7 +51,7 @@ first and choose **Platform owner** (reason and authenticator code); each change
 **Confirm it is you** at most every five minutes (details in
 [Entra ID step 1](sso-entra-id.md#step-1-open-the-organization-and-elevate)).
 
-Under **Verified domains**, click **Add domain**, enter the Workspace domain and click **Add**.
+In the step **Verify the email domain**, click **Add domain**, enter the Workspace domain and click **Add**.
 Publish the TXT record shown, click **Done**, then **Verify now** on the domain's row:
 
 | Host / Name | Type | Value |
@@ -61,8 +63,9 @@ domains and public suffixes are refused.
 
 ## Step 3: Add the identity provider
 
-On the same tab, under **Single sign-on (SSO)**, click **Google Workspace** to open it. **Set up at
-the identity provider** shows the **Redirect URI (type: Web)** to register in step 1. Fill in:
+On the same tab, choose **OIDC (advanced)** in the question **Which identity provider does the
+organization use?**. Its step **Register the app at the provider and connect it** lists the
+providers: click **Google Workspace** to open it. **Set up at the identity provider** shows the **Redirect URI (type: Web)** to register in step 1. Fill in:
 
 | Field | Value |
 |---|---|

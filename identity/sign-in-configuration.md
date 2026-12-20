@@ -56,7 +56,7 @@ All are API variables.
 | `OAUTH_MICROSOFT_SCOPES` | `openid,email,profile,User.Read` | Requested scopes; keep `openid`. |
 
 The redirect URIs to register are `https://<app>/auth/callback/google`, `/github` and `/microsoft`.
-From v0.16.0 the same values can be entered in the platform console under **Settings > Social login**
+From v0.16.0 the same values can be entered in the platform console under **Settings > Sign-in and sign-up > Social login**
 (setting key `auth.social_login`; secrets write-only and encrypted, applied live). While
 `OAUTH_<PROVIDER>_CLIENT_SECRET` is set, that provider is pinned to the environment and read-only in
 the console; `OAUTH_ENABLED=false` switches every provider off whatever the console says.
@@ -152,7 +152,7 @@ openctem_api_env:
 ```
 
 `OAUTH_STATE_SECRET` is not needed (it is derived). For the client secret, use the platform console's
-**Settings > Social login** (from v0.16.0). `APP_URL` is set by the kit from the
+**Settings > Sign-in and sign-up > Social login** (from v0.16.0). `APP_URL` is set by the kit from the
 host name and is not passed through `openctem_api_env`. Organization SSO needs no variable in the kit;
 it is configured in the console.
 

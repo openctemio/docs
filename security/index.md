@@ -297,7 +297,7 @@ recorded in its own hash-chained ledger. In production the API refuses to start 
 is set, which is for development only. A sensor that pinned the platform's job-signing keys at pairing
 runs only signed jobs, and a sensor paired while jobs are unsigned refuses to start without a signer.
 
-**Limits.** A separate sensor gateway process is **planned** (RFC-040). Today the API process that
+**Limits.** A separate sensor gateway process is **planned**. Today the API process that
 serves sensors also serves users; where job signing is not in use, a sensor's local policy and its pinned
 platform identity are what stop a compromised platform from directing it. The engineering status is in
 [sensor-platform-trust.md](https://github.com/openctemio/openctem/blob/develop/server/docs/architecture/sensor-platform-trust.md).

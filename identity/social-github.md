@@ -44,8 +44,8 @@ instead. See [Who may sign in](social-login.md#who-may-sign-in).
 
 ### Option A: platform console (from v0.16.0)
 
-1. Sign in to the platform console as a super admin and elevate (see [Roles and elevation](../console/index.md#roles-and-elevation)).
-2. Open **Settings > Social login** and go to the **GitHub** section.
+1. Sign in to the platform console as a **Platform owner** and elevate (see [Roles and elevation](../console/index.md#roles-and-elevation)).
+2. Open **Settings > Sign-in and sign-up > Social login** and go to the **GitHub** section.
 3. Paste the **Client ID** and the **Client secret** (write-only). Check that the shown **Redirect URI**
    equals the callback URL in step 1.
 4. Tick **Offer on the sign-in page** and save. Give a reason and confirm with your authenticator code. It applies at once on every server, without a restart.

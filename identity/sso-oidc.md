@@ -50,10 +50,13 @@ organization **> Single sign-on** (tab). With the default `ADMIN_ELEVATION=requi
 asks you to **Confirm it is you** at most every five minutes. The details are in
 [Entra ID step 1](sso-entra-id.md#step-1-open-the-organization-and-elevate).
 
-1. **Verified domains:** **Add domain**, enter the organization's email domain, **Add**, publish the
-   TXT record shown (`_openctem-verify.<domain>`, value `openctem-domain-verification=<token>`),
-   **Done**, then **Verify now** on the row.
-2. **Single sign-on (SSO):** click **Okta** to open it. **Set up at the identity provider** shows the
+1. In the step **Verify the email domain**: **Add domain**, enter the organization's email domain,
+   **Add**, publish the TXT record shown (`_openctem-verify.<domain>`, value
+   `openctem-domain-verification=<token>`), **Done**, then **Verify now** on the row.
+2. In the question **Which identity provider does the organization use?**, choose **OIDC
+   (advanced)**. Choosing **Okta** there opens the guided SAML steps instead (see
+   [SAML 2.0](sso-saml.md#okta)). In the step **Register the app at the provider and connect it**,
+   click **Okta** to open it. **Set up at the identity provider** shows the
    **Redirect URI (type: Web)** to register in step 1. Fill in:
 
    | Field | Value |

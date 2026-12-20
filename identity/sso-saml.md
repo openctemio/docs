@@ -184,7 +184,7 @@ In the Okta Admin Console:
      Algorithm** `RSA-SHA256`, **Assertion Encryption** `Unencrypted`.
 3. **Finish.** On the **Sign On** tab, copy the **Metadata URL** (or download the metadata file).
 4. **Assignments**: assign the people or groups who may sign in.
-5. In the console, **Import from metadata**, paste the Metadata URL, **Import**, fill in
+5. In the console, paste the Metadata URL and click **Import**, fill in
    **Provisioning**, turn on **Enable SAML login** and **Save changes**.
 6. The app's tile on the Okta dashboard starts an IdP-initiated sign-in, which OpenCTEM refuses.
    Hide it (**General > Application visibility > Do not display application icon to users**) and
@@ -206,7 +206,7 @@ In the Google Admin console:
 4. **Attribute mapping** (optional): `Basic Information > First name` to `displayName`. **Finish.**
 5. **User access**: turn the app **ON for everyone** or for the organizational units or groups who
    may sign in. It can take a few minutes to apply.
-6. In the console, **Import from metadata > Upload file**, choose the downloaded file, fill in
+6. In the console, click **Upload file**, choose the downloaded file, fill in
    **Provisioning**, turn on **Enable SAML login** and **Save changes**.
 
 OIDC with Google Workspace is described in [Google Workspace](sso-google.md).
@@ -278,7 +278,7 @@ API log; its `error` field names the reason.
 | Sign-in works but lands on `localhost:3000` | `APP_URL` is not set. Set it (or `OAUTH_FRONTEND_CALLBACK_URL`) to the web app origin. |
 | The API does not start and the log says `APP_URL is required: SAML sign-in is enabled for N organization(s)` | A production server with SAML enabled needs `APP_URL` (from v0.24.0). Set it to the public origin of the installation, the one in the SP metadata your IdP has, and start again. |
 | Saving says "invalid SAML configuration" | An empty entity ID or SSO URL, a certificate that is not PEM, more than five certificates, or only expired ones. |
-| Import from metadata says "This address is not allowed: ..." | The URL points to a private or internal address, redirects there, or uses plain http. Upload the metadata file instead. |
+| Import says "This address is not allowed: ..." | The URL points to a private or internal address, redirects there, or uses plain http. Upload the metadata file instead. |
 | Import says "The address did not answer with a document. ..." | The URL is wrong or unreachable from the API. Upload the file. |
 | Import says "The metadata describes no SAML identity provider. ..." | You used a service provider file. Use the IdP's metadata. |
 | The sign-in page `?org=<slug>` shows no SAML button | Expected: it lists OIDC providers only. Use the **Login URL (SP-initiated)**. |

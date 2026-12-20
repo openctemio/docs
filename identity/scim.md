@@ -44,7 +44,7 @@ taken from the token, never from the request.
 
 | Setting | Value |
 |---|---|
-| SCIM base URL | `https://<app>/scim/v2`, shown with a copy button on the same page under **SCIM endpoint**. `<app>` is the address people open in the browser (`APP_URL`); the bundled gateway sends `/scim/v2` to the API. It is not the platform console's site. |
+| SCIM base URL | `https://<app>/scim/v2`, shown with a copy button on the same page under **Directory sync address**. `<app>` is the address people open in the browser (`APP_URL`); the bundled gateway sends `/scim/v2` to the API. It is not the platform console's site. |
 | Authentication | HTTP header `Authorization: Bearer oct_scim_...` |
 
 ### Microsoft Entra ID
@@ -104,10 +104,10 @@ members (v0.18.0 and later): creating or replacing a group and both member patch
 id as if it were unknown, so a SCIM client cannot use a group to probe for, or pre-assign roles to,
 accounts outside the organization. If the membership lookup fails, the change is refused.
 
-SCIM is a plan feature. When an organization does not have it, creating users, reading and group
+A platform administrator who can change an organization's limits can turn SCIM off for it. While it is off, creating users, reading and group
 changes are refused, but removing people still works: `DELETE`, `PUT` and `PATCH` on a user pass, and
 the handler accepts only an outcome that removes access (`active:false`, or a delete). `active:true` is
-refused with `403`. A leaver is therefore deprovisioned even after the feature was lost.
+refused with `403`. A leaver is therefore deprovisioned even after SCIM was turned off. The refused calls answer `403` with "SCIM provisioning is not available for this organization" (an unreadable limit answers `503`).
 
 The organization's IP allowlist does not apply to SCIM requests (the caller is the identity
 provider's service); the token is the boundary.

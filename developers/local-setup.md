@@ -24,14 +24,14 @@ containers.
 ```bash
 git clone https://github.com/openctemio/openctem.git
 cd openctem
-make setup      # go mod download (api/), npm ci (web/), git hooks, then make generate
+make setup      # go mod download (server/), npm ci (web/), git hooks, then make generate
 ```
 
 `make setup` also generates the contract files (OpenAPI spec, web API types) that are not
 committed; see [Generated files](generated-files.md). If you only have Docker, run
 `make generate-docker` instead of the generate step.
 
-Run Go commands from `api/` with `GOWORK=off`, as CI does, so a `go.work` file in a parent
+Run Go commands from `server/` with `GOWORK=off`, as CI does, so a `go.work` file in a parent
 directory is not picked up.
 
 ## 2. Configure the API
@@ -76,7 +76,7 @@ From the repository root:
 make dev-api             # runs the API (go run ./cmd/server) on http://localhost:8080
 ```
 
-or from `api/`, with hot reload:
+or from `server/`, with hot reload:
 
 ```bash
 make -C server install-tools   # once: golangci-lint, staticcheck, air, mockgen
@@ -147,7 +147,7 @@ and enroll an authenticator.
 |---|---|---|
 | `seed_required.sql` | data the system needs (currently none; everything is created at run time) | `make -C server seed-required` or `make -C server docker-seed-required` |
 | `seed_test.sql` | a placeholder for development data | never in production |
-| `seed_components_demo.sql` | demo CVEs, assets, packages and findings; attaches to an existing organization whose name or slug matches `ORG` in the file | `go run ./cmd/seed -file migrations/seed/seed_components_demo.sql -db "$DATABASE_URL"` from `api/` |
+| `seed_components_demo.sql` | demo CVEs, assets, packages and findings; attaches to an existing organization whose name or slug matches `ORG` in the file | `go run ./cmd/seed -file migrations/seed/seed_components_demo.sql -db "$DATABASE_URL"` from `server/` |
 
 To start again from an empty database: `make -C server db-fresh` (drops the `public` schema in the
 Docker PostgreSQL, applies the migrations and the required seed).

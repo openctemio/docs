@@ -127,7 +127,7 @@ per-browser secret that the web console keeps in an HttpOnly cookie and sends in
 `X-Refresh-Client-Binding`. A request without it, such as a script that posts the token in the body,
 has no grace, and a reused token ends the session. From v0.26.0.
 
-`POST /auth/account-token` (the refresh of a session without an organization's token, for example a person with no
+`POST /api/v1/auth/account-token` (the refresh of a session without an organization's token, for example a person with no
 organization or one held back by an organization's two-factor or identity-provider rule) rotates the same way and
 has the same grace from v0.28.0: two tabs refreshing at once no longer end the session, and the hand-out is audited
 (`auth.refresh_grace`, flow `account_token`).
@@ -139,7 +139,7 @@ and acts as the user who created it.
 
 ### Create a key
 
-In the console: **Organization settings > People and access > API keys > Generate API Key**. Choose a name, an expiry (within the
+In the console: **Organization settings > People and access > API keys > Generate API key**. Choose a name, an expiry (within the
 organization's maximum, see below) and the scopes. The secret (`oct_...`) is shown **once**; store it in your
 secret manager.
 
@@ -171,12 +171,12 @@ curl -X POST https://openctem.example.com/api/v1/api-keys \
 | `name` | required, 1 to 255 characters |
 | `description` | optional, up to 1,000 characters |
 | `scopes` | up to 50 permission names; each must exist and you must hold it yourself |
-| `expires_in_days` | required, 1 to the organization's maximum key lifetime (90 by default, at most 365). Every key expires. A longer value is refused. |
+| `expires_in_days` | required, 1 to the organization's maximum key lifetime (365 by default, which is also the most it can be). Every key expires. A longer value is refused. |
 | `rate_limit` | optional, requests per hour (0 = no per-key limit), up to 100,000 |
 
 The organization's maximum key lifetime applies to every way of minting a key (API keys, service
 accounts, the MCP connection key). `GET /api/v1/organization/settings/api-keys` returns
-`max_lifetime_days`, `default_max_lifetime_days` (90) and `ceiling_days` (365); it needs one of the
+`max_lifetime_days`, `default_max_lifetime_days` (365) and `ceiling_days` (365); it needs one of the
 API key permissions or `settings:read`. `PUT` with `{"max_lifetime_days": n}` (1 to 365) needs the
 administrator role and `settings:write`; raising the maximum needs a recent sign-in and is audited,
 and lowering it applies at once. Existing keys keep their expiry; a key minted for longer than the
@@ -239,9 +239,8 @@ cookie.
   person owns when `revoke_api_keys` is set (the web dialogs tick **Also revoke API keys** by
   default); `GET /api/v1/users/me/sessions` returns `active_api_keys`.
 
-The scopes the console offers for general keys are `assets:read`, `findings:read`, `scans:read`,
-`integrations:read`, `assets:write`, `findings:write` and `scans:write`. Write scopes are stored
-but have no effect on the REST API today, because keys are read-only. The full permission list is
+The scopes the console offers for general keys are `assets:read`, `findings:read`, `scans:read` and
+`integrations:read`. Keys are read-only, so the API refuses a write scope. The full permission list is
 in [Roles, groups and permissions](../identity/roles-and-permissions.md).
 
 ### Limits and audit

@@ -83,7 +83,7 @@ stored as bcrypt hashes.
 
 ## Requiring 2FA in an organization
 
-An owner turns on **Require two-factor authentication** under **Organization settings > Sign-in and oversight > Sign-in**. **Require two-factor authentication for owners and admins** is a narrower switch
+An owner turns on **Require for everyone** under **Two-factor authentication** in **Organization settings > Sign-in and oversight > Sign-in**. **Require for owners and administrators** is a narrower switch
 (it also covers members who hold a privileged role, directly or through a team) that is on for every
 organization created from now on (organizations created before keep it off until
 an owner turns it on; it is on and locked while the first switch is on). The creator of a new
@@ -202,8 +202,8 @@ member who, through any role (directly or through a team), has:
   settings.
 
 A plain **Member**, or a custom role with only what the Member role has, is not an administrator for
-these rules, so "2FA for owners and administrators" never asks every member for it. Use **Require
-two-factor authentication** to cover everyone.
+these rules, so **Require for owners and administrators** never asks every member for it. Use **Require
+for everyone** to cover everyone.
 
 ## Platform administrators
 
@@ -219,7 +219,7 @@ There is no way to turn it off.
   (one as a spare).
 - **Recovery codes.** Ten one-time codes per administrator, shown once, used at sign-in when no key
   is at hand. They never confirm a sensitive action.
-- **Security keys for administrators** (**Security › Admin sign-in** in the platform console, super admin): administrators who hold a key
+- **Security keys for administrators** (**Settings > Sign-in and sign-up > Admin sign-in** in the platform console, Platform owner): administrators who hold a key
   must use it and the authenticator app is refused for them, after a 7-day grace period for those
   who have none. It turns on only when the administrator enabling it has two keys and recovery codes.
   Break-glass administrators keep the authenticator app.
@@ -263,7 +263,7 @@ settings, finding approvals and closing several findings at once. See the
 ### Re-verification policy
 
 Owners choose how often people confirm their identity again. The setting is under
-**Settings > Security > Authentication**, card **Re-verification**. Each tier has its own
+**Organization settings > Sign-in and oversight > Sign-in**, in **Re-verification**. Each tier has its own
 rule:
 
 | Tier | Actions | Choices | Default for a new organization |
@@ -300,6 +300,10 @@ When needed, the console shows one dialog and retries the action:
 | Has an authenticator | a current TOTP code (a password or recovery code is not accepted) |
 | Local account without an authenticator | the password |
 | SSO account without an authenticator | "Sign in again" at the identity provider, which is asked for a fresh authentication (`prompt=login` and `max_age=0` for OIDC, `ForceAuthn` for SAML). The provider's signed authentication time (`auth_time` or `AuthnInstant`) must be under 5 minutes old. For Entra ID, add the `auth_time` optional claim. |
+
+Self-approvals (an owner approving their own request) and the scan window override need no separate
+authenticator code. They use the same dialog, which accepts any way the person signs in: a passkey
+or security key, an authenticator code, or their password.
 
 The window is stored on the server for that one session and is not extended by use. A session created
 by the organization's SSO counts the identity provider's authentication time, not the session's

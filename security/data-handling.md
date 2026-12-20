@@ -52,7 +52,7 @@ Retention is automatic only where the table says so. Everything else stays until
 | 2FA sign-in challenges | Deleted hourly after expiry (5 minutes) | no |
 | Platform console sessions | 8 hours absolute, 15 minutes idle, at most 3 per administrator | no |
 | Organization audit log | Entries older than `AUDIT_RETENTION_DAYS` (default and minimum 365) are archived through the file storage provider and deleted from the database; `AUDIT_RETENTION_ENABLED=false` keeps everything | yes |
-| Administrators' audit log | Indefinitely by default: the retention job only reports (`ADMIN_AUDIT_RETENTION_DRY_RUN=true`). With dry-run off, entries older than `ADMIN_AUDIT_RETENTION_DAYS` are deleted, never any newer than one year. A copy sent to `ADMIN_AUDIT_SINK` is kept by whoever runs the destination | yes |
+| Administrators' audit log | Indefinitely by default: the retention job only reports (`ADMIN_AUDIT_RETENTION_DRY_RUN=true`). With dry-run off, entries older than `ADMIN_AUDIT_RETENTION_DAYS` are deleted, never any newer than one year. | yes |
 | Requests for access (when sign-up is closed) | Unconfirmed requests 24 hours; decided requests 90 days | no |
 | Sign-up events (the platform console's sign-up feed and burst alerts) | 90 days. An event keeps only the registrable e-mail domain, the client network prefix (/24 for IPv4, /48 for IPv6), the kind and the time: never the address, a name or a user agent | no |
 | Deleted accounts | Personal data erased 14 days after a person deletes their account, unless they sign in again | no |
