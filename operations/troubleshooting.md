@@ -22,7 +22,7 @@ see [Log reference](logs.md) for the other deployments.
 docker compose ps -a
 docker compose logs --tail=100 api
 curl --cacert ca/openctem-root-ca.crt https://ctem.example.com/health
-docker compose exec api wget -qO- localhost:8080/ready
+docker compose exec gateway wget -qO- http://api:8080/ready
 ```
 
 - The one-shot jobs `datastore-tls`, `db-roles` and `migrate` must show
