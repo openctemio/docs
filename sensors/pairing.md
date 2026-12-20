@@ -221,7 +221,7 @@ grant profile.
 A sensor that serves every organization of the installation (a
 [shared sensor](shared-sensors.md)) is not approved in an organization. A super
 administrator issues a single-use enrollment token in the admin console
-(**Scanning > Platform sensors > Enroll a platform sensor**), and the sensor
+(**Sensors and scanning > Platform sensors > Enroll a platform sensor**), and the sensor
 starts with `SENSOR_INSTANCE_ENROLLMENT_TOKEN`: it pairs with its own key and is
 enrolled without a further approval, with no organization and the
 least-privilege grant. The token cannot be combined with
@@ -430,7 +430,7 @@ notify every administrator. Narrowing is always one step.
 Older sensors authenticate with an API key (`octs_…`, older `rda_…`). New
 organizations cannot create key-based sensors: pairing is the only way in.
 An organization may allow them again by turning off **Require key-bound
-sensor identity** in **Organization settings > Organization > General**; the Sensors page
+sensor identity** in **Organization settings > Scanning > Sensor job safety**; the Sensors page
 then also offers **Install sensor**, which creates a sensor and shows its key
 once, with ready-made install snippets.
 
