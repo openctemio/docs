@@ -155,7 +155,8 @@ there is one (for example **Allow branch** or **Add this pipeline file**). Every
 ## Next
 
 - The gate starts in **Warn** mode (the default from v0.33.1); switch it to **Enforce** when teams are used to it:
-  [Gate policies](ci-policies.md).
+  [Gate policies](ci-policies.md). From v0.34.0 a repository you switch blocks
+  alone; the others keep warning.
 - Admit only your central workflow, and leave fork pull requests off:
   [Organization rollout](ci-rollout.md).
 - Show developers how to read a blocked pull request:
