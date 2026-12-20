@@ -56,13 +56,15 @@ fence version while the database is clean, or the failed migration's version and
 
 ```bash
 set -a; . ./.env; set +a
-DBURL="postgres://${DB_MIGRATE_USER:-$DB_USER}@postgres:5432/${DB_NAME:-openctem}?sslmode=${DB_SSLMODE:-require}"
-docker compose run --rm migrate -path=/migrations -database "$DBURL" status
+DBURL="postgres://postgres:5432/${DB_NAME:-openctem}?sslmode=${DB_SSLMODE:-require}"
+export PGUSER="${DB_MIGRATE_USER:-$DB_USER}"
+docker compose run --rm -e PGUSER migrate -path=/migrations -database "$DBURL" status
 docker compose logs migrate
 ```
 
-The URL carries no password: the `migrate` service passes it as `PGPASSWORD`, and
-`docker compose run` keeps that setting.
+The URL carries no user name and no password: the user comes from `PGUSER` and
+the `migrate` service passes the password as `PGPASSWORD`, which `docker compose
+run` keeps.
 
 - **Behind** (a shipped migration is not applied; the API names it): run
   `docker compose up -d` again; the `migrate` job applies every missing migration
@@ -73,7 +75,7 @@ The URL carries no password: the `migrate` service passes it as `PGPASSWORD`, an
 
   ```bash
   # the failed migration applied nothing (or you undid it): clear the flag, up runs it again
-  docker compose run --rm migrate -path=/migrations -database "$DBURL" force -1
+  docker compose run --rm -e PGUSER migrate -path=/migrations -database "$DBURL" force -1
   # it is in fact complete (you finished it by hand): record it instead
   #   ... force <version>
   docker compose up -d
