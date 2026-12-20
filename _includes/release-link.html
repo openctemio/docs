@@ -1,0 +1,13 @@
+{%- comment -%}
+A link to the change page of platform release include.v (for example v0.31.0),
+with include.text as the link text (default: the version). The site builds change
+pages only for the newest releases (scripts/release_pages.py); an older release
+links to its GitHub release instead, so the link never breaks.
+{%- endcomment -%}
+{%- assign rl_text = include.text | default: include.v -%}
+{%- assign rl_entry = site.data.releases | where: "version", include.v | first -%}
+{%- if rl_entry -%}
+[{{ rl_text }}]({{ rl_entry.page | relative_url }})
+{%- else -%}
+[{{ rl_text }}](https://github.com/openctemio/openctem/releases/tag/{{ include.v }})
+{%- endif -%}

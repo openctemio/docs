@@ -108,7 +108,7 @@ Steps 3 to 7 of the tab, in the order that saves time (DNS can take a while):
    |---|---|
    | **IdP entity ID (issuer)** | The issuer of your IdP |
    | **IdP SSO URL** | The IdP single sign-on endpoint (redirect binding) |
-   | **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired; the step shows "N, the first expires on <date> (in N days)." |
+   | **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired; the step shows "N, the first expires on &lt;date&gt; (in N days)." |
 
    The import only fills the form ("Filled in from the metadata. Check the values, then save in the next step.");
    nothing is saved until you save. It fetches the URL over https only through the platform's

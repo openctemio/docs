@@ -70,9 +70,9 @@ Columns: built-in roles, then templates. Owner and administrator pass every chec
 | `assets:read` | View Assets: View asset details and list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `assets:write` | Manage Assets: Create and update assets | ✓ | ✓ | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `attack_surface:paths:read` | View Attack Paths: View computed attack routes: attack-path scores and detail, exposure chains and threat models | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ |  |  |  |  |  |  | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |
-| `attack_surface:programs:read` | View Programs: View bug-bounty programs, their scope, rules and snapshots (RFC-065) | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
-| `attack_surface:programs:write` | Manage Programs: Import, re-import, pause, resume and end bug-bounty programs and attest to their terms (RFC-065) | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |
-| `attack_surface:scope:approve` | Approve Scope Changes: Create effective scope entries and approve or reject scope requests and widenings (RFC-054) | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `attack_surface:programs:read` | View Programs: View bug-bounty programs, their scope, rules and snapshots | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
+| `attack_surface:programs:write` | Manage Programs: Import, re-import, pause, resume and end bug-bounty programs and attest to their terms | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |
+| `attack_surface:scope:approve` | Approve Scope Changes: Create effective scope entries and approve or reject scope requests and widenings | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `attack_surface:scope:delete` | Delete Scope: Remove scope rules | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `attack_surface:scope:exclusions:approve` | Approve Scope Exclusions: Approve or reject a pending scope exclusion (it suppresses scanning) | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `attack_surface:scope:read` | View Scope: View scope configuration | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ | ✓ |  | ✓ |  |
@@ -162,7 +162,7 @@ Columns: built-in roles, then templates. Owner and administrator pass every chec
 | `reports:manage` | Manage Report Schedules: Pause, resume and delete report schedules created by other members and see their recipients | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `reports:read` | View Reports: View reports and analytics | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  | ✓ | ✓ |  |  |  | ✓ | ✓ | ✓ | ✓ |
 | `reports:write` | Create Reports: Generate custom reports | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
-| `scans:approve` | Approve Scans: Approve or reject scan approval requests and start emergency runs (RFC-073) | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `scans:approve` | Approve Scans: Approve or reject scan approval requests and start emergency runs | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:override` | Override the CI Gate: Let one commit pass the CI gate for a limited time (break-glass, audited) | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:policy` | Manage CI Gate Policies: Create, change and delete CI gate policies and coverage expectations (loosening needs step-up) | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:read` | View CI Runs: See CI runs, their verdicts, the CI trust configurations and the gate policies | ✓ | ✓ | ✓ | ✓ |  |  |  |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |

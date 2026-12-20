@@ -146,7 +146,7 @@ line per problem (platform v0.31.0 and later):
   timeout or narrow what it scans`.
 - `Runner <version> is older than the minimum <min>; update the image from
   the Pipeline snippet (recommended: <latest>)`. See
-  [Runner version](#runner-version-403-runneroutdated).
+  [Runner version](#runner-version-403-runner_outdated).
 
 Every supported runner ({{ site.data.versions.min_ci }} and later) sends the
 state and reason of each capability. A job that sends only a count of failed

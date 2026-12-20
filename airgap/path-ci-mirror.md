@@ -126,7 +126,7 @@ goes in an HTTP header, never in the URL), creates the branch
 - `openctem-images.env`: a Docker Compose fragment (`OPENCTEM_VERSION`,
   `API_IMAGE`, `UI_IMAGE`, `CONSOLE_IMAGE`, `GATEWAY_IMAGE`, `MIGRATIONS_IMAGE`).
 
-It then opens a merge request titled "OpenCTEM <version>" against
+It then opens a merge request titled "OpenCTEM &lt;version&gt;" against
 `DEPLOY_TARGET_BRANCH` (default `main`). The `DEPLOY_TOKEN` is a project access
 token with role Developer and scopes `write_repository` and `api`, on the
 deployment project **only**. A person reviews and merges the request: the

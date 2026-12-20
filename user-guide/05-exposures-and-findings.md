@@ -227,7 +227,7 @@ title, the asset and the place on it, the id and the time left.
 
 Wherever a finding is named outside the console (the export, Jira summaries and
 GitHub issue titles, approval notices and e-mails, MCP results), it reads
-"<title> on <target>". The export has a `display_title` column after `title`.
+"&lt;title&gt; on &lt;target&gt;". The export has a `display_title` column after `title`.
 In a ticket mapping, the attribute `finding.display_title` carries it. The stored
 title does not change. The title carries
 inline badges: **KEV** for a CVE in the CISA Known Exploited Vulnerabilities
@@ -677,7 +677,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 raised it allows, and the button's tooltip says how:
 
 - **A scanner rule** (a nuclei template, or a tool with its own retest):
-  **Retest now**, "Run the check <template> against the target". The retest
+  **Retest now**, "Run the check &lt;template&gt; against the target". The retest
   runs exactly the finding's own template, whatever its severity, on the sensor
   that reported the finding or one with the same template release or newer.
   When every online sensor has an older template release, the retest is not
@@ -752,7 +752,7 @@ check; its template stays in the library. Rules:
   rule catches is the author's to approve, one a rule catches needs a second person);
   under **Strict** a second person approves it, and an author cannot approve their own. Editing a check resets its approval and calibration.
 - While the template awaits approval for your sensors, a note links to the
-  template library. Retest history shows "Checked with custom check <name>
+  template library. Retest history shows "Checked with custom check &lt;name&gt;
   (sha256:…)" for retests that ran the check.
 
 **Why it matters.** The priority class and the deadline to fix it, the reason

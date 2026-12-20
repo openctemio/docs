@@ -10,6 +10,8 @@ Scans every *.md file under each ROOT (default: the current directory) and fails
     whole table as a paragraph of raw pipes: end every table with a blank line);
   - a table cell has a code span with an escaped pipe (kramdown prints the
     backslash; a pipe inside a code span needs no escape);
+  - a <placeholder> outside a code span (kramdown emits it as an HTML tag and the
+    text disappears; write &lt;placeholder&gt; or use a code span);
   - the text contains Vietnamese letters (documentation is English only);
   - the text contains a private IPv4 host address in 192.168.0.0/16 or 172.16.0.0/12,
     or an internal host name. 10.0.0.0/8 stays allowed because design documents use
@@ -43,12 +45,21 @@ REF_DEF = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)", re.MULTILINE)
 SPLIT_LINK = re.compile(r"^[^\[`]*\]\((?!\s)[^)\s]+\)")
 CODE_SPAN = re.compile(r"`[^`]*`")
 FENCE = re.compile(r"^\s*(```|~~~)")
+LIQUID = re.compile(r"\{%.*?%\}|\{\{.*?\}\}")
+RAW_TAG = re.compile(r"</?([A-Za-z][\w.-]*)(?![\w.-]|:)[^<>`]*>")
+HTML_TAGS = set("""a abbr b blockquote br button caption code col colgroup dd del details div dl dt em
+figcaption figure h1 h2 h3 h4 h5 h6 hr i iframe img input ins kbd label li mark nav ol option p path
+picture pre q s script section select small source span strong style sub summary sup svg table tbody
+td tfoot th thead tr u ul video""".split())
 
 
 def slugify(heading):
     """GitHub/kramdown-style anchor for a heading."""
     text = re.sub(r"<[^>]+>", "", heading).strip().lower()
-    text = re.sub(r"[`*_~]", "", text)
+    # Underscores inside a code span are text (kramdown keeps them in the id);
+    # elsewhere `*`, `_` and `~` are emphasis markers and drop out.
+    text = re.sub(r"`([^`]*)`", lambda m: m.group(1).replace("_", "\0"), text)
+    text = re.sub(r"[`*_~]", "", text).replace("\0", "_")
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"[^\w\- ]", "", text)
     return text.replace(" ", "-")
@@ -110,6 +121,39 @@ def anchors_of(path, cache={}):
     return cache[path]
 
 
+def outside_comments(line, in_comment):
+    """The text of line outside Markdown comments, and whether a comment is still open after it."""
+    out = []
+    pos = 0
+    while pos < len(line):
+        if in_comment:
+            end = line.find("-->", pos)
+            if end < 0:
+                return "".join(out), True
+            pos, in_comment = end + 3, False
+        else:
+            start = line.find("<!--", pos)
+            if start < 0:
+                out.append(line[pos:])
+                break
+            out.append(line[pos:start])
+            pos, in_comment = start + 4, True
+    return "".join(out), in_comment
+
+
+def raw_tags(line, in_code_span):
+    """Names of <word> placeholders outside code spans that kramdown would emit as HTML."""
+    found = []
+    for i, part in enumerate(re.split(r"`+", line)):
+        if (i % 2 == 1) != in_code_span:
+            continue
+        part = LIQUID.sub("", part)
+        for m in RAW_TAG.finditer(part):
+            if m.group(1).lower() not in HTML_TAGS:
+                found.append(m.group(1))
+    return found
+
+
 def resolve(src, target):
     base = os.path.dirname(src)
     path = os.path.normpath(os.path.join(base, target))
@@ -130,6 +174,8 @@ def check_file(path, errors):
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
     in_fence = False
+    in_code_span = False
+    in_comment = False
     prev = ""
     for lineno, line in enumerate(text.splitlines(), 1):
         if (not in_fence and prev.lstrip().startswith("|") and line.strip()
@@ -152,6 +198,11 @@ def check_file(path, errors):
             continue
         if in_fence:
             continue
+        visible, in_comment = outside_comments(line, in_comment)
+        for tag in raw_tags(visible, in_code_span):
+            errors.append(f"{path}:{lineno}: raw <{tag}> in text is read as an HTML tag and hides the text"
+                          f" (write &lt;{tag}&gt; or put it in a code span)")
+        in_code_span = (line.count("`") % 2 == 1) != in_code_span if line.strip() else False
         if SPLIT_LINK.search(line):
             errors.append(f"{path}:{lineno}: link text spans lines (keep [text](target) on one line)")
         targets = [m.group(1) for m in LINK.finditer(line)]

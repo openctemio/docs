@@ -31,4 +31,6 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
 find "$out" -name '*.md' -delete
 cp -R "$tmp"/. "$out"/
+# Drop engineering cross-references and escape <placeholders> (scripts/authz_clean.py).
+python3 "$docs/scripts/authz_clean.py" "$out"
 echo "regen-authz-reference: wrote $(find "$out" -name '*.md' | wc -l) pages into identity/authorization/"
