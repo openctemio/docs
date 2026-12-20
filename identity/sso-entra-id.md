@@ -176,7 +176,7 @@ What OpenCTEM reads from the assertion:
 |---|---|
 | Email (required) | The Name ID when it contains `@`; otherwise the first attribute whose name contains `emailaddress`, `email`, `mail` or `urn:oid:0.9.2342.19200300.100.1.3` |
 | Name shown in the app | The first attribute whose name contains `displayname`, `name`, `cn` or `urn:oid:2.16.840.1.113730.3.1.241`. It is only a label. |
-| The account it signs in | Entra's `tenantid` and `objectidentifier` claims (when the issuer is that directory), else a Persistent Name ID, else the email |
+| The account it signs in | Entra's `tenantid` and `objectidentifier` claims (when the issuer is that directory), else a Persistent Name ID; an assertion with neither is refused |
 | Proof of a second factor | The authentication context `http://schemas.microsoft.com/claims/multipleauthn`, which Entra sends after MFA (enforce MFA with Conditional Access) |
 | Groups and roles | Nothing: use SCIM |
 
@@ -385,22 +385,12 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 - **OIDC client secret.** Create a new secret in Entra before the old one expires, paste it into
   **Client secret** and save (the owner approves).
 
-## Optional: one shared Entra app for selected organizations
+## No platform-wide Entra app
 
-An operator can run one Entra app registration (OIDC) for several organizations with environment
-variables. The fallback applies only to organizations listed in `SSO_ENTRA_ALLOWED_TENANTS` that have
-no Entra provider of their own, and the same admission rules apply.
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `SSO_ENTRA_ENABLED` | `false` | Turns the fallback on |
-| `SSO_ENTRA_CLIENT_ID`, `SSO_ENTRA_CLIENT_SECRET` | | App registration credentials |
-| `SSO_ENTRA_TENANT_ID` | `common` | Directory id. With `common`, `organizations` or `consumers`, `SSO_ENTRA_ALLOWED_DOMAINS` is required and auto-provisioning is turned off |
-| `SSO_ENTRA_ALLOWED_DOMAINS` | empty | Comma-separated email domains |
-| `SSO_ENTRA_DEFAULT_ROLE` | `viewer` | `viewer` or `member` |
-| `SSO_ENTRA_AUTO_PROVISION` | `true` | Just-in-time provisioning |
-| `SSO_ENTRA_DISPLAY_NAME` | `Microsoft Entra ID` | Button label |
-| `SSO_ENTRA_ALLOWED_TENANTS` | empty (fallback off) | Comma-separated organization slugs allowed to use the fallback |
+Each organization sets up its own Entra provider in the console, as above. The `SSO_ENTRA_*` environment
+variables (one shared Entra app for chosen organizations) are removed in v0.34.0: the API does not start
+while any of them is set. For an organization that used the shared app, add an Entra provider
+(**Organizations**, the organization, **Sign-in**), then unset the variables.
 
 ## Redirect URI allow-list (OIDC)
 
