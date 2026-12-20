@@ -844,9 +844,19 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   **License rotation** stays **off** unless an administrator confirms that
   your Tenable license terms allow rotating more assets through the license
   than it holds; then **aging** waits for Tenable.sc's nightly cleanup of the
-  rotation repository between batches, and **recycle** has the connector
-  recreate that repository (an option its owner must allow). The coverage
-  panel shows the license, the current batch and the cycle's progress.
+  rotation repository between batches, **purge** has the connector remove
+  the previous batch's addresses from the rotation repository, and
+  **recycle** has the connector recreate that repository (purge and recycle
+  are options its owner must allow). The coverage panel shows the license,
+  the current batch and the cycle's progress.
+- Purge and recycle remove a batch from Tenable.sc only after OpenCTEM has
+  saved every result of it. If a batch was not fully saved, or failed after
+  it started, rotation **pauses** with the reason and removes nothing; an
+  administrator checks the last batch and clicks **Resume** (asks for your
+  second factor again). Every removal is in the audit log (repository,
+  number of addresses, batch). A host's findings never close because it
+  left the rotation repository: they close only when a later batch scans
+  the host and no longer finds the vulnerability.
 - Connectors are **Beta**: the parts of the Tenable.sc API only its
   documentation describes are confirmed on a first real installation.
 
