@@ -204,7 +204,7 @@ opens the right tab.
   | Source | What it does |
   |---|---|
   | **Platform AI** | The provider your platform administrator set up. It counts toward your monthly allowance. |
-  | **Own provider** | Your own account with a provider or a server you run: **Anthropic Claude**, **OpenAI**, **Google Gemini** or an **OpenAI-compatible server** (for example Azure OpenAI, vLLM, Ollama, LiteLLM or OpenRouter). Finding content goes to that provider; the platform never sees your key. |
+  | **Own provider** | Your own account with a provider or a server you run: **Anthropic Claude**, **OpenAI**, **Google Gemini** or an **OpenAI-compatible server** (for example Azure OpenAI, vLLM, Ollama, LiteLLM or OpenRouter). Finding content goes to that provider. The platform stores your key encrypted and uses it on the server; the console never shows it again. |
   | **Off** | No AI triage, even when it is turned on above. |
 
 - **Own provider** takes a **Provider**, a **Model** and an **API key**. An
@@ -388,7 +388,7 @@ below with the other finding settings. An organization that never saved a
 - **Approvals** (`/settings/approvals`): who decides false
   positives and accepted risks, and who is told. The **False positives** and
   **Accepted risks** rows set, separately, whether a second person approves:
-  **Always** (the default), **Only for serious findings** or **Never** (see
+  **Never** (the default: one person with the approve permission decides), **Only for serious findings** or **Always** (see
   [Known false positives](known-false-positives.md)). Whoever
   decides, a reason is required, the decision is audited, and an accepted risk
   ends on its date. Their editors also set how many people approve each kind of
@@ -526,7 +526,7 @@ stop. **Preview** shows why a target cannot be scanned now and when it can.
 
 Managing policies needs `scans:windows:manage`. **Override windows** lifts
 the policies for 15 minutes to 24 hours in an emergency, with a reason and a
-current authenticator code (`scans:windows:override`, owners and
+re-verification with any way you sign in (`scans:windows:override`, owners and
 administrators); it is audited and every owner and administrator is notified.
 Bug-bounty program testing windows are never lifted.
 
@@ -858,7 +858,7 @@ Step by step, with the permissions, the webhook and troubleshooting:
 [Connect Jira](connect-jira.md).
 
 1. Click **Connect Jira**. Enter a **Connection name**, the **Jira base URL**
-   (for example `https://example.atlassian.net`), the **Atlassian account
+   (for example `https://jira.example.com`), the **Atlassian account
    email**, an optional **Default project key** (for example `SEC`) and an **API
    token**. The connection is tested when you create it.
 2. **Configure** the connection:

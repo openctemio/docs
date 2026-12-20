@@ -30,7 +30,10 @@ syncs it on a schedule or when someone clicks **Sync now**.
 | Platform request | From the platform to a tracker or channel | On the platform, encrypted | Jira, GitHub Issues, notification channels |
 | Push in | Into the platform | The caller's own token | CTIS uploads, imports, [CI runs](ci-runner.md) |
 
-No connector that pulls from your network runs in the platform.
+A connector that pulls from your network runs on your own host. The one exception is
+the Tenable.sc connector of a single-organization installation with the
+**This platform** placement: the platform keeps its keys encrypted and sends
+them only to its own connector, for each job.
 
 ## The flow
 
@@ -42,7 +45,7 @@ flowchart TD
   grant --> connect["Organization settings > Integrations > Vulnerability scanners:<br/>connect, pick the sensor, type the instance name"]
   connect --> check{"Sensor is one of this<br/>organization's own sensors?"}
   check -->|"no, or a shared platform sensor"| refused["Refused"]
-  check -->|yes| saved["Integration saved<br/>(no Tenable.sc key or address on the platform)"]
+  check -->|yes| saved["Integration saved<br/>(with a connector of your own, no Tenable.sc key or address on the platform)"]
 ```
 
 ### One sync
@@ -126,8 +129,10 @@ Its targets pass the same scope and active-probe checks as any scan
 
 ## Security
 
-- The platform never stores or sends Tenable.sc credentials or its
-  address. The command names an instance label only.
+- With a connector of your own, the platform never stores or sends Tenable.sc
+  credentials or its address. The command names an instance label only. With the
+  **This platform** placement, the platform stores the keys encrypted
+  (write-only in the console) and seals them into each job for its own connector.
 - The connector opens every connection, to the platform and to Tenable.sc.
   The platform needs no route into your network.
 - Each command is assigned to one sensor of your organization. Another
@@ -139,8 +144,7 @@ Its targets pass the same scope and active-probe checks as any scan
   existing assets' settings and never reopens a finding a person resolved.
 - A mitigated row resolves an open finding only when the same tool reported
   it on the same asset, it was last seen no later than the mitigation, and
-  no person decided on it. By default this runs as a dry run that only
-  logs and audits.
+  no person decided on it. By default it is enforced: the closing mode of the organization decides whether the finding closes or waits in **Ready to close**.
 - A sync never closes a finding because Tenable.sc stopped reporting it.
 - From v0.33.2 a mitigated result in the connector's current format (a
   `resolved` status with the time Tenable.sc fixed it) is read like the older

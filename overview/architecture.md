@@ -47,7 +47,7 @@ flowchart LR
     subgraph ext["Internet: services the platform uses"]
         IDP["Identity providers<br/>Entra ID, Google, Okta, SAML"]
         TIX["Jira, GitHub, GitLab"]
-        FEEDS["Vulnerability feed, EPSS, CISA KEV,<br/>ctem.org, CT logs"]
+        FEEDS["Vulnerability feed, EPSS, CISA KEV"]
         NOTIF["Slack, Teams, Telegram,<br/>email, webhooks, Splunk HEC"]
         AI["AI providers<br/>(optional)"]
     end
@@ -182,7 +182,7 @@ flowchart LR
     HTTP -->|"WebSocket fan-out,<br/>caches, rate limits"| RD
     OB --> CH["Notification channels"]
     JQ --> EXT["Email, AI providers,<br/>Jira and GitHub"]
-    BG --> FEED["Threat-intel feeds,<br/>CT logs, DNS"]
+    BG --> FEED["Threat-intel feeds,<br/>DNS"]
 ```
 
 

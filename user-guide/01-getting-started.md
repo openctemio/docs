@@ -563,15 +563,20 @@ only on request).
 
 ### Templates
 
-**Dashboards** (`/dashboards`) lists your dashboards and five templates:
+**Dashboards** (`/dashboards`) lists your dashboards and ten templates:
 
 | Template | What it shows, in order |
 |---|---|
 | **CTEM** | Key figures; the CTEM loop; Fix next beside new versus fixed per week; what would cut exposure most; attack paths to crown jewels beside open exposure by priority; new on the attack surface beside certificate expiry |
 | **Executive** | Key figures; open exposure by priority over 12 months; this week in brief; attack paths to crown jewels beside new versus fixed per month; time to fix by priority beside accepted risks ending; new on the attack surface in 30 days beside remediation campaign progress |
 | **Attack surface** | Discovery coverage, crown jewels exposed, KEV on your assets and priority exposure; attack surface posture beside attack paths to crown jewels; Fix next; new on the attack surface beside certificate expiry |
-| **Vulnerability program** | Open within SLA, priority exposure, KEV on your assets and time to fix; SLA at risk; new versus fixed beside open findings by age; time to fix by priority beside accepted risks ending |
+| **Security program** | Open within SLA, priority exposure, KEV on your assets and time to fix; SLA at risk; new versus fixed beside open findings by age; time to fix by priority beside accepted risks ending |
 | **Triage** | Priority exposure, KEV on your assets, open findings and open within SLA; Fix next; new findings per day beside open findings by age; open findings by severity beside open findings by SLA state |
+| **Remediation** | For remediation owners and engineering leads: what is past SLA, what breaches next, what to fix first, the fix rate, time to fix by priority, campaign progress and accepted risks ending |
+| **Code security** | For AppSec: open code, dependency, secret, infrastructure-as-code and container findings, exposed secrets, known exploited dependencies, SLA, their age and mix |
+| **Threat intel** | For threat intel: known exploited vulnerabilities and which are reachable, exposed crown jewels, attack paths, what to fix first and the emerging threats that affect you |
+| **Platform operations** | For platform operators: key figures, what each source sent and what became of it, sensor health, noisy tools, findings by source and new assets |
+| **Compliance and audit** | For compliance and audit: SLA adherence, findings past SLA, time to fix, a year of new against fixed, findings about to breach, accepted risks and how closes held |
 
 Every template opens on its headline figures, then the widgets that say what
 to do and the story behind them. The **Exposure flow** and **Intake and noise

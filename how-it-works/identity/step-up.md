@@ -18,8 +18,8 @@ Since v0.31.2 only a small core of actions always asks. Every other action
 that used to ask is a sensitive action, and it asks only when the
 organization turns it on: it is off for a new organization, for one that never
 saved a re-verification policy, and for one still on the default it was
-created with. An owner turns it on at **Settings > Security > Authentication**,
-card **Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
+created with. An owner turns it on at **Organization settings > Sign-in and oversight > Sign-in**,
+**Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
 once per sign-in). A policy an owner saved is kept. See the
 [re-verification policy](../../identity/two-factor.md#re-verification-policy)
 for the core actions and the choices.

@@ -1000,7 +1000,7 @@ the queue of requests to move findings to false positive or accepted risk.
 - **Kind of request**: **Finding requests** (one finding each) or **Group
   exceptions** (one request for many findings; a request that is part of a
   group says **Part of a group exception** and is decided with its group).
-- **Status**: **Pending**, **Approved**, **Rejected**, **Canceled**,
+- **Status**: **Pending**, **Approved**, **Rejected**, **Withdrawn**,
   **Expired** or **All**.
 - Columns: **Status**, **Finding**, **Requested status**, **Requester**,
   **Justification**, **Approval** (the tier, with **Single person** or

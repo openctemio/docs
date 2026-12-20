@@ -28,7 +28,7 @@ in the openctem repository.
   the preset and the owners' ceiling. An AI agent created without a role is an analyst.
   Changing the role is audited as `ai_agent.role_changed`.
 - **A preset.** *Suggest* reads findings, writes comments and opens approval requests. *Triage* can
-  also confirm findings, move their status, raise severity, link duplicates and assign.
+  also confirm findings, move their status, link duplicates and assign. A severity raise stays a comment; severity never changes without a person.
 - **Accountable owners.** Every AI agent has people or teams who answer for its results. An AI agent
   never does more than its owners could do themselves.
 - **Never an approver.** Approving, verifying, resolving, deleting, exporting, revealing secrets, bulk changes and changing

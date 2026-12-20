@@ -181,8 +181,7 @@ System roles cannot be edited or deleted.
 
 You can only put permissions into a role that you hold yourself, so you cannot
 create or edit a role more powerful than you. **Edit role** and **Delete role**
-are available on custom roles only; deleting a role removes its permissions from
-everyone who holds it. A role created from a template never changes when the
+are available on custom roles only; a role that members still hold cannot be deleted: remove it from them first. A role created from a template never changes when the
 template does: when a newer template version exists, the role shows **Template
 update available** with what it would add and remove, and **Apply update** keeps
 your own changes (full data access is never changed by an update).
@@ -389,8 +388,9 @@ and tools that call the API.
 1. Click **Generate API key**.
 2. Enter a **Name** and an optional description.
 3. Tick the **Scopes** the key needs (for example `assets:read`,
-   `findings:read`, `scans:write`). Scope each key to the minimum it needs.
-4. Choose when it **Expires**: 30 days, 90 days (the default) or 1 year. Every
+   `findings:read`). API keys are read-only, so the dialog offers read scopes
+   only. Scope each key to the minimum it needs.
+4. Choose when it **Expires**: 7, 30, 90 (the default), 180 days or 1 year. Every
    key expires, and the dialog offers only lifetimes within the organization's
    maximum (see below).
 5. Copy the key. It is shown once.
@@ -401,7 +401,7 @@ it. See [Authentication and API keys](../api/authentication.md).
 ### Maximum key lifetime
 
 The **Maximum key lifetime** card sets how long new keys may live: **Days** from 1
-to 365, 90 by default (`GET` and `PUT /api/v1/organization/settings/api-keys`).
+to 365, 365 by default (`GET` and `PUT /api/v1/organization/settings/api-keys`).
 It applies to every way of making a key: API keys, service account keys and the
 MCP connection key; a longer `expires_in_days` is refused, and so is any request
 while the policy cannot be read. Raising the maximum needs a recent sign-in, is

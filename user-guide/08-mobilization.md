@@ -370,9 +370,9 @@ accepted risk, with an approval step.
    path pattern is required. **Ends**: every rule ends, 90 days ahead by
    default and at most 365 days; to keep suppressing after that, submit a new
    rule. Click **Create rule**.
-2. The rule is **Pending** (**Waiting for approval**) until someone **other than the requester**
-   approves it. The one exception: when the owner is the only person who can
-   approve, the owner may approve their own rule, and that self-approval is
+2. A rule follows your organization's approval levels (**Organization settings > Approvals**). When the level asks for a second person, the rule is **Pending** (**Waiting for approval**) until someone **other than the requester**
+   approves it. When it does not (the default), one person with the approve permission decides, and the rule may apply at once. When the owner is the only person who can
+   approve, the owner may approve their own rule after confirming it is them; that self-approval is
    recorded as a critical audit event.
 3. Before approving, the dialog says how many open findings the rule matches
    now. **Approve** closes them in the same step: false positive for a
@@ -487,7 +487,7 @@ would send are listed as **Would send** and are never sent.
   |---|---|
   | only tags findings | the publish permission |
   | changes status, assigns, opens tickets, sends notifications or requests AI triage | the publish permission and a fresh sign-in |
-  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | a fresh sign-in, and a second person with the publish permission approves that exact version |
+  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | a fresh sign-in; a second person with the publish permission also approves that exact version when the owner turns on **High-risk automations and AI knowledge need a second person** (off by default) |
 
 - A live automation keeps running its published version while you edit the
   draft; **Unpublished changes** shows until you publish again. **Versions**

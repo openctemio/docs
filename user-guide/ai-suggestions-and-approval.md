@@ -78,9 +78,8 @@ request form, and you send it.
 
 ## What is sent
 
-For an AI agent's analysis, what the AI sees is masked first: hosts, addresses, people and secrets
-are replaced (see [Organization settings > Organization > AI: data masking](ai-data-masking.md)). AI triage is not masked
-today; only leaked secrets are redacted. In both, fields above the use case's data ceiling
+For an AI agent's analysis and for AI triage, what the AI sees is masked first: hosts, addresses, people and secrets
+are replaced (see [Organization settings > Organization > AI: data masking](ai-data-masking.md)). In both, fields above the use case's data ceiling
 are withheld ([use cases](ai-use-cases.md#settings-per-use-case)). Every run keeps its
 provenance (provider, model, prompt template, what was sent and withheld, tokens), which the API
 returns for a run; see [AI triage](../api/ai-triage.md#ai-agents-and-analysis).

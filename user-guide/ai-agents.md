@@ -36,8 +36,9 @@ the date it must be attested by (**Attest by**).
 3. Choose the **Preset**:
    - **Suggest**: reads findings, comments and opens approval requests. It never changes
      a finding itself.
-   - **Triage**: also changes status, severity and assignment like a person with that
-     role, and links duplicates.
+   - **Triage**: also changes status and assignment like a person with that
+     role, and links duplicates. Severity never changes without a person: a raise stays
+     a comment, and a lower severity becomes a request someone decides.
 4. Choose the **Accountable owners**, people or teams. At least one is required.
 5. **Create**.
 
