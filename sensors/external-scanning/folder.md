@@ -55,12 +55,12 @@ and the folder mounted:
 
 ## Pairing across the gap
 
-Pairing needs one round trip: add the edge in the console (mailbox
-**Folder**), carry the folder with the relay's offer to the edge host, run
-the command, carry the folder back. The console then shows the check to
+Pairing needs one round trip: create the link
+([Create the link](index.md#create-the-link)), carry the folder with the relay's offer to the edge host, run
+the command, carry the folder back. The link's `check` then holds the check to
 compare with the one the edge printed. The code expires 30 minutes after you
-add the edge, so the edge must read the offer within that time: plan the
-first crossing for it. If it takes longer, add the edge again for a new
+create the link, so the edge must read the offer within that time: plan the
+first crossing for it. If it takes longer, create the link again for a new
 code and carry the folder with the new offer.
 
 The edge deletes the results the platform confirmed it applied, so the
