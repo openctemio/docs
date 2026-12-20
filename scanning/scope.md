@@ -23,9 +23,11 @@ There is no switch that turns the scope checks off. How each decision is
 enforced on the way to a sensor is in
 [How scope and exclusions reach sensors](scope-to-sensors.md).
 
-Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Domain proof**
-and **Networks** (the last two with the Attack surface module), **Programs** and
-**Letters**. On **Scope**, **Show** in the list toolbar switches between
+Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Programs** and
+**Letters**. Proving a domain is in **Organization settings > Scanning > Scope
+policy**, section **Proved domains**, and your networks are listed on
+**Attack surface > Discovery** (both with the Attack surface module); the old
+**Domain proof** and **Networks** addresses redirect there. On **Scope**, **Show** in the list toolbar switches between
 **Entries**, **Exclusions** and, only while the organization's scan approval is
 **Strict** or a change still waits for a decision, **Approvals**. The organization's rules are in **Organization settings > Scanning > Scope policy**.
 
@@ -140,7 +142,7 @@ Each entry has a status and a tier ceiling:
 | T1 | Non-intrusive active checks | port scans, HTTP probes, crawling, nuclei templates (intrusive, DoS, fuzzing and brute-force templates are always excluded) |
 | T2 | Intrusive | DAST. Derived targets are never fed to it. Needs a verified domain when the platform requires proof, and a T2 entry under Strict |
 
-![The Scope page with its Scope, Domain proof, Networks, Programs and Letters tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
+![The Scope page with its tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
 An exclusion that is in effect and gets a **later end date** stays in effect in
 every scan approval mode, with no new approval (v0.28.0 and later). The change
@@ -148,6 +150,39 @@ is audited with the old and the new end date, and the exclusion approvers and
 administrators get an in-app notice, "Scope exclusion extended". An earlier end
 date keeps its rules (under Strict, another exclusion approver with a recent
 sign-in).
+
+### Changing many entries at once
+
+Select entries with their checkboxes (or the header checkbox for the page,
+then **Select all N that match** while a filter or search is on, up to 200)
+and pick an action in the bar: **Activate**, **Deactivate**, and under
+**More**: **Move out of scope**, **Set highest intensity**, **Set end date**,
+**Add tags**, **Remove tags**, **Export selected (CSV)** and **Delete**.
+
+- Before anything changes, the confirm says what the change does to scans,
+  for example "Removes 37 assets from scans" or "Adds 12 assets to scans".
+  It counts only the assets you can see. On a very large inventory it may
+  say the assets could not be counted in time.
+- Each entry follows the same rules as changing it alone: under Strict scan
+  approval a widening entry waits for approval, and an entry a CI trust
+  manages changes only through the trust (its checkbox is disabled).
+- A change that widens testing (activating, a higher intensity, a later or
+  no end date) asks you to confirm your identity once for the whole batch.
+- Entries that did not change are listed with the reason. Each changed entry
+  is audited on its own, with an id shared by the batch.
+- **Move out of scope** adds an exclusion for what each entry names, then
+  deactivates the entries.
+
+The **Filters** button has **Kind**, **Status** and **Shared provider** (for
+example "Microsoft 365 shared" or "Cloudflare edge"), which lists the
+entries on a provider's shared addresses.
+
+API: `POST /api/v1/scope/targets/bulk/actions` (`attack_surface:scope:write`)
+applies one action to up to 200 entries and answers a result per entry;
+`POST /api/v1/scope/targets/bulk/preview` (`attack_surface:scope:read`)
+answers `assets_entering` or `assets_leaving`; `GET
+/api/v1/scope/targets/providers` and `GET /api/v1/scope/targets?provider=`
+serve the provider filter.
 
 ## Widening scope
 
@@ -319,11 +354,12 @@ Platform scanning**; off by default). Then:
 The **In effect now** section of the scope policy shows whether the platform
 requires proof.
 
-![The Domain proof tab with the field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
-*Figure: Domain proof.*
+![The field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
+*Figure: Proved domains.*
 
-To verify a domain, open **Scoping > Scope > Domain proof** (needs the Attack
-surface module and `attack_surface:scope:write`), add the domain and publish the TXT record
+To verify a domain, open **Organization settings > Scanning > Scope policy**,
+section **Proved domains** (needs the Attack surface module and
+`attack_surface:scope:write`), add the domain and publish the TXT record
 shown:
 
 | Host | Value |
@@ -433,7 +469,19 @@ where an exclusion is enforced is listed in
 `POST /api/v1/scope/check` (`attack_surface:scope:read`) runs the whole gate for up to 200
 targets or asset ids without dispatching anything, and answers for each one
 whether it is allowed, why not, and what would fix it. Every refusal on any
-path carries the same codes:
+path carries the same codes.
+
+- A target no entry covers is shown as **Not decided**, with what it gets
+  under the organization's setting (light checks only by default), not as
+  refused.
+- A person who may read scope but not run scans gets the scope answer only:
+  no name is resolved and no address is shown.
+- Checks are limited per person and per organization (30 and 120 a minute);
+  past the limit the API answers `429` with `Retry-After`.
+- The reason names the entry that matters even in a scope of thousands of
+  entries.
+
+The codes:
 
 | Code | Meaning | Typical fix |
 |---|---|---|
