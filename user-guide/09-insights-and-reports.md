@@ -60,7 +60,7 @@ Opening a dashboard does not recompute it: its figures are kept as a snapshot
 (see [The dashboard](01-getting-started.md#stored-dashboard-figures-and-refresh-now)). The
 program metrics and the exposure trend are computed for the whole
 organization, so a member whose data scope is limited needs the
-`dashboard:aggregate` permission (or full data access) to see them. Pentest
+`dashboards:org:view` permission (or full data access) to see them. Pentest
 findings in draft or in review never count.
 
 How each metric is defined is documented in
