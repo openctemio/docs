@@ -1,7 +1,7 @@
 ---
 title: Social login
 parent: Identity and access
-nav_order: 3
+nav_order: 3.5
 has_children: true
 ---
 
