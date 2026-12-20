@@ -63,8 +63,8 @@ key (from sensor v0.13.0) makes its own key and binds it once when the
 platform offers it: the platform retires the API key, the sensor keeps its id,
 grant and history, and moves to protocol v3. Its state directory then holds
 its only credential. `SENSOR_KEY_BIND=off` keeps the API key. If the
-organization turned on **Require approval of sensor keys** (Settings >
-Organization), the bind is refused and the sensor must be
+organization turned on **Require approval of sensor keys** (Organization settings >
+Scanning > Sensor job safety), the bind is refused and the sensor must be
 [re-paired](pairing.md#re-pair-a-sensor) instead.
 
 ## What the platform offers

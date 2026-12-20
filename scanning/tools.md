@@ -169,8 +169,7 @@ local policy can always narrow further. See
   v0.38.2 or later). They report no weakness: their result is the e-mail
   addresses, phone numbers, registrant details or card numbers of the target.
 - Out-of-band callbacks (interactsh) are off unless the organization allows
-  them (**Organization settings > Organization > General**, "Allow out-of-band callbacks
-  (interactsh) in sensor jobs"), the sensor's local policy allows them, and
+  them (**Organization settings > Scanning > Sensor job safety**, **Out-of-band callbacks**), the sensor's local policy allows them, and
   the scan asks for them. A sensor policy without `allow_interactsh` allows
   them from sensor v0.38.4 (before, it did not); only `allow_interactsh: false`
   turns them off, and a job whose callbacks are turned off runs without them.
@@ -234,7 +233,7 @@ and javascript types excluded.
 
 The sensor keeps each tool's content (nuclei templates, and on per-tool
 images the trivy database and the SAST rules) current itself and reports the
-versions. **Organization settings > Tools and sensors > Content freshness** sets the organization's
+versions. **Organization settings > Tools and sensors > Scanner content** sets the organization's
 policy: refresh interval, maximum age per content, a pinned version, and the
 semgrep rule sets. The policy never chooses where content comes from; that is
 the sensor host's setting ([Network](../sensors/network.md#scanner-content-without-internet-access)).

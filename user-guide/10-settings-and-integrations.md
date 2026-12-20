@@ -771,9 +771,9 @@ upgrade, with nothing to do. While the platform default (System > Leaked
 credentials in the console) is unset, values are kept on a self-managed install
 and not kept on a managed service.
 
-### Content freshness
+### Scanner content
 
-**Content freshness** (`/settings/scanning/content`) sets how fresh the
+**Scanner content** (`/settings/scanning/content`) sets how fresh the
 vulnerability databases, templates and rules your sensors scan with must be: how
 often sensors check for updates, and for the Trivy databases, Nuclei templates and
 SAST rules a **Maximum age (hours)**, an optional **Pinned version** and, for

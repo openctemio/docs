@@ -98,7 +98,7 @@ of an approval in an organization. For a **feed relay sensor** do not use this
 token: add it from the platform server instead ([Option 4](../operations/vulnerability-feed-setup.md#option-4-relay-through-a-sensor)),
 which also gives it the job-signing key and designates it when it enrolls.
 
-1. In the platform console open **Scanning > Platform sensors** (needs the
+1. In the platform console open **Sensors and scanning > Platform sensors** (needs the
    `platform.sensors.read` permission), use the enrollment card, give
    the sensor a name (optional) and a lifetime (5 to 60 minutes) and choose
    **Issue token**. Confirm with a reason and your authenticator code.
@@ -136,7 +136,7 @@ the sensor repository (public targets only by default) and see
 
 ## Platform sensors for the platform's own work
 
-The **Platform sensors** page (**Scanning > Platform sensors** in the platform
+The **Platform sensors** page (**Sensors and scanning > Platform sensors** in the platform
 console) holds the enrollment card, the list of platform sensors with **Pause**
 and **Retire**, and the instance scan zones. It does not depend on the shared
 scanning switch, so an administrator can enroll a platform sensor for work the
@@ -255,7 +255,7 @@ refuses anything outside them.
 - A scan's **Sensor** setting offers **Auto** (organization sensors first, then
   shared sensors), **Organization sensors** and **Shared sensors**.
 - The organization owner can switch on **Never use shared sensors** in
-  **Organization settings > Organization > General**: the organization's scans then run only
+  **Organization settings > Scanning > Sensor job safety**: the organization's scans then run only
   on its own sensors.
 - Per-organization limits (`platform_scans_per_day`,
   `platform_scans_concurrent`) cap the shared scans an organization starts per

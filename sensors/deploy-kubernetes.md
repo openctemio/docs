@@ -54,7 +54,7 @@ kubectl -n openctem logs deploy/openctem-openctem-sensor   # the code and finger
   ([Sensor-local policy](network.md#sensor-local-policy)).
 
 To use an API key instead (an organization that turned off **Require key-bound
-sensor identity** in **Organization settings > Organization > General**; new organizations
+sensor identity** in **Organization settings > Scanning > Sensor job safety**; new organizations
 have it on), create the sensor with **Discovery > Sensors > Install a sensor**,
 copy its key (shown once) and:
 
@@ -70,7 +70,7 @@ helm upgrade openctem openctem/openctem -n openctem --reuse-values \
 | `sensor.enabled` | `false` | Run the bundled sensor |
 | `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want (chart 0.44.0 pins v0.42.0). A sensor from v0.41.1 needs platform v0.22.0 or later; see [Upgrade, back up and remove](operate.md#before-you-upgrade) |
 | `sensor.sandbox.seccompProfile` | `openctem` | The sensor's own seccomp profile, installed on the nodes by a DaemonSet (`sensor.sandbox.installProfile`), so scans are network-confined. `runtime-default` where a DaemonSet with a host path cannot run; tasks then run unconfined |
-| `sensor.sandbox.mode` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX`: `required` refuses to start unless every control of the tool sandbox is enforced; `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
+| `sensor.sandbox.mode` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX`: `required` never runs a tool that contacts its targets without every control of the tool sandbox (the sensor stays online, refuses those tools and reports why; `SENSOR_SANDBOX_REQUIRED_EXIT=1` makes it refuse to start instead); `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
 | `sensor.sandbox.network` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX_NETWORK`: `required` refuses to run a task unconfined, so a node that cannot confine tasks fails loudly. Set `sensor.sandbox.mode` and `sensor.sandbox.network` to `auto` only for nodes where the profile cannot be installed, and accept that tasks there may run unconfined |
 | `sensor.caFingerprint` / `sensor.platformKey` | empty | `SENSOR_CA_FINGERPRINT` and `SENSOR_PLATFORM_KEY` pins (see [Security notes](security.md#tls-and-pinning)) |
 | `sensor.existingSecret` / `.existingSecretKey` | none / `api-key` | Secret holding an API key (preferred over `sensor.apiKey`). Empty: the sensor pairs |
