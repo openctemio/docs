@@ -1,6 +1,6 @@
 ---
 title: How it works
-nav_order: 3.5
+nav_order: 13
 has_children: true
 permalink: /how-it-works/
 description: Drawn flows for every interaction in OpenCTEM, for administrators, operators and analysts.

@@ -1,6 +1,6 @@
 ---
 title: Air-gapped and private registry
-nav_order: 4.5
+nav_order: 10.5
 has_children: true
 permalink: /airgap/
 ---

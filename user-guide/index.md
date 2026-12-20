@@ -1,6 +1,6 @@
 ---
 title: User guide
-nav_order: 11
+nav_order: 7
 has_children: true
 permalink: /user-guide/
 ---

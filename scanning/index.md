@@ -1,6 +1,6 @@
 ---
 title: Scanning
-nav_order: 10
+nav_order: 6
 has_children: true
 permalink: /scanning/
 ---

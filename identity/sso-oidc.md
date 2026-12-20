@@ -121,7 +121,7 @@ By default the console still asks for its own second step (authenticator code, r
 security key) after the provider sign-in. If your provider enforces phishing-resistant MFA and
 reports it in the token, list its **Trusted acr values** or **Trusted amr values** to skip the
 console code for those tokens. **Require the identity provider** refuses password sign-in for every
-administrator except break-glass accounts, which stay local (add an active break-glass super admin
+administrator except break-glass accounts, which stay local (add an active break-glass platform owner
 first). Organization identity providers are never trusted for the admin console.
 
 ## External provider mode (Keycloak)
