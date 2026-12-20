@@ -168,6 +168,27 @@ your default Jira connection. Asking again returns the same epic.
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
 | Bidirectional status sync is off | Jira issues do not follow finding changes | Turn it on under **Configure** |
 
+## Stopping a tracker connection
+
+A connection that has linked issues **cannot be deleted**: deleting it would
+remove every link with it, and with them the issue keys, links and last
+status on your findings. The delete answers that the connection still links
+issues, and offers **Disconnect and keep history** instead.
+
+**Disconnect and keep history** (connection menu under **Settings >
+Integrations > Ticketing**, needs **Manage integrations** and a recent
+sign-in):
+
+- stops all sync both ways, for good;
+- removes the saved API token and the inbound webhook secret;
+- keeps every issue link on its findings, read-only, with its key, link and
+  last status;
+- is recorded in the audit log.
+
+The row then says when it was disconnected. To use the connection again, save
+a new token and enable it. A connection with no linked issues can still be
+deleted.
+
 ## Security
 
 - **Signed deliveries.** Jira sends `X-Hub-Signature` and GitHub
