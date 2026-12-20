@@ -173,10 +173,8 @@ Where to set it:
 
 - **Other CI systems** that run the image themselves: an environment variable
   of the step that runs `openctem-ci scan`.
-- **GitHub**: the v0.5.0 action and reusable workflow have no input for it
-  and do not pass the variable into the scanner container, so a GitHub job
-  always sends the code. To keep code on the runner, run the image yourself
-  with the variable set (as for other CI systems), or stay on v0.4.0.
+- **GitHub**: set the `code-snippets` input of the action or the reusable
+  workflow to `false` (v0.5.1 and later; v0.5.0 had no such input).
 
 Security notes:
 

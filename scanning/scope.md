@@ -27,8 +27,7 @@ Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Domain proof*
 and **Networks** (the last two with the Attack surface module), **Programs** and
 **Letters**. On **Scope**, **Show** in the list toolbar switches between
 **Entries**, **Exclusions** and, only while the organization's scan approval is
-**Strict** or a change still waits for a decision, **Approvals**. The organization's rules are in **Organization settings > Scanning > Scope policy
-policy**.
+**Strict** or a change still waits for a decision, **Approvals**. The organization's rules are in **Organization settings > Scanning > Scope policy**.
 
 Design: [RFC-054](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-054-scope-model.md).
 
@@ -53,7 +52,7 @@ that resolve to it ([below](#exclusions-and-the-names-behind-them)).
 
 ## Exclusions
 
-An exclusion (**Scoping > Scope > Out of scope**) has a kind, shown as
+An exclusion (**Scoping > Scope**, **Show: Exclusions**) has a kind, shown as
 **Why**:
 
 | Kind | Scans | Open findings of what it matches |
@@ -297,7 +296,7 @@ full port scan.
 
 ## Web paths
 
-A path exclusion (Scoping > Scope > Out of scope, **Path prefix**) keeps web
+A path exclusion (**Scoping > Scope**, **Show: Exclusions**, **Path prefix**) keeps web
 tools away from part of a host. It has a **Testing mode**: **Blocked**,
 **Read-only** or, for at most 90 days, **Allowed**. Web jobs carry these
 rules as their web scope, and the sensor's forwarder enforces them on every
@@ -347,7 +346,7 @@ The platform operator sets these; no organization can change them.
 | Require a verified domain before platform sensors scan a target | Admin console, **Scanning > Platform scanning**. Off by default. On: platform sensors scan only targets at or under a verified domain of the organization, and intrusive (T2) probes need one on any sensor. Changing it needs a super administrator, a fresh authenticator code and a reason; it is audited and the other platform administrators are emailed. (The environment variable `SCOPE_ACTIVE_PROOF` of earlier releases is retired: the API refuses to start while it is set.) |
 | Scan approval policy | Admin console, **Scanning > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
 | Public suffixes | No entry may be, or wildcard, a public suffix (`*.com`, `*.co.uk`, `*.azurewebsites.net`) |
-| Government and military names | Refused. From v0.33.1 an organization that has verified such a domain (**Settings > Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
+| Government and military names | Refused. From v0.33.1 an organization that has verified such a domain (**Organization settings > Sign-in and oversight > Sign-in**, section **Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
 | Shared provider apexes | Refused as wildcard roots (`*.amazonaws.com`); exact names under them stay allowed |
 | `0.0.0.0/0`, `::/0`, link-local and metadata addresses | Refused |
 | `SCOPE_DENY_EXTRA` | The operator's own comma-separated domains and CIDRs that no organization may target |

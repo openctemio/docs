@@ -36,11 +36,16 @@ What the job is told depends on how far the token got:
 
 - **Before a trust configuration admitted it** (no matching configuration, or
   any rule such as owner, repository, ref, environment, event, fork, workflow
-  or protected ref), the answer is the same generic `CI_TOKEN_NOT_TRUSTED`,
-  so a stranger's token learns nothing about your configuration. Owners and
-  administrators see the reason in **CI/CD › Connections**: the line
-  "N jobs refused: see why" opens **Recent refused pipelines** (the latest 50),
-  and each configuration's **Health** lists its own
+  or protected ref), the job learns little. On a **hosted** issuer such as
+  GitHub or gitlab.com, anyone can mint a token that verifies, so the answer
+  is always the generic `CI_TOKEN_NOT_TRUSTED`. On a **self-managed** issuer,
+  only your own jobs hold a signed token, so the answer is still
+  `CI_TOKEN_NOT_TRUSTED` but also names the rule that refused the job and the
+  job's own value that did not match (in `details.reasons`), never the
+  configuration's values. A token that did not verify always gets the generic
+  answer. Owners and administrators see the reason in **CI/CD > Connections**:
+  the line "N jobs refused: see why" opens **Recent refused pipelines** (the
+  latest 50), and each configuration's **Health** lists its own
   ([A configuration's Health](ci-integration.md#a-configurations-health)) and in the audit log (`ci_run.token_refused`).
   Only tokens that verified are listed.
 - **After it admitted the token**, the caller is your own pipeline, and the
@@ -78,9 +83,12 @@ What the job is told depends on how far the token got:
 | `ref_not_protected` | The job ran on a branch that is not protected, and this configuration accepts protected branches only. | Run it on a protected branch, protect the branch in GitLab, or switch off **Tighten: protected branches and tags only** in the configuration (new connections accept every branch). |
 | `environment_not_allowed` | The job's deployment environment is not allowed. | Add the environment, or run the scan in an allowed one. |
 | `event_not_allowed` | The pipeline event (push, pull request, schedule) is not allowed. | Add the event to Events, or leave Events empty. |
-| `fork_pull_request` | The run comes from a pull request from a fork. | Fork runs are refused by design; they scan without reporting. Allow forks only if you accept their results. |
+| `fork_pull_request` | The run can execute fork code: a pull request from a fork, or on GitHub a job started by `pull_request_target`, `workflow_run` or `issue_comment`. | Refused unless **Admit fork pull requests** is on in the connection. When it is on, the findings go to a `fork/...` branch that never counts as exposure. Turn it on only if you accept those results. |
+| `repository_pending_approval` | The connection holds new projects for approval, and this project was seen for the first time. | Approve the project or its group in **New repositories**, or turn off "Tighten: hold new projects until an administrator approves them". |
+| `repository_blocked` | An administrator blocked this project or its group. | Unblock it in **New repositories** if the block was a mistake. |
 | `workflow_not_allowed` | The pipeline definition is not one of the allowed central workflows. | Use the organization's central workflow, or add its path and ref to the pipeline files under **More rules**. |
 | `organization_mismatch` | The token's organization is not the configured one. | Check the organization id or workspace in the trust configuration. |
+| `unknown_key` (`CI_TOKEN_UNKNOWN_KEY`) | The token is signed with a key that is not among the signing keys pasted in the connection. | Paste the issuer's current keys into the connection (for GitLab `<GitLab URL>/oauth/discovery/keys`, for GitHub `<GitHub issuer>/.well-known/jwks`). |
 | `owner_id_mismatch` | The organization name now belongs to a different organization than the one first trusted. | If the organization was really recreated, re-pin it in the trust configuration. |
 | `repository_binding` | The repository name is bound to a different repository that reported first. | If the repository was recreated, retire its old pipeline first. |
 | `pipeline_identity` | The token does not identify the pipeline. | Use a supported CI provider job with its OIDC token. |
