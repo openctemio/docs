@@ -11,7 +11,7 @@ nav_order: 3
 See how it works: [CI policy gate and break-glass](../how-it-works/integrations/ci-policy-gate.md).
 
 For AppSec admins: what fails a pipeline, how a policy is chosen, and how to
-change it safely. Open **Discovery › CI/CD › Settings › Gate policy**.
+change it safely. Open **CI/CD** and the **Gate** tab (section **Gate policy**).
 
 Changing gate policies and expected scans needs `scans:ci:policy`. Owners and
 administrators have it, and so does the **AppSec engineer** role template, so
@@ -27,8 +27,11 @@ an AppSec team can run the gate without being administrators.
 
 Whatever the policy says:
 
-- a committed secret that the change adds fails the run, and every
-  default-branch run fails while a secret is open;
+- a committed secret that the change adds fails the run. While a secret is
+  open on the baseline branch, every default-branch run fails too, unless you
+  turn off **Secrets in the baseline still block default-branch runs** in
+  the policy (it is on by default). A secret known to be dead, or matched only by a heuristic rule,
+  does not block and follows the policy like any finding;
 - false positives, duplicates and approved suppression rules are honored, and
   accepted risks until their end date (see [below](#accepted-risk-ends));
 - a scanner that fails to run fails the run;
@@ -37,19 +40,23 @@ Whatever the policy says:
 
 ## Which policy applies
 
-```mermaid
-flowchart TD
-  run([A run of a repository]) --> r{Repository has its own policy?}
-  r -->|yes| rp[Repository policy]
-  r -->|no| bu{Its business units have policies?}
-  bu -->|yes| st[The strictest of them]
-  bu -->|no| org{Organization policy?}
-  org -->|yes| op[Organization policy]
-  org -->|no| def["Built-in default: warn, high and above,<br/>new findings only, KEV reported"]
-  rp & st & op & def --> file{Policy allows the repository's .openctem.yml?}
-  file -->|yes| tight[File values that are stricter apply]
-  file -->|no| done[Policy as is]
-```
+The policy of a repository is built one setting at a time, from the top:
+
+1. The built-in default: warn, high and above, new findings only, KEV reported.
+2. The organization policy, for each setting it sets.
+3. The business unit policies of the repository. When several set the same
+   setting, the strictest value wins.
+4. The repository's own policy, for each setting it sets, while it is active.
+   A repository policy can have an end date; after it, the repository falls
+   back to the layers above.
+
+An organization or business unit policy can **lock** a setting. A business
+unit or repository value that would loosen a locked setting is dropped, and
+it has no effect. A repository policy does not replace the
+whole policy: a setting it does not set keeps the value from above.
+
+Last, if the policy allows the repository's `.openctem.yml`, its values that
+are stricter apply ([A repository's own file](#a-repositorys-own-file)).
 
 ## Settings
 
@@ -74,6 +81,17 @@ and mode **Enforce**.
 The API also takes per-capability and per-rule modes (block, comment,
 monitor), `allow_repo_policy` and `enabled`
 (`PATCH /api/v1/ci/gate-policies/{id}`). The console does not edit them yet.
+
+## Suggested policies
+
+When you add a repository or business unit policy, the form opens with a short
+list of suggestions on top. They appear when the organization's policy lets
+more through than failing on high and above and on known exploited
+vulnerabilities. Each reads "Tighten: ...", starts with the repositories that
+have the most open critical or high findings and no policy of their own, and
+counts only the findings you may see. **Use** fills the form; nothing is saved
+until you save it. When the organization's policy is already as strict,
+nothing is suggested.
 
 ## Change a policy safely
 
@@ -102,7 +120,7 @@ flowchart TD
 
 ## Expected scans
 
-On **Pipelines › Coverage**, **Expect** marks the capabilities a repository
+On the **Coverage** tab, **Expect** marks the capabilities a repository
 must report: sast, sca, secrets, iac, or all four (an expectation that names
 none means all four). Setting it needs `scans:ci:policy`. Each CI run of an expected
 repository must report every expected capability. A run that reports no tool

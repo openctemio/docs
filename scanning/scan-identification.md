@@ -24,7 +24,7 @@ header name is kept.
 
 | Layer | Where | Who | At most |
 |---|---|---|---|
-| Platform | Console **System > Scan identification** | platform administrators | a User-Agent or a rotation list, 4 headers, a query parameter; each optionally **Enforced** |
+| Platform | Console **Scanning > Scan identification** | platform administrators | a User-Agent or a rotation list, 4 headers, a query parameter; each optionally **Enforced** |
 | Organization | **Organization settings > Scanning > Scan identification** | the organization owner | a User-Agent or a rotation list, 6 headers, a query parameter |
 | Bug-bounty program | the program's rules | the program | a User-Agent or a rotation list, 10 headers |
 | Sensor host | the sensor's local policy (`http.user_agent` or `http.user_agents`, `http.headers`) | whoever runs the sensor | a User-Agent or a rotation list, 4 headers |
@@ -143,7 +143,7 @@ with the reason. Values of names that look like secrets are masked.
 
 ## Platform settings
 
-In the console, **System > Scan identification** sets the platform layer for
+In the console, **Scanning > Scan identification** sets the platform layer for
 every organization: a **User-Agent** or a rotation list (with **Enforce:
 organizations cannot replace it**), up to 4 **Request headers**, each of
 which can be **Enforced**, a **Query parameter** (also enforceable) and

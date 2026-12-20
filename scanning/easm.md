@@ -18,9 +18,9 @@ and what is wrong with them:
 
 It needs the **Attack surface** module. The pages are under
 **Discovery › Attack surface** (`/attack-surface`), one row of tabs: **Overview**,
-**Technologies**, **Certificates**, **Web surface**, **Exposures**, **Lookalikes**,
-**Changes**, **Page changes**, **Discovery** and **Review** (**Posture** opens from
-the Overview). The
+**Posture**, **Review**, **Lookalikes**, **Page changes**, **Changes**,
+**Discovery**, **Web surface**, **Technologies**, **Exposure items** and
+**Certificates**. The
 [user guide](../user-guide/04-discovery.md#attack-surface) describes each page.
 Only your own attack surface is covered, under your own scope.
 
@@ -80,7 +80,7 @@ as any other source.
 ## Discovery roots
 
 Discovery starts from your **permanent domain scope entries with discovery
-on**, for example `*.example.com` (**Scoping > Scope > In scope**). Turning
+on**, for example `*.example.com` (**Scoping > Scope**, **Show: Entries**). Turning
 discovery on needs the scope approval permission and re-authentication, like
 any widening. One-off and non-domain entries never discover. Certificate
 Transparency also watches your domain assets and verified domains.

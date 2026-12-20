@@ -51,7 +51,7 @@ flowchart LR
    ([Docker](../sensors/deploy-docker.md), [Pairing](../sensors/pairing.md)).
    Promote it to **Trusted** so it may run active checks.
 2. **Add a scope entry** for what you want to scan under
-   **Scoping > Scope > In scope**, for example `*.example.com` or
+   **Scoping > Scope**, **Show: Entries**, for example `*.example.com` or
    `203.0.113.0/24`. Without one, internet-facing targets are refused.
 3. **Create the scan**: **Discovery > Scans > New scan**. The wizard has
    five steps: **What**, **Targets**, **Options**, **Schedule** and
