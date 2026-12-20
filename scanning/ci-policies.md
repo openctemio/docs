@@ -64,9 +64,12 @@ From v0.33.1 the built-in policy, used when no policy of yours is saved, **warns
 the run reports what would fail (new findings of high severity and above, KEV,
 live secrets) and passes. Every reason is still shown in the verdict, the job log
 and the pull request feedback, and the Gate tab says that pipelines are not
-failed yet and how to fail them. An organization whose pipelines the built-in
-policy already failed under enforce keeps enforce, and a saved mode (organization,
-business unit or repository) always wins. To fail pipelines, choose **Set policy**
+failed yet and how to fail them. From v0.34.0, turning blocking on for one
+repository or business unit blocks only that scope; other repositories keep
+warning. Only organizations whose pipelines the built-in policy already failed
+before the change keep enforce, and that set never grows. A saved mode
+(organization, business unit or repository) always wins, and blocking stays off
+unless your organization turns it on. To fail pipelines, choose **Set policy**
 and mode **Enforce**.
 
 | Setting | Values | Default |

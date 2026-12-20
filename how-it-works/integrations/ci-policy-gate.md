@@ -53,7 +53,9 @@ sequenceDiagram
 2. The policy is the repository's own, or the strictest of its business
    units, or the organization's, or the built-in default (warn, high and
    above, new findings only, known exploited reported). The built-in default
-   never blocks: an organization turns blocking on. A business unit or the
+   never blocks: an organization turns blocking on, and from v0.34.0 turning it
+   on for one repository or business unit blocks only that scope. (Organizations
+   that already enforced it before then keep enforcing; that set never grows.) A business unit or the
    organization can lock a setting so no layer below loosens it.
 3. If the policy allows it, the repository's `.openctem.yml` can only make
    the policy stricter. Its exceptions become pending suppression requests
