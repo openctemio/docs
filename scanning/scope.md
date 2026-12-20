@@ -173,9 +173,9 @@ and pick an action in the bar: **Activate**, **Deactivate**, and under
 - **Move out of scope** adds an exclusion for what each entry names, then
   deactivates the entries.
 
-The **Filters** button has **Kind**, **Status** and **Shared provider** (for
-example "Microsoft 365 shared" or "Cloudflare edge"), which lists the
-entries on a provider's shared addresses.
+The **Filters** button has **Kind**, **Status** and **Shared provider**
+("<provider> shared" or "<provider> edge"), which lists the entries on a
+provider's shared addresses.
 
 API: `POST /api/v1/scope/targets/bulk/actions` (`attack_surface:scope:write`)
 applies one action to up to 200 entries and answers a result per entry;
