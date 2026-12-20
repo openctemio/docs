@@ -62,12 +62,12 @@ key you confirm once. `$INV` is your inventory.
    `-e SENSOR_EDGE_MAILBOXES=/etc/openctem/edge/mailboxes.json -v /etc/openctem/edge:/etc/openctem/edge:ro`
    (or set `edge_relay_sensor_container` and `edge_relay_restart_sensor: true`).
 
-4. **Console**: Settings > Integrations > External scanning > **Add an edge
-   sensor**, mailbox **Private tunnel**, mailbox name `edge`. Copy the code.
+4. **Create the link** with mailbox name `edge`
+   ([Create the link](index.md#create-the-link)). Copy the `pairing_code`.
 5. **Edge host** once more with `-e edge_pair_code=XXXX-XXXX-XXXX-XXXX`. It
    pairs, prints the 12-digit check, and starts the edge.
-6. Compare the check with the console's and choose **The check matches.
-   Approve**.
+6. Compare the check with the link's `check`, and approve the link only when
+   they match.
 
 Keep the copied values in each host's inventory variables so later runs need
 no `-e`.
@@ -93,7 +93,7 @@ docker run --rm -v openctem-sensor-data:/var/lib/openctem ghcr.io/openctemio/sen
 ```
 
 Back on the **edge host**, start the outbox with that pin, then the edge
-(the console's code in the edge command):
+(the link's pairing code in the edge command):
 
 <!-- docs-check: hand-written sensor command: edge outbox daemon, not rendered by the console's Add sensor -->
 ```bash

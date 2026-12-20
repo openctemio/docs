@@ -60,11 +60,11 @@ connects from (the play refuses to open the port without it, and refuses
      -e edge_relay_outbox_host=198.51.100.20 -e edge_relay_outbox_server_cert=<certificate>
    ```
 
-4. **Console**: Settings > Integrations > External scanning > **Add an edge
-   sensor**, mailbox **Public address**, mailbox name `edge`. The console
-   shows the same warning. Copy the code.
+4. **Create the link** with mailbox name `edge`
+   ([Create the link](index.md#create-the-link)). Copy the `pairing_code`.
 5. **Edge host** once more with `-e edge_pair_code=XXXX-XXXX-XXXX-XXXX`;
-   compare the 12-digit check; choose **The check matches. Approve**.
+   compare the 12-digit check with the link's `check`, and approve the link
+   only when they match.
 
 ## By hand
 

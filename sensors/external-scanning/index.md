@@ -11,13 +11,14 @@ description: Run attack-surface scanning on a host outside your network and brin
 
 {: .note }
 > Edge mode needs sensor v0.43.0 or later (on the edge host and on the relay
-> sensor) and OpenCTEM v0.31.0 or later. An older console has no **External
-> scanning** card, and the kit's edge plays refuse to run with an older
-> sensor. The sensor that OpenCTEM v0.31.0 to v0.31.2 install with themselves is
-> v0.42.1, so on those releases set `SENSOR_VERSION` to v0.43.0 or later on the
-> relay sensor
+> sensor) and OpenCTEM v0.31.0 or later. The kit's edge plays refuse to run
+> with an older sensor. The sensor that OpenCTEM v0.31.0 to v0.31.2 install
+> with themselves is v0.42.1, so on those releases set `SENSOR_VERSION` to
+> v0.43.0 or later on the relay sensor
 > ([Run a newer sensor than the platform pins](../operate.md#the-bundled-sensor-of-the-compose-install)).
 > From v0.32.0 the bundled sensor is v0.43.0, and from v0.33.3 it is v0.43.1.
+> The web console has no page for external scanning yet: you create and
+> approve the link through the API ([Create the link](#create-the-link)).
 
 An **edge sensor** runs on a host outside your network, for example a small
 cloud server. It checks your internet-facing names and addresses the way
@@ -86,35 +87,54 @@ Nothing is opened on any host inside your network in any mode.
   `playbooks/72-edge-relay.yml` on the relay host; its
   `docs/EDGE-SENSOR.md` has every variable).
 
-## In the console
+## Create the link
 
-1. Go to **Settings > Integrations > External scanning** and choose
-   **Add an edge sensor**.
-2. Pick how the results travel (the mailbox), the relay sensor, and the
-   mailbox name (the same name as in the relay sensor's mailbox file, `edge`
-   by default).
-3. Copy the command the console shows and run it on the edge host (the
-   pages of each mailbox have the kit command and the one-line
-   `docker run`). The code in it works once and expires after 30 minutes.
-4. The edge host prints a **12-digit check**. The console shows a check for
-   the edge that answered. Compare the two digit by digit.
-5. Only when they match, choose **The check matches. Approve** and confirm
-   your identity again. The first scope document goes out and the edge
-   starts.
+The web console has no page for this yet. A member with the
+`integrations:manage` permission creates and approves the link through the
+API, from a signed-in session: API keys are refused, and the platform asks you
+to confirm your identity again when your organization requires it.
 
-The card then shows the edge's status (Connected, Waiting for the edge,
-Behind by some hours, or Stopped with the reason), when results last
-arrived, what was left out of the scope sent to the edge, and names the edge
-saw outside your scope for you to review. **Disconnect this edge** stops it
-at once: the platform stops using the link and drops its keys, and the edge
-deletes its keys and state when it reads that.
+1. Create the link:
+
+   ```http
+   POST /api/v1/integrations/edge-links
+   {"name": "public-edge", "mailbox": "edge", "relay_sensor_id": "<relay sensor id>"}
+   ```
+
+   `mailbox` is the mailbox name in the relay sensor's mailbox file (`edge` by
+   default). The answer holds `install_command` and `pairing_code`. They are
+   shown once; the code works once and expires at `expires_at` (30 minutes).
+2. Run the command on the edge host (each mailbox page has the kit command
+   and the one-line `docker run`). The edge host prints a **12-digit check**.
+3. Read the link with `GET /api/v1/integrations/edge-links/{id}`. When
+   `status` is `awaiting_approval`, `check` holds the check of the edge that
+   answered. Compare the two digit by digit.
+4. Only when they match, approve:
+
+   ```http
+   POST /api/v1/integrations/edge-links/{id}/approve
+   {"check": "<the 12 digits>"}
+   ```
+
+   A different check is refused. The first scope document goes out and the
+   edge starts.
+
+`GET /api/v1/integrations/edge-links` lists your links with their `status`
+(`pairing`, `awaiting_approval`, `active`, `revoking`, `revoked` or
+`failed`), when results last arrived (`last_pull_at`), how far behind the edge
+is (`behind`) and the last error. A pairing nobody approves ends as `failed`
+and its keys are wiped.
+
+`POST /api/v1/integrations/edge-links/{id}/revoke` stops the edge at once:
+the platform stops using the link and drops its keys, and the edge deletes its
+keys and state when it reads that.
 
 ## Security
 
 **What leaves your network.** Only the scope document: public root names,
 public ranges, exclusions, the names you allow active checks on, and the
 pace. No internal name, no private range, no finding, no identifier of yours.
-The console lists what it left out. The edge refuses a scope document that
+The link's `scope.left_out` lists what was left out. The edge refuses a scope document that
 holds an internal entry.
 
 **What the edge sends.** Sealed results to the mailbox, and the requests its
@@ -127,15 +147,15 @@ platform or widen the scope, and the platform refuses results that the paired
 edge key did not sign.
 
 **Evidence, never authority.** Edge results enter like any other source,
-labelled with the edge sensor. They never widen your scope (a new name
-becomes a suggestion you review), never authorize a scan, never confirm that
+labelled with the edge sensor. They never widen your scope (a new name the
+edge sees does not join it), never authorize a scan, never confirm that
 an asset is yours on their own, never override a person's decision, and
 never close another source's finding. "No longer seen" by the edge marks its
 own record stale; it never means fixed.
 
 **If the mailbox is compromised** (a stolen bucket key, the outbox host), it
 holds ciphertext only. It can delay or drop objects; the platform notices a
-gap and the card shows the delay.
+gap and the link's `behind` shows the delay.
 
 **Pairing.** Each side makes its own keys. There is no shared secret and no
 bearer token. The 12-digit check you compare protects against someone
@@ -145,14 +165,14 @@ answering the code in place of your edge.
 
 | What you see | What to do |
 |---|---|
-| The edge prints `no pairing offer for this code in the mailbox yet` | The relay sensor puts the offer in the mailbox within a few minutes of adding the edge. Check that the relay sensor runs with its mailbox file and the same mailbox name, bucket and prefix as the edge. If 30 minutes passed, add the edge again for a new code. |
-| The edge waits with `waiting for the first scope document` | Approve it in the console after comparing the check. |
-| The two checks differ | Do not approve. Disconnect the pending edge, and check who else could have run the code. |
-| The card shows **Waiting for the edge** for long | The edge has not written its first answer: see its log (`docker logs openctem-edge`) and the relay sensor's log. |
-| The card shows **Behind** | Results are late: the mailbox, the tunnel or the edge host is down, or the relay sensor is offline. |
-| The card shows **Stopped: signature not valid** | Something in the mailbox was not signed by the paired edge. Disconnect the edge, check the edge host, and pair again. |
+| The edge prints `no pairing offer for this code in the mailbox yet` | The relay sensor puts the offer in the mailbox within a few minutes of creating the link. Check that the relay sensor runs with its mailbox file and the same mailbox name, bucket and prefix as the edge. If 30 minutes passed, create the link again for a new code. |
+| The edge waits with `waiting for the first scope document` | Approve the link after comparing the check ([Create the link](#create-the-link)). |
+| The two checks differ | Do not approve. Revoke the pending link, and check who else could have run the code. |
+| The link stays `pairing` for long | The edge has not written its first answer: see its log (`docker logs openctem-edge`) and the relay sensor's log. |
+| The link's `behind` grows | Results are late: the mailbox, the tunnel or the edge host is down, or the relay sensor is offline. |
+| The link's `last_error` says the signature is not valid | Something in the mailbox was not signed by the paired edge. Revoke the link, check the edge host, and pair again. |
 | The edge log says `a tool sandbox control is missing on this host` | Run the edge with the sensor's seccomp profile on Linux 5.13 or later; until then only passive discovery runs. |
 | The edge log says `an edge checks public addresses only` | Unset `SENSOR_ALLOW_PRIVATE_TARGETS` on the edge host. |
-| `this edge is already paired` | Disconnect it in the console first; the edge then deletes its state, and a new code pairs it again. |
+| `this edge is already paired` | Revoke its link first; the edge then deletes its state, and a new code pairs it again. |
 
 Mailbox-specific problems are on each mailbox's page.

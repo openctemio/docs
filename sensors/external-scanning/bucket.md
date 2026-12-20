@@ -135,10 +135,10 @@ Start (or restart) the relay sensor with these added:
 
 The relay refuses to start when the file or a key file can be read by others.
 
-## 3. Add the edge in the console
+## 3. Create the link
 
-Settings > Integrations > External scanning > **Add an edge sensor**, mailbox
-**Storage bucket**, mailbox name `edge`. Copy the command.
+Create the link with mailbox name `edge` ([Create the link](index.md#create-the-link)) and copy
+the `install_command` and `pairing_code` it returns.
 
 ## 4. The edge host
 
@@ -168,8 +168,8 @@ from your administrators.
 
 ## 5. Compare and approve
 
-Compare the 12-digit check printed on the edge host with the one in the
-console. Only when they match, choose **The check matches. Approve**.
+Compare the 12-digit check printed on the edge host with the link's `check`.
+Only when they match, approve the link ([Create the link](index.md#create-the-link)).
 
 ## Troubleshooting
 
