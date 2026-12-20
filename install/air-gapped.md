@@ -340,9 +340,11 @@ cannot.
 #### Docker Compose
 
 The Compose file builds each reference as `${X_IMAGE}:${X_VERSION}`, and the
-migrations image shares `API_VERSION` with the API, so per-image variables
-cannot pin every digest. Use an override file instead: it names the full
-reference of every service, including the bundled PostgreSQL and Redis.
+migrations image shares `API_VERSION` with the API, so the variables cannot
+pin every digest. (`mirror-images.sh --env-out` writes the `*_IMAGE` lines for
+your registry; see [Install targets](../airgap/install-targets.md).) Use an
+override file to pin: it names the full reference of every service, including
+the bundled PostgreSQL and Redis.
 
 ```yaml
 # {{ site.data.versions.backend_dir }}/deploy/docker-compose.digests.yml: v0.11.0 from the internal registry
@@ -582,10 +584,11 @@ architectures); the all-in-one image about 310 MB and the default sensor image
 about 290 MB more.
 
 {: .note }
-An official offline bundle per release (images, referrers, deployment files,
-SBOMs, trusted root and one signed manifest) with an `openctem bundle verify`
-command is planned. Until then, the procedure on this page produces the same
-contents by hand.
+Every release also ships the images as OCI archives
+(`openctem-image-<name>-<version>.oci.tar`), a signed image list and the image
+kit, so you can skip the export step below. See
+[Offline path](../airgap/path-offline.md#what-a-release-gives-you). The
+procedure on this page does the same by hand.
 
 ### The crossing
 
@@ -1257,8 +1260,7 @@ The API sends these requests directly; `HTTPS_PROXY` is not read. Only the platf
 
 | Today | Planned | Interim |
 |---|---|---|
-| No official offline bundle | A signed per-release bundle with `openctem bundle verify` | [Approach 2](#2-fully-offline-transfer) by hand |
-| Compose: migrations share `API_VERSION`; no per-image digest variables | Digest variables per image | The override file in [Docker Compose](#docker-compose) |
-| Ansible kit: no registry setting, keyless check needs the Sigstore TUF host, no customer-key check | A registry variable, a local trusted root, an optional organization key | Extra-vars file and the [pre-flight check](#compose-and-ansible-check-both-signatures-before-deploying) |
+| Compose: the image variables take a tag, not a digest, and migrations share `API_VERSION` | Digest variables per image | The override file in [Docker Compose](#docker-compose) |
+| Ansible kit: the keyless check needs the Sigstore TUF host, no customer-key check | A local trusted root, an optional organization key | Set `openctem_registry_mirror` in the extra-vars file, and run the [pre-flight check](#compose-and-ansible-check-both-signatures-before-deploying) |
 | Helm chart not signed | Signed chart releases | SHA-256, review of the rendered manifests, your own signature on the mirrored chart |
 | Sensors page install commands name `ghcr.io` | A registry setting for the commands | Replace the image when copying the command |

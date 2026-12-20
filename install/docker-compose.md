@@ -125,7 +125,12 @@ cd {{ site.data.versions.backend_dir }}/deploy
 | `docker-compose.sensor.yml` | Overlay: a bundled sensor, enrolled as a shared sensor of the installation (see [Overlays](#overlays)). |
 | `docker-compose.clamav.yml` | Overlay: malware scanning of uploaded files (see [File storage](../configuration/file-storage.md)). |
 | `docker-compose.backup.yml` | Overlay: scheduled backups with a status file the console health page reads (see [Backup and restore](../operations/backup-restore.md)). |
+| `docker-compose.tenable-connector.yml` | Overlay: the platform's own Tenable.sc connector, in its own container (the installer adds it when the platform has a host name; see [Where the connector runs](../sensors/connector-tenable.md#where-the-connector-runs)). |
+| `docker-compose.relay-sensor.yml` | Overlay: a feed relay sensor, so the API needs no outbound access (see [Vulnerability feed](#vulnerability-feed)). |
 | `docker-compose.job-signer.yml` | Overlay: the optional signed-jobs steps (key set, scope ledger). The signer itself is part of the base file (see [Signed jobs](#signed-jobs)). |
+| `openctem` | Operator commands of this deployment: `./openctem recovery-kit` and `./openctem relay-command`. |
+| `support.sh` | `./support.sh doctor` checks the installation; `./support.sh bundle` writes a support bundle (see [Support](../operations/support.md)). |
+| `lib/` | Shell code shared by `install.sh` and `openctem`. |
 | `setup.sh` | Writes `.env` with generated secrets (see step 2). |
 | `.env.example` | Settings template. |
 | `backup.sh` | Backup, restore check and restore (see [Backup and restore](../operations/backup-restore.md)). |
@@ -262,6 +267,8 @@ Next: [create the first administrator and organization](first-admin.md).
 | `console` | `openctem-console` | Platform console (Next.js), internal port 3000: its own app, served by the gateway on its own site. It reaches the API's console listener (internal port 8081). |
 | `api` | `{{ site.data.versions.server_image }}` | API (Go), internal port 8080. Runs the background jobs too. |
 | `signer` | `{{ site.data.versions.server_image }}` | Job signer: signs every job before a sensor gets it, no network, internal socket to the API. |
+| `recovery-kit` | `{{ site.data.versions.server_image }}` | One-off (profile `tools`): reads what a restore needs besides the database dump and writes it as one encrypted file. Run it through `./openctem recovery-kit` (see [Backup and restore](../operations/backup-restore.md#recovery-kit)); not started by `up`. |
+| `tenable-connector`, `tenable-connector-enrollment` | `connector-tenable`, `{{ site.data.versions.server_image }}` | The platform's own Tenable.sc connector and its one-off enrollment. Added by the installer when the platform has a host name (overlay `docker-compose.tenable-connector.yml`). |
 | `migrate` | `migrations` | Applies database migrations, then exits. |
 | `bootstrap-admin` | `{{ site.data.versions.server_image }}` | One-off (profile `tools`): creates the first administrator and organization; not started by `up`. |
 | `db-roles` | `postgres:17` | Creates or repairs the least-privilege roles before the migrations, then exits. |
@@ -286,6 +293,8 @@ rotated at 50 MB with 5 files kept.
 | `gateway-config` | Caddy's runtime configuration. | No. |
 | `datastore-tls` | The private CA and certificates of PostgreSQL and Redis. | No (re-issued when missing). |
 | `redis-data` | Redis append-only file. | No. |
+| `signer-pub` | The job signer's public key, read-only for the API and the connector. | No (re-created from the signer's keys). |
+| `tenable-connector-data` | The own connector's identity and queued results (overlay `docker-compose.tenable-connector.yml`). | Yes, like a credential. |
 
 The bundled shared sensor and the job signer add their own volumes (`sensor-data`;
 `signer-keys`, `signer-state`, `signer-socket`), described under

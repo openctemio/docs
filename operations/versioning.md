@@ -42,7 +42,7 @@ attestation, so you can check where the SBOM came from as well as download it.
 The release notes of each version carry these commands with the tag filled in:
 
 ```bash
-TAG=v0.16.1
+TAG={{ site.data.versions.platform }}
 IDENTITY='^https://github.com/openctemio/openctem/.github/workflows/docker-publish.yml@refs/tags/v'
 ISSUER=https://token.actions.githubusercontent.com
 
@@ -56,7 +56,7 @@ cosign verify-attestation --type spdxjson "ghcr.io/openctemio/{{ site.data.versi
 ```
 
 Run the same for every image you deploy (`openctem-web`, `openctem-console`,
-`openctem-gateway`, `openctem`, `migrations`). Signed SBOM attestations start with the first
+`openctem-gateway`, `openctem`, `migrations`, `seed`). Signed SBOM attestations start with the first
 release after v0.8.0. Each image also carries a signed SLSA build provenance (the
 repository, workflow, tag and commit it was built from):
 
@@ -137,9 +137,9 @@ against ranges the platform owns, whatever the product. Two things are kept apar
 | Entry in `versions.yaml` | Effect in the platform |
 |---|---|
 | `<product>.latest` (`sensor`, `connector-tenable`) | The release this platform release was built with. Sensors of the product below the newest known release show "update available"; the install commands pin the image tag (and the digest, when the feed gave one). The feed can only raise it. |
-| `<product>.min` | Sensors of the product below it are degraded, "version unsupported". In platform v0.20.2 the minimum is sensor v0.36.0 (CTIS 2.0 results); a sensor older than v0.9.0 cannot connect at all (sensor protocol v1 is removed). |
+| `<product>.min` | Sensors of the product below it are degraded, "version unsupported". In platform {{ site.data.versions.platform }} the minimum is sensor {{ site.data.versions.min_sensor }} (CTIS 2.0 results); a sensor older than v0.9.0 cannot connect at all (sensor protocol v1 is removed). |
 | `sdk.latest` | A sensor built with an older sdk-go shows "outdated" (no health effect). The feed raises it. |
-| `sdk.min` | A sensor of any product built with an older sdk-go is degraded with the reason `sdk_unsupported`. In platform v0.20.2 it is v0.46.0; it is raised only when a protocol change requires it. |
+| `sdk.min` | A sensor of any product built with an older sdk-go is degraded with the reason `sdk_unsupported`. In platform {{ site.data.versions.platform }} it is {{ site.data.versions.min_sdk_go }}; it is raised only when a protocol change requires it. |
 | `sdk.advisories` | SDK releases with a published security advisory: a sensor built with one is degraded with a warning. |
 | `ci.latest` | The CI runner (openctemio/ci) release this platform release was built with. The pipeline snippets pin the newest known release and pipelines on an older runner show "update available". The feed can only raise it; `CI_RUNNER_LATEST_VERSION`, when set, wins. |
 | `ci.min` | The oldest CI runner the token exchange accepts: v0.4.0, the first runner that speaks CTIS 2.0. An older runner is refused (`RUNNER_OUTDATED`) and its pipeline is degraded. |

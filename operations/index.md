@@ -22,6 +22,8 @@ settings in [Configuration](../configuration/index.md).
 | [Monitoring](monitoring.md) | Health endpoints, the console Health page, administrator alerts (e-mail and webhook), Prometheus metrics, the monitoring stack and alerts. |
 | [Scaling](scaling.md) | What scales how, and the knobs that matter. |
 | [Troubleshooting](troubleshooting.md) | Start-up failures, migrations, sign-in, refused requests, disk. |
+| [Diagnose and get support](support.md) | The doctor check, the support bundle and what it holds. |
+| [Set up the vulnerability feed](vulnerability-feed-setup.md) | Getting the signed vulnerability feed onto any platform, including one without internet access: outbound access, a mirror, a bundle folder or a relay sensor. |
 | [Log reference](logs.md) | Where each component logs, log formats, request IDs, notable messages. |
 
 ## Routine checklist

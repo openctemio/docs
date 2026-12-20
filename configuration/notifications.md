@@ -48,8 +48,12 @@ shown again; to change one, enter a new value.
 An Email channel has its own SMTP settings: host, port, user name and password,
 sender address and name, recipients, an optional reply-to address, and the TLS
 mode: implicit TLS (usually port 465) or STARTTLS (usually port 587). A
-connected Email channel is also used for the organization's account email
-(invitations, password resets) instead of the [platform SMTP](email.md).
+connected Email channel never carries account security email (verification,
+password reset, two-factor notices): that always goes through the
+[platform SMTP](email.md). It carries the organization's business mail
+(invitation notices, member notices, scheduled reports) only when you tick
+**Also send my organization's business mail through this server** and the
+platform allows it.
 
 ### Detail levels
 

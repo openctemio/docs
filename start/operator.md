@@ -27,7 +27,7 @@ flowchart LR
 
 ## Tutorials
 
-- [Quickstart](../quickstart.md): install, pair a sensor and run a first scan in about 15 minutes.
+- [Quickstart](../quickstart.md): install, pair a sensor and run a first scan in about an hour.
 - [First administrator](../install/first-admin.md): create the platform administrator and the first organization.
 
 ## How-to guides
