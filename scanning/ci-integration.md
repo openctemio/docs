@@ -306,6 +306,15 @@ protected branches and tags, turn on **Tighten: protected branches and tags
 only** instead of listing them. A connection keeps the value it has stored; from
 v0.33.1 the server saves the switch as sent and no longer forces it on.
 
+### Fork events
+
+A job that can run a fork's code is refused unless **Admit fork pull
+requests** is on in the connection. That covers pull requests from forks and,
+on GitHub, jobs started by `pull_request_target`, `workflow_run` or
+`issue_comment`: a job started by a comment counts as a fork event. When you
+admit them, their findings go to a `fork/...` branch that never counts as
+exposure.
+
 ### Check a branch
 
 Under the list, **Check a branch** tests a name against the entries as you
