@@ -61,3 +61,5 @@ e28af7e78ae493f07c324b2f4af11d3eb9d94741:guides/sso-setup.md:generic-api-key:260
 6247c3bb4c9a3b7c5c9304eb8470bb67f72d6fc6:operations/PRODUCTION_DEPLOYMENT.md:generic-credential-uri:246
 ec49738be65d3cb338ed2ad1b61e6550c48a3c15:install/kubernetes.md:generic-password:74
 ec49738be65d3cb338ed2ad1b61e6550c48a3c15:install/kubernetes.md:generic-password:78
+# Not a credential: a placeholder URL with a shell variable as the user and no password (fixed in the next commit).
+7e0be40612040802a80dde8677f216e98931d4fb:operations/troubleshooting.md:generic-credential-uri:59
