@@ -171,15 +171,23 @@ v0.40.0 must use `--self-update`.
 ### The bundled sensor of the Compose install
 
 The overlay runs the sensor release the platform release pins (platform
-v0.28.0 pins v0.42.0, v0.29.0 to v0.31.2 pin v0.42.1, v0.32.0 to v0.33.2 pin v0.43.0, v0.33.3 pins v0.43.1). To run a newer sensor release before the next platform
+v0.28.0 pins v0.42.0, v0.29.0 to v0.31.2 pin v0.42.1, v0.32.0 to v0.33.2 pin v0.43.0, v0.33.3 and v0.33.4 pin v0.43.1). To run a newer sensor release before the next platform
 release, set it in the install directory's `.env` and recreate the sensor:
 
 ```bash
 echo 'SENSOR_VERSION={{ site.data.versions.sensor }}' >> .env    # or edit the existing line
-docker compose -f docker-compose.yml -f docker-compose.sensor.yml up -d
+docker compose up -d
 ```
 
-(or the `up -d` you use for the stack, when `COMPOSE_FILE` in `.env` lists the overlay).
+The installer records the overlays it uses in `COMPOSE_FILE` in `.env`, so a plain
+`docker compose up -d` keeps all of them. A command with its own `-f` list drops
+every overlay you leave out of it, so do not use one unless you list them all.
+
+The platform sets support floors for sensors. A sensor below
+{{ site.data.versions.min_sensor }} shows "version unsupported" in the console, and a
+sensor built with an sdk-go release below {{ site.data.versions.min_sdk_go }} shows
+`sdk_unsupported`. Both stay connected but are degraded (see
+[Versioning](../operations/versioning.md)).
 
 Remove the line again to go back to the release the platform pins. See
 [The bundled sensor of the Compose install](shared-sensors.md#the-bundled-sensor-of-the-compose-install).

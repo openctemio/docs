@@ -78,8 +78,8 @@ with the keys a restore needs besides the database. It shows a 6-character check
 to type it back. Copy the kit off the server and keep the passphrase apart from it
 ([Recovery kit](operations/backup-restore.md#recovery-kit)).
 
-It ends with a summary: the app address (`App URL`, here `https://ctem.example.com`), the platform
-console address (`Console URL`, here `https://ctem.example.com:8443`, reachable from private networks
+It ends with a summary: the app address (`App:`, here `https://ctem.example.com`), the platform
+console address (`Console:`, here `https://ctem.example.com:8443`, reachable from private networks
 only), the path of the platform's CA certificate (`ca/openctem-root-ca.crt`) when it uses its own,
 and a temporary password for each of the two administrators. Copy the passwords now: they are shown once. The
 recovery kit holds `.env` (`APP_ENCRYPTION_KEY` cannot be recovered, and `FINGERPRINT_KEY` must be kept with it);
@@ -94,7 +94,7 @@ step 3. The full installer reference (unattended installs, options, reruns) is i
 The platform console is a separate site for the people who run the installation. A platform
 administrator cannot see organization data.
 
-1. Open the console address the installer printed (`Console URL`) and sign in with the first administrator's e-mail and temporary password.
+1. Open the console address the installer printed (`Console:`) and sign in with the first administrator's e-mail and temporary password.
    With the gateway's own CA the browser warns until you import `ca/openctem-root-ca.crt`.
 2. **Set up two-step verification. It is required for every administrator.** Add the setup key to
    your authenticator app and type the code. This comes before the password change, so a stolen
@@ -190,7 +190,7 @@ Pair this sensor: open https://ctem.example.com/activate?code=ABCD-2345
    shows among the three offered: a wrong pick closes the request and alerts every administrator.
 5. Re-authenticate and approve (**Approve into** your organization). The sensor is online within
    seconds.
-6. From v0.33.1 the approve page ticks **Trusted for active scanning** (under **Set it up for scanning**)
+6. From v0.33.1 the approve page ticks **Trusted: it may run active checks now** (under **Set it up for scanning**)
    by default, so the sensor may run active checks at once. If you unticked it, the sensor gets passive
    work only: open it and choose **Trust this sensor**, then **Promote**; the readiness list
    (**Ready to scan?**) turns green.

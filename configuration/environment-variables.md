@@ -68,13 +68,21 @@ set `APP_ENV=development` explicitly only for a local or trial setup.
   characters (unset, it is derived from `APP_ENCRYPTION_KEY`), `AUTH_PASSWORD_MIN_LENGTH` of at least 8,
   `AUTH_REQUIRE_EMAIL_VERIFICATION=true`, `AUTH_COOKIE_SAMESITE` one of `strict`,
   `lax`, `none`.
-- With `SIGNUP_MODE=open`: the Turnstile keys (`CAPTCHA_TURNSTILE_SECRET` and
-  `CAPTCHA_TURNSTILE_SITE_KEY`), or `SIGNUP_CAPTCHA=off-i-understand`. With
-  `SIGNUP_MODE=domain` or `open` the platform e-mail must be set up (Console > Settings >
-  E-mail).
+- `SIGNER_SOCKET` is set (the `signer` service of the default Compose file
+  does this), unless you accept unsigned sensor jobs with
+  `SIGNER_DANGEROUS_ALLOW_UNSIGNED_JOBS=true`.
+- `RATE_LIMIT_TOKEN_EXCHANGE_PER_MIN` is at most 20.
+- `SIGNUP_CAPTCHA` is empty or `off-i-understand`; any other value is refused.
 - With `AUTH_PROVIDER=oidc` or `hybrid`: `KEYCLOAK_BASE_URL` set to an `https://`
   URL other than the default, and `KEYCLOAK_REALM` set to a value other than the
   default.
+
+Two sign-up needs are checked while the API runs, not at start-up. With
+`SIGNUP_MODE=open`, sign-up stays closed until a CAPTCHA is configured (the
+Turnstile keys `CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`, or
+`SIGNUP_CAPTCHA=off-i-understand`). With `SIGNUP_MODE=domain` or `open`, the
+platform e-mail must be set up (**Settings > Email** in the platform
+console).
 
 In every environment other than `development` the API also refuses to start
 without `APP_ENCRYPTION_KEY` and without `FINGERPRINT_KEY` (at least 32

@@ -25,8 +25,8 @@ curl --cacert ca/openctem-root-ca.crt https://ctem.example.com/health
 docker compose exec gateway wget -qO- http://api:8080/ready
 ```
 
-- The one-shot jobs `datastore-tls`, `db-roles` and `migrate` must show
-  `Exited (0)`. A non-zero exit stops everything after it: read its log.
+- The one-shot jobs `gateway-init`, `datastore-tls`, `db-roles`, `migrate` and
+  `db-grants` must show `Exited (0)`. A non-zero exit stops everything after it: read its log.
 - `/ready` reports the database and Redis checks separately.
 - Every API response carries `X-Request-ID`; search the API log for it to find
   the lines of one request.
@@ -56,10 +56,15 @@ fence version while the database is clean, or the failed migration's version and
 
 ```bash
 set -a; . ./.env; set +a
-DBURL="postgres://${DB_MIGRATE_USER:-$DB_USER}:${DB_MIGRATE_PASSWORD:-$DB_PASSWORD}@postgres:5432/${DB_NAME:-openctem}?sslmode=${DB_SSLMODE:-require}"
-docker compose run --rm migrate -path=/migrations -database "$DBURL" status
+DBURL="postgres://postgres:5432/${DB_NAME:-openctem}?sslmode=${DB_SSLMODE:-require}"
+export PGUSER="${DB_MIGRATE_USER:-$DB_USER}"
+docker compose run --rm -e PGUSER migrate -path=/migrations -database "$DBURL" status
 docker compose logs migrate
 ```
+
+The URL carries no user name and no password: the user comes from `PGUSER` and
+the `migrate` service passes the password as `PGPASSWORD`, which `docker compose
+run` keeps.
 
 - **Behind** (a shipped migration is not applied; the API names it): run
   `docker compose up -d` again; the `migrate` job applies every missing migration
@@ -70,7 +75,7 @@ docker compose logs migrate
 
   ```bash
   # the failed migration applied nothing (or you undid it): clear the flag, up runs it again
-  docker compose run --rm migrate -path=/migrations -database "$DBURL" force -1
+  docker compose run --rm -e PGUSER migrate -path=/migrations -database "$DBURL" force -1
   # it is in fact complete (you finished it by hand): record it instead
   #   ... force <version>
   docker compose up -d

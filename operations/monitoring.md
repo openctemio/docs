@@ -133,7 +133,10 @@ alerts.
 
 ## The monitoring stack
 
-`deploy/observability/` in the openctem repository is a Compose stack with
+`deploy/observability/` in the openctem repository is a Compose stack. It is in
+the repository, not in the Compose deployment files, so get it from the
+repository at the tag of your release (`git clone`, then `git checkout
+{{ site.data.versions.platform }}`). It has
 Prometheus, Alertmanager (Telegram and Slack receivers), node-exporter, cAdvisor,
 PostgreSQL and Redis exporters, blackbox probes of `/health`, the sign-in page
 and the public URL (including certificate expiry), and an optional Grafana
@@ -159,20 +162,13 @@ OBS_PG_MONITOR_PASSWORD=...                    # openssl rand -hex 24
 ```
 
 plus the receivers (`ALERT_TELEGRAM_BOT_TOKEN` and `ALERT_TELEGRAM_CHAT_ID`, or
-`ALERT_SLACK_WEBHOOK_URL`). Create the exporter's PostgreSQL role as the
-superuser, from `{{ site.data.versions.backend_dir }}/deploy`. It gets `pg_monitor` and `CONNECT` on the
+`ALERT_SLACK_WEBHOOK_URL`). You do not create the exporter's PostgreSQL role by
+hand: the one-shot `postgres-monitor-role` service applies it as the database
+superuser (`DB_SUPERUSER`, which defaults to `DB_USER`, `openctem` on the
+bundled database) on every `up`. The role gets `pg_monitor` and `CONNECT` on the
 database only, no table access (the least-privilege roles revoke `CONNECT` from
-`PUBLIC`):
-
-```bash
-export OBS_PG_MONITOR_PASSWORD=...   # the value from .env
-docker compose exec -T postgres psql -U postgres -d openctem \
-  -v pw="$OBS_PG_MONITOR_PASSWORD" -f - < ../../deploy/observability/postgres/monitor-role.sql
-```
-
-The script is idempotent: re-run it to change the password, or after upgrading
-from a release whose script did not grant `CONNECT` (the exporter then reports
-`pg_up` 0).
+`PUBLIC`). The script is idempotent: change `OBS_PG_MONITOR_PASSWORD` and run `up`
+again to change the password.
 
 Start it from the repository root:
 

@@ -113,7 +113,7 @@ fetch -> build -> index -> scan -> sign -> promote
 | Stage | What it does |
 |---|---|
 | `fetch` | Downloads the kit and the five archives for `amd64` and `arm64` with `fetch-release.sh`, which verifies the signed checksums first. Unpacks the kit and runs `unpack.sh` |
-| `build` | kaniko, one job per image and architecture (7 images, 2 architectures). `--custom-platform linux/<arch>`, `--reproducible`, `--single-snapshot`. Pushes `<name>:<version>-<arch>` to staging and records its digest |
+| `build` | kaniko, one job per image and architecture (6 images, 2 architectures; the all-in-one image is not built). `--custom-platform linux/<arch>`, `--reproducible`, `--single-snapshot`. Pushes `<name>:<version>-<arch>` to staging and records its digest |
 | `index` | `crane index append`: one multi-arch index per image at `<name>:<version>` in staging. Output `staging.txt` (`name ref digest`) |
 | `scan` | `scan-images.sh`: Trivy by digest, reports `trivy-<name>.json` |
 | `sign` | `cosign sign --yes --tlog-upload=false --key ... -a openctem.release=<version>` on every digest. `--tlog-upload=false` is for sites with no access to the transparency log |

@@ -94,10 +94,9 @@ environment to store the relay first (see
 [Email](../configuration/email.md#headless-installs)). If you run the command
 a second time, the output is the same and existing accounts are left alone.
 
-{: .note }
-The last lines of the tool's output say to sign in at `<ui-url>/login`. That text
-is out of date: platform administrators sign in to the platform console, at the
-address in [Sign in](#sign-in), not on the organization sign-in page.
+The last lines of the tool's output name the platform console address. Platform
+administrators sign in there (see [Sign in](#sign-in)), not on the organization
+sign-in page.
 
 ## Sign in
 
@@ -169,8 +168,11 @@ The platform console is read-only until you elevate: **Organizations** shows
 | `-link` | | Link an administrator created by v0.8.0 or earlier to a sign-in account, keeping its role and authenticator. |
 | `-db` | `DATABASE_URL` | Database URL. Default: built from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSLMODE`. |
 
-Three subcommands share the binary: `bootstrap-admin sensor-token -from-env
+Five subcommands share the binary: `bootstrap-admin sensor-token -from-env
 SENSOR_INSTANCE_ENROLLMENT_TOKEN` (the bundled sensor's enrollment job),
+`bootstrap-admin connector-token` (the enrollment token of the installation's
+own Tenable.sc connector), `bootstrap-admin invite` (invite another platform
+administrator, see [More platform administrators](#more-platform-administrators)),
 `bootstrap-admin storage migrate` (copy file storage between local disk and S3)
 and `bootstrap-admin verify-audit` (check the administrators' audit chain).
 

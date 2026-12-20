@@ -161,6 +161,19 @@ and prove a restore before going live ([Backup and restore](../operations/backup
 
 Set `BACKUP_AGE_RECIPIENT` first so the backup is encrypted; without it the files are plain.
 
+A database backup does not hold the keys. Make the recovery kit (on a Compose
+install the one-command installer already wrote one; check that the file
+exists):
+
+```bash
+./openctem recovery-kit create
+./openctem recovery-kit verify /path/to/openctem-recovery-kit.age
+```
+
+Copy the kit off the host, keep its passphrase apart from it, and confirm that
+the 6-character check code the command prints matches and that `verify`
+passes ([Recovery kit](../operations/backup-restore.md#recovery-kit)).
+
 The nightly backup loses up to a day of data. On the Ansible kit you can add
 continuous WAL archiving to an S3-compatible bucket and restore to a point in
 time (about six minutes of data at risk), and on Compose the optional pgBackRest overlay does the
@@ -184,6 +197,7 @@ one small scan on a target you own and check the findings arrive.
 | Backups ran | `openctem_backup_last_success_timestamp_seconds` is recent |
 | Alerts delivered | the test alert of step 9 arrived |
 | Restore tested | step 10 |
+| Recovery kit made and copied off the host | `./openctem recovery-kit verify <kit>` prints PASS (step 10) |
 
 ## Rollback
 
