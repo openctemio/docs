@@ -149,7 +149,8 @@ and a **Create anyway** button.
    paste the secret Jira generated into **Or enter the secret from Jira**
    (at least 16 characters, no spaces) and click **Save secret**.
 4. In Jira, open **System > WebHooks > Create a WebHook**, paste the URL and
-   the secret, and select the **Issue updated** event.
+   the secret, and select the **Issue updated**, **Comment created** and
+   **Comment updated** events.
 
 Until a secret is set, every delivery is refused. **Generate a new secret**
 replaces it, and the old one stops working at once.
