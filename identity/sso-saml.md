@@ -73,7 +73,7 @@ copy button:
 
 and, for Entra ID and Other SAML, **Download the metadata file**, a file with the same values to
 upload in the IdP (Okta and Google take the values from the copy fields). The SP asks
-for the NameID format `emailAddress`; `persistent` works too (see [Attributes](#attributes)).
+for the NameID format `persistent`. Set it at your identity provider: a sign-in without a permanent user ID is refused (see [Attributes](#attributes)).
 
 `<key>` is a random id of the SAML connection (from v0.24.2), not the organization's name. The
 addresses never change when the organization is renamed, and an organization's slug never
@@ -145,12 +145,12 @@ The mapping is fixed:
 |---|---|
 | Email (required) | the NameID when it contains `@`; otherwise the first attribute whose name contains `emailaddress`, `email`, `mail`, or `urn:oid:0.9.2342.19200300.100.1.3` |
 | Display name | the first attribute whose name contains `displayname`, `name`, `cn`, or `urn:oid:2.16.840.1.113730.3.1.241` |
-| The account it signs in | Entra ID's `tenantid` and `objectidentifier` claims when the issuer is that Entra directory; otherwise a `persistent` NameID; otherwise the email |
+| The account it signs in | Entra ID's `tenantid` and `objectidentifier` claims when the issuer is that Entra directory; otherwise a `persistent` NameID. An assertion with neither is refused |
 
 Groups and roles are not read from SAML assertions. Use [SCIM](scim.md) group mappings to drive roles
 from the identity provider.
 
-When the NameID format is `persistent`, the account is bound to the pair (IdP entity id, NameID) for
+The NameID format must be `persistent` (`urn:oasis:names:tc:SAML:2.0:nameid-format:persistent`), except for Entra ID. A sign-in without a permanent user ID is refused with "set the SAML NameID format to Persistent"; there is no e-mail re-match unless an operator turns on `legacy_email_match` for the connection (see [Sign-in configuration](sign-in-configuration.md#saml)). The account is bound to the pair (IdP entity id, NameID) for
 this organization, so a later email change at the IdP follows the same account. Then send the email
 in an attribute (for example `email`).
 
@@ -268,6 +268,7 @@ API log; its `error` field names the reason.
 | log `assertion already used` | The response was posted twice (back button, reload). Sign in again. |
 | log `encrypted assertions are not accepted` | Turn off assertion encryption at the IdP. |
 | log `replay store unavailable` | Redis cannot be reached. |
+| "Set the SAML NameID format to Persistent" (`saml_no_stable_id`) | The assertion has no permanent user ID. Set the NameID format of the application to Persistent at the identity provider. |
 | log `assertion has no email address` | Neither the NameID nor an email attribute carries an address. |
 | log `SAML login is not enabled` | Turn on **Enable SAML login** and save (an owner approves). |
 | log `the public URL of the API is not configured (set APP_URL)` | Set `APP_URL` and restart the API. |

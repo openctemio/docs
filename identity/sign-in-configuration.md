@@ -11,7 +11,7 @@ Every setting that controls how people sign in, with the way to set it in Docker
 Ansible kit. The complete variable list of the API is in the
 [environment variables reference](../configuration/environment-variables.md); this page covers the
 sign-in subset. Guides: [Sign-in methods](sign-in-methods.md), [Social login](social-login.md),
-[Google Workspace](sso-google.md), [Entra ID](sso-entra-id.md).
+[Google Workspace](sso-google.md), [Entra ID](sso-entra-id.md), [SAML](sso-saml.md).
 
 1. TOC
 {:toc}
@@ -64,7 +64,7 @@ the console; `OAUTH_ENABLED=false` switches every provider off whatever the cons
 ## Organization SSO (per organization)
 
 Provider settings (issuer, client ID and secret, allowed domains, auto-provision, default role) and
-SSO enforcement are stored per organization and edited in the platform console; they are not
+SSO enforcement are stored per organization and edited in the console; they are not
 environment variables. These variables support them:
 
 | Variable | Default | Meaning |
@@ -74,7 +74,37 @@ environment variables. These variables support them:
 | `CORS_ALLOWED_ORIGINS` | `APP_URL` origin | Browser origins allowed to call the API. |
 | `SMTP_BASE_URL` | `APP_URL` | Base of the links in e-mails. |
 | `APP_ENCRYPTION_KEY` | none (required in production) | Encrypts stored identity-provider secrets and the social login client secrets kept in the console. |
-| `SSO_ENTRA_ENABLED`, `SSO_ENTRA_CLIENT_ID`, `SSO_ENTRA_CLIENT_SECRET`, `SSO_ENTRA_TENANT_ID`, `SSO_ENTRA_ALLOWED_DOMAINS`, `SSO_ENTRA_DEFAULT_ROLE`, `SSO_ENTRA_AUTO_PROVISION`, `SSO_ENTRA_DISPLAY_NAME`, `SSO_ENTRA_ALLOWED_TENANTS` | off | Optional shared Entra app for chosen organizations. See [Entra ID](sso-entra-id.md#optional-one-shared-entra-app-for-selected-organizations). |
+
+### Microsoft Entra ID
+
+Microsoft Entra ID is set up per organization in the console, as an identity provider of that
+organization (**Organizations**, the organization, **Sign-in**). There is no platform-wide Entra app and no
+environment variable for it. From v0.34.0 the `SSO_ENTRA_*` variables are removed: the API does not
+start while any of them is set, so unset them before you upgrade. `GET /api/v1/auth/providers` no
+longer returns `sso_env_entra_enabled`. Steps: [Entra ID](sso-entra-id.md).
+
+### SAML
+
+A SAML connection finds a returning person by a permanent user ID, scoped to the organization, and
+never by the e-mail address alone:
+
+- Microsoft Entra ID: the object id the assertion carries (Entra sends it whatever NameID the
+  application uses). Nothing to change.
+- Any other identity provider: a NameID in the persistent format,
+  `urn:oasis:names:tc:SAML:2.0:nameid-format:persistent`. The service provider metadata asks for it, and the
+  sign-in request names no NameID format.
+
+An assertion without a permanent user ID is refused with "set the SAML NameID format to Persistent". The
+first sign-in that carries one records it on the account; from then on that ID finds the account. There is
+no e-mail re-match by default, and this holds for connections saved before v0.34.0 too. Owners keep
+break-glass sign-in (password plus second factor) in an organization that requires SSO.
+
+To link existing users once from an identity provider that cannot send a persistent NameID, an operator can
+set `legacy_email_match` to `true` on that connection (column `saml_providers.legacy_email_match`, default
+`false`; there is no console control for it). While it is on, an assertion without a permanent user ID
+finds the account by e-mail, and the API logs a warning. Even then the e-mail never opens an account that
+already has a permanent ID recorded in the organization. Saving the connection in the console sets it
+back to `false`. Set the NameID format to Persistent at the identity provider, then save the connection.
 
 ## Accounts and sign-up
 
