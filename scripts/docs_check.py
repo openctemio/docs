@@ -121,6 +121,26 @@ def anchors_of(path, cache={}):
     return cache[path]
 
 
+def outside_comments(line, in_comment):
+    """The text of line outside Markdown comments, and whether a comment is still open after it."""
+    out = []
+    pos = 0
+    while pos < len(line):
+        if in_comment:
+            end = line.find("-->", pos)
+            if end < 0:
+                return "".join(out), True
+            pos, in_comment = end + 3, False
+        else:
+            start = line.find("<!--", pos)
+            if start < 0:
+                out.append(line[pos:])
+                break
+            out.append(line[pos:start])
+            pos, in_comment = start + 4, True
+    return "".join(out), in_comment
+
+
 def raw_tags(line, in_code_span):
     """Names of <word> placeholders outside code spans that kramdown would emit as HTML."""
     found = []
@@ -178,10 +198,7 @@ def check_file(path, errors):
             continue
         if in_fence:
             continue
-        visible = re.sub(r"<!--.*?(-->|$)", "", line)
-        if in_comment:
-            visible = line.split("-->", 1)[1] if "-->" in line else ""
-        in_comment = (in_comment and "-->" not in line) or bool(re.search(r"<!--(?!.*-->)", line))
+        visible, in_comment = outside_comments(line, in_comment)
         for tag in raw_tags(visible, in_code_span):
             errors.append(f"{path}:{lineno}: raw <{tag}> in text is read as an HTML tag and hides the text"
                           f" (write &lt;{tag}&gt; or put it in a code span)")
