@@ -309,6 +309,14 @@ Condition fields:
 
 The `in` operator takes a comma-separated list, for example `critical, high`.
 
+When you add a rule, the form shows a **Suggested** list on top. It offers
+P0 rules only, each marked **Tighten: ...** with how many open findings it
+matches: known exploited findings on a crown jewel or a public asset, and
+likely exploited findings (EPSS 50% or more) on a crown jewel. A lower class
+could lower a finding, so none is suggested. **Use** fills the form; nothing
+is saved until you save it. A rule an existing P0 rule already covers is left
+out.
+
 To create a rule:
 
 1. Click **Create rule** (needs the priority-rules write permission).

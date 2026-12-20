@@ -148,6 +148,10 @@ a finding: the data scope still applies.
    - **Conditions (optional)**: the **Asset type** and **Severity** values to
      match. Every condition you set must match; within one condition any value
      matches. With no conditions the rule takes every new finding.
+   The form opens with a **Suggested** list on top: critical and high findings,
+   and findings on the asset types you have. **Use** fills the form and you pick
+   the team; nothing is saved until you save it. A rule an existing rule already
+   covers is left out.
 3. Click **Create rule**. You see **Assignment rule "..." created**, and the
    rule is listed as **Active**.
 4. To check it, open the rule's menu and click **Test rule**. The test runs

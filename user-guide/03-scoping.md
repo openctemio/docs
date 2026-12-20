@@ -373,6 +373,11 @@ On **Scope**, choose **Show › Exclusions**, then click **Put out of scope**:
    exclusion reopens them).
 4. Enter a **Reason** and, optionally, when it **Ends** (1 to 365 days).
 
+The form opens with a **Suggested** list on top. It offers only what a person
+already marked as not ours in the asset list; there are no exclusion
+templates. **Use** fills the form; nothing is saved until you save it. Anything
+an existing exclusion already covers is left out.
+
 An exclusion that could never match is refused: a reversed range, an
 impossible network such as `/33`, a network in an IP address exclusion, or a
 URL in a domain exclusion.

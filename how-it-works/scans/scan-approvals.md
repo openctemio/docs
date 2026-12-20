@@ -68,6 +68,13 @@ sequenceDiagram
 | The approved run cannot start | The request is approved, no run appears | The run hit another check (scope, sensors, windows); run it again to see the reason |
 | An emergency | No approver available | An owner or administrator can start an emergency run (1 to 24 hours), audited as critical |
 
+## Scan commands
+
+While the organization's scan approval mode is On or Strict,
+`POST /api/v1/commands` with type `scan` answers 409 `SCAN_APPROVAL_REQUIRED`
+(from v0.30.0). Run the scan from **Scans** and submit it for approval, or
+start an emergency run. With approval Off nothing changes.
+
 ## Security
 
 - Requests and approvals are read and written only within your organization.

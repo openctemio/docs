@@ -76,6 +76,14 @@ A pending rule closes nothing. Until it is approved you can still change it:
 open it, click **Edit**, change the criteria or the end, and click **Save
 changes**. An edit voids any approvals the rule had collected.
 
+When you open **New exception**, the form shows a **Suggested** list on top.
+A suggestion repeats a decision your organization already made: a scanner rule
+with at least three findings you closed as false positive (or accepted as a
+risk) and none fixed, with how many open findings of that rule it would hide.
+**Use** fills the form; nothing is saved until you save it. The reason, the note
+and the approval are still yours. A rule an existing exception already covers
+is left out, and counts cover only the findings you may see.
+
 ### Reason codes
 
 Every rule carries a reason code from the closure reason list of its type.
