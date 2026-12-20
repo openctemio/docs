@@ -10,6 +10,9 @@ description: Step by step, connect Jira Cloud, choose where issues land, decide 
 
 See how it works: [Creating tickets](../how-it-works/remediation/tickets.md), [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md).
 
+Setting up the Jira project itself (issue types, workflow, fields, roles and
+automation)? Start with [Set up Jira for OpenCTEM](jira-setup.md).
+
 Connect a Jira Cloud site so findings, remediation tasks and campaigns become
 Jira issues linked back to OpenCTEM, and so a status change on either side
 moves the other.
