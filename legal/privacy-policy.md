@@ -58,7 +58,7 @@ OpenCTEM is an open-source, self-hosted platform. The platform operator (your or
 | Data | Purpose | Retention |
 |------|---------|-----------|
 | Request logs (IP address, user agent, path) | Security monitoring, troubleshooting | Written to the server's log output; retention is set by the operator's log system |
-| Audit trail (actions, actor, IP address, resource) | Compliance, forensics | Indefinitely by default; the operator can archive and prune entries older than 365 days or more |
+| Audit trail (actions, actor, IP address, resource) | Compliance, forensics | Kept for 365 days by default; after that entries are archived to storage and deleted from the database. The operator can lengthen the period or hold all history |
 | Sessions (IP address, user agent, times) | Session management, security analysis | Deleted after the session expires or is revoked (at most 30 days by default) |
 | Prometheus metrics | Performance monitoring | Configured by the operator |
 
@@ -94,7 +94,7 @@ We do NOT:
 ### 4.2 Access Control
 
 - **Multi-tenant isolation**: All database queries filtered by `tenant_id`
-- **RBAC**: about 170 granular permissions across all modules
+- **RBAC**: about 185 granular permissions across all modules
 - **2-layer model**: Permissions (what you can DO) + Groups (what data you can SEE)
 - **Session limits**: Maximum 10 concurrent sessions per user (configurable)
 - **Account lockout**: 5 failed login attempts trigger a 15-minute lockout (configurable)
@@ -145,7 +145,7 @@ We do not share your data with any other third parties unless:
 |---------------|-------------------|--------------|
 | User accounts | Until erased | No |
 | Security data (assets, findings) | Until deleted by a user | No |
-| Audit logs | Indefinitely; can be archived and pruned after 365 days or more | Yes |
+| Audit logs | 365 days by default, then archived to storage and deleted from the database; the operator can lengthen it | Yes |
 | Session records | Deleted once expired or revoked (sessions last at most 30 days) | Session lifetime only |
 | Invitations | Expire after 7 days; cancelled or declined ones are purged after 30 days | No |
 | In-app notification history | 90 days | No |
@@ -155,7 +155,7 @@ We do not share your data with any other third parties unless:
 
 - A person can delete their own account (**Account settings > Security > Delete account**). Their sessions end at once; signing in again within 14 days cancels it; after that the account leaves every organization and its personal data is erased.
 - Organization owners can offboard members and erase a former member's personal data; erasure anonymises the account. Existing audit log entries keep the details recorded at the time.
-- Tenant owners can delete the entire tenant. Its database records and its uploaded files are deleted immediately; backups are managed by the platform operator.
+- Tenant owners can delete the entire tenant. Its database records and its uploaded files are deleted after a 14-day grace period; backups are managed by the platform operator.
 - Backup retention is managed by the platform operator.
 
 ## 7. Your Rights

@@ -101,9 +101,10 @@ To confirm a fix, use **Retest now** on the finding (nuclei findings; needs the
 verify permission). A retest proves reachability with its own probe and then
 settles the finding: fixed, still vulnerable, regression (reopened) or
 inconclusive. A confirmed fix marks the finding **Not reproducible** and leaves it
-for a person with the verify permission to close; only when the organization's
-retest setting `auto_resolve` is on (off by default, set through
-`/api/v1/organization/settings/retest`) does a confirmed fix close it. See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
+for a person with the verify permission to close, unless the organization's
+retest setting `auto_resolve` is on. It is on when it was never saved, and then the
+closing mode decides: a confirmed fix closes the finding or waits in **Ready to
+close**. Saved as off (`/api/v1/organization/settings/retest`), a person always closes it. See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
 
 ### Proof of fix: how a finding can be verified
 
@@ -214,9 +215,10 @@ How a result counts:
 
 Changing a check resets its calibration and approval. An **intrusive** check
 (tier T2: it changes state, for example `PUT` or `DELETE`, or sends many
-requests) runs only after someone else with the scope-approval permission
-approves that exact version (**Approve**, with a recent sign-in); the author
-cannot approve their own check. If your organization requires template versions
+requests) runs only after someone approves that exact version (**Approve**, with a recent
+sign-in). What decides who may is the scan approval mode: on **Strict**, or on
+**On** with a rule that catches intrusive scans, a second person with the
+scope-approval permission approves it; otherwise the author may approve their own check. If your organization requires template versions
 to be approved for sensors, the check also waits for that approval.
 
 A retest with a check needs an organization sensor whose version runs delivered

@@ -87,9 +87,10 @@ flowchart TD
   [What a Nessus file closes](#what-a-nessus-file-closes)).
 - When a file carries its own coverage, `coverage=full` does not decide it:
   the file's proof does.
-- Hosts in a recon directory that your scope does not cover become
-  candidates: they wait for review, are never scanned, and their findings
-  are tagged `candidate`.
+- Hosts in a recon directory that your scope does not cover join the inventory
+  as discovered. When the organization turned on **Review discovered assets
+  first**, they become candidates instead: they wait for review, are never
+  scanned, and their findings are tagged `candidate`.
 
 ### Import mappings
 

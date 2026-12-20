@@ -65,8 +65,7 @@ flowchart TD
     R -->|"Keep open, with a reason"| K
 ```
 
-New organizations start in **Automatic**. Organizations created before this
-setting existed start in **Review first**. The API is
+Organizations that never chose a mode start in **Automatic**. The API is
 `GET` and `PUT /api/v1/organization/settings/closure` (owners and
 administrators).
 

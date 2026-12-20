@@ -36,7 +36,7 @@ and who decides what. The detailed pages in this section zoom in on each flow.
 | Reflexes | Automations, SLA and KEV escalation and auto-close react to events |
 | Immune system | Result binding, quarantine, local policy, the sandbox and the egress forwarder |
 | Metabolism | Slots, limits, proxy pools and storage quota bound the work |
-| Learning | Proxy health and the AI downgrade work today. The rest is planned |
+| Learning | Proxy health and AI auto-apply stepping back when people overrule it work today. The rest is planned |
 
 ## The organ map
 
@@ -54,7 +54,7 @@ flowchart TB
   REFLEX["Reflexes: automations, SLA and KEV escalation, scope effects, auto-close"]
   IMMUNE["Immune system: result binding, quarantine, local policy, sandbox, egress forwarder"]
   META["Metabolism: slots, limits, proxy pools, storage quota"]
-  LEARN["Learning: proxy health and AI downgrade (shipped), durations, reach, yield (planned)"]
+  LEARN["Learning: proxy health and AI auto-apply stepping back when people overrule it (shipped), durations, reach, yield (planned)"]
   PROP["Self-awareness: system status, coverage alerts, feed status"]
   BRAIN --> ADMIT
   ADMIT -.-> NERVE
@@ -153,7 +153,7 @@ flowchart LR
     ROOT["Content and feed signing keys"]
     BINDC["Result binding and quarantine"]
     SIGSCH["Signer also checks egress and settings (planned)"]:::planned
-    PAIRSIG["Signed pairing answers (planned)"]:::planned
+    PAIRSIG["Signed pairing answers (shipped)"]
   end
   subgraph EDGE["Distributed edge (your sensors)"]
     VER["Verify signed job and replay check"]
@@ -325,7 +325,7 @@ flowchart TB
   end
   FR["Feed relay sensor (platform-owned)"]
   CR["Remote Tenable.sc connector (shipped)"]
-  CB["Connector bundled as a container (planned)"]:::planned
+  CB["Connector bundled as a container (shipped)"]
   CT["Connector as a tool on a sensor (planned)"]:::planned
   PP["Proxy pool"]
   EGC["Zone egress and traffic classes: internal, public, passive (planned)"]:::planned

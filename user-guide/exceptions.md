@@ -8,7 +8,7 @@ nav_order: 8.5
 
 An exception is a suppression rule: your organization's decision that a whole
 class of findings is a false positive or an accepted risk. One person asks for
-the rule, another person approves it, and from then on it closes the matching
+the rule, and the approval levels of your organization decide whether another person approves it (by default one person with the approve permission may decide). From then on it closes the matching
 findings, today's and those that arrive later. Every rule ends, and when it
 ends or is deleted the findings it closed come back.
 
@@ -255,10 +255,12 @@ identity as its requester; approve it like any other rule. See
 
 ## Security notes
 
-- **Two people decide.** The requester never approves their own rule while
-  anyone else can, and an asset owner never approves a rule that closes
-  findings on their asset. The sole-owner path needs a reason and a fresh
-  authenticator code, and is audited as critical.
+- **A second person when it matters.** By default one person with the approve
+  permission may decide a rule. When your organization asks for a second person,
+  the requester never approves their own rule while anyone else can. An asset
+  owner never approves a rule that closes findings on their asset. The sole-owner
+  path needs a reason and a re-verification (any way the person signs in: a
+  passkey, an authenticator code or the password), and is audited as critical.
 - **The approver sees exactly what they approve.** The approval names the
   version reviewed; an edit afterwards voids it.
 - **Broad rules are bounded.** A rule such as rule id `*` closes at most

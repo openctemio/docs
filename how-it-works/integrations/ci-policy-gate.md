@@ -126,7 +126,7 @@ sequenceDiagram
 - It matches only a commit the CI provider signed. A commit the job
   reported itself (CircleCI, or Jenkins without a commit claim) never
   matches.
-- **Revoke** on **CI/CD > Settings > Break-glass** ends it early. The next
+- **Revoke** on **Scanning > CI/CD > Runs**, in the break-glass list, ends it early. The next
   run of the commit is judged normally.
 
 ## Decisions reopen a blocked request

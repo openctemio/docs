@@ -48,9 +48,9 @@ stateDiagram-v2
 2. A permanent scope entry that covers the name confirms it with no review.
    This runs after every scope change that could confirm names, and every
    6 hours.
-3. Otherwise a person decides: **Ours: add to scope**, **Not ours**,
-   **Dependency** (your name on a provider's infrastructure) or **Monitor
-   only**. A person's decision always wins; automation never changes it.
+3. Otherwise a person decides: **Ours**, **Ours, on third-party
+   infrastructure** (your name on a provider's infrastructure), **Watch only**
+   or **Not ours**. A person's decision always wins; automation never changes it.
 
 ### What a decision does
 

@@ -39,7 +39,7 @@ sequenceDiagram
     end
     A->>C: Proxies, Add proxies, paste scheme://user:password@host:port
     C->>P: save the pool's endpoints
-    P->>P: check the permission to change proxies
+    P->>P: check the permission to change proxies and the re-verification (always required)
     alt encryption key not configured
         P-->>C: refused, logins cannot be stored
     else key configured
@@ -49,13 +49,15 @@ sequenceDiagram
     end
 ```
 
-1. You paste one proxy per line. A line can carry a user name and a
+1. Saving a pool needs the permission to change proxies and a fresh
+   re-verification. No organization setting turns the re-verification off.
+2. You paste one proxy per line. A line can carry a user name and a
    password. The console warns when the login would travel to the proxy
    without encryption (plain `http` or `socks5`).
-2. The platform seals each login together with the organization and the
+3. The platform seals each login together with the organization and the
    proxy entry it belongs to, then encrypts it with the installation's
    encryption key. Only the sealed value is stored.
-3. The console never shows a stored login again. It shows dots. A line that
+4. The console never shows a stored login again. It shows dots. A line that
    keeps the dots keeps the stored login.
 
 ### A job that uses the pool

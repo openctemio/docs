@@ -32,7 +32,7 @@ two-factor authentication on your account.
 
 ## Before you start
 
-- A Jira Cloud site, such as `https://example.atlassian.net`.
+- A Jira Cloud site, such as `https://jira.example.com`.
 - A Jira account for OpenCTEM to act as. It must be able to browse the target
   projects, create issues in them and move their issues between statuses.
   Use a dedicated account rather than a person's.
@@ -49,7 +49,7 @@ two-factor authentication on your account.
 2. Click **Connect Jira**.
 3. Fill in:
    - **Connection name**, for example `Security remediation`;
-   - **Jira base URL**, for example `https://example.atlassian.net`;
+   - **Jira base URL**, for example `https://jira.example.com`;
    - **Atlassian account email**, the account the token belongs to;
    - **Default project key (optional)**, for example `SEC`;
    - **API token**, the token from Atlassian.

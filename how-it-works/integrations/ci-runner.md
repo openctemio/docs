@@ -150,7 +150,7 @@ flowchart TD
 ### Older pipelines with a sensor key
 
 Before OIDC, a CI job could report with a one-shot sensor key. With
-**Require OIDC for CI** on (**CI/CD > Settings**, the default for every
+**Require OIDC for CI** on (**Scanning > CI/CD > Connections**, under **Organization rules**, the default for every
 organization created since the setting existed), such a key is refused on
 every sensor route and the refusal is audited. `openctem-ci` itself never
 uses a key: a job that names an organization but has no OIDC token fails
@@ -160,7 +160,7 @@ with the fix for its CI system.
 
 | What happens | What you see | What to do |
 |---|---|---|
-| No trust configuration admits the token | `401 CI_TOKEN_NOT_TRUSTED` in the job log, and the pipeline under **Recent refused pipelines** | Add or widen a trust configuration on **CI/CD > Settings** |
+| No trust configuration admits the token | `401 CI_TOKEN_NOT_TRUSTED` in the job log, and the pipeline under **Recent refused pipelines** | Add or widen a trust configuration on **Scanning > CI/CD > Connections** |
 | The repository was renamed and the trust names it by its old name | Uploads refused; administrators get an in-app notice and an e-mail, at most once a day per new name | Edit the trust configuration's repository patterns |
 | Another repository now uses a known name | `401 CI_TOKEN_REPOSITORY_BINDING` | Retire the old pipeline if the change is expected |
 | The issuer's keys cannot be fetched | `503 CI_ISSUER_UNAVAILABLE`, retry after 30 s | Keys fetched earlier keep working for 6 hours; after that, wait until the issuer is reachable |

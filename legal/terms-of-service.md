@@ -86,7 +86,7 @@ You agree NOT to:
 ### 6.3 Data Retention
 
 - Your Data is retained until you or your organization delete it. Retention periods that apply automatically are listed in [Data handling and privacy](../security/data-handling.md).
-- When an organization is deleted, its data and uploaded files are deleted immediately. When a person deletes their account, their personal data is erased after a 14-day grace period.
+- When an organization is deleted, its data and uploaded files are deleted after a 14-day grace period. When a person deletes their account, their personal data is erased after a 14-day grace period.
 - Audit logs are kept for at least 365 days by default for security and compliance purposes. Backups are managed by the platform operator.
 
 See our [Privacy Policy](privacy-policy.md) for detailed information on data handling.
