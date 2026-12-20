@@ -46,14 +46,14 @@ limited time. Nobody from the platform can read your data without such a grant.
 4. Click **Grant access** and confirm your identity.
 
 What you see when it worked: the toast "Support access granted", the grant under **Active access**
-("Can read assets and findings until <time>"), and a banner for every member: "Platform support
-(<name>) can view your assets and findings, read-only, until <time>." The owners are emailed.
+("Can read assets and findings until &lt;time&gt;"), and a banner for every member: "Platform support
+(&lt;name&gt;) can view your assets and findings, read-only, until &lt;time&gt;." The owners are emailed.
 
 ## While support is looking
 
 - The administrator opens a support session from the platform console (**Support access > Open
-  support session**). Members then see "Platform support (<name>) is viewing your ... now,
-  read-only, until <time>." and **Active access** shows **Viewing now**.
+  support session**). Members then see "Platform support (&lt;name&gt;) is viewing your ... now,
+  read-only, until &lt;time&gt;." and **Active access** shows **Viewing now**.
 - Every page support opens is written to the organization's audit log; **View support activity in
   the audit log** on the page filters it.
 - Owners are emailed when access is granted or revoked and when a session starts or ends.

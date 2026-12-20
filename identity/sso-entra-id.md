@@ -188,7 +188,7 @@ Back in the console:
    **Upload file** and choose the Federation Metadata XML you downloaded from Entra). The toast says
    "Filled in from the metadata. Check the values, then save in the next step." The step shows
    **Entity ID (issuer)**, **Sign-in URL** and **Signing certificates** (how many, and "the first
-   expires on <date> (in N days)"), and "Not saved yet: save in the next step." For an identity
+   expires on &lt;date&gt; (in N days)"), and "Not saved yet: save in the next step." For an identity
    provider without metadata, **Enter details by hand** (folded) has the three fields:
 
    | Field | Value from Entra (SAML Certificates and Set up section) |
@@ -346,7 +346,7 @@ Turn the switch on. By default this also revokes the user API keys and AI (MCP) 
 exist now (the step shows their counts); clear **Revoke the N API keys and N AI connections that
 exist now** to keep them. Keys and connections made later from an SSO sign-in keep working. The
 toast says "SSO sign-in is now required". Turning it off asks **Allow password sign-in for
-<organization>?**; the SSO configuration is kept.
+&lt;organization&gt;?**; the SSO configuration is kept.
 
 While it is required, members must sign in through the organization's identity provider; a password
 session, a social sign-in or another organization's SSO is refused for this organization
@@ -378,7 +378,7 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 
 - **SAML signing certificate.** The owners get an in-app alert and an email 30, 7 and 1 day(s)
   before it expires, and when it has expired. The step **Paste Entra's federation metadata URL**
-  shows "N, the first expires on <date> (in N days)" under **Signing certificates**. When Entra
+  shows "N, the first expires on &lt;date&gt; (in N days)" under **Signing certificates**. When Entra
   rolls its key, click **Import** there again, save, and have
   the owner approve. During a rollover keep both certificates (the import does this when Entra
   publishes both). See [Certificate expiry](sso-saml.md#certificate-expiry).

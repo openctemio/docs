@@ -21,24 +21,24 @@ Give each person the **roles** for what they do, a **team** for what they see, a
 | **Vulnerability manager** | Vulnerability manager | Security operations | The program scope. | Permanent. |
 | **Threat intelligence analyst** | Threat intelligence analyst | Security operations | The program scope; external exposures. | Permanent. |
 | **Brand protection or legal** | Threat intelligence analyst | Security operations | Domain assets and their exposures. | Permanent. |
-| **AppSec or DevSecOps engineer** | AppSec engineer | Product: <name> | The repositories and services of the products they cover. | Permanent. |
-| **Cloud security engineer** | Security analyst, Scan operator | Infrastructure: <domain> | The cloud accounts and their resources. | Permanent. |
+| **AppSec or DevSecOps engineer** | AppSec engineer | Product: &lt;name&gt; | The repositories and services of the products they cover. | Permanent. |
+| **Cloud security engineer** | Security analyst, Scan operator | Infrastructure: &lt;domain&gt; | The cloud accounts and their resources. | Permanent. |
 | **Red team or internal penetration tester** | Validation engineer | Validation and red team | The current validation scope. | Permanent; campaign membership per engagement. |
 | **Penetration testing or red team lead** | Validation lead | Validation and red team | The current validation scope. | Permanent; campaign lead per engagement. |
 | **Breach and attack simulation engineer** | Validation engineer | Validation and red team | The assets the simulations target. | Permanent. |
 | **Detection engineer or SOC analyst** | Detection engineer | Security operations | The program scope. | Permanent. |
-| **Scanning operations engineer** | Scan operator | Infrastructure: <domain> | The assets they scan. | Permanent. |
-| **Asset or system owner** | Remediation owner | Business unit: <name> | Their business unit's or system's assets only. | Permanent; usually provisioned by SCIM into the team. |
-| **IT or infrastructure engineer** | Remediation owner | Infrastructure: <domain> | Their infrastructure domain. | Permanent. |
-| **Developer** | Remediation owner | Product: <name> | Their product's repositories and services. | Permanent; usually through SSO and SCIM. |
-| **Engineering manager** | Remediation lead | Product: <name> | Their product's assets. | Permanent. |
-| **Security champion** | Remediation lead | Product: <name> | Their product's repositories and services. | Permanent. |
+| **Scanning operations engineer** | Scan operator | Infrastructure: &lt;domain&gt; | The assets they scan. | Permanent. |
+| **Asset or system owner** | Remediation owner | Business unit: &lt;name&gt; | Their business unit's or system's assets only. | Permanent; usually provisioned by SCIM into the team. |
+| **IT or infrastructure engineer** | Remediation owner | Infrastructure: &lt;domain&gt; | Their infrastructure domain. | Permanent. |
+| **Developer** | Remediation owner | Product: &lt;name&gt; | Their product's repositories and services. | Permanent; usually through SSO and SCIM. |
+| **Engineering manager** | Remediation lead | Product: &lt;name&gt; | Their product's assets. | Permanent. |
+| **Security champion** | Remediation lead | Product: &lt;name&gt; | Their product's repositories and services. | Permanent. |
 | **GRC, risk or compliance manager** | Risk approver | Leadership | The assets whose risk they govern (or the whole scope). | Permanent. |
-| **Internal or external auditor** | Auditor | Audit <period> | Everything, read-only. | External membership with an end date (90 days by default); internal auditors by the same team with an end date. |
+| **Internal or external auditor** | Auditor | Audit &lt;period&gt; | Everything, read-only. | External membership with an end date (90 days by default); internal auditors by the same team with an end date. |
 | **Executive or board member** | Executive viewer | Leadership | The crown-jewel and in-scope assets, or one business unit. | Permanent. |
-| **Procurement or third-party risk** | Executive viewer | Business unit: <name> | Assets tagged as vendor-managed (a scope rule on a vendor tag). | Permanent. |
-| **External penetration testing vendor** | External tester | Engagement: <vendor> <dates> | Only the engagement's assets and the campaign they are a member of. | External membership (viewer on entry), mandatory end date when unmanaged; campaign role tester. |
-| **Bug-bounty researcher** | Researcher | Program: <bug-bounty program> | The targets of the programs they belong to. | A role created from the Researcher template and a program group. |
+| **Procurement or third-party risk** | Executive viewer | Business unit: &lt;name&gt; | Assets tagged as vendor-managed (a scope rule on a vendor tag). | Permanent. |
+| **External penetration testing vendor** | External tester | Engagement: &lt;vendor&gt; &lt;dates&gt; | Only the engagement's assets and the campaign they are a member of. | External membership (viewer on entry), mandatory end date when unmanaged; campaign role tester. |
+| **Bug-bounty researcher** | Researcher | Program: &lt;bug-bounty program&gt; | The targets of the programs they belong to. | A role created from the Researcher template and a program group. |
 | **Managed security service analyst** | Security analyst | Security operations | The customer's program scope. | An external membership in each customer organization (managed by the provider's own organization, which the customer trusts), never a cross-tenant account. |
 | **CI pipeline** | none (machine identity) |  | The repository the run is bound to. | OIDC workload identity exchanged for a 15-minute run token; no user, no role, no API key. |
 | **API integration** | none (machine identity) |  | The teams the service account belongs to, never full data. | A service account (no sign-in, never owner or administrator, no full data access) with a narrow custom role and its teams, acting through an oct_ API key minted for it; keys are read-only on the REST API and go with the account. |
@@ -137,7 +137,7 @@ Runs code, dependency and secret scanning for repositories; works the CI gate wi
 
 - **CTEM stages:** discovery, mobilization
 - **Roles:** AppSec engineer
-- **Team:** Product: <name>
+- **Team:** Product: &lt;name&gt;
 - **Sees:** The repositories and services of the products they cover.
 - **Access:** Permanent.
 - **Must not:** configure CI trust or code host connections (administrators); let a commit past the gate without a recent sign-in; author scanner templates (administrators)
@@ -148,7 +148,7 @@ Triages cloud exposures and runs scans of cloud accounts.
 
 - **CTEM stages:** discovery, prioritization
 - **Roles:** Security analyst, Scan operator
-- **Team:** Infrastructure: <domain>
+- **Team:** Infrastructure: &lt;domain&gt;
 - **Sees:** The cloud accounts and their resources.
 - **Access:** Permanent.
 - **Must not:** manage sensors or scan zones (administrators)
@@ -203,7 +203,7 @@ Schedules and runs scans and workflows on approved scope.
 
 - **CTEM stages:** discovery
 - **Roles:** Scan operator
-- **Team:** Infrastructure: <domain>
+- **Team:** Infrastructure: &lt;domain&gt;
 - **Sees:** The assets they scan.
 - **Access:** Permanent.
 - **Must not:** change scope; manage sensors; change findings
@@ -216,7 +216,7 @@ Accountable for their systems: fixes or requests risk acceptance with a reason.
 
 - **CTEM stages:** mobilization
 - **Roles:** Remediation owner
-- **Team:** Business unit: <name>
+- **Team:** Business unit: &lt;name&gt;
 - **Sees:** Their business unit's or system's assets only.
 - **Access:** Permanent; usually provisioned by SCIM into the team.
 - **Must not:** verify their own fix; approve their own risk request; see other units' findings
@@ -227,7 +227,7 @@ Patches and reconfigures hosts, network devices and cloud resources.
 
 - **CTEM stages:** mobilization
 - **Roles:** Remediation owner
-- **Team:** Infrastructure: <domain>
+- **Team:** Infrastructure: &lt;domain&gt;
 - **Sees:** Their infrastructure domain.
 - **Access:** Permanent.
 - **Must not:** verify their own fix; change scans or scope
@@ -238,7 +238,7 @@ Fixes code and dependency findings in their repositories.
 
 - **CTEM stages:** mobilization
 - **Roles:** Remediation owner
-- **Team:** Product: <name>
+- **Team:** Product: &lt;name&gt;
 - **Sees:** Their product's repositories and services.
 - **Access:** Permanent; usually through SSO and SCIM.
 - **Must not:** verify their own fix; see other products' findings
@@ -249,7 +249,7 @@ Plans remediation work for a team and follows its SLA.
 
 - **CTEM stages:** mobilization
 - **Roles:** Remediation lead
-- **Team:** Product: <name>
+- **Team:** Product: &lt;name&gt;
 - **Sees:** Their product's assets.
 - **Access:** Permanent.
 - **Must not:** approve risk acceptance; verify their team's fixes
@@ -260,7 +260,7 @@ The security point of contact in a product team: plans the team's remediation ta
 
 - **CTEM stages:** mobilization
 - **Roles:** Remediation lead
-- **Team:** Product: <name>
+- **Team:** Product: &lt;name&gt;
 - **Sees:** Their product's repositories and services.
 - **Access:** Permanent.
 - **Must not:** re-score or verify the team's findings; approve risk acceptance; see other products' findings
@@ -283,7 +283,7 @@ Approves time-bound risk acceptance and suppressions; maps controls to framework
 Collects evidence: decisions, approvals, the audit log, exports.
 
 - **Roles:** Auditor
-- **Team:** Audit <period>
+- **Team:** Audit &lt;period&gt;
 - **Sees:** Everything, read-only.
 - **Access:** External membership with an end date (90 days by default); internal auditors by the same team with an end date.
 - **Must not:** change anything; keep access after the audit
@@ -303,7 +303,7 @@ Follows outcomes: exposure trend, SLA performance, cycle results.
 Follows exposures of vendor-managed systems and vendor credential dumps.
 
 - **Roles:** Executive viewer
-- **Team:** Business unit: <name>
+- **Team:** Business unit: &lt;name&gt;
 - **Sees:** Assets tagged as vendor-managed (a scope rule on a vendor tag).
 - **Access:** Permanent.
 - **Must not:** see internal findings unrelated to vendors
@@ -316,7 +316,7 @@ Tests within rules of engagement and reports findings into the campaign.
 
 - **CTEM stages:** validation
 - **Roles:** External tester
-- **Team:** Engagement: <vendor> <dates>
+- **Team:** Engagement: &lt;vendor&gt; &lt;dates&gt;
 - **Sees:** Only the engagement's assets and the campaign they are a member of.
 - **Access:** External membership (viewer on entry), mandatory end date when unmanaged; campaign role tester.
 - **Must not:** see the organization's other findings or inventory; keep access after the engagement
@@ -327,7 +327,7 @@ Hunts on bug-bounty programs and records findings against program targets.
 
 - **CTEM stages:** discovery, validation
 - **Roles:** Researcher
-- **Team:** Program: <bug-bounty program>
+- **Team:** Program: &lt;bug-bounty program&gt;
 - **Sees:** The targets of the programs they belong to.
 - **Access:** A role created from the Researcher template and a program group.
 - **Must not:** widen the organization's own scope; approve scope entries
@@ -385,11 +385,11 @@ A team (access group) decides what its members see: the assets assigned to it, d
 | Team | Type | Purpose | Assets | Usual roles | End date |
 |---|---|---|---|---|---|
 | Security operations | `security_team` | The central security team that triages and validates across the program scope. | A scope rule on the asset groups (or tags) that make up the current CTEM scope. | Security analyst, Vulnerability manager, Threat intelligence analyst, Detection engineer |  |
-| Business unit: <name> | `department` | Everyone who owns or fixes the systems of one business unit, and its leader. | A scope rule on the business unit's tag (for example bu:payments) or its asset groups. | Remediation owner, Executive viewer |  |
-| Product: <name> | `team` | A product's engineers: its repositories, services and hosts. | The product's asset group, or a scope rule on its tag; repositories by owner. | Remediation owner, Remediation lead, AppSec engineer |  |
-| Infrastructure: <domain> | `team` | IT and infrastructure engineers for one domain (network, cloud account, endpoints). | A scope rule on the domain's tag or asset group (for example env:cloud-prod). | Remediation owner, Scan operator |  |
+| Business unit: &lt;name&gt; | `department` | Everyone who owns or fixes the systems of one business unit, and its leader. | A scope rule on the business unit's tag (for example bu:payments) or its asset groups. | Remediation owner, Executive viewer |  |
+| Product: &lt;name&gt; | `team` | A product's engineers: its repositories, services and hosts. | The product's asset group, or a scope rule on its tag; repositories by owner. | Remediation owner, Remediation lead, AppSec engineer |  |
+| Infrastructure: &lt;domain&gt; | `team` | IT and infrastructure engineers for one domain (network, cloud account, endpoints). | A scope rule on the domain's tag or asset group (for example env:cloud-prod). | Remediation owner, Scan operator |  |
 | Validation and red team | `security_team` | Internal testers who prove exploitability on the prioritized exposures. | The assets in the current validation scope (an asset group refreshed each cycle). | Validation engineer, Validation lead |  |
-| Engagement: <vendor> <dates> | `external` | One external testing engagement. Pair with a pentest campaign whose team is this group. | Only the assets named in the rules of engagement, added explicitly. | External tester | yes |
-| Program: <bug-bounty program> | `project` | Researchers working one bug-bounty program. | The program's targets; nothing from the organization's own inventory. | Researcher |  |
+| Engagement: &lt;vendor&gt; &lt;dates&gt; | `external` | One external testing engagement. Pair with a pentest campaign whose team is this group. | Only the assets named in the rules of engagement, added explicitly. | External tester | yes |
+| Program: &lt;bug-bounty program&gt; | `project` | Researchers working one bug-bounty program. | The program's targets; nothing from the organization's own inventory. | Researcher |  |
 | Leadership | `department` | Executives who follow outcomes on dashboards and reports. | A scope rule on the crown-jewel and in-scope asset groups, or per business unit. | Executive viewer |  |
-| Audit <period> | `external` | Auditors for one audit period. The auditor role sees all data, so the team only tracks membership and its end date. | None needed (the auditor role carries full data access). | Auditor | yes |
+| Audit &lt;period&gt; | `external` | Auditors for one audit period. The auditor role sees all data, so the team only tracks membership and its end date. | None needed (the auditor role carries full data access). | Auditor | yes |
