@@ -112,7 +112,7 @@ Once an organization turns on **Ask owners to confirm their key assets**
 (**Organization settings › Findings and assets › Asset lifecycle › Owner
 confirmation**), the owners of crown jewels and of public assets rated critical
 or high are asked, once a day at most, whether the asset is still theirs. The
-interval is **Every N days**, from 30 to 730. Each user owner gets one
+interval is **Every N days**, from 30 to 730 (180 by default). Each user owner gets one
 notification that names the assets, and one reminder after 14 days. Nothing is
 blocked or removed by the question.
 
