@@ -214,8 +214,10 @@ membership ends or expires. Each move made this way is recorded in the audit log
 
 ### Campaigns
 
-**Campaigns** (`/remediation/campaigns`) are programs that track many fixes
-toward one goal and deadline. A campaign's status is one of **Draft**,
+Fix campaigns track many fixes toward one goal and deadline. They are listed
+with test campaigns on [Campaigns](campaigns.md) (`/campaigns`); the old
+address `/remediation/campaigns` opens it filtered to fix campaigns. A
+campaign's status is one of **Draft**,
 **Active**, **Completed** or **Canceled**; open one
 (`/remediation/campaigns/{id}`) to see its progress, dates, owner, validator and
 findings, and to **Create Jira epic**.

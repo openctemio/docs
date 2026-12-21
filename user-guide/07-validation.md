@@ -253,57 +253,21 @@ its address gets "not found".
 
 ### The campaign list
 
-**Validation › Pentest campaigns** (`/pentest/campaigns`) plans, runs and tracks
-penetration-testing engagements.
-
-1. The figures above the list (from v0.32.0): **Open campaigns**, **Testing**,
-   **Reporting**, **Remediation** and **Closed**, which opens the closed
-   campaigns. Planning is a status in the **Filters** panel. A canceled campaign
-   is not counted or listed among the open ones. A planning campaign whose
-   readiness checks pass shows **Ready to start**.
-2. Search, and filter by **Status** and by what is tested (**Targets**). Closed
-   campaigns are listed under **Closed** or when you filter on them.
-3. **My campaigns** shows only the campaigns you are on. If you are on none, the
-   page says so and offers **Show all campaigns**.
-4. A row's menu: **View details**, **Duplicate**, the phase actions (see
-   [The campaign page](#the-campaign-page)), **Export findings (CSV)**,
-   **Export findings (Excel)** and **Delete**. Phase actions are offered to the
-   campaign lead and to organization owners and administrators who are members
-   of the campaign.
-
-![The Pentest campaigns list with New campaign and a campaign with its status, TLP, progress and due date]({{ site.baseurl }}/assets/images/user-guide/pentest-campaigns.png)
-*Figure: The campaign list.*
+Test campaigns are listed with fix campaigns on [Campaigns](campaigns.md)
+(`/campaigns`). The old address `/pentest/campaigns` opens that page filtered
+to test campaigns, and a link to `/pentest/campaigns?id={id}` opens that
+campaign.
 
 ### Create a campaign
 
-**New campaign** (needs the campaign write permission) opens a wizard in three
-steps. Only the **Campaign name** and the **Client** are required, and **Create
-campaign** works from any step; everything else can be filled in later.
+**New campaign** on [Campaigns](campaigns.md) asks for the type, a name and
+the dates, then opens the new campaign's page. Fill in the client, what is
+tested, scope, rules of engagement and team there.
 
-1. **Engagement**: name, client, description, **What is tested** (one or more
-   target types from your organization's list, for example web application, API
-   and cloud), **Approach**, **Environment**, **Sharing (TLP)**, methodology,
-   start and end dates, objectives (one per line) and the
-   [methodology checklists](../pentest/checklists.md) the campaign runs
-   (preselected from the targets). Defaults: grey box,
-   staging, TLP:AMBER, your organization's first methodology, and an end date
-   two weeks from today.
-2. **Scope and rules**: targets in and out of scope (domain, URL, IP, CIDR,
-   application), and the rules of engagement: testing window, emergency contact
-   and data handling. Inventory assets and asset groups are linked on the
-   campaign afterwards. Never put passwords here: test accounts belong in
-   [Test credentials](#test-credentials).
-3. **Team and sign-off**: you are the lead; add testers, reviewers, observers and
-   client contacts, and set the optional
-   [completion sign-off](#deliver-the-report).
-
-![Step 1 of the New campaign wizard: engagement details, what is tested, approach, environment, TLP and dates]({{ site.baseurl }}/assets/images/user-guide/pentest-campaign-wizard.png)
-*Figure: The creation wizard, step 1.*
-
-**Duplicate** (on a campaign's row menu) starts the wizard from that campaign's
-settings, scope, rules of engagement, linked assets, tags, team and completion
-policy, under "Copy of ...". You become the lead. Findings, dates, ticket links
-and test credentials are not copied.
+**Duplicate** (in the campaign page's actions) opens the creation wizard with
+that campaign's settings, scope, rules of engagement, linked assets, tags, team
+and completion policy, under "Copy of ...". You become the lead. Findings,
+dates, ticket links and test credentials are not copied.
 
 ### The campaign profile
 
