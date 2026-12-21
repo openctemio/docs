@@ -183,7 +183,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
    nobody is signed in. The result shows who signed in (e-mail, domain, whether the domain is
    verified, whether a permanent user ID came), or which check refused the response. If it fails,
    see [Test results and fixes](sso-saml.md#test-results-and-fixes).
-2. **Turn on.** It shows after a test passes on the same values. Changing the entity ID, the sign-in
+2. **Turn on.** It works after a test passes on the same values. Changing the entity ID, the sign-in
    URL or the certificate asks for a new test. **Turn on without testing** is under **More**.
    - If the organization has no owner yet, the toast says "SAML configuration saved".
    - If it has an owner, the toast says "Submitted for approval: an owner of the organization must

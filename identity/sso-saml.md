@@ -140,7 +140,7 @@ See [Test sign-in](#test-sign-in).
 
 ### Step 4: Turn on
 
-The **Turn on** button shows after a test passes on the same values. Changing the entity ID, the
+The **Turn on** button works after a test passes on the same values. Changing the entity ID, the
 sign-in URL or the certificate asks for a new test. **Turn on without testing** is under **More**.
 
 If the organization has an owner, a save waits for that owner: "Submitted for approval: an owner of
@@ -181,6 +181,12 @@ A platform administrator can test a SAML connection before turning it on.
   replay and, for Entra ID, the directory match.
 - The provider opens in a pop-up window. Sign in with an account assigned to the app. Pop-ups must be
   allowed for the console.
+- The console needs the public address of the app in its own `NEXT_PUBLIC_APP_URL`, the same value as
+  the API's `APP_URL`. The Compose bundle sets it. With Helm, set it in `console.extraEnv` when the
+  chart does not use `gateway.*`. Without it the test says so; the rest of the setup works.
+- When the app is on https, the provider's sign-in URL must be https too. For a provider that only has
+  http, use **More** > **Turn on without testing**.
+- When the pop-up says the test is finished, close it. The result is in the console.
 - The result says who signed in: the e-mail, the domain, whether that domain is verified for the
   organization, and whether the provider sends a permanent user ID. Or it says which check refused
   the response.
