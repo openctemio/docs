@@ -175,7 +175,7 @@ column or row is removed or rewritten), so you can still roll back to v0.24.1.
 - **Existing SAML connections keep working.** Their current address is frozen, survives a
   rename, is deprecated and logs a warning at each sign-in. To move one to a permanent address,
   recreate the configuration and upload its new metadata to the identity provider
-  ([SAML 2.0](../identity/sso-saml.md#service-provider-values)).
+  ([SAML 2.0](../identity/sso-saml.md#set-it-up-in-the-console)).
 - **Attack paths.** For a few minutes after the upgrade a signed-in member may get 403 on the
   attack-path pages, until their cached permissions refresh or they sign in again. An API key
   that should read attack paths needs the new scope, and an MCP application asks for
