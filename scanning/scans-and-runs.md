@@ -93,7 +93,7 @@ Other actions:
   it checks scope again, and the notice that the scan started links to its run.
   The item shows only with `scans:write` and `scans:execute`, and it is dimmed
   with the reason when scope does not let scans reach the asset. Hosts, URLs,
-  services and other network assets have **Scan...**, which opens the New scan
+  services and other network assets have **Scan…**, which opens the New scan
   form with the asset filled in. A repository has no network address: it is
   scanned through an asset group, so its item is dimmed and says so. In the bulk
   bar, assets of other types are skipped and counted in the dialog. The server
