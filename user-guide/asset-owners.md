@@ -126,11 +126,24 @@ grants replaced a former owner's access. You cannot grant access to yourself.
 
 On **Findings**, group the list by owner. When there is an unassigned group,
 click **Assign to asset owners**. The dialog **Assign unassigned findings to
-their asset owners?** explains that every unassigned finding goes to the owner
-of its asset; findings that already have an assignee stay as they are, and
-findings on assets without an owner are skipped. Click **Assign to owners**.
-A finding is assigned to its asset's primary user owner; an asset whose only
-primary owner is a team leaves the finding unassigned.
+their asset owners?** says what happens; click **Assign to owners**. Each open
+finding that has no assignee goes to the first of these its asset has:
+
+1. the primary owner who is a person;
+2. the secondary owner who is a person;
+3. the owning team, primary before secondary. The finding is routed to the team
+   and appears in its members' **My team** work; nobody is named.
+
+Findings that already have an assignee stay as they are. A suspended member or
+an inactive team is passed over, and stakeholders and informed owners never
+receive findings. A **Confirmed** finding given to a person moves to **In
+progress**; a **New** one stays **New**, because assigning is not triage.
+
+The message afterwards says how many findings were assigned, how many of them
+went to a team, and how many have no asset owner. Click **Show** in it to open
+the **No owner** list (`/findings?no_owner=true`): findings with no assignee,
+no team and no asset owner who could take them. Give their assets an owner,
+then run **Assign to owners** again.
 
 ## Route new findings to teams with assignment rules
 
