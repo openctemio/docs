@@ -196,7 +196,7 @@ and pick an action in the bar: **Activate**, **Deactivate**, and under
   deactivates the entries.
 
 The **Filters** button has **Kind**, **Status** and **Shared provider**
-("<provider> shared" or "<provider> edge"), which lists the entries on a
+("&lt;provider&gt; shared" or "&lt;provider&gt; edge"), which lists the entries on a
 provider's shared addresses.
 
 API: `POST /api/v1/scope/targets/bulk/actions` (`attack_surface:scope:write`)
