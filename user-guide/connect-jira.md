@@ -10,6 +10,9 @@ description: Step by step, connect Jira Cloud, choose where issues land, decide 
 
 See how it works: [Creating tickets](../how-it-works/remediation/tickets.md), [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md).
 
+Setting up the Jira project itself (issue types, workflow, fields, roles and
+automation)? Start with [Run CTEM in Jira](../jira/index.md).
+
 Connect a Jira Cloud site so findings, remediation tasks and campaigns become
 Jira issues linked back to OpenCTEM, and so a status change on either side
 moves the other.
@@ -115,6 +118,31 @@ projects your ticketing integrations already send findings to (the default
 project and each routing rule's project) that have no field mapping yet.
 **Use** fills the site and the project; you pick the issue type. Nothing is
 saved until you save it.
+
+To open a mapping later, click its card on the list (the whole card opens the
+editor). The card shows whether it is a draft that was never published, a
+published version, or a published version with changes not yet published.
+
+In the editor, every Jira field of the issue type shows one state, and the
+check runs again after each change:
+
+- **Mapped**: a row fills it; the field shows its source (for example
+  "← finding.severity").
+- **Set automatically**: the project, the issue type, the summary (the
+  finding's title, cut to 255 characters at a word boundary, until you add a
+  row) and fields Jira fills with a default ("Jira default: Medium").
+- **Needs you**: a required field that would reach Jira empty. Jira refuses an
+  issue without it, so the mapping cannot be published until it has a source.
+  **Map** applies the suggested source when one fits, or lets you pick one.
+- **Optional**: not required and not mapped.
+
+A required field whose only source is above the mapping's data level (for
+example the full description when the level is "summary") also needs you.
+Nothing is sent silently. Choose one of three fixes:
+**Use the description template** (built only from data the summary level
+allows), **Send more data** (raises the level after a confirmation that lists
+every value Jira will also receive) or **Pick another source**. The data level
+is enforced on the server when an issue is created.
 
 ## 4. Decide when automations file issues
 
