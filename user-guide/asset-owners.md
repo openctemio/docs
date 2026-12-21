@@ -106,6 +106,29 @@ counts, so an asset with only a stakeholder is not listed; a direct access
 grant does not count. Select assets and use **Assign owner** from the bulk bar.
 When nothing is left you see **Nothing needs attention here**.
 
+## Confirm that you still own an asset
+
+Once an organization turns on **Ask owners to confirm their key assets**
+(**Organization settings › Findings and assets › Asset lifecycle › Owner
+confirmation**), the owners of crown jewels and of public assets rated critical
+or high are asked, once a day at most, whether the asset is still theirs. The
+interval is **Every N days**, from 30 to 730. Each user owner gets one
+notification that names the assets, and one reminder after 14 days. Nothing is
+blocked or removed by the question.
+
+**Discovery › Assets › Needs attention**, reason **Owner not confirmed**
+(`/assets/attention/owner-not-confirmed`), lists the assets still waiting for an
+answer. Select assets and use **Yes, mine** or **Not mine** in the bulk bar (up
+to 200 at a time), with an optional note.
+
+- **Yes, mine** records the confirmation and the asset leaves the list until
+  the next interval.
+- **Not mine** keeps the owners as they are, marks the asset as disputed and
+  tells the other user owners and the administrators. They stay the owner until
+  an administrator changes it.
+- You can answer for an asset only if you are one of its owners or can edit
+  assets; others are left out of a bulk answer and counted in the message.
+
 ## Give one member access without ownership
 
 Use a direct access grant when a member needs to see one asset (for example a
@@ -211,5 +234,7 @@ their team.
   changing and deleting rules is audited.
 - **No self-service escalation.** You cannot make yourself a primary or
   secondary owner or grant yourself access; only the owner deletes rules.
+- **Answers are audited** ("Owner confirmed an asset", "Owner said an asset is
+  not theirs"), and changing the owner confirmation settings is audited too.
 - Every owner, grant and rule belongs to one organization; another
   organization's asset, member or team answers "not found".
