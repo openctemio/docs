@@ -48,94 +48,166 @@ has an owner, every saved change waits for that owner's approval.
   browsers allow only for `Secure` cookies.
 - **SP-initiated sign-in only.** Every response must answer a request OpenCTEM sent in the last 5
   minutes (`InResponseTo`); responses the IdP sends on its own (IdP-initiated) are refused. People
-  start at the connection's **Login URL (SP-initiated)**. The sign-in page
-  `https://<app>/login?org=<slug>` lists only the organization's OIDC providers, not SAML, so give
-  people the Login URL, or set it as the application's sign-on URL in the IdP so its portal tile
-  starts there.
+  start at the organization's sign-in page or at the connection's **Login URL**. Set the Login URL as
+  the application's sign-on URL in the IdP so its portal tile starts there.
 - **Redis**: each assertion is accepted once, and its id is remembered in Redis. If Redis cannot be
   reached, SAML sign-in is refused.
 - **`OAUTH_FRONTEND_CALLBACK_URL`** is where the browser lands after a successful SAML sign-in. It
   defaults to `APP_URL/auth/callback`; change it only when the web app is at another origin.
 
-## Service Provider values
+## Set it up in the console
 
-In the console: **Customers > Organizations >** the organization **> Single sign-on**. Choose the
-identity provider (**Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML**); the tab
-shows numbered setup steps with that provider's instructions. In step 1, **Create the sign-in
-address** (audited; choosing a provider creates nothing by itself). Step 2 then lists, each with a
-copy button:
+In the console: **Organizations >** the organization **> Single sign-on**. Everything is on this one
+page.
 
-| Console label | Value | Typical IdP field |
-|---|---|---|
-| **Metadata / Entity ID** | `<APP_URL>/api/v1/auth/saml/<key>/metadata` (public; the SP metadata) | Entity ID, Identifier, Audience URI |
-| **ACS (reply) URL** | `<APP_URL>/api/v1/auth/saml/<key>/acs` (HTTP-POST binding) | ACS URL, Reply URL, Single sign-on URL |
-| **Login URL (SP-initiated)** | `<APP_URL>/api/v1/auth/saml/<key>/login` | Sign on URL, Initiate login URI, Start URL |
+1. Pick the provider: **Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML 2.0**.
+   Picking it creates the organization's sign-in address (audited).
+2. Work through the four steps below.
 
-and, for Entra ID and Other SAML, **Download the metadata file**, a file with the same values to
-upload in the IdP (Okta and Google take the values from the copy fields). The SP asks
-for the NameID format `persistent`. Set it at your identity provider: a sign-in without a permanent user ID is refused (see [Attributes](#attributes)).
+The sign-in address has this form, where `<key>` is a random id of the SAML connection, not the
+organization's name:
 
-`<key>` is a random id of the SAML connection (from v0.24.2), not the organization's name. The
-addresses never change when the organization is renamed, and an organization's slug never
-addresses another organization's connection. Saving or validating a configuration does not create
-the address; **Create the sign-in address** does, and a first save without one creates it. Deleting the
-configuration retires its addresses: a new configuration gets new ones.
+| What | Value |
+|---|---|
+| Entity ID | `<APP_URL>/api/v1/auth/saml/<key>/metadata` (public; this is the SP metadata) |
+| ACS (reply) URL | `<APP_URL>/api/v1/auth/saml/<key>/acs` (HTTP-POST binding) |
+| Login URL | `<APP_URL>/api/v1/auth/saml/<key>/login` |
+
+The addresses never change when the organization is renamed, and one organization's slug never
+addresses another organization's connection. Deleting the configuration retires its addresses: a new
+configuration gets new ones.
 
 **Configurations from before v0.24.2** keep their old address, built on the slug the organization had
-when it was upgraded, so nothing changes at the identity provider. Step 1 says "This connection
-uses an older address. It keeps working." Each sign-in through it logs a warning. To move to a
-permanent address, delete and recreate the configuration, then register the new address at the
-identity provider. Before upgrading, check whether an organization that uses SAML gave up its slug
-and another organization took it; see [Upgrade](../operations/upgrade.md#from-v0240-or-v0241-to-v0242).
+when it was upgraded, so nothing changes at the identity provider. The page says "This connection
+uses an older address. It keeps working." To move to a permanent address, delete and recreate the
+configuration, then register the new address at the identity provider. Before upgrading, check
+whether an organization that uses SAML gave up its slug and another organization took it; see
+[Upgrade](../operations/upgrade.md#from-v0240-or-v0241-to-v0242).
 
-## Configure it
+### Step 1: Add OpenCTEM to your provider
 
-Steps 3 to 7 of the tab, in the order that saves time (DNS can take a while):
+Copy two values into the provider. Each provider uses its own names for them:
 
-1. **Verify the email domain** (step 5): **Add domain**, enter the organization's email domain, **Add**,
-   publish the TXT record shown (host `_openctem-verify.<domain>`, value
-   `openctem-domain-verification=<token>`; the step keeps showing it with copy buttons until the
-   domain is verified), **Done**, then **Verify now** on the row. New people are admitted only from
-   verified domains.
-2. Steps 1 and 2: create the sign-in address, then register the values above at the IdP (or upload
-   the metadata file).
-3. Step 3, the IdP's metadata: paste its metadata URL and click **Import**, or **Upload file**
-   (Google offers a file only). The step shows the entity ID, the sign-in URL and the signing
-   certificates with the first expiry. For an IdP without metadata, **Enter details by hand**
-   (folded) has the fields:
+| Provider | Entity ID is called | ACS (reply) URL is called |
+|---|---|---|
+| Microsoft Entra ID | **Identifier** | **Reply URL** |
+| Okta | **Audience URI** | **Single sign-on URL** |
+| Google Workspace | **Entity ID** | **ACS URL** |
 
-   | Field | Value |
-   |---|---|
-   | **IdP entity ID (issuer)** | The issuer of your IdP |
-   | **IdP SSO URL** | The IdP single sign-on endpoint (redirect binding) |
-   | **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired; the step shows "N, the first expires on &lt;date&gt; (in N days)." |
+The console also offers a metadata file with the same values. The service provider asks for the NameID
+format `persistent`. Set it at your identity provider: a sign-in without a permanent user ID is
+refused (see [Attributes](#attributes)).
 
-   The import only fills the form ("Filled in from the metadata. Check the values, then save in the next step.");
-   nothing is saved until you save. It fetches the URL over https only through the platform's
-   outbound address guard (no private or internal addresses, no redirect to them or to plain http),
-   reads at most 1 MB, refuses a document that declares a DOCTYPE or entities, and takes
-   certificates only from the signing keys of the SAML identity provider description. It does not
-   refresh the certificate later on its own: when the IdP rolls its key, import again and save.
-4. Step 4, **Turn on sign-in and save**:
+Provider by provider:
 
-   | Field | Value |
-   |---|---|
-   | **Allowed email domains** | Optional, comma-separated. Blank allows any of the organization's verified domains. |
-   | **Default role for new users** | **Viewer** (default) or **Member** for people who join on first sign-in. Admins and owners are never provisioned by SSO. |
-   | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-   | **Enable SAML login** | Master switch. While off, the login endpoint refuses requests. |
+- **Microsoft Entra ID**: **Enterprise applications > New application > Create your own**, then
+  **Single sign-on > SAML > Upload metadata file**. In **Attributes & Claims**, set the unique user
+  identifier to `user.objectid` with the format **Persistent**. In **Users and groups**, assign who may
+  sign in. The full walk-through is in [Microsoft Entra ID](sso-entra-id.md).
+- **Okta**: see [Okta](#okta).
+- **Google Workspace**: see [Google Workspace](#google-workspace).
+- **Other SAML 2.0**: create a SAML 2.0 app, set the name identifier to **Persistent** and send the
+  e-mail as `email`.
 
-5. Click **Save changes**. Without an owner: "SAML configuration saved". With an owner: "Submitted
-   for approval: an owner of the organization must approve this change before it takes effect." An
-   owner approves it in the organization's app under **Organization settings > Sign-in and oversight > Sign-in**,
-   tab **Joining**, **SSO changes** (with step-up), after comparing the new certificate's SHA-256
-   fingerprint with the one in the IdP. Pending changes expire after 7 days.
-6. Step 6, **Test sign-in**: **Open the SAML sign-in** (the **Login URL (SP-initiated)**) in a
-   private window. The sign-in page `/login?org=<slug>` offers OIDC providers only, so give SAML
-   users this address or the app tile at the IdP. Step 7, optional: **Require single sign-on**.
+### Step 2: Import the provider's metadata
 
-**Remove SAML** (top of the section) deletes the configuration after you type the organization's
-short name; it applies at once and people can no longer sign in through the IdP.
+Paste the metadata URL and click **Import**, or upload the file.
+
+| Provider | Where to find it |
+|---|---|
+| Microsoft Entra ID | **Single sign-on > SAML Certificates > App Federation Metadata Url** |
+| Okta | **Sign On > Metadata URL** |
+| Google Workspace | A file: **Download metadata** (Google offers no URL). Upload it. |
+
+The console shows the host it found and the certificate's expiry. For a provider without metadata,
+**Enter details by hand** (folded) has the fields:
+
+| Field | Value |
+|---|---|
+| **IdP entity ID (issuer)** | The issuer of your IdP |
+| **IdP SSO URL** | The IdP single sign-on endpoint (redirect binding) |
+| **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired. |
+
+The import only fills the form; nothing is saved until the next step. It fetches the URL over https
+only through the platform's outbound address guard (no private or internal addresses, no redirect to
+them or to plain http), reads at most 1 MB, refuses a document that declares a DOCTYPE or entities,
+and takes certificates only from the signing keys of the SAML identity provider description. It does
+not refresh the certificate later on its own: when the IdP rolls its key, import again and save.
+
+### Step 3: Test sign-in
+
+See [Test sign-in](#test-sign-in).
+
+### Step 4: Turn on
+
+The **Turn on** button shows after a test passes on the same values. Changing the entity ID, the
+sign-in URL or the certificate asks for a new test. **Turn on without testing** is under **More**.
+
+If the organization has an owner, a save waits for that owner: "Submitted for approval: an owner of
+the organization must approve this change before it takes effect." The owner approves it in the
+organization's app under **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**,
+**SSO changes** (with step-up), after comparing the new certificate's SHA-256 fingerprint with the
+one in the identity provider. Pending changes expire after 7 days.
+
+### Who can join
+
+This section is folded. It lets people from verified domains join on their first sign-in. The default
+role is **Viewer**; **Member** is the other choice. Admins and owners are never provisioned by SSO.
+**Allowed email domains** is optional and comma-separated; blank allows any verified domain of the
+organization.
+
+**Verify domain** and **Require single sign-on** work as before. Verify the domain first, because
+DNS can take a while: **Add domain**, enter the organization's e-mail domain, publish the TXT record
+shown (host `_openctem-verify.example.com`, value `openctem-domain-verification=<token>`), then
+**Verify now**. New people are admitted only from verified domains.
+
+**Remove SAML** deletes the configuration after you type the organization's short name; it applies at
+once and people can no longer sign in through the IdP.
+
+## The sign-in page
+
+An organization's SAML connection shows as a button on its sign-in page,
+`https://<app>/login?org=<slug>`, next to the OIDC providers. People can start there, or at the
+connection's **Login URL**. A SAML-only organization can therefore turn on **Require single sign-on**.
+People who join through SAML on a verified domain get the **Viewer** role unless you chose another
+default.
+
+## Test sign-in
+
+A platform administrator can test a SAML connection before turning it on.
+
+- Nothing is saved, no owner approval is needed, and nobody is signed in.
+- The test runs every check of a real sign-in: signature, issuer, audience, destination, expiry,
+  replay and, for Entra ID, the directory match.
+- The provider opens in a pop-up window. Sign in with an account assigned to the app. Pop-ups must be
+  allowed for the console.
+- The result says who signed in: the e-mail, the domain, whether that domain is verified for the
+  organization, and whether the provider sends a permanent user ID. Or it says which check refused
+  the response.
+
+The one-time test token is valid for 10 minutes, is used once and is never put in a URL. Only the
+administrator who started a test can read its result, and results expire after 30 minutes. Starting a
+test is audited and needs the platform permission to manage organization SSO
+(`platform.tenants.sso.write`).
+
+The same test is available over the API:
+
+- `POST /api/v1/admin/tenants/{tenantId}/sso/saml-tests` starts a test.
+- `GET /api/v1/admin/tenants/{tenantId}/sso/saml-tests/{test_id}` reads its result.
+
+### Test results and fixes
+
+| Result | Fix |
+|---|---|
+| Different Identifier or Reply URL (audience or destination) | Copy both values again from step 1. |
+| Not signed with the metadata certificate | Import the metadata again. |
+| Different issuer | Import the metadata again. |
+| Arrived too late, or clocks differ | Check time sync on the API host and at the provider. |
+| Test link used twice or expired | Test again. |
+| No e-mail address | Add the e-mail claim. |
+| No permanent user ID | Set the name identifier format to Persistent (Entra ID: `user.objectid`). |
+| Directory does not match (Entra ID) | Import this directory's metadata again. |
+| No answer in 10 minutes | Test again. |
 
 ## Attributes
 
@@ -162,8 +234,8 @@ stored certificates are the only trust anchor. On top of it:
 - The IdP must **sign the assertion** itself. Signing only the whole response is not enough. A
   response must carry exactly one assertion, and encrypted assertions are not accepted.
 - **SHA-1 is refused.** Sign with RSA-SHA256 (or stronger) and a SHA-256 digest.
-- The assertion's audience must be this connection's **Metadata / Entity ID**, its recipient the
-  **ACS (reply) URL**, and the clocks may differ by at most 3 minutes.
+- The assertion's audience must be this connection's Entity ID, its recipient the
+  ACS (reply) URL, and the clocks may differ by at most 3 minutes.
 - Each assertion is accepted **once**.
 - Only the HTTP-POST binding is accepted (no artifact binding).
 
@@ -171,24 +243,20 @@ stored certificates are the only trust anchor. On top of it:
 
 In the Okta Admin Console:
 
-1. **Applications > Applications > Create App Integration > SAML 2.0 > Next.** Name it (for example
-   `OpenCTEM`).
-2. **Configure SAML**:
-   - **Single sign-on URL**: the **ACS (reply) URL**. Keep **Use this for Recipient URL and
-     Destination URL** checked.
-   - **Audience URI (SP Entity ID)**: the **Metadata / Entity ID**.
-   - **Name ID format**: `EmailAddress`, **Application username**: `Email`.
-   - **Attribute Statements**: `email` = `user.email`, `displayName` = `user.displayName`
-     (optional).
-   - **Show Advanced Settings**: **Response** and **Assertion Signature** `Signed`, **Signature
-     Algorithm** `RSA-SHA256`, **Assertion Encryption** `Unencrypted`.
-3. **Finish.** On the **Sign On** tab, copy the **Metadata URL** (or download the metadata file).
-4. **Assignments**: assign the people or groups who may sign in.
-5. In the console, paste the Metadata URL and click **Import**, fill in
-   **Provisioning**, turn on **Enable SAML login** and **Save changes**.
-6. The app's tile on the Okta dashboard starts an IdP-initiated sign-in, which OpenCTEM refuses.
-   Hide it (**General > Application visibility > Do not display application icon to users**) and
-   give people the **Login URL (SP-initiated)**, for example as an Okta bookmark app.
+1. **Applications > Create App Integration > SAML 2.0 > Next.** Name it (for example `OpenCTEM`).
+2. **Configure SAML**: enter the two values from step 1. **Single sign-on URL** is the ACS (reply) URL
+   and **Audience URI (SP Entity ID)** is the Entity ID. Keep **Use this for Recipient URL and
+   Destination URL** checked.
+3. Set the **Name ID format** to **Persistent**, and add the attribute `email` with the value
+   `user.email`. Optionally add `displayName` = `user.displayName`.
+4. **Show Advanced Settings**: **Response** and **Assertion Signature** `Signed`, **Signature
+   Algorithm** `RSA-SHA256`, **Assertion Encryption** `Unencrypted`.
+5. **Finish.** On the **Sign On** tab, copy the **Metadata URL** and import it in step 2.
+6. Under **Assignments**, assign the people or groups who may sign in.
+
+The app's tile on the Okta dashboard starts an IdP-initiated sign-in, which OpenCTEM refuses. Hide it
+(**General > Application visibility > Do not display application icon to users**) and give people the
+sign-in page or the **Login URL**, for example as an Okta bookmark app.
 
 OIDC with Okta is described in [OpenID Connect](sso-oidc.md#organization-sso-with-okta).
 
@@ -197,17 +265,15 @@ OIDC with Okta is described in [OpenID Connect](sso-oidc.md#organization-sso-wit
 In the Google Admin console:
 
 1. **Apps > Web and mobile apps > Add app > Add custom SAML app.** Name it, **Continue**.
-2. **Google Identity Provider details**: click **Download metadata** (Google offers a file, not a
-   URL). **Continue**.
-3. **Service provider details**: **ACS URL** = the **ACS (reply) URL**, **Entity ID** = the
-   **Metadata / Entity ID**, **Start URL** = the **Login URL (SP-initiated)**. Leave **Signed
-   response** unchecked (Google then signs the assertion, which OpenCTEM requires). **Name ID
-   format** `EMAIL`, **Name ID** `Basic Information > Primary email`. **Continue**.
-4. **Attribute mapping** (optional): `Basic Information > First name` to `displayName`. **Finish.**
-5. **User access**: turn the app **ON for everyone** or for the organizational units or groups who
+2. **Google Identity Provider details**: click **Download metadata**. **Continue**.
+3. **Service provider details**: **ACS URL** is the ACS (reply) URL, **Entity ID** is the Entity ID,
+   **Start URL** is the **Login URL**. Leave **Signed response** unchecked (Google then signs the
+   assertion, which OpenCTEM requires). Set the **Name ID format** to **Persistent** and the **Name ID**
+   to **Basic Information > Primary email**. **Continue**.
+4. **Attribute mapping**: map **Primary email** to `email`. **Finish.**
+5. **User access**: turn the app **ON** for everyone, or for the organizational units or groups who
    may sign in. It can take a few minutes to apply.
-6. In the console, click **Upload file**, choose the downloaded file, fill in
-   **Provisioning**, turn on **Enable SAML login** and **Save changes**.
+6. In the console, upload the downloaded file in step 2.
 
 OIDC with Google Workspace is described in [Google Workspace](sso-google.md).
 
@@ -262,15 +328,15 @@ API log; its `error` field names the reason.
 | "Single sign-on could not be completed." (`?error=saml_failed`), log `assertion is not signed` | The IdP signs only the response. Sign the assertion. |
 | log `weak algorithm` | SHA-1 signing. Use RSA-SHA256. |
 | log `cannot validate signature` | The stored certificate is not the IdP's current one. Import the metadata again and save. |
-| log `an audience restriction does not name this service provider` or `assertion has no audience restriction` | The entity ID at the IdP differs from **Metadata / Entity ID**, or `APP_URL` changed after you registered the addresses. Register them again. |
-| log `` `InResponseTo` does not match `` | The sign-in did not start at OpenCTEM (IdP-initiated, a portal tile without a sign-on URL), took more than 5 minutes, or the browser dropped the cookie (plain http). Start from the **Login URL (SP-initiated)**. |
+| log `an audience restriction does not name this service provider` or `assertion has no audience restriction` | The entity ID at the IdP differs from Entity ID, or `APP_URL` changed after you registered the addresses. Register them again. |
+| log `` `InResponseTo` does not match `` | The sign-in did not start at OpenCTEM (IdP-initiated, a portal tile without a sign-on URL), took more than 5 minutes, or the browser dropped the cookie (plain http). Start from the sign-in page or the **Login URL**. |
 | log `expired`, `not yet valid` or `issued in the future` | Clock skew over 3 minutes between the IdP and the API host. Fix the time. |
 | log `assertion already used` | The response was posted twice (back button, reload). Sign in again. |
 | log `encrypted assertions are not accepted` | Turn off assertion encryption at the IdP. |
 | log `replay store unavailable` | Redis cannot be reached. |
 | "Set the SAML NameID format to Persistent" (`saml_no_stable_id`) | The assertion has no permanent user ID. Set the NameID format of the application to Persistent at the identity provider. |
 | log `assertion has no email address` | Neither the NameID nor an email attribute carries an address. |
-| log `SAML login is not enabled` | Turn on **Enable SAML login** and save (an owner approves). |
+| log `SAML login is not enabled` | Turn the connection on (step 4; an owner approves). |
 | log `the public URL of the API is not configured (set APP_URL)` | Set `APP_URL` and restart the API. |
 | "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The domain is not verified for the organization, or not in the allowed email domains. |
 | "You do not have access to this organization." (`not_member`) | Not a member and joining on first sign-in is off or not allowed for the domain. |
@@ -282,4 +348,4 @@ API log; its `error` field names the reason.
 | Import says "This address is not allowed: ..." | The URL points to a private or internal address, redirects there, or uses plain http. Upload the metadata file instead. |
 | Import says "The address did not answer with a document. ..." | The URL is wrong or unreachable from the API. Upload the file. |
 | Import says "The metadata describes no SAML identity provider. ..." | You used a service provider file. Use the IdP's metadata. |
-| The sign-in page `?org=<slug>` shows no SAML button | Expected: it lists OIDC providers only. Use the **Login URL (SP-initiated)**. |
+| The sign-in page `?org=<slug>` shows no SAML button | SAML is not turned on for the organization, or the connection has no sign-in address yet. Turn it on, or use the **Login URL**. |

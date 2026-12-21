@@ -16,6 +16,11 @@ platform console, the way the console does it today. You can connect Entra ID wi
 **OpenID Connect (OIDC)** (an app registration and a client secret). Both give the same result:
 members of that organization sign in through Entra ID, and the organization can then require it.
 
+{: .note }
+SAML is the shorter path for Entra ID: about five actions, with no secret to store. The steps are in
+[SAML 2.0, set it up in the console](sso-saml.md#set-it-up-in-the-console), and you can test the
+connection before you turn it on, see [Test sign-in](sso-saml.md#test-sign-in).
+
 1. TOC
 {:toc}
 
@@ -299,8 +304,8 @@ Use a private browser window and a test account that is assigned to the applicat
 **SAML.** In the step **Test sign-in**, click **Open the SAML sign-in** (the **Login URL
 (SP-initiated)**, also with a copy button), or open the
 application's tile in My Apps (it goes to the **Sign on URL**). You are sent to Microsoft, sign in,
-and land in the organization. The sign-in page `https://<app>/login?org=<slug>` lists only OIDC
-providers, so give SAML users the Login URL (or the My Apps tile). OpenCTEM accepts only sign-ins it
+and land in the organization. The sign-in page `https://<app>/login?org=<slug>` also shows the SAML button, so people can start
+there, at the Login URL or at the My Apps tile. OpenCTEM accepts only sign-ins it
 started, within 5 minutes: a response that Entra sends on its own (IdP-initiated, for example the
 tile without a Sign on URL) is refused.
 
