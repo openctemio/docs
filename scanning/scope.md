@@ -41,6 +41,16 @@ On **Scope**, the counts at the top switch between four views:
 Each view has its own address (`/scope?view=out`, `?view=undecided`,
 `?view=waiting`), so a link opens it directly. The organization's rules are in **Organization settings > Scanning > Scope policy**.
 
+One **Add** button in the header, whatever the view, offers **Add to scope**
+(or **Request access** when another person must agree) and **Put out of
+scope**. While you type one value in Add to scope, the dialog says how many
+known assets the entry brings into scans, counted over the assets you may see.
+
+With nothing in scope yet, the In scope view shows three steps: **Paste what
+you own** (domains, IP ranges, repositories, cloud accounts, one per line),
+**Check the impact**, **Done**. Until then, found assets are **Not decided**
+and get light checks only.
+
 Design: [RFC-054](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-054-scope-model.md).
 
 ## Patterns
