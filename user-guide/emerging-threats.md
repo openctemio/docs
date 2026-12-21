@@ -132,10 +132,28 @@ Changing the state needs `findings:triage`:
 | **Mark not affected** | Hides the alert and stops messages about it for 180 days. Choose a reason: the match is the wrong product, the versions you run are not affected, the affected feature is not used, a compensating control is in place, or the asset is decommissioned. A stronger match, or the vulnerability being added to the known exploited list, reopens it. You can only do this when every affected asset is in your data scope. |
 | **Reopen** | Back to **New** |
 
-**Create remediation task** (needs `findings:remediation:write`) opens one task
-with the alert's open findings. A finding that is already in an active task is
-listed and left there, because a finding belongs to at most one task. See
-[Mobilization](08-mobilization.md).
+### Start response
+
+**Start response** (needs `findings:remediation:write`) turns the alert's open
+findings into remediation work. It shows a preview first:
+
+- one task per owner team (or owner, when a finding has no team), with its
+  finding count and deadline;
+- a **No owner** task for findings that have no owner;
+- a due date you can change. No task deadline is later than the due date.
+
+**Create N tasks** confirms. With two or more owners, or a P0 finding, the
+tasks go into a new remediation campaign. With one owner you get a single
+task and no campaign.
+
+A finding that is already in an active task stays there. The preview counts
+these, because a finding belongs to at most one task. New findings that match
+the alert later join their owner's task, unless the person who started the
+response has a limited data scope.
+
+An alert has one response. Opening **Start response** again shows a link to
+the campaign or task that was made. A campaign linked to Jira becomes an epic
+there, as any campaign does. See [Mobilization](08-mobilization.md).
 
 State changes are audited.
 
