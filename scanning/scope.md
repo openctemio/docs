@@ -45,6 +45,8 @@ One **Add** button in the header, whatever the view, offers **Add to scope**
 (or **Request access** when another person must agree) and **Put out of
 scope**. While you type one value in Add to scope, the dialog says how many
 known assets the entry brings into scans, counted over the assets you may see.
+You can also drop a .txt or .csv file on the box (or choose one, up to 1 MB):
+its values join the box, one per line, and nothing is sent until you add them.
 
 With nothing in scope yet, the In scope view shows three steps: **Paste what
 you own** (domains, IP ranges, repositories, cloud accounts, one per line),
