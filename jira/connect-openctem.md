@@ -301,8 +301,8 @@ record in Jira too, Security creates the Risk Exception by hand and links it.
 2. In OpenCTEM, open the connection's **Inbound webhook**, copy the **Webhook
    URL** and **Generate a secret** (shown once).
 3. In Jira (site administrator), **System > WebHooks > Create a WebHook**:
-   paste the URL and the secret, select the **Issue updated** event, and limit
-   it with the JQL `project = CTEM`.
+   paste the URL and the secret, select the **Issue updated** and **Issue
+   deleted** events, and limit it with the JQL `project = CTEM`.
 
 Each connection has its own URL and secret. Deliveries without a valid
 signature, replays and deliveries more than an hour old are refused. Your
@@ -374,7 +374,7 @@ OpenCTEM again on the issues OpenCTEM links to.
 - [ ] Connection saved and connected; issue types saved without errors.
 - [ ] Mapping: Check shows no problems, Preview looks right, published.
 - [ ] Status tab: one rule per Jira status; done statuses mean Nothing.
-- [ ] Webhook in Jira with the secret, Issue updated, `project = CTEM`.
+- [ ] Webhook in Jira with the secret, Issue updated and Issue deleted, `project = CTEM`.
 - [ ] A test finding: create the ticket, Security triages it in Jira, move it
       to In fixing (the finding goes in progress), Request retest (the
       finding becomes fix claimed), confirm the fix in OpenCTEM (the issue

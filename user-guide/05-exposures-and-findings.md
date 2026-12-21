@@ -494,7 +494,8 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 (links to NVD) and CWE (links to MITRE) badges and the title, with:
 
 - **Re-verify**: queues a safe re-check of the finding by a validation-capable
-  sensor (not offered for pentest, bug bounty, red team or manual findings;
+  sensor (not offered for pentest, bug bounty, red team, audit, incident or manual
+  findings;
   needs `findings:write`). See [Validation](07-validation.md#re-verify-a-finding).
 - **AI Triage** (when the AI triage module is on and AI is configured): asks for
   an assessment; the result appears as **AI analysis** on the Overview tab.
@@ -691,7 +692,8 @@ raised it allows, and the button's tooltip says how:
   Inconclusive (a hidden version is not a fixed one). When a check named after
   the CVE has already run on one of your sensors, **Active check** runs it as an
   optional extra; it is never required.
-- **A finding a person reported** (manual, pentest, bug bounty, red team): no
+- **A finding a person reported** (manual, pentest, bug bounty, red team,
+  audit, incident): no
   automatic retest. The Retest row of **Proof of fix** reads **Not available**
   with the reason, and offers **Add check**; attach a retest check (below) to
   retest it.

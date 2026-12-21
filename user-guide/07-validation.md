@@ -65,8 +65,8 @@ organization switched off leaves the page; owners and admins see one line naming
 
 ## Re-verify a finding
 
-On an automated finding (not pentest, bug bounty, red team or manual), the
-finding page has **Re-verify** (needs `findings:write`).
+On an automated finding (not pentest, bug bounty, red team, audit, incident or
+manual), the finding page has **Re-verify** (needs `findings:write`).
 
 1. Click **Re-verify**. The platform queues a validation job; it runs on a
    sensor that can validate. If none is online, the console says **No validation

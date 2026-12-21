@@ -146,6 +146,23 @@ your default Jira connection. Asking again returns the same epic.
   open findings. The campaign itself completes only when its tasks are done.
   Findings the rules refuse are commented on the epic.
 
+### When an issue is deleted in Jira
+
+A deleted issue never closes or changes the finding. The platform notices it
+in two ways: at once from the webhook, when it also sends **Issue deleted**;
+otherwise from a check that reads each linked issue at most once a day.
+
+- The link ends and is kept as history, and the timeline records it.
+- The finding's assignee gets a notice. Without an assignee, the person who
+  made the link does.
+- The finding page says that the issue was deleted in Jira and offers
+  **Create a new ticket**. Nothing is created until someone asks.
+- A delete event for an issue the connection can still read is ignored. An
+  issue in a project the connection can no longer see counts as lost access,
+  not as deleted. When more than half of a connection's checked links (at
+  least 5) look deleted at once, nothing changes, because that is usually lost
+  access too.
+
 ### Why the two directions never loop
 
 - A finding change made by a ticket webhook is marked as such, and no push
@@ -166,6 +183,7 @@ your default Jira connection. Asking again returns the same epic.
 | GitHub event for a repository outside the connection's organization | 403 | Send events only from that organization's repositories |
 | A linked finding is closed or a pentest finding | A comment on the Jira issue lists it | Change the finding in the platform |
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
+| The linked issue was deleted in Jira | The finding stays open and says so | Click **Create a new ticket** if the work still needs one |
 | Bidirectional status sync is off | Jira issues do not follow finding changes | Turn it on under **Configure** |
 
 ## Security
