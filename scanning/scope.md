@@ -23,11 +23,35 @@ There is no switch that turns the scope checks off. How each decision is
 enforced on the way to a sensor is in
 [How scope and exclusions reach sensors](scope-to-sensors.md).
 
-Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Domain proof**
-and **Networks** (the last two with the Attack surface module), **Programs** and
-**Letters**. On **Scope**, **Show** in the list toolbar switches between
-**Entries**, **Exclusions** and, only while the organization's scan approval is
-**Strict** or a change still waits for a decision, **Approvals**. The organization's rules are in **Organization settings > Scanning > Scope policy**.
+Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Programs** and
+**Letters**. Proving a domain is in **Organization settings > Scanning > Scope
+policy**, section **Proved domains**, and your networks are listed on
+**Attack surface > Discovery** (both with the Attack surface module); the old
+**Domain proof** and **Networks** addresses redirect there.
+
+On **Scope**, the counts at the top switch between four views:
+
+| View | Count | Shows |
+|---|---|---|
+| **In scope** | entries (with "Covers n known assets" under it) | the scope entries, every status |
+| **Out of scope** | exclusions | the exclusions, every status |
+| **Not decided** | found assets in neither list | what scans do with them today ([Unclassified assets](#unclassified-assets)), entries on a provider's shared addresses to settle, and the assets themselves with the inventory's bulk actions |
+| **Waiting** | changes | changes that need another person; shown only while the organization's scan approval is **Strict** or a change still waits |
+
+Each view has its own address (`/scope?view=out`, `?view=undecided`,
+`?view=waiting`), so a link opens it directly. The organization's rules are in **Organization settings > Scanning > Scope policy**.
+
+One **Add** button in the header, whatever the view, offers **Add to scope**
+(or **Request access** when another person must agree) and **Put out of
+scope**. While you type one value in Add to scope, the dialog says how many
+known assets the entry brings into scans, counted over the assets you may see.
+You can also drop a .txt or .csv file on the box (or choose one, up to 1 MB):
+its values join the box, one per line, and nothing is sent until you add them.
+
+With nothing in scope yet, the In scope view shows three steps: **Paste what
+you own** (domains, IP ranges, repositories, cloud accounts, one per line),
+**Check the impact**, **Done**. Until then, found assets are **Not decided**
+and get light checks only.
 
 Design: [RFC-054](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-054-scope-model.md).
 
@@ -52,7 +76,7 @@ that resolve to it ([below](#exclusions-and-the-names-behind-them)).
 
 ## Exclusions
 
-An exclusion (**Scoping > Scope**, **Show: Exclusions**) has a kind, shown as
+An exclusion (**Scoping > Scope**, **Out of scope**) has a kind, shown as
 **Why**:
 
 | Kind | Scans | Open findings of what it matches |
@@ -140,7 +164,7 @@ Each entry has a status and a tier ceiling:
 | T1 | Non-intrusive active checks | port scans, HTTP probes, crawling, nuclei templates (intrusive, DoS, fuzzing and brute-force templates are always excluded) |
 | T2 | Intrusive | DAST. Derived targets are never fed to it. Needs a verified domain when the platform requires proof, and a T2 entry under Strict |
 
-![The Scope page with its Scope, Domain proof, Networks, Programs and Letters tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
+![The Scope page with its tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
 An exclusion that is in effect and gets a **later end date** stays in effect in
 every scan approval mode, with no new approval (v0.28.0 and later). The change
@@ -148,6 +172,39 @@ is audited with the old and the new end date, and the exclusion approvers and
 administrators get an in-app notice, "Scope exclusion extended". An earlier end
 date keeps its rules (under Strict, another exclusion approver with a recent
 sign-in).
+
+### Changing many entries at once
+
+Select entries with their checkboxes (or the header checkbox for the page,
+then **Select all N that match** while a filter or search is on, up to 200)
+and pick an action in the bar: **Activate**, **Deactivate**, and under
+**More**: **Move out of scope**, **Set highest intensity**, **Set end date**,
+**Add tags**, **Remove tags**, **Export selected (CSV)** and **Delete**.
+
+- Before anything changes, the confirm says what the change does to scans,
+  for example "Removes 37 assets from scans" or "Adds 12 assets to scans".
+  It counts only the assets you can see. On a very large inventory it may
+  say the assets could not be counted in time.
+- Each entry follows the same rules as changing it alone: under Strict scan
+  approval a widening entry waits for approval, and an entry a CI trust
+  manages changes only through the trust (its checkbox is disabled).
+- A change that widens testing (activating, a higher intensity, a later or
+  no end date) asks you to confirm your identity once for the whole batch.
+- Entries that did not change are listed with the reason. Each changed entry
+  is audited on its own, with an id shared by the batch.
+- **Move out of scope** adds an exclusion for what each entry names, then
+  deactivates the entries.
+
+The **Filters** button has **Kind**, **Status** and **Shared provider**
+("&lt;provider&gt; shared" or "&lt;provider&gt; edge"), which lists the entries on a
+provider's shared addresses.
+
+API: `POST /api/v1/scope/targets/bulk/actions` (`attack_surface:scope:write`)
+applies one action to up to 200 entries and answers a result per entry;
+`POST /api/v1/scope/targets/bulk/preview` (`attack_surface:scope:read`)
+answers `assets_entering` or `assets_leaving`; `GET
+/api/v1/scope/targets/providers` and `GET /api/v1/scope/targets?provider=`
+serve the provider filter.
 
 ## Widening scope
 
@@ -190,27 +247,43 @@ administrators are told once.
 A T2 entry that lasts longer than the confirmation period (every 90 days by
 default; an owner sets 30 to 180) is confirmed by an approver: "Keep T2 for
 `<pattern>`?" arrives in-app, by email and on the channels, and the
-**Approvals** list (**Show › Approvals**) offers **Keep T2**. Without a confirmation within 14 days
+**Waiting** view offers **Keep T2**. Without a confirmation within 14 days
 the entry falls back to non-intrusive (T1) probes. It is not removed;
 raising it to T2 again is a widening. These limits apply to entries marked T2
 under every scan approval setting.
 
 ### Scope policy settings
 
-| Setting | Values | Default |
-|---|---|---|
-| Add discovered names automatically | on, off | on |
-| Review discovered assets first | on, off | off |
-| Confirming an asset adds it to scope | on, off | on |
-| Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
-| Who adds one-off entries (requests: Strict only) | administrators; administrators and requests; nobody | administrators and requests |
-| Maximum days for a one-off entry | 1-30 | 7 |
-| Approvals for widening (Strict only) | default, 0, 1, 2 | default: `min(1, administrators - 1)` |
-| Default tier of new entries | `t0`, `t1` | `t1` |
-| Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
-| Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
-| Widest range one scan target may name | /8 to /24 | /16 |
+The page has three sections, plus the proved domains list:
 
+- **Changes**: who must agree to widen scope, one-off entries, and the
+  deepest probe for new entries.
+- **Found assets**: what happens to assets in neither list and to names
+  and addresses that discovery finds.
+- **Limits**: the widest range one entry may name. Automatic coverage, info
+  checks and the CI proof rule are under **Advanced** there.
+
+| Section | Setting | Values | Default |
+|---|---|---|---|
+| Changes | Approvals for widening (Strict only) | default, 0, 1, 2 | default: `min(1, administrators - 1)` |
+| Changes | Who adds one-off entries (requests: Strict only) | administrators; administrators and requests; nobody | administrators and requests |
+| Changes | Maximum days for a one-off entry | 1-30 | 7 |
+| Changes | Default tier of new entries | `t0`, `t1` | `t1` |
+| Changes | Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
+| Changes | Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
+| Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
+| Found assets | Add discovered names automatically | on, off | on |
+| Found assets | Confirming an asset adds it to scope | on, off | on |
+| Found assets | Review discovered assets first | on, off | off |
+| Found assets | Hold shared provider addresses until answered | on, off | on |
+| Limits | Widest range one scan target may name | /8 to /24 | /16 |
+
+Settings search finds each section by name.
+
+- **Hold shared provider addresses until answered**: on by default. This is a
+  safety floor, not an approval step: until someone answers them in the
+  **Not decided** view of the Scope page, scans skip the scope entries on a
+  provider's shared addresses. Names that point at them are still scanned.
 - **Add discovered names automatically**: a name discovery finds under a
   permanent scope entry is confirmed as yours. Off: such names stay
   *discovered* until a person confirms them (a scope entry still lets scans
@@ -296,7 +369,7 @@ full port scan.
 
 ## Web paths
 
-A path exclusion (**Scoping > Scope**, **Show: Exclusions**, **Path prefix**) keeps web
+A path exclusion (**Scoping > Scope**, **Out of scope**, **Path prefix**) keeps web
 tools away from part of a host. It has a **Testing mode**: **Blocked**,
 **Read-only** or, for at most 90 days, **Allowed**. Web jobs carry these
 rules as their web scope, and the sensor's forwarder enforces them on every
@@ -319,11 +392,12 @@ Platform scanning**; off by default). Then:
 The **In effect now** section of the scope policy shows whether the platform
 requires proof.
 
-![The Domain proof tab with the field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
-*Figure: Domain proof.*
+![The field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
+*Figure: Proved domains.*
 
-To verify a domain, open **Scoping > Scope > Domain proof** (needs the Attack
-surface module and `attack_surface:scope:write`), add the domain and publish the TXT record
+To verify a domain, open **Organization settings > Scanning > Scope policy**,
+section **Proved domains** (needs the Attack surface module and
+`attack_surface:scope:write`), add the domain and publish the TXT record
 shown:
 
 | Host | Value |
@@ -433,7 +507,28 @@ where an exclusion is enforced is listed in
 `POST /api/v1/scope/check` (`attack_surface:scope:read`) runs the whole gate for up to 200
 targets or asset ids without dispatching anything, and answers for each one
 whether it is allowed, why not, and what would fix it. Every refusal on any
-path carries the same codes:
+path carries the same codes.
+
+- A target no entry covers is shown as **Not decided**, with what it gets
+  under the organization's setting (light checks only by default), not as
+  refused.
+- A person who may read scope but not run scans gets the scope answer only:
+  no name is resolved and no address is shown.
+- Checks are limited per person and per organization (30 and 120 a minute);
+  past the limit the API answers `429` with `Retry-After`.
+- The reason names the entry that matters even in a scope of thousands of
+  entries.
+
+In the console, **Is it in scope?** on the Scope page runs this check for up
+to 50 targets and shows, for each one, the answer (Tested, Not decided,
+Waiting for approval, or what stops it) and the steps a scan goes through:
+platform rules, out of scope, in scope, proof, and for a private target the
+scan zone it runs from. The step that stopped it is marked, and the fixes the
+check offers are buttons on the row. It also opens from an asset's row menu,
+from the command palette, and from a link such as
+`/scope?check=app.example.com`.
+
+The codes:
 
 | Code | Meaning | Typical fix |
 |---|---|---|
