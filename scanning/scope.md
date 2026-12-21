@@ -27,9 +27,19 @@ Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Programs** an
 **Letters**. Proving a domain is in **Organization settings > Scanning > Scope
 policy**, section **Proved domains**, and your networks are listed on
 **Attack surface > Discovery** (both with the Attack surface module); the old
-**Domain proof** and **Networks** addresses redirect there. On **Scope**, **Show** in the list toolbar switches between
-**Entries**, **Exclusions** and, only while the organization's scan approval is
-**Strict** or a change still waits for a decision, **Approvals**. The organization's rules are in **Organization settings > Scanning > Scope policy**.
+**Domain proof** and **Networks** addresses redirect there.
+
+On **Scope**, the counts at the top switch between four views:
+
+| View | Count | Shows |
+|---|---|---|
+| **In scope** | entries (with "Covers n known assets" under it) | the scope entries, every status |
+| **Out of scope** | exclusions | the exclusions, every status |
+| **Not decided** | found assets in neither list | what scans do with them today ([Unclassified assets](#unclassified-assets)), entries on a provider's shared addresses to settle, and the assets themselves with the inventory's bulk actions |
+| **Waiting** | changes | changes that need another person; shown only while the organization's scan approval is **Strict** or a change still waits |
+
+Each view has its own address (`/scope?view=out`, `?view=undecided`,
+`?view=waiting`), so a link opens it directly. The organization's rules are in **Organization settings > Scanning > Scope policy**.
 
 Design: [RFC-054](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-054-scope-model.md).
 
@@ -54,7 +64,7 @@ that resolve to it ([below](#exclusions-and-the-names-behind-them)).
 
 ## Exclusions
 
-An exclusion (**Scoping > Scope**, **Show: Exclusions**) has a kind, shown as
+An exclusion (**Scoping > Scope**, **Out of scope**) has a kind, shown as
 **Why**:
 
 | Kind | Scans | Open findings of what it matches |
@@ -225,7 +235,7 @@ administrators are told once.
 A T2 entry that lasts longer than the confirmation period (every 90 days by
 default; an owner sets 30 to 180) is confirmed by an approver: "Keep T2 for
 `<pattern>`?" arrives in-app, by email and on the channels, and the
-**Approvals** list (**Show › Approvals**) offers **Keep T2**. Without a confirmation within 14 days
+**Waiting** view offers **Keep T2**. Without a confirmation within 14 days
 the entry falls back to non-intrusive (T1) probes. It is not removed;
 raising it to T2 again is a widening. These limits apply to entries marked T2
 under every scan approval setting.
@@ -331,7 +341,7 @@ full port scan.
 
 ## Web paths
 
-A path exclusion (**Scoping > Scope**, **Show: Exclusions**, **Path prefix**) keeps web
+A path exclusion (**Scoping > Scope**, **Out of scope**, **Path prefix**) keeps web
 tools away from part of a host. It has a **Testing mode**: **Blocked**,
 **Read-only** or, for at most 90 days, **Allowed**. Web jobs carry these
 rules as their web scope, and the sensor's forwarder enforces them on every
