@@ -481,6 +481,15 @@ path carries the same codes.
 - The reason names the entry that matters even in a scope of thousands of
   entries.
 
+In the console, **Is it in scope?** on the Scope page runs this check for up
+to 50 targets and shows, for each one, the answer (Tested, Not decided,
+Waiting for approval, or what stops it) and the steps a scan goes through:
+platform rules, out of scope, in scope, proof, and for a private target the
+scan zone it runs from. The step that stopped it is marked, and the fixes the
+check offers are buttons on the row. It also opens from an asset's row menu,
+from the command palette, and from a link such as
+`/scope?check=app.example.com`.
+
 The codes:
 
 | Code | Meaning | Typical fix |
