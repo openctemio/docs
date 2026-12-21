@@ -242,20 +242,36 @@ under every scan approval setting.
 
 ### Scope policy settings
 
-| Setting | Values | Default |
-|---|---|---|
-| Add discovered names automatically | on, off | on |
-| Review discovered assets first | on, off | off |
-| Confirming an asset adds it to scope | on, off | on |
-| Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
-| Who adds one-off entries (requests: Strict only) | administrators; administrators and requests; nobody | administrators and requests |
-| Maximum days for a one-off entry | 1-30 | 7 |
-| Approvals for widening (Strict only) | default, 0, 1, 2 | default: `min(1, administrators - 1)` |
-| Default tier of new entries | `t0`, `t1` | `t1` |
-| Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
-| Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
-| Widest range one scan target may name | /8 to /24 | /16 |
+The page has three sections, plus the proved domains list:
 
+- **Changes**: who must agree to widen scope, one-off entries, and the
+  deepest probe for new entries.
+- **Found assets**: what happens to assets in neither list and to names
+  and addresses that discovery finds.
+- **Limits**: the widest range one entry may name. Automatic coverage, info
+  checks and the CI proof rule are under **Advanced** there.
+
+| Section | Setting | Values | Default |
+|---|---|---|---|
+| Changes | Approvals for widening (Strict only) | default, 0, 1, 2 | default: `min(1, administrators - 1)` |
+| Changes | Who adds one-off entries (requests: Strict only) | administrators; administrators and requests; nobody | administrators and requests |
+| Changes | Maximum days for a one-off entry | 1-30 | 7 |
+| Changes | Default tier of new entries | `t0`, `t1` | `t1` |
+| Changes | Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
+| Changes | Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
+| Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
+| Found assets | Add discovered names automatically | on, off | on |
+| Found assets | Confirming an asset adds it to scope | on, off | on |
+| Found assets | Review discovered assets first | on, off | off |
+| Found assets | Hold shared provider addresses until answered | on, off | on |
+| Limits | Widest range one scan target may name | /8 to /24 | /16 |
+
+Settings search finds each section by name.
+
+- **Hold shared provider addresses until answered**: on by default. This is a
+  safety floor, not an approval step: until someone answers them in the
+  **Not decided** view of the Scope page, scans skip the scope entries on a
+  provider's shared addresses. Names that point at them are still scanned.
 - **Add discovered names automatically**: a name discovery finds under a
   permanent scope entry is confirmed as yours. Off: such names stay
   *discovered* until a person confirms them (a scope entry still lets scans
