@@ -390,7 +390,9 @@ task's targets, with the same inputs the run was dispatched with (tier, act
 scope of the person who triggered it, scan zone). A task can wait in the queue
 while scope changes: an exclusion is added, an entry is removed or lowered, an
 asset is marked "Not ours", a zone shrinks, or the person loses access. Targets
-that are now refused are removed from the task before the sensor receives it.
+that are now refused are removed from the task before the sensor receives it,
+and the run's timeline says so ("2 of 5 targets left out: the scope changed
+while the task was queued").
 A task left with no target is not handed out: it fails with `SCOPE_CHANGED`,
 naming each removed target and its refusal code, and its step fails with the
 same code (not retried). If the check itself cannot run, the task stays queued
@@ -399,7 +401,10 @@ for a later claim.
 A task is claimed by a sensor under a lease that the sensor's heartbeats
 renew. If a sensor goes silent, its tasks go back to the queue about a minute
 after the lease runs out (3 minutes by default) and another sensor of the
-zone takes them.
+zone takes them. A task a sensor took but never started goes back after one
+lease too. After the platform itself was down (a restart or a database
+outage longer than a lease), the leases are extended once instead: sensors
+that kept running renew them, and no task is handed out a second time.
 
 Within one organization, a task is not handed out while another task of the
 organization is scanning one of its hosts. See
