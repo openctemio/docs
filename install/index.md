@@ -18,6 +18,9 @@ platform, sensor and chart versions fit together.
 For a production installation, follow the [go-live runbook](production-go-live.md):
 the order of work from an empty host to a monitored installation with a tested restore.
 
+Need names, accounts or firewall rules from other teams? Ask first:
+[Accounts and rights to request](accounts-and-rights.md) has the list and the texts to send.
+
 1. TOC
 {:toc}
 
