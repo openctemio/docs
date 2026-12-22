@@ -205,6 +205,7 @@ cosign verify ghcr.io/openctemio/asset-collector:<tag> \
 | `the platform refused the report … missing=trust` | The collector is not trusted | **Promote to Trusted** on the sensor ([step 2](#2-trust-it)) |
 | `… missing=grant` | Its grant profile is not **Collector** (a collector created long ago, or edited) | Set the profile to **Collector** in the sensor's **Grant**, then promote it |
 | `asset_excluded` in the log | An asset matches one of your scope exclusions | Expected: it is not added. Remove the exclusion to track it |
+| `over_limit` in the log | The organization reached its asset limit | Assets it already has are still updated; the new ones were not added. Ask your administrator for a higher limit, or remove assets. Such a report marks nothing stale |
 | `authentication failed: not retried until the next scheduled run` | The source refused the account (the log names the cause, such as account locked or password expired) | Fix the credential; the next scheduled run tries again |
 | `partial inventory: reported as partial` | The account cannot read part of the source | Grant read access to the missing objects; until then nothing is marked stale |
 | `the url is http://` warning | A vCenter, Splunk or PRTG URL is plain `http://`: credentials cross the network unencrypted | Use `https://` |
