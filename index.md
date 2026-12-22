@@ -34,6 +34,7 @@ Each role page sorts its links into tutorials, how-to guides, reference and conc
 |---|---|
 | Try it in about an hour | [Quickstart](quickstart.md): install, first administrator, pair a sensor, first scan, findings, remediation |
 | Understand what OpenCTEM does and how it is built | [Overview](overview/) and [Architecture](overview/architecture.md) |
+| See what it connects to | [Works with](overview/works-with.md): scanners, CI systems, trackers, chat, sign-in, AI |
 | Install it | [Install](install/): Docker Compose, the all-in-one image, Kubernetes with Helm, the Ansible kit or release binaries; [air-gapped](airgap/) sites too |
 | Configure it | [Configuration](configuration/) and the [environment variables reference](configuration/environment-variables.md) |
 | Run it in production | [Operations](operations/): upgrades, backups, monitoring, troubleshooting |

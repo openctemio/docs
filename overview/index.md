@@ -114,9 +114,13 @@ Then the next cycle starts, with what the last one taught you.
 - **CI scanning**: `openctem-ci` runs code scans in your CI pipelines and
   reports with the job's OIDC identity, without a stored key. See
   [CI integration](../scanning/ci-integration.md).
+- **AI, if you want it**: connect your own AI agents over MCP, with the rights of
+  the person who connects them; or turn on the built-in AI agents, which use a
+  language model you choose, a provider or your own. They suggest, people
+  decide. See [AI in the platform](architecture.md#ai-in-the-platform).
 - **Open formats**: results arrive as CTIS (the CTEM Interchange Schema, which also
-  carries SBOM dependencies) or SARIF, and importers read Nessus, Qualys,
-  trivy, grype, semgrep, nuclei, ZAP, CSAF, OpenVEX and DefectDojo files. A REST
+  carries SBOM dependencies) or in one of 26 file formats, such as SARIF, Nessus
+  and CycloneDX ([Works with](works-with.md)). A REST
   API and an MCP server expose the data. See [API](../api/index.md).
 
 ## Shipped and planned
@@ -130,8 +134,9 @@ These pages describe what ships in the current release ({{ site.data.versions.pl
 | A platform console on its own site and port (or host name) for the operators of the installation, apart from the organizations' web console | An endpoint sensor that reports about its own host |
 | Sign-up policy set by the operator (`SIGNUP_MODE`: `disabled`, `domain` or `open`), onboarding by invitation, verified domain or access request, and per-organization limits | |
 | Scanner sensors with pairing, grants, scan zones and scan windows, over sensor protocol v3 (gRPC with mutual TLS on the gateway's port by ALPN, or on a dedicated port; HTTPS fallback) or v2 | |
-| Collector sensors (platform and SDK runtime) and shared sensors that the operator runs for every organization | |
-| AI assistants (MCP clients) that connect with OAuth, as the person who approves them, under an organization policy | |
+| Collector sensors (platform and SDK runtime) | [Shared sensors](../sensors/shared-sensors.md) that scan for every organization |
+| Your own AI agents (MCP clients) that connect with OAuth, as the person who approves them, under an organization policy | |
+| [Built-in AI agents](ai-agents.md) for triage, with the language model you choose, named owners and people who approve | Running them in a worker next to your own model |
 | Scan workflows with the capabilities listed in [Scan workflows](../scanning/scan-workflows.md#capabilities) | Further capabilities such as `check.tls`, `cloud.posture` |
 | Organization isolation enforced by the application on every query | PostgreSQL row-level security as a second layer (policies exist, not enabled; see [Architecture](architecture.md#tenancy-and-isolation)) |
 | Sensors reach targets directly or through the organization's [proxy pools](../sensors/proxies.md); the platform's own requests can go through an [outbound proxy](../console/settings.md#outbound-connections) | Proxy settings per scan zone |
@@ -148,6 +153,8 @@ The design documents (RFCs) and the roadmap live in the
 
 - [Quickstart](../quickstart.md): install, pair a sensor and run a first scan
   in about 15 minutes.
+- [Works with](works-with.md): scanners, CI systems, trackers, chat, sign-in, AI
+  and ways to install.
 - [Architecture](architecture.md): the components and how data flows.
 - [Concepts](concepts.md): organizations, scope, assets, findings, scans and
   sensors.

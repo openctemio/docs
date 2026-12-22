@@ -133,8 +133,8 @@ The **Platform sensors** page (**Sensors and scanning > Platform sensors** in th
 console) holds the enrollment card, the list of platform sensors with **Pause**
 and **Retire**, and the instance scan zones. It does not depend on the shared
 scanning switch, so an administrator can enroll a platform sensor for work the
-platform itself needs, such as relaying the platform's signed feeds, passive
-discovery or the AI worker.
+platform itself needs, such as relaying the platform's signed feeds or passive
+discovery.
 
 **Certificate Transparency lookups.** A platform sensor with a pinned
 job-signing key also answers the platform's Certificate Transparency lookups

@@ -43,7 +43,7 @@ release's.
 | `mirror-images.sh` says an archive does not match its checksum | The file changed in transfer. Compare the `sha256` list on both sides and transfer again |
 | Offline verification fails with a trusted-root error | The trusted root is missing or stale. Fetch a new one on a connected machine (any online `cosign verify` refreshes it) and carry it separately |
 | `unpack.sh` says `dist` exists | Remove `<kit>/dist` and run it again: it refuses to overwrite |
-| `unpack.sh` or `fetch-release.sh` says the checksums file is not signed by the release workflow | The release does not carry `checksums-sha256.txt.sigstore.json`, or the files were altered. Releases before v0.19.1 carry no signed checksum file |
+| `unpack.sh` or `fetch-release.sh` says the checksums file is not signed by the release workflow | The release does not carry `checksums-sha256.txt.sigstore.json`, or the files were altered. Files of v0.35.0 and earlier are not offered any more: use v0.35.1 or later |
 | Kyverno rejects a release image | The policy lacks `type: SigstoreBundle`, the registry path in `imageReferences` is wrong, or the identity regular expression does not match the tag |
 | Kyverno does not check the all-in-one image | Your copy of the policy is older and lists only `openctem-*`. Add the `openctem:*` and `openctem@*` lines of the [current template](reference.md#kyverno-policy) |
 

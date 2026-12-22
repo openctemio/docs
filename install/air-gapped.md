@@ -297,7 +297,7 @@ wc -l < "intake/$RELEASE/commit.txt"   # must be 1: every image from the same co
 ```
 
 With internet access, `gh attestation verify oci://$SRC/{{ site.data.versions.server_image }}@$digest --owner openctemio`
-is an independent second check of the provenance.
+is an independent second check of the provenance. It finds nothing for v0.35.0 and earlier.
 
 ### Scan with your own data
 
@@ -487,6 +487,10 @@ git -C src archive --format=tar.gz -o "intake/$RELEASE/deploy-$RELEASE.tar.gz" "
 sha256sum "intake/$RELEASE/deploy-$RELEASE.tar.gz" > "intake/$RELEASE/deploy-$RELEASE.tar.gz.sha256"
 git -C src diff --stat "<previous release commit>" "$COMMIT" -- {{ site.data.versions.backend_dir }}/deploy   # what changed, for the review
 ```
+
+For v0.35.0 and earlier the provenance names a commit of the former repository, which the new one
+does not have ([Releases before v0.35.1](../operations/upgrade.md#releases-before-v0351)). Use the release tag
+there (`COMMIT=$RELEASE`) and review the files yourself: the signature does not cover them.
 
 Release tags are not signed with a key; the commit recorded in the signed
 provenance is the trustworthy link between the images and these files.

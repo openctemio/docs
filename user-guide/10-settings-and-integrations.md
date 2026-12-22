@@ -318,7 +318,7 @@ it. Sending one always answers `202 Accepted` with a pending request, shown
 under **Request sent** with the domain you asked for; the other organization's
 name appears only after it accepts (v0.29.0 and later; before it, the answer
 told whether the domain was managed, and by whom: see
-[the advisory](https://github.com/openctemio/openctem/security/advisories/GHSA-45fh-5cpg-27qr)).
+[the advisory](https://github.com/openctemio/openctem/security/advisories/GHSA-8g7j-gwp3-gf5r)).
 When the other organization declines, the request stays pending on your side.
 An organization can send at most 10 requests in 24 hours, withdrawn ones
 included (`429` above that), and the other organization hears about requests

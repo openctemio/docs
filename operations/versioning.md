@@ -101,7 +101,8 @@ see [Vulnerability disclosure](../security/vulnerability-disclosure.md).
 ## Where changes are recorded
 
 - **Release notes** on each
-  [GitHub Release](https://github.com/openctemio/openctem/releases), generated
+  [GitHub Release](https://github.com/openctemio/openctem/releases) from v0.35.1 on
+  ([older ones](upgrade.md#releases-before-v0351)), generated
   from the changelog and grouped as security, behaviour changes, removals,
   deprecations, additions, changes and fixes.
 - **`server/CHANGELOG.md`** in the repository: the cumulative changelog. Unreleased

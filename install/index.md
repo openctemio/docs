@@ -156,7 +156,7 @@ flowchart TB
         OA["Organization A<br/>SSO: Entra ID"]
         OB["Organization B<br/>SSO: SAML"]
         OC["Organization C<br/>password and 2FA"]
-        PSEN["Platform sensors<br/>(shared, optional)"]
+        PSEN["Platform sensors<br/>(for the platform's own work)"]
     end
     SA["Sensors of A<br/>(A's network)"] --> OA
     SB["Sensors of B<br/>(B's network)"] --> OB
@@ -170,9 +170,8 @@ flowchart TB
   administrators create organizations. `domain` and `open` allow public
   sign-up ([First administrator](first-admin.md#sign-up-and-more-organizations)).
 - Organization sensors take only their own organization's work. Platform
-  sensors (shared sensors) are capacity run by the operator for the
-  organizations it allows; they are off until a platform owner turns them
-  on (see [Shared sensors](../sensors/shared-sensors.md) and
+  sensors do the platform's own work, such as relaying feeds. Sharing them, so
+  that they scan for organizations, is not available yet (see [Shared sensors](../sensors/shared-sensors.md) and
   [Sensors](../sensors/how-it-works.md#organization-sensors-and-platform-sensors)).
 - Whether platform sensors need a verified domain before they scan a target
   is a platform console setting (**Scanning > Platform scanning**), off by
