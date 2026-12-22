@@ -17,6 +17,19 @@ Connect a Jira Cloud site so findings, remediation tasks and campaigns become
 Jira issues linked back to OpenCTEM, and so a status change on either side
 moves the other.
 
+{: .warning }
+> **Known issue: v0.35.0 and earlier cannot create tickets on Jira Cloud.** Jira
+> Cloud removed an address OpenCTEM used. Fixed in v0.35.1.
+>
+> - **Fails:** creating a ticket from a finding, from a remediation task, from a
+>   pentest campaign or by an automation, and **Find a Jira issue or epic** in a
+>   pentest campaign.
+> - **Works:** connecting, configuring, field mappings, **Create Jira epic**,
+>   linking an existing issue to a finding, and status changes both ways.
+>
+> Until you upgrade, create the issue in Jira and use **Link an existing issue** on
+> the finding.
+
 1. TOC
 {:toc}
 
@@ -370,7 +383,7 @@ not prove the token or the rights. Check these in order:
 |---|---|---|
 | Open **Configure** and look at **Default project** | Your project is in the list, and no other | "Couldn't list projects from Jira": the e-mail or token is wrong, or **Browse spaces** is missing. Other projects in the list: the account sees too much |
 | Choose the **Issue types** and click **Save** | "Ticketing settings saved" | The types cannot be read: **Create work items** is missing. Required fields are named: map them |
-| Create a ticket from a test finding | "Created SEC-123" | If the two checks above passed, look at required fields and at Priority and Labels on the create screen |
+| Create a ticket from a test finding (not on Jira Cloud with v0.35.0 or earlier, see the known issue at the top) | "Created SEC-123" | If the two checks above passed, look at required fields and at Priority and Labels on the create screen |
 | Open that ticket in Jira | Reporter is the OpenCTEM account | You used another account's token |
 | If tickets follow the finding: change the finding's status | The ticket moves and gets a comment | A comment without a move: the workflow has no such button for the account. Nothing at all: a field mapping finds no way to the status it names, or **Transition work items**, **Add comments** or a security level is missing |
 
