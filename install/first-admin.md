@@ -170,6 +170,13 @@ The platform console is read-only until you elevate: **Organizations** shows
 | `-link` | | Link an administrator created by v0.8.0 or earlier to a sign-in account, keeping its role and authenticator. |
 | `-db` | `DATABASE_URL` | Database URL. Default: built from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSLMODE`. |
 
+{: .warning }
+> **Do not use `-force` for an administrator who is also a member of an organization.** This is
+> somebody who accepted the role with their own account (`bootstrap-admin promote`, or **Promote
+> existing account** in the console). `-force` deletes that account together with its memberships
+> and the comments it wrote. If they lost their console second factor, another super admin resets
+> it in the console. If they lost their password, they use **Forgot password**.
+
 Six subcommands share the binary: `bootstrap-admin sensor-token -from-env
 SENSOR_INSTANCE_ENROLLMENT_TOKEN` (the bundled sensor's enrollment job),
 `bootstrap-admin connector-token` (the enrollment token of the installation's
