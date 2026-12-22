@@ -10,7 +10,7 @@ The web console has a new look from v0.25.0. Earlier releases (v0.24.2 and befor
 stages in the sidebar are the same, and old links keep working. This page lists
 what moved and what now works differently, so you can find your way at once.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 *Figure: The dashboard in the new interface.*
 
 ## In short
@@ -187,6 +187,9 @@ changes asks first. In the dark theme (from v0.26.1) the filled button is a tone
 block.
 
 ## On a phone
+
+![The findings list on a phone: one toolbar row and a card for each finding with its priority, asset, due date, severity and status]({{ site.baseurl }}/assets/images/user-guide/phone-findings.png)
+*Figure: Findings on a phone.*
 
 - Lists show cards, and **Show 25 more** under the last card instead of page
   numbers. To select cards, choose **Select** in the toolbar's **More** menu.

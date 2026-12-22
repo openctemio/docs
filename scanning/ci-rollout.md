@@ -49,8 +49,8 @@ configuration per repository. Narrow it only when you need to:
 | Tighten: protected branches and tags only (off by default) | Deploy-grade trust: GitLab reads `ref_protected`. On GitHub, list environments whose deployment branch rules admit only protected refs |
 | Admit fork pull requests | Leave it off. `pull_request_target`, `workflow_run` and `issue_comment` run fork code with your repository's identity (a GitHub job started by a comment counts as a fork event) |
 
-![The Connections tab: the GitHub Actions trust for example-corp and the GitLab CI trust for example-platform]({{ site.baseurl }}/assets/images/scanning/ci/ci-trust.png)
-*Figure: Trust for GitHub example-org and the GitLab platform group.*
+![The Connections tab: the GitHub Actions trust for example-corp, the GitLab CI trust for example-platform, and the tokens refused before verification]({{ site.baseurl }}/assets/images/scanning/ci/ci-trust.png)
+*Figure: Trust for GitHub example-corp and the GitLab group example-platform.*
 
 ### GitHub Enterprise
 

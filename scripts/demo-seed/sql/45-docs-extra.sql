@@ -92,7 +92,7 @@ BEGIN
   VALUES (gen_random_uuid(), t_id, repo, '96fcf1efb95d61b5cd191c8be0b459cecd6c572f',
     'Release blocker reviewed by AppSec, ticket SEC-101', now() + interval '20 hours', owner);
 
-  -- Refused pipelines: a fork, an owner outside the trust, a branch that is not allowed.
+  -- Refused pipelines: an owner outside the trust, an event and a branch that are not allowed.
   DELETE FROM audit_logs WHERE tenant_id = t_id AND action = 'ci_run.token_refused';
   INSERT INTO audit_logs (tenant_id, action, resource_type, result, severity, resource_name, message, metadata, logged_at)
   SELECT t_id, 'ci_run.token_refused', 'ci_run', 'denied', 'medium', v.repo,
@@ -103,7 +103,7 @@ BEGIN
       'configs', jsonb_build_array(jsonb_build_object('id', trust, 'name', 'GitHub Actions (example-corp)', 'code', v.code))),
     now() - v.age
   FROM (VALUES ('example-contractor/payments-api', 'owner_not_allowed', 'refs/heads/main', 'push', interval '2 hours'),
-               ('example-corp/web-app', 'event_not_allowed', 'refs/pull/77/merge', 'pull_request_target', interval '1 day'),
+               ('example-corp/web-app', 'event_not_allowed', 'refs/heads/main', 'workflow_dispatch', interval '1 day'),
                ('example-corp/payments-api', 'ref_not_allowed', 'refs/heads/experiment/fast-refunds', 'push', interval '3 days'))
        AS v(repo, code, ref, event, age);
   DELETE FROM ci_unverified_refusals WHERE tenant_id = t_id;

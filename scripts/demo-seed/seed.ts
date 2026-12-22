@@ -338,6 +338,9 @@ await comment('Apache Log4j2', 'Confirmed with an out-of-band DNS callback. lega
 await comment('Tainted SQL string', 'Fix in review: the query now uses a parameterised statement.')
 
 // Risk acceptance and false positive go through approval, from a triaged finding.
+// A second person decides both (off by default), so the requests wait.
+await call('POST', '/api/v1/auth/step-up', { totp: await freshCode(st, 'alex@example.com') }, T).catch(() => {})
+await step('approval settings', () => api('PATCH', '/api/v1/organization/settings/finding-approvals', { fp_approval: 'all', accept_approval: 'all' }))
 await setStatus('TLS Version 1.0 Protocol Detection', 'confirmed')
 await setStatus('GraphQL Introspection Enabled', 'confirmed')
 const approval = async (title: string, status: string, closureReason: string, justification: string) => {
@@ -404,7 +407,7 @@ if (zone?.id) st.ids.zone = zone.id
 // Sensors pair with their own key (no API key). The real sensor image runs
 // only its `pair` command, which exits once approved: it never scans.
 async function pairSensor(name: string, profile: string) {
-  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.23.2'
+  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.44.0'
   const apiUrl = process.env.SENSOR_API_URL ?? 'http://127.0.0.1:18980'
   const proc = spawn('docker', ['run', '--rm', '--name', `openctem-demo-pair-${name}`, '--network', 'host', '--hostname', name, image, 'pair', '-api-url', apiUrl, '-name', name, '-state-dir', '/tmp/state'])
   let out = ''
@@ -548,6 +551,9 @@ await step('organization dashboard CTEM', async () => {
 await step('organization dashboard executive', () =>
   api('POST', '/api/v1/organization/dashboards', fromTemplate('executive', 'Executive', 'Program figures against their targets over a year, for leadership'))
 )
+await step('organization dashboard operations', () =>
+  api('POST', '/api/v1/organization/dashboards', fromTemplate('operations', 'Operations', 'Sensors, scan quality and the tickets the platform makes'))
+)
 await step('dashboard', () => api('POST', '/api/v1/me/dashboards', fromTemplate('program', 'Security leadership', 'Weekly posture review')))
 await step('report schedule', () =>
   api('POST', '/api/v1/reports/schedules', {
@@ -561,6 +567,7 @@ await step('report schedule 2', () =>
     recipients: [{ email: 'sam@example.com', name: 'Sam Sample' }],
   })
 )
+await step('sensor product', () => api('PUT', '/api/v1/sensors/custom-products/example-cmdb-sensor', { latest_version: '1.4.0', min_version: '1.2.0' }))
 await step('api key', () => api('POST', '/api/v1/api-keys', { name: 'SIEM export', description: 'Read-only export of findings to the SIEM', scopes: ['findings:read', 'assets:read'], expires_in_days: 90 }))
 await step('api key 2', () => api('POST', '/api/v1/api-keys', { name: 'Asset sync (CMDB)', description: 'Nightly read of the asset inventory', scopes: ['assets:read', 'findings:read'], expires_in_days: 60 }))
 await step('sla policy', () =>
@@ -587,6 +594,18 @@ for (const a of allAssets) {
   if (/^www\.example\.(org|net)$/.test(a.name)) continue // names found in Certificate Transparency stay unowned
   const uid = ownerOf.get(a.name) ?? byType[a.type]
   if (uid) await step(`owner ${a.name}`, () => api('POST', `/api/v1/assets/${a.id}/owners`, { user_id: uid, ownership_type: 'primary' }))
+}
+
+// The creator (Alex) is a member of both already.
+// Two teams, so work can be routed to a team (and the ticket widgets have one per row).
+const teams: [string, string, string, string[]][] = [
+  ['Application team', 'application-team', 'Customer portal, public API and online shop', ['sam']],
+  ['Infrastructure team', 'infrastructure-team', 'Perimeter, servers and the cloud account', ['casey', 'jordan']],
+]
+for (const [name, slug, description, members] of teams) {
+  const g: any = await step(`team ${name}`, () => api('POST', '/api/v1/groups', { name, slug, description, group_type: 'team' }))
+  const gid = g?.id ?? g?.group?.id
+  for (const m of members) if (gid && st.ids[m]) await step(`team member ${m}`, () => api('POST', `/api/v1/groups/${gid}/members`, { user_id: st.ids[m], role: 'member' }))
 }
 
 await step('priority rule KEV internet', () =>
@@ -676,6 +695,24 @@ await step('pentest campaign', async () => {
   })
 })
 
+// More campaigns, so the Campaigns page shows both kinds, several types and every tab.
+const day = (n: number) => new Date(Date.now() + n * 86400e3).toISOString()
+const testCampaign = (name: string, type: string, from: number, to: number, status?: string[]) =>
+  step(`campaign ${name}`, async () => {
+    const c: any = await api('POST', '/api/v1/pentest/campaigns', { name, type, start_date: day(from).slice(0, 10), end_date: day(to).slice(0, 10) })
+    for (const s of status ?? []) await api('PATCH', `/api/v1/pentest/campaigns/${c.id ?? c.data?.id}/status`, { status: s }).catch((e) => log('     campaign status', e.message))
+  })
+const fixCampaign = (name: string, type: string, from: number, to: number, assignee: string | undefined, status?: string[]) =>
+  step(`campaign ${name}`, async () => {
+    const c: any = await api('POST', '/api/v1/remediation/campaigns', { name, type, priority: 'high', assigned_to: assignee, start_date: day(from), due_date: day(to) })
+    for (const s of status ?? []) await api('PATCH', `/api/v1/remediation/campaigns/${c.id}/status`, { status: s }).catch((e) => log('     campaign status', e.message))
+  })
+await testCampaign('AWS account review', 'cloud_review', -5, 9, ['in_progress'])
+await testCampaign('Red team exercise 2027', 'red_team', 24, 45)
+await testCampaign('Supplier portal review', 'third_party', 12, 19)
+await fixCampaign('Retire TLS 1.0 and 1.1', 'fix', -12, 18, st.ids.casey, ['active'])
+await fixCampaign('Emergency patch: SSL-VPN gateways', 'emergency', -30, -24, st.ids.jordan, ['active']) // closed in sql/51-tickets.sql
+
 // A few findings fixed and verified.
 for (const t of ['SSH Weak Key Exchange', 'SMTP Service Cleartext Login', 'semver: regular expression', 'S3 Data should be versioned']) {
   await setStatus(t, 'confirmed')
@@ -710,6 +747,18 @@ if (process.env.ADMIN_TEMP_PASSWORD || st.totp['admin@example.com']) {
       client_secret: 'demo-client-secret-not-real', allowed_domains: ['example.org'], auto_provision: false, default_role: 'viewer',
     })
   )
+}
+
+// A second organization without single sign-on yet: the console's guided SAML
+// setup is shown on it.
+if (process.env.ADMIN_TEMP_PASSWORD || st.totp['admin@example.com']) {
+  const admin = await adminSignIn(st, 'admin@example.com', process.env.ADMIN_TEMP_PASSWORD)
+  await step('organization Example Labs', async () => {
+    const o: any = await admin.protectedCall(st, 'admin@example.com', 'POST', '/api/v1/admin/tenants', {
+      name: 'Example Labs', slug: 'example-labs', description: 'Research team', owner_email: 'robin@example.org', owner_name: 'Robin Example',
+    })
+    st.ids.labs = o.id ?? o.organization?.id
+  })
 }
 
 // An automation (it starts in Simulate) and an import mapping, for the pictures of both.
@@ -748,6 +797,14 @@ await step('attack surface', async () => sql('35-easm.sql'))
 await step('ready to close', async () => sql('36-ready-to-close.sql'))
 await step('ci runs', async () => sql('40-ci.sql'))
 await step('docs extras', async () => sql('45-docs-extra.sql'))
+await step('run log', async () => sql('50-run-log.sql'))
+await step('tickets', async () => sql('51-tickets.sql'))
+await step('owner confirmation', async () => sql('52-owner-confirmation.sql'))
+await step('emerging threats', async () => sql('53-emerging-threats.sql'))
+await step('web pages', async () => sql('55-web-pages.sql'))
+await step('coverage', async () => sql('56-coverage.sql'))
+await step('console', async () => sql('57-console.sql'))
+await step('held results', async () => sql('54-held-results.sql'))
 await step('refresh', async () => sql('90-refresh.sql'))
 
 saveState(st)

@@ -330,7 +330,7 @@ whether it is getting better, and what to fix next. Every widget is drawn from
 the dashboard's stored figures, and each one has its own error state, so one
 widget that fails never blanks the page.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 *Figure: The CTEM dashboard.*
 
 ### Which dashboard opens
@@ -601,6 +601,9 @@ dashboard they say they cannot be measured.
 | **Findings per ticket** | Issues made in the period by how many findings each carries: 1, 2 to 4, 5 or more. A task issue counts the task's current findings. Many single-finding issues for scanner findings mean findings are not grouped into tasks. |
 | **Tickets out of step** | Now: open issues whose finding is already closed, and done issues whose finding is still open. Both should be zero. An issue whose state the platform never received is not counted. |
 | **Ticket outcomes** | Of the findings behind an issue that were closed or came back in the period: the share that came back, the share that were false positives and the share that were duplicates. Shown from 10 closes. High shares mean issues are made too early. |
+
+![The four ticket noise widgets: tickets per team per week, findings per ticket, tickets out of step and ticket outcomes]({{ site.baseurl }}/assets/images/user-guide/ticket-noise.png)
+*Figure: The ticket noise widgets.*
 
 They count only findings that every finding widget counts: none on a branch
 only, on a deleted asset or on a private program's asset. An issue with no

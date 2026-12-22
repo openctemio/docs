@@ -17,8 +17,8 @@ It is multi-tenant: one installation serves several organizations, each isolated
 from the others. The platform code is under the GPL-3.0 licence (the Go SDK under the Apache License 2.0) at
 [github.com/openctemio](https://github.com/openctemio).
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
-*Figure: The dashboard: what is exploitable now, how the priority classes trend, and where each CTEM stage stands.*
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+*Figure: The dashboard: the key figures, where each CTEM stage stands, and what to fix next.*
 
 ## The problem
 

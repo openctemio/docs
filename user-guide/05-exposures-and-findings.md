@@ -38,7 +38,7 @@ workbench for every finding in the organization, whatever its source (static
 analysis, dependency scanning, dynamic scanning, secrets, infrastructure as
 code, containers, attack-surface scanning, pentest, imports, manual).
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, Practice and State, and one finding with its priority, location, signals and status]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title, location, status and due date]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 *Figure: The findings list.*
 
 ### Header and quick views
@@ -505,7 +505,7 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
   (search a finding on the same asset; comments, retests, evidence and tickets
   move to the original).
 
-![The page of a critical finding: its header with Re-verify and Mark fix applied, the tabs, the SLA notice, why it matters, the fix and its details]({{ site.baseurl }}/assets/images/user-guide/finding-detail-kev.png)
+![The page of a critical finding: its header with Re-verify and Mark fix applied, the tabs, the SLA notice, the task it is tracked in, why it matters, the fix, and its status, people and tickets on the right]({{ site.baseurl }}/assets/images/user-guide/finding-detail-kev.png)
 *Figure: A finding on its own page.*
 
 ![The Evidence tab of a finding with the reproduction request and response captured by the scanner]({{ site.baseurl }}/assets/images/user-guide/finding-evidence.png)
@@ -972,7 +972,7 @@ an SLA or an export counts: they keep reading the status.
 sidebar or the findings **More actions** menu) is
 the queue of requests to move findings to false positive or accepted risk.
 
-![The Approval requests page on its Finding requests tab: requests waiting with the status asked for, the requester and the justification]({{ site.baseurl }}/assets/images/user-guide/finding-approvals.png)
+![The Approval requests page on its Finding requests tab: two requests waiting, each with the status asked for, the approval it needs, the requester, the justification and the date to decide by]({{ site.baseurl }}/assets/images/user-guide/finding-approvals.png)
 *Figure: Approval requests.*
 
 - **Kind of request**: **Finding requests** (one finding each) or **Group

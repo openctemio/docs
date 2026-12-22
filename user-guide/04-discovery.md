@@ -45,7 +45,7 @@ workflows a scan can run), **Approvals** (scan approval requests, see
 some traffic, see [Was this us?](../scanning/scans-and-runs.md#was-this-us)). The header has **Quick scan** and **New scan** (both
 need the scan write permission). See also [Scans and scan runs](../scanning/scans-and-runs.md).
 
-![The Scans page with its Scans, Runs, Workflows and Approvals tabs, Quick scan and New scan, and the list of scan configurations]({{ site.baseurl }}/assets/images/scanning/scans-list.png)
+![The Scans page with its Scans, Runs, Workflows, Approvals and Was this us? tabs, Quick scan and New scan, and the list of scan configurations]({{ site.baseurl }}/assets/images/scanning/scans-list.png)
 *Figure: Discovery, Scans.*
 
 ### Quick scan
@@ -233,7 +233,7 @@ platform** badge. While they are hidden, one line says how many runs
 continuous coverage started, with **Show system runs** and **Coverage
 settings** (`/scans/runs?origin=system`).
 
-![A running scan run in its side sheet: the tasks with their tool, sensor and duration, and the run map of its steps]({{ site.baseurl }}/assets/images/scanning/scan-run.png)
+![A running scan run in its side sheet: the Overview and Run log tabs, the tasks with their tool, sensor and duration, and the run map of its steps]({{ site.baseurl }}/assets/images/scanning/scan-run.png)
 *Figure: A scan run in progress.*
 
 - Filter by status (Running, Pending, Completed, Partial, Failed, Timed out,
@@ -279,7 +279,7 @@ then HTTP probing, then vulnerability scanning) into one repeatable graph with
 dependencies between steps. Scans run either one scanner or one workflow. See
 [Scan workflows](../scanning/scan-workflows.md).
 
-![The workflow builder: the chained steps on the canvas and the scanner tools palette]({{ site.baseurl }}/assets/images/scanning/workflow-builder.png)
+![The workflow builder: the first steps of a chain on the canvas, each with its key, tool and timeout, and the scanner tools palette]({{ site.baseurl }}/assets/images/scanning/workflow-builder.png)
 *Figure: The scan workflow builder.*
 
 **Discovery › Scans › Workflows** (`/scans/workflows`):
@@ -322,7 +322,7 @@ panel), create **Enrollment tokens** for unattended installs of many sensors,
 group sensors into **Scan zones**, and edit, disable, rotate the key of, revoke
 or delete a sensor.
 
-![The Organization sensors page with its Sensors, Scan zones and Enrollment tokens tabs, fleet health, and the sensor list]({{ site.baseurl }}/assets/images/sensors/sensors-list.png)
+![The Organization sensors page with its Sensors, Scan zones, Enrollment tokens and Held results tabs, fleet health, and the sensor list]({{ site.baseurl }}/assets/images/sensors/sensors-list.png)
 *Figure: Discovery, Sensors.*
 
 Deploying and operating sensors is covered in [Sensors](../sensors/index.md).
@@ -720,7 +720,7 @@ review and are never scanned; findings on them stay visible with the tag
 
 **Inventory** (`/assets`) opens on the full, filterable list of assets.
 
-![The asset inventory with its Inventory, Needs attention, Groups and Activity tabs, the Basic and Query switch, and an asset with its risk, scope and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
+![The asset inventory: the Inventory, Needs attention, Groups and Activity tabs, the health line beside the total, the Asset views filter, and each asset with its risk, scope, monitoring, criticality and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
 *Figure: The asset inventory.*
 
 - The first token of the toolbar is the open **lens** with its count. Its menu
@@ -1017,7 +1017,7 @@ full page `/assets/{id}`):
   [Automatic coverage](../scanning/asset-coverage.md#the-coverage-section-of-an-asset)), timeline, technical details and **Identity history** (the merges that
   formed this asset).
 
-![The page of an asset: its type, criticality and exposure chips, the tabs, its risk and the next steps]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
+![The page of an asset: its type, criticality and exposure chips, the tabs, its risk by severity, the next steps, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
 
 **How we found this** (on **Details**, in the drawer and on the asset page)
@@ -1131,7 +1131,7 @@ The **Needs attention** tab shows how many reasons have work (not a number
 of assets: one asset can miss an owner and a scan at once). The page says the
 same over its list, for example "3 reasons need work".
 
-![The Needs attention page: the reasons list on the left, the selected reason's assets beside it]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
+![The Needs attention page: the reasons on the left, such as No owner, Missing details, Missing link and Owner not confirmed, and the assets of the selected reason beside them]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
 *Figure: Assets > Needs attention.*
 
 #### Relationships

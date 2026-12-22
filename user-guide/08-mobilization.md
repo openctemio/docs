@@ -55,7 +55,7 @@ the API list `GET /api/v1/findings/remediation-groups` and the MCP tool
 
 ### The fix plan
 
-![The Remediation page on the Fix plan tab: open tasks, overdue and your tasks, then the tasks ordered by risk removed, each with its state and due date]({{ site.baseurl }}/assets/images/user-guide/remediation.png)
+![The Remediation page on the Fix plan tab: open tasks, overdue and your tasks, then the tasks ordered by risk removed, each with its state, owner and due date]({{ site.baseurl }}/assets/images/user-guide/remediation.png)
 *Figure: Remediation, Fix plan.*
 
 **Mobilization › Remediation › Fix plan** (`/remediation`) lists the fixes that

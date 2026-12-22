@@ -50,7 +50,7 @@ page that fixes it:
 - Attacker profiles chosen for the cycle
 - Threat model for each crown jewel
 
-![The Scoping overview before the first cycle, with the readiness checklist]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
+![The Scoping overview before the first cycle: the next step, the figures for crown jewels, scope and cycle, and the readiness checklist opened]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
 *Figure: Scoping overview: what a cycle needs before it starts.*
 
 A row is hidden when its module is turned off.
@@ -274,7 +274,7 @@ becomes critical too.
 is out of scope, and an exclusion always wins. See also
 [Scope and authorization to scan](../scanning/scope.md).
 
-![The Scope page with its Scope, Domain proof, Networks, Programs and Letters tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
+![The Scope page: the Scope, Programs and Letters tabs, the counts In scope, Out of scope, Not decided and Waiting, and the list of scope entries with their kind, status and intensity]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope: the entries in effect.*
 
 The page has the tabs **Scope**, **Programs** and **Letters** (see
@@ -534,7 +534,7 @@ widening entries can require a fresh identity check. As the only owner you
 confirm it is you with any way you sign in (from v0.33.2 an authenticator code
 is no longer the only one).
 
-![The Scope page showing approvals: a cloud account, an out-of-scope rule and repositories waiting for a second administrator]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Scope changes waiting for another administrator's approval.*
 
 ### Domain proof
@@ -545,8 +545,8 @@ scope; scope entries do. See
 [Proof of control](../scanning/scope.md#proof-of-control) for the steps and for
 when proof is needed.
 
-![The Domain proof tab with the field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
-*Figure: Domain proof.*
+![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
+*Figure: Organization settings, Scope policy, Proved domains.*
 
 ### Networks
 

@@ -143,7 +143,7 @@ A code is valid for 10 minutes; the sensor starts a new one when it expires.
    re-authenticate and approve.
 
 ![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
-*Figure: Adding a sensor.*
+*Figure: Approving a sensor.*
 
 Details are in [Pairing](pairing.md).
 
