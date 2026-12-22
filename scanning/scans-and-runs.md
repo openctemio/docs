@@ -87,6 +87,19 @@ Other actions:
 - **Quick scan**: one scanner on up to 1,000 targets now, without saving a
   scan (**Save as scan** keeps it). It needs `scans:write` and
   `scans:execute`. A quick scan never run again is archived after 30 days.
+- **Scan from the asset list**: the row menu (**⋯**) and the **More** menu of
+  the bulk bar start a real scan of the assets you chose. For a domain,
+  subdomain or IP address, **Scan now** opens the same dialog as the asset page:
+  it checks scope again, and the notice that the scan started links to its run.
+  The item shows only with `scans:write` and `scans:execute`, and it is dimmed
+  with the reason when scope does not let scans reach the asset. Hosts, URLs,
+  services and other network assets have **Scan…**, which opens the New scan
+  form with the asset filled in. A repository has no network address: it is
+  scanned through an asset group, so its item is dimmed and says so. In the bulk
+  bar, assets of other types are skipped and counted in the dialog. The server
+  decides each time (organization, data scope, scope entries and exclusions).
+  The old **Scan** action on repositories, and `POST /api/v1/assets/{id}/scan`,
+  only recorded a time and never started a scan; both are removed.
 - **Managed scans**: the scans [automatic coverage](asset-coverage.md) and
   automatic enrichment run are listed read-only under **Managed by
   continuous coverage**. They cannot be edited, run, scheduled or deleted;
