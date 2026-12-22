@@ -17,11 +17,6 @@ workflows, screens and roles.
 This page covers what to prepare in Jira and how to map the space. The click
 steps on the OpenCTEM side are in [Connect Jira](../user-guide/connect-jira.md).
 
-{: .warning }
-> **Known issue: v0.35.0 and earlier cannot create findings or remediation tasks on
-> Jira Cloud.** Fixed in v0.35.1. What works meanwhile:
-> [Connect Jira](../user-guide/connect-jira.md).
-
 1. TOC
 {:toc}
 
