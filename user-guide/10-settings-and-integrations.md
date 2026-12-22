@@ -890,7 +890,11 @@ Step by step, with the permissions, the webhook and troubleshooting:
    first match wins; otherwise the default project is used.
 
 A row's menu also has **Test connection** (when not connected), **Sync now**
-(re-checks the connection) and **Delete**. This is what powers **Create Jira
+(re-checks the connection), **Disconnect and keep history** and **Delete**. A
+connection that has linked issues cannot be deleted, since that would remove
+the issue links from your findings: **Disconnect and keep history** stops it
+for good, removes its saved token and webhook secret, and keeps every link
+read-only ([details](../how-it-works/remediation/ticket-sync.md#stopping-a-tracker-connection)). This is what powers **Create Jira
 ticket** on findings and **Create Jira Epic** on remediation campaigns. Jira is
 the only ticketing system the console connects to; for GitHub Issues, use your
 GitHub source-control connection.
