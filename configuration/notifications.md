@@ -38,7 +38,7 @@ shown again; to change one, enter a new value.
 | Provider | Settings | Message format |
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
-| Microsoft Teams | Incoming webhook URL | Adaptive card. |
+| Microsoft Teams | Incoming webhook URL. With v0.35.0, use an **Email** channel to the Teams channel's e-mail address instead ([why](../install/accounts-and-rights.md#teams-slack-and-telegram)) | Adaptive card. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |

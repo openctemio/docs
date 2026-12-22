@@ -54,6 +54,8 @@ Read the release notes and the upgrade notes of the release.
 
 ## 3. Prepare the host
 
+- The names, accounts and firewall rules other teams must give you
+  ([Accounts and rights to request](accounts-and-rights.md)).
 - A DNS name for the installation (or a fixed IP address for an internal install),
   and a second one for the platform console (recommended).
 - Disk: the database grows with findings and audit history; keep at least 20 %

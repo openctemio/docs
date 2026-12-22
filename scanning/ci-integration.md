@@ -387,7 +387,7 @@ flowchart TD
   gh -->|GitLab| tok[Create a group access token:<br/>Developer role, api scope]
   tok --> conn[Connect GitLab group:<br/>host, group path, token]
   conn --> stepgl[Step-up: second factor]
-  stepgl --> check{GitLab confirms the token<br/>is a group or project token of that group?}
+  stepgl --> check{GitLab confirms the token<br/>is a group access token of that group?}
   check -->|no, e.g. a personal token| refused2[Refused]
   check -->|yes| stored[Token stored encrypted, never shown again]
   bound --> req[Make OpenCTEM gate a required check,<br/>expected source: the OpenCTEM app]
@@ -421,8 +421,8 @@ requests and metadata.
 ### GitLab connection
 
 **Connect GitLab group** takes a **group access token** (Developer role, `api`
-scope). A project access token also works. A personal access token is
-refused, so the status is never posted as a person and does not depend on
+scope). The token must belong to a direct member of the group, so a project
+access token is refused. A personal access token is refused too, so the status is never posted as a person and does not depend on
 anyone's membership. The GitLab address may carry a port and a path
 (`example.com:8443/gitlab`) for an instance under a relative URL root; it is
 still https only. A connection made earlier with a personal token keeps

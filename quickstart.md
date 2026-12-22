@@ -251,6 +251,7 @@ Details: [Exposures and findings](user-guide/05-exposures-and-findings.md),
 - Schedule the scan, and scan code in CI with
   [CI integration](scanning/ci-integration.md).
 - Add business context and run the loop as CTEM cycles: [User guide](user-guide/index.md).
-- Before production: [going live](install/production-go-live.md), [email](configuration/email.md),
+- Before production: [accounts and rights to request](install/accounts-and-rights.md),
+  [going live](install/production-go-live.md), [email](configuration/email.md),
   [backups](operations/backup-restore.md),
   [monitoring](operations/monitoring.md) and [hardening](security/hardening.md).
