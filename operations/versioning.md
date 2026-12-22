@@ -180,8 +180,8 @@ there is no signing key to hold. The platform verifies it offline, with the Sigs
 root embedded in the release, and accepts only that workflow on `main` or a release tag. The
 published file has the format `openctem.io/release-bundle/v2`: a platform older than v0.19.0
 cannot read it, and keeps the sensor and SDK versions built into its release until it is
-upgraded. The online check goes direct, through the feed proxy (`OPENCTEM_HTTPSEC_FEED_PROXY`)
-or, in feed relay mode, through a relay sensor ([Feeds](feeds.md)).
+upgraded. The online check goes direct, through the proxy set in
+[Outbound connections](../console/settings.md#outbound-connections) or on the server, or, in feed relay mode, through a relay sensor ([Feeds](feeds.md)).
 
 Operators see it in the platform console under **Monitoring > Software updates**: the running
 and latest platform release, newer releases, security advisories that affect the running

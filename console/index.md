@@ -228,7 +228,7 @@ On a settings page the sidebar shows the **settings rail** with a way back to th
 
 | Rail section | Pages |
 |---|---|
-| **General** | **Configuration**, **Keys and trust**, **Private networks**, **Legal** |
+| **General** | **Configuration**, **Keys and trust**, **Private networks**, **Outbound connections**, **Legal** |
 | **Sign-in and sign-up** | **Sign-up**, **Social login**, **CAPTCHA**, **Admin sign-in** |
 | **Organizations** | **Limits**, **Two-factor** |
 | **Scanning** | **Scan approval**, **Scan identification**, **Platform scanning** |

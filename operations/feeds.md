@@ -247,17 +247,19 @@ bundle directory remain the other ways to receive the feeds.
 
 ## Feeds through a corporate proxy
 
-Where the platform may call out only through an HTTPS proxy, set
-`OPENCTEM_HTTPSEC_FEED_PROXY` (`http://[user:password@]host:port` or `https://...`).
-It carries only the platform's own feed fetchers: vulnerability bundles, CISA KEV,
-EPSS, the CTEM-ID catalog, the public program feed and the release feed. Webhooks,
-integrations, identity providers and anything an organization configures never use
-it, and `HTTPS_PROXY` is not read. Only https destinations are proxied, with TLS
-end to end, and the destination is checked before the request reaches the proxy.
-List hosts to reach directly (an internal mirror) in
-`OPENCTEM_HTTPSEC_FEED_NO_PROXY`; a mirror on a private range also needs
-`OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. The API refuses to start on a value that
-is not a proxy URL and never prints the password. See
+Where the platform may call out only through a proxy, set it in the platform console under
+[Outbound connections](../console/settings.md#outbound-connections) (from v0.35.0), or on the
+server with `OPENCTEM_EGRESS_PROXY` or the standard `HTTPS_PROXY`. The feeds follow it like
+every other outbound request; **Advanced > Route per type > Vulnerability feeds and updates**
+can send them another way. The proxy must allow CONNECT to the feed hosts on 443. TLS stays end
+to end and the bundles are verified against the built-in root key whatever path delivered
+them. An internal mirror goes in **Reach directly** (or `OPENCTEM_EGRESS_NO_PROXY`); a mirror
+on a private range also needs [Private networks](../console/settings.md#private-networks).
+
+`OPENCTEM_HTTPSEC_FEED_PROXY` and `OPENCTEM_HTTPSEC_FEED_NO_PROXY` still work for the feeds
+alone when no other proxy is set, and are deprecated: move the value to
+`OPENCTEM_EGRESS_PROXY` or to the console. The API refuses to start on a value that is not a
+proxy URL and never prints the password. See
 [Environment variables](../configuration/environment-variables.md).
 
 ## Feed status and Sync now
