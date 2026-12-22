@@ -466,6 +466,10 @@ fresh exposure. It needs the `team:update` permission; without it the page says
   one sensor)**, **Assets with findings marked gone per day**). See
   [Asset liveness](../how-it-works/results/asset-liveness.md).
 
+- **Owner confirmation**: **Ask owners to confirm their key assets** (on by
+  default) and **Every N days** (30 to 730, 180 by default). See
+  [Confirm that you still own an asset](asset-owners.md#confirm-that-you-still-own-an-asset).
+
 Click **Save changes**.
 
 ### Asset sources
