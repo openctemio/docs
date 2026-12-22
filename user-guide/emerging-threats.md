@@ -134,6 +134,9 @@ Changing the state needs `findings:triage`:
 
 ### Start response
 
+{: .note }
+> From v0.35.0. Earlier versions offer a single remediation task instead.
+
 **Start response** (needs `findings:remediation:write`) turns the alert's open
 findings into remediation work. It shows a preview first:
 
