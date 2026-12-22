@@ -119,7 +119,8 @@ mitigated) and `INGEST_VEX` (a VEX `not_affected` statement) also default to
 `enforce` from v0.33.1, and a source's mitigated finding now passes the same
 closing mode: **Automatic** closes it, **Review first** proposes it, **Off**
 keeps it. From v0.35.0 a Tenable.sc finding also needs a check of the same machine
-that proves the fix ([Connectors](../how-it-works/integrations/connectors.md#security)).
+that proves the fix, which connector v0.4.0 or later reports
+([Connectors](../how-it-works/integrations/connectors.md#security)).
 A VEX statement opens a false-positive request that a person with
 `findings:approve` decides. An installation that set a value keeps it; to keep the
 old behaviour set the three variables to `dry_run` (or `off`).

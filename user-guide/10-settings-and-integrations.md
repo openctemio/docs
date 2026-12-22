@@ -867,8 +867,8 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   second factor again). Every removal is in the audit log (repository,
   number of addresses, batch). A host's findings never close because it
   left the rotation repository: they close only when a later check of the
-  same machine proves the vulnerability is gone (from v0.35.0; needs a
-  connector release later than v0.3.0).
+  same machine proves the vulnerability is gone (from v0.35.0; needs
+  connector v0.4.0 or later).
 - Connectors are **Beta**: the parts of the Tenable.sc API only its
   documentation describes are confirmed on a first real installation.
 

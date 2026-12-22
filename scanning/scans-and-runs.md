@@ -516,8 +516,7 @@ From v0.35.0 a run has a **Run log** tab. It lists each host the run sent
 requests to (requests, first and last request, responses), each task (the
 sensor and the address its traffic **left from**) and the checks each task ran.
 
-A task has a run log only when it completed on a sensor that reports one. This
-needs a sensor release later than v0.43.2. The tab says how many tasks have no
+A task has a run log only when it completed on sensor v0.44.0 or later. The tab says how many tasks have no
 full run log, so a run that sent nothing is never mixed up with a run that was
 not recorded. The log holds no request bodies, headers or query strings.
 
@@ -537,6 +536,9 @@ When the owner of a system asks whether some traffic came from your scans, open
 | **Yes, our scans match** | The tasks that match are listed. Compare their times with the other log, and open the run for its Run log. |
 | **No, none of our scans match** | Every task in that time is fully recorded, and none matches. |
 | **Not recorded, so we cannot say no** | No task matches, but at least one has no full run log or no known source address. |
+
+Runs from before v0.35.0, and tasks on a sensor older than v0.44.0, have no run
+log, so a time span that holds one gives "Not recorded" and never "No".
 
 If you may not see tasks about findings, the page says that they are left out.
 API: `GET /api/v1/scan-runs/{id}/log` and

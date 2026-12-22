@@ -153,7 +153,7 @@ Its targets pass the same scope and active-probe checks as any scan
 - So license rotation, a failed login or an address now used by another machine
   closes nothing. Each check is kept with its result and reason, for example
   "login failed".
-- Host checks need a connector release later than v0.3.0. With an older connector,
+- Host checks need connector v0.4.0 or later. With an older connector,
   Tenable.sc findings stay open until a person closes them.
 
 ## Related
