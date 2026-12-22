@@ -155,6 +155,24 @@ your default Jira connection. Asking again returns the same epic.
 - An epic moved to Done marks tasks fixed but does not change the
   campaign, so no epic move is sent back.
 
+## Jira history on the finding
+
+Comments and status changes of a linked Jira issue are copied into the
+finding's timeline, so the history stays in OpenCTEM.
+
+- **Comments** are copied when the project's mapping profile has
+  **Import Jira comments to the timeline** on. Secrets and e-mail addresses
+  are masked. The comment shows the Jira author, is marked **From Jira**, and
+  cannot be edited or deleted in OpenCTEM. Comments restricted to a role or
+  group in Jira, and internal service-desk notes, are never copied. Edits of
+  a comment show as one "edited" entry with the latest text; a comment
+  deleted in Jira stays.
+- **Status changes** of the issue are always recorded (from, to, who moved
+  it). They do not change the finding by themselves.
+- Each comment or change is recorded once, even when Jira sends it again.
+- Subscribe the Jira webhook to **Issue updated**, **Comment created** and
+  **Comment updated**.
+
 ## When something fails
 
 | What happens | What you see | What to do |
