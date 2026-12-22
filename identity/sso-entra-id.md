@@ -16,6 +16,11 @@ platform console, the way the console does it today. You can connect Entra ID wi
 **OpenID Connect (OIDC)** (an app registration and a client secret). Both give the same result:
 members of that organization sign in through Entra ID, and the organization can then require it.
 
+{: .note }
+SAML is the shorter path for Entra ID: about five actions, with no secret to store. The steps are in
+[SAML 2.0, set it up in the console](sso-saml.md#set-it-up-in-the-console), and you can test the
+connection before you turn it on, see [Test sign-in](sso-saml.md#test-sign-in).
+
 1. TOC
 {:toc}
 
@@ -57,11 +62,9 @@ Microsoft" button. They do not share configuration:
    with five choices: **Microsoft Entra ID** (marked **Recommended**: SAML, no secret to store),
    **Okta**, **Google Workspace**, **Other SAML** and **OIDC (advanced)**. Choose **Microsoft Entra
    ID** for SAML, or **OIDC (advanced)** for step 7. An organization that already has SSO opens on
-   the provider it uses (marked **In use**). The choice opens **Set up Microsoft Entra ID**, seven
-   numbered steps, each with a tick when it is done: **Create the sign-in address**, **Download the
-   metadata file and upload it in Entra**, **Paste Entra's federation metadata URL**, **Turn on
-   sign-in and save**, **Verify the email domain**, **Test sign-in** and **Require single sign-on**
-   (optional). A **Waiting for an owner's approval** notice is above it when changes are pending.
+   the provider it uses (marked **In use**). The choice opens **Set up Microsoft Entra ID** with four steps for SAML: add OpenCTEM to Entra,
+   import Entra's metadata, **Test sign-in** and **Turn on**; then **Verify the email domain** and
+   **Require single sign-on** (optional). A **Waiting for an owner's approval** notice is above it when changes are pending.
 3. If the tab says "You can view this organization's single sign-on setup. Each step says who can
    change it." and the steps say "You are acting as read-only. Elevate to do this." (or "Needs a
    Platform owner."), your session is acting read-only: the steps show the saved values as text. With the default
@@ -114,29 +117,18 @@ they join with (**Identity provider default**, **Viewer** or **Member**). Admitt
 with a higher role waits for an owner's approval; lowering applies at once. Administrators are
 never added this way.
 
-## Step 3 (SAML): Create the sign-in address
+## Step 3 (SAML): Add OpenCTEM to Entra ID
 
-The SAML addresses carry a random id of the organization's SAML connection, not its name, so they
-never change when the organization is renamed. They are created once:
+Picking **Microsoft Entra ID** in the console creates the organization's sign-in address, so there
+is nothing to create by hand. The page shows two values with copy buttons and a metadata file:
 
-1. In the step **Create the sign-in address**, click **Create the sign-in address** (an audited
-   action; choosing the provider creates nothing by itself).
-2. The next step, **Download the metadata file and upload it in Entra**, now lists, each with a
-   copy button:
+| Console label | Example | Entra ID field |
+|---|---|---|
+| Entity ID | `https://app.example.com/api/v1/auth/saml/<connection-id>/metadata` | **Identifier (Entity ID)** |
+| ACS (reply) URL | `https://app.example.com/api/v1/auth/saml/<connection-id>/acs` | **Reply URL (Assertion Consumer Service URL)** |
 
-   | Console label | Example | Entra ID field |
-   |---|---|---|
-   | **Metadata / Entity ID** | `https://app.example.com/api/v1/auth/saml/<connection-id>/metadata` | **Identifier (Entity ID)** |
-   | **ACS (reply) URL** | `https://app.example.com/api/v1/auth/saml/<connection-id>/acs` | **Reply URL (Assertion Consumer Service URL)** |
-   | **Login URL (SP-initiated)** | `https://app.example.com/api/v1/auth/saml/<connection-id>/login` | **Sign on URL** |
-
-   and **Download the metadata file**, a file with the same values. Below them the step repeats the
-   Entra settings of step 4, with `user.objectid` as a copy field.
-
-If the step says "The public address of the app is not set. Set APP_URL on the API to see the
+If the page says "The public address of the app is not set. Set APP_URL on the API to see the
 addresses to register.", set `APP_URL` on the API, restart it and reload the page.
-
-## Step 4 (SAML): Create the application in Entra ID
 
 In the Microsoft Entra admin center:
 
@@ -144,29 +136,19 @@ In the Microsoft Entra admin center:
    example `OpenCTEM`), choose **Integrate any other application you don't find in the gallery
    (Non-gallery)** and click **Create**.
 2. In the new application, **Single sign-on > SAML**.
-3. **Basic SAML Configuration**: click **Upload metadata file** and choose the file from **Download
-   the metadata file**, or click **Edit** and paste the values from the table in step 3:
-   - **Identifier (Entity ID)**: the **Metadata / Entity ID** address. Make it the default.
-   - **Reply URL (Assertion Consumer Service URL)**: the **ACS (reply) URL**.
-   - **Sign on URL**: the **Login URL (SP-initiated)**. Set it: it makes the application's tile in
-     My Apps start the sign-in from OpenCTEM, which is the only way OpenCTEM accepts (see
-     [Test the sign-in](#step-8-test-the-sign-in)).
-   - **Relay State** and **Logout Url**: leave empty. OpenCTEM does not use them.
-
-   Save.
-4. **Attributes & Claims > Edit**:
-   - **Unique User Identifier (Name ID)**: source attribute `user.objectid`, name identifier format
-     **Persistent**. Do not use the email or the user principal name as the identifier: both can be
-     renamed and reused in the directory.
-   - Keep the `emailaddress` claim (source `user.mail`): OpenCTEM reads the email from it when the
-     Name ID is not an address. Every person who signs in needs a mail address in Entra.
-   - Keep the claims Entra adds by default, `http://schemas.microsoft.com/identity/claims/tenantid`
-     and `.../objectidentifier`: OpenCTEM binds the account to the Entra object id and directory id
-     from these, never to the email.
-   - Group claims are not read. To set roles from Entra groups, use [SCIM](scim.md#roles-from-groups).
+3. **Basic SAML Configuration**: click **Upload metadata file** and choose the metadata file from
+   the console, or click **Edit** and paste the **Identifier** and the **Reply URL** from the table
+   above. Save.
+4. **Attributes & Claims > Edit**: set the **Unique User Identifier (Name ID)** to the source
+   attribute `user.objectid` with the name identifier format **Persistent**. Do not use the email or
+   the user principal name as the identifier: both can be renamed and reused in the directory. Keep
+   the `emailaddress` claim (source `user.mail`) and the claims Entra adds by default, `tenantid` and
+   `objectidentifier`: OpenCTEM binds the account to the Entra object id and directory id from
+   these, never to the email. Every person who signs in needs a mail address in Entra. Group claims
+   are not read; to set roles from Entra groups, use [SCIM](scim.md#roles-from-groups).
 5. **SAML Certificates**: keep **Signing Option** at **Sign SAML assertion** (or **Sign SAML
    response and assertion**) and **Signing Algorithm** at **SHA-256**. OpenCTEM refuses a response
-   whose assertion is not signed, and refuses SHA-1. Copy the **App Federation Metadata Url**.
+   whose assertion is not signed, and refuses SHA-1.
 6. **Users and groups > Add user/group**: assign the people or groups who may sign in. Entra refuses
    everyone else (`AADSTS50105`).
 
@@ -180,42 +162,40 @@ What OpenCTEM reads from the assertion:
 | Proof of a second factor | The authentication context `http://schemas.microsoft.com/claims/multipleauthn`, which Entra sends after MFA (enforce MFA with Conditional Access) |
 | Groups and roles | Nothing: use SCIM |
 
-## Step 5 (SAML): Import Entra's metadata and save
+## Step 4 (SAML): Import Entra's metadata
 
-Back in the console:
+In Entra, open **Single sign-on > SAML Certificates** and copy the **App Federation Metadata Url**.
+Back in the console, paste it and click **Import** (or upload the Federation Metadata XML file). The
+console shows the host it found and the certificate's expiry. Nothing is saved yet.
 
-1. Step **Paste Entra's federation metadata URL**: paste the **App Federation Metadata Url** and click **Import** (or click
-   **Upload file** and choose the Federation Metadata XML you downloaded from Entra). The toast says
-   "Filled in from the metadata. Check the values, then save in the next step." The step shows
-   **Entity ID (issuer)**, **Sign-in URL** and **Signing certificates** (how many, and "the first
-   expires on &lt;date&gt; (in N days)"), and "Not saved yet: save in the next step." For an identity
-   provider without metadata, **Enter details by hand** (folded) has the three fields:
+For an identity provider without metadata, **Enter details by hand** (folded) has the three fields:
 
-   | Field | Value from Entra (SAML Certificates and Set up section) |
-   |---|---|
-   | **IdP entity ID (issuer)** | **Microsoft Entra Identifier**, `https://sts.windows.net/<directory-id>/` |
-   | **IdP SSO URL** | **Login URL**, `https://login.microsoftonline.com/<directory-id>/saml2` |
-   | **IdP signing certificates (PEM, one or more)** | **Certificate (Base64)**, pasted as `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----`. Up to five, for example the current and the next one during a rollover. |
+| Field | Value from Entra (SAML Certificates and Set up section) |
+|---|---|
+| **IdP entity ID (issuer)** | **Microsoft Entra Identifier**, `https://sts.windows.net/<directory-id>/` |
+| **IdP SSO URL** | **Login URL**, `https://login.microsoftonline.com/<directory-id>/saml2` |
+| **IdP signing certificates (PEM, one or more)** | **Certificate (Base64)**, pasted as `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----`. Up to five, for example the current and the next one during a rollover. |
 
-2. Step **Turn on sign-in and save**:
+## Step 5 (SAML): Test sign-in and turn on
 
-   | Field | Value |
-   |---|---|
-   | **Allowed email domains** | Optional, comma-separated, for example `example.com`. Blank allows any of the organization's verified domains. |
-   | **Default role for new users** | **Viewer** (default) or **Member**: the role of people who join on their first sign-in. SSO never makes anyone an admin or owner. |
-   | **Auto-provision users** | On to let people with an address on a verified domain join on their first sign-in. Off: only existing members can sign in. |
-   | **Enable SAML login** | On. While off, the configuration is kept but sign-in is refused. |
-
-3. Click **Save changes** (and confirm it is you if asked).
+1. **Test sign-in.** Click it. Entra opens in a pop-up window; allow pop-ups for the console. Sign in
+   with an account assigned to the application. Nothing is saved, no owner approval is needed and
+   nobody is signed in. The result shows who signed in (e-mail, domain, whether the domain is
+   verified, whether a permanent user ID came), or which check refused the response. If it fails,
+   see [Test results and fixes](sso-saml.md#test-results-and-fixes).
+2. **Turn on.** It works after a test passes on the same values. Changing the entity ID, the sign-in
+   URL or the certificate asks for a new test. **Turn on without testing** is under **More**.
    - If the organization has no owner yet, the toast says "SAML configuration saved".
    - If it has an owner, the toast says "Submitted for approval: an owner of the organization must
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
-     the top of the tab and next to the step. The steps show the live configuration until the owner
-     approves.
+     the top of the tab. The page shows the live configuration until the owner approves.
+3. **Who can join** (folded): lets people with an address on a verified domain join on their first
+   sign-in. The default role is **Viewer**; **Member** is the other choice. SSO never makes anyone an
+   admin or owner.
 
-**Reset** discards your unsaved edits. **Remove SAML** deletes the configuration and retires its
-addresses (you type the organization's short name to confirm); a new configuration gets new
-addresses that must be registered in Entra again.
+**Remove SAML** deletes the configuration and retires its addresses (you type the organization's
+short name to confirm); a new configuration gets new addresses that must be registered in Entra
+again.
 
 ## Step 6: The owner approves the change
 
@@ -296,13 +276,11 @@ The scopes are `openid email profile User.Read`. Because the token's `tid` must 
 
 Use a private browser window and a test account that is assigned to the application.
 
-**SAML.** In the step **Test sign-in**, click **Open the SAML sign-in** (the **Login URL
-(SP-initiated)**, also with a copy button), or open the
-application's tile in My Apps (it goes to the **Sign on URL**). You are sent to Microsoft, sign in,
-and land in the organization. The sign-in page `https://<app>/login?org=<slug>` lists only OIDC
-providers, so give SAML users the Login URL (or the My Apps tile). OpenCTEM accepts only sign-ins it
-started, within 5 minutes: a response that Entra sends on its own (IdP-initiated, for example the
-tile without a Sign on URL) is refused.
+**SAML.** The console test in step 5 already proved the response. For a real sign-in, open the
+sign-in page `https://<app>/login?org=<slug>` and choose the SAML button, or open the application's
+tile in My Apps (it goes to the sign-on URL). You are sent to Microsoft, sign in, and land in the
+organization. OpenCTEM accepts only sign-ins it started, within 5 minutes: a response that Entra
+sends on its own (IdP-initiated) is refused.
 
 **OIDC.** In the step **Test sign-in**, click **Open the sign-in page**
 (`https://<app>/login?org=<organization-slug>`) and choose the provider's button. Once

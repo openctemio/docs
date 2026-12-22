@@ -156,13 +156,13 @@ Open an organization for its tabs:
   audit controls are never features.
 - **Single sign-on**: **Which identity provider does the organization use?** (**Microsoft Entra ID**,
   recommended, **Okta**, **Google Workspace** and **Other SAML**, all SAML with no secret to store,
-  and **OIDC (advanced)**; an organization with SSO opens on the one it uses), then that provider's
-  setup as numbered steps with a tick when done. SAML: **Create the sign-in address**, register it
-  at the provider (metadata file, addresses and claims with copy buttons), import the provider's
-  metadata (fills every field and shows the certificate expiry; **Enter details by hand** is
-  folded), **Turn on sign-in and save**. OIDC: the providers Microsoft Entra ID, Okta and Google
+  and **OIDC (advanced)**; an organization with SSO opens on the one it uses). SAML is set up on one
+  page in four steps: add OpenCTEM to the provider, import the provider's metadata, **Test sign-in**
+  and **Turn on**. The test runs every check of a real sign-in without saving anything, and
+  **Turn on** shows after a test passes ([SAML 2.0](../identity/sso-saml.md#test-sign-in)). OIDC:
+  the providers Microsoft Entra ID, Okta and Google
   Workspace, each with the redirect URI to register, built from `APP_URL`, and for Entra ID the ID
-  token claims as copy fields. Both then: **Verify the email domain** (a DNS TXT record shown with
+  token claims as copy fields. SAML and OIDC both have **Verify the email domain** (a DNS TXT record shown with
   copy buttons; automatic joining through SSO admits only addresses on verified domains), **Test
   sign-in** and, optional, **Require single sign-on**. Any role can read the tab: without the
   permission the steps show the saved values as text and, in place of each action, the role that
