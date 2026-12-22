@@ -39,6 +39,8 @@ files there.
 
 **Do you run v0.35.0 or earlier? Upgrade straight to v0.35.1 or later.** You do not install the
 versions in between, but read [what changed](#every-change-of-a-release) in each of them first.
+Only if the `migrate` service says that your database is older than its baseline, start an older
+release in between: its images are still there.
 
 For v0.35.0 and earlier this means:
 
