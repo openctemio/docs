@@ -42,6 +42,28 @@ their status and last activity.
   to showing the link.
 - The new administrator's first console sign-in is announced by e-mail to every
   other administrator.
+- **Promote an existing account**: when the email already has an account, New
+  administrator offers **Promote existing account** instead. A new, dedicated
+  account stays the safer default; promotion is for people who have one email
+  only. It needs a super admin, a recent second factor and a reason; a super
+  admin role also needs a second super admin's approval. The account must be
+  able to sign in, have a confirmed email and two-step sign-in turned on;
+  emergency access accounts are never promoted.
+  - The person gets an email and a notice in the app. They accept on the main
+    site, signed in to that account, with a fresh code from their own
+    authenticator, within 72 hours. Their organizations do not change.
+  - They become an administrator at their first console sign-in, which also
+    sets up the console's own second factor and asks for a code from their own
+    authenticator once more. The identity provider alone never replaces the
+    console's second factor for them, and every console sign-in of theirs is
+    e-mailed to the other administrators.
+  - **Waiting to accept** lists open promotions; **Withdraw** cancels one.
+    Removing a promoted administrator makes the account a normal user again,
+    with its organizations untouched.
+  - Without platform e-mail, run `bootstrap-admin promote -email=... -role=...
+    -reason="..."` on the host: it prints the accept link once.
+  - Requests, answers, expiry, creation and removal are audited at high
+    severity and e-mailed to every other administrator.
 - A row's menu (never on your own account): **Make {role}**, **Mark as
   emergency access** / **Unmark emergency access**, **Confirm last sign-in was a test**,
   **Remove identity provider binding**, **Reset two-step verification**, and
