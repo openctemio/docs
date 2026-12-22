@@ -79,7 +79,9 @@ flowchart TD
 ```
 
 - The floor is set under **Settings > Organizations > Two-factor**: No
-  floor, Owners and administrators, or Everyone. Existing members get 14
+  floor, Owners and administrators (the default of a new installation), or
+  Everyone. An installation upgraded from before the floor existed keeps No
+  floor until the operator raises it. Existing members get 14
   days of grace and new accounts 7 days, each adjustable from 0 to 90.
 - An organization can only be stricter than the floor.
 - Creating an API key or another credential needs two-factor even during

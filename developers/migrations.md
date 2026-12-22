@@ -106,7 +106,6 @@ Rules of thumb:
 - Every tenant table has a `tenant_id` and every query filters on it. Isolation is enforced in the
   queries; the row-level-security policies exist in shadow mode and are not enabled.
 - Database functions get a `COMMENT ON FUNCTION` and a `verb_noun` name.
-- Never change a migration that has been released; write a new one.
 
 ### The CI guard
 
@@ -140,8 +139,8 @@ Merged migrations are not checked.
 
 **SQL Schema Drift** (`server/scripts/check-sql-schema.sh`) also prepares every SQL statement in the
 code against a database that only ran the migrations, so a query that names a missing column fails
-in CI instead of in production. **Tests (least-privilege DB role)** applies the migrations as the
-migrator role and runs the suite as the DML-only application role.
+in CI instead of in production. The merge queue applies the migrations as the migrator role and runs
+the test suite as the DML-only application role.
 
 ## Commands
 

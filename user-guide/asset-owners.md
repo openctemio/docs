@@ -108,13 +108,15 @@ When nothing is left you see **Nothing needs attention here**.
 
 ## Confirm that you still own an asset
 
-Once an organization turns on **Ask owners to confirm their key assets**
-(**Organization settings › Findings and assets › Asset lifecycle › Owner
-confirmation**), the owners of crown jewels and of public assets rated critical
-or high are asked, once a day at most, whether the asset is still theirs. The
-interval is **Every N days**, from 30 to 730 (180 by default). Each user owner gets one
-notification that names the assets, and one reminder after 14 days. Nothing is
-blocked or removed by the question.
+From v0.35.0 the owners of crown jewels and of public assets rated critical or
+high are asked now and then whether the asset is still theirs. This is on by
+default. An owner of the organization or an administrator turns it off with
+**Ask owners to confirm** (**Organization settings › Findings and assets › Asset
+lifecycle**, section **Owner confirmation**), and sets how long an answer lasts
+with **Every N days**, from 30 to 730 (180 by default). Each person who owns such
+an asset gets one notification in the app that names the assets, and one reminder
+after 14 days. Teams that own an asset are not asked. The question never blocks
+anything and never removes an owner.
 
 **Discovery › Assets › Needs attention**, reason **Owner not confirmed**
 (`/assets/attention/owner-not-confirmed`), lists the assets still waiting for an
@@ -201,8 +203,7 @@ How rules apply:
 - Every active rule that matches adds its team, so one finding can go to
   several teams. The order of rules matters only for the finding priority a
   rule can set (an API-only option): the server applies the highest
-  **Priority** number first, although the dialog hint says lower numbers go
-  first.
+  **Priority** number first. (The hint in the dialog says the opposite.)
 - The API offers more conditions than the dialog: finding type, finding
   source, asset tags and a file path glob (`file_path_pattern`), at most 50
   values per condition. See `POST /api/v1/assignment-rules`.

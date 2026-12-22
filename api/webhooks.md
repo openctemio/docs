@@ -42,7 +42,11 @@ Delivery rules that apply to every channel:
   host.
 - **Outbound address checks.** Webhook and HEC URLs are checked when the channel is saved and again
   when connecting: loopback, link-local, private and cloud-metadata addresses are refused, even if
-  DNS changes later.
+  DNS changes later. The operator can open private ranges for a receiver on the internal network with
+  `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`.
+- **Outbound proxy.** From v0.35.0 webhooks and chat messages can leave through the operator's proxy
+  (`OPENCTEM_EGRESS_PROXY`, else the standard `HTTPS_PROXY`). Email (SMTP) is not proxied. See
+  [Environment variables](../configuration/environment-variables.md).
 - **Detail level per channel.** `detail_level` (`minimal`, `standard`, the default, or `full`) decides the
   content: minimal sends only the headline, severity, organization and a link back; standard adds the
   asset, what it is, why it matters and the next step; full adds the description. The payload's
@@ -134,7 +138,7 @@ library for that format verifies them:
 
 **The secret.** Each webhook channel has its own secret, `whsec_` followed by base64. Generate it
 (the first time) or rotate it with `POST /api/v1/integrations/{id}/signing-secret/rotate`
-(`integrations:manage` and [step-up](../identity/two-factor.md#step-up-re-authentication)); the
+(`integrations:manage`; a [sensitive action](authentication.md#step-up-for-sensitive-actions)); the
 response shows the secret **once**. It is stored encrypted and never shown again;
 `GET /api/v1/integrations/{id}/signing-secret` only says whether one is set and when it was
 rotated. After a rotation the previous secret keeps signing for 24 hours, so deliveries carry both
@@ -261,9 +265,14 @@ An organization with several Jira integrations names one with `integration_id` i
 integration is used. Later status pushes and comments go to the integration that owns the issue.
 A retried create never opens a second issue: each Jira issue OpenCTEM creates carries the issue
 property `openctem` and the label `openctem-ref-<object id>`, and each GitHub issue ends with a
-hidden `<!-- openctem:... -->` line. Before creating, OpenCTEM looks for that marker and reuses the
-issue it finds (for example after a timeout where Jira created the issue but the reply was lost).
-Keep the label and the hidden line on the issue.
+hidden `<!-- openctem:... -->` line. In a Jira project without Labels on the create screen, the
+description ends with a short reference line instead. Before creating, OpenCTEM looks for that marker
+and reuses the issue it finds (for example after a timeout where Jira created the issue but the reply
+was lost). Keep the label, the reference line and the hidden line on the issue.
+
+`DELETE /api/v1/integrations/{id}` answers `409 INTEGRATION_HAS_TICKET_LINKS` while the integration
+owns issue links. Use `POST /api/v1/integrations/{id}/disconnect` instead: it removes the stored token
+and webhook secret and keeps the links as read-only history.
 
 ## Inbound webhooks
 
@@ -273,7 +282,7 @@ unsigned or badly signed request is `401`, and nothing is read from it.
 
 | Endpoint | Sender | Signature | Effect |
 |---|---|---|---|
-| `POST /hooks/jira-integrations/{integration_id}` | Jira | `X-Hub-Signature` (`sha256=` and the hex HMAC-SHA256 of the raw body, the header Jira sends for a webhook with a secret) under that Jira integration's own secret | issue updates sync the linked finding's status |
+| `POST /hooks/jira-integrations/{integration_id}` | Jira | `X-Hub-Signature` (`sha256=` and the hex HMAC-SHA256 of the raw body, the header Jira sends for a webhook with a secret) under that Jira integration's own secret | status changes, comments and deletions of a linked issue reach its findings ([Jira](#jira)) |
 | `POST /hooks/github-integrations/{integration_id}` | GitHub | `X-Hub-Signature-256` (GitHub's scheme) under that GitHub integration's own secret | `issues` events (closed, reopened) move the linked findings; `push` events update branch state; other events (including `ping`) are acknowledged |
 | `POST /api/v1/hooks/github-app` | GitHub App | `X-Hub-Signature-256` under the app's webhook secret, plus a required `X-GitHub-Delivery` header (a repeated delivery id is acknowledged and ignored) | installation, repository and check run events; a re-run of the gate check re-judges the pull request |
 | `POST /hooks/content-sources/{id}` | A rule source's Git host | The source's webhook secret in the `X-OpenCTEM-Webhook-Token` header (`X-Gitlab-Token` is accepted too) | queues a sync of that rule source; the body is ignored, and every refusal is the same `401` |
@@ -284,7 +293,20 @@ Each Jira integration has its own webhook URL, so no organization id is sent and
 platform-wide secret. In the console open **Organization settings > Integrations > Ticketing**, choose the Jira
 integration and **Inbound webhook**: the dialog shows the URL and lets you generate a secret
 (shown once) or enter the one you set in Jira. The secret is stored encrypted and never returned.
-In Jira, create a webhook with that URL and secret for issue updates.
+In Jira, create a webhook with that URL and secret and four events: **Issue updated**, **Issue
+deleted**, **Comment created** and **Comment updated**. The console steps are in
+[Connect Jira](../user-guide/connect-jira.md#5-bring-jira-status-changes-back).
+
+What a delivery does to the linked findings:
+
+- **Status change**: recorded on the findings' timelines, and applied as the ticket mapping says.
+  Without a mapping, a move to Done, Resolved or Closed only claims a fix, which OpenCTEM verifies.
+- **Comment**: copied into the timeline when the mapping has **Import Jira comments to the timeline**
+  on. Comments restricted in Jira are never copied.
+- **Issue deleted**: the link is kept as history and the finding stays open. Without this event a
+  daily check finds the deletion.
+
+How deliveries are checked:
 
 - Replays are refused for 24 hours by the body hash, and also by the delivery id
   (`X-Atlassian-Webhook-Identifier`) when Jira sends one: the same signed body sent again with a new
@@ -297,12 +319,13 @@ In Jira, create a webhook with that URL and secret for issue updates.
   or Cloud and Data Center), a change to `SEC-1` on one site never moves what is linked to `SEC-1`
   on another. Issues are matched by their Jira id first, so an issue moved to another project
   (new key) stays linked.
-- Every delivery, with or without a status change, records the issue's Jira assignee (account id and
+- An issue update, with or without a status change, records the issue's Jira assignee (account id and
   display name), status category and change time on the linked tickets. Ticket links return them as
   `external_assignee`, `external_status_category` and `external_updated_at`. The assignee is a label
   only: it is never an OpenCTEM assignee and gives no access; unlinking the issue clears it.
 
-API for the console dialog (`integrations:manage`; changing the secret needs a recent sign-in):
+API for the console dialog (`integrations:manage`; changing the secret is a
+[sensitive action](authentication.md#step-up-for-sensitive-actions)):
 `GET /api/v1/integrations/{id}/jira-webhook`, `POST /api/v1/integrations/{id}/jira-webhook/secret/rotate`
 and `PUT /api/v1/integrations/{id}/jira-webhook/secret`.
 
@@ -315,7 +338,7 @@ organization webhook in GitHub with that URL, content type `application/json`, t
 secret, and the `issues` and `push` events. Get the URL with
 `GET /api/v1/integrations/{id}/github-webhook` (`integrations:manage`) and generate the secret with
 `POST /api/v1/integrations/{id}/github-webhook/secret/rotate` (`integrations:manage`,
-`integrations:scm:write` and a recent sign-in). The secret is shown once, stored encrypted and never
+`integrations:scm:write`; a [sensitive action](authentication.md#step-up-for-sensitive-actions)). The secret is shown once, stored encrypted and never
 returned; generating a new one stops the old one at once and is recorded as a critical audit event.
 
 - Replays are refused for 24 hours by the body hash and by the `X-GitHub-Delivery` header (required):

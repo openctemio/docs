@@ -23,11 +23,22 @@ is in [Insights and reports](09-insights-and-reports.md#compliance).
 
 ## Scoping overview
 
-**Scoping › Overview** (`/scoping`) answers "is our scope written down for this
-cycle?". It shows the active cycle (its day count, objectives, success criteria,
-in-scope services and exclusions, with **Open cycle**, or **Start a cycle** when
-there is none) and a **Readiness** checklist. Each row is **Ready** or **Not
-ready** and links to the page that fixes it:
+**Scoping › Overview** (`/scoping`) opens with one **Next step** and its button.
+The first of these that applies is shown:
+
+1. **Add what you own**: nothing is in scope yet.
+2. **Mark what matters most**: there is no crown jewel yet.
+3. **Start a cycle**: no cycle is active.
+4. Link assets to the services that have none.
+5. Check the threats for crown jewels without a threat model.
+6. Give an owner to crown jewels without one.
+
+When none applies, it reads **Scoping is set up**. The next step is advice: it
+never blocks a scan.
+
+Below it, one figure for each Scoping page opens that page. **Checklist**
+unfolds the full list. Each row is **Ready** or **Not ready** and links to the
+page that fixes it:
 
 - Cycle active with a charter
 - Crown jewels identified
@@ -35,7 +46,7 @@ ready** and links to the page that fixes it:
 - Business services defined
 - Services linked to their assets
 - Assets mapped to a business unit
-- Boundary set (targets and exclusions)
+- Boundary in effect (scope entries and exclusions)
 - Attacker profiles chosen for the cycle
 - Threat model for each crown jewel
 
@@ -119,11 +130,10 @@ against the metrics it measured between activation and close, and records one of
 
 The **Outcome** tab shows each verdict and the cycle's **Completion rate**:
 met ÷ (met + unmet). Not-measurable criteria are left out; a cycle whose criteria
-are all not measurable has no completion rate. The criteria are measured on the
-whole organization, not only on the cycle's scope: from v0.32.0 the outcome says
-"Measured on the whole organization", with a notice when the cycle's scope is
-smaller than the organization, and the **Close** confirmation says the same
-before the irreversible close.
+are all not measurable has no completion rate. From v0.35.0 the criteria are
+measured on the assets frozen into the cycle's scope, and the outcome says
+"Measured on the assets of this cycle". A cycle without a scope snapshot, and an
+outcome recorded by an earlier release, count the whole organization and say so.
 
 Metrics a criterion can name (case and spacing do not matter):
 
@@ -164,6 +174,12 @@ The table shows each crown jewel's **Asset**, **Risk**, **Business impact**,
 internet and its **Dependencies** (connected assets). Use **Edit** or **Remove**
 from the row menu; **Export** downloads the list.
 
+You can also do this from the asset itself: the asset page's **More** menu and
+the inventory's row menu have **Mark as crown jewel** (it asks **Why it
+matters**) and **Remove from crown jewels**. Removing one shows what the change
+lowers, asks for a reason when an open P0 or P1 finding would drop, and says
+when a second person must approve it.
+
 ### Services
 
 **Services** (`/business-services`) groups assets by the business service they
@@ -175,14 +191,16 @@ deliver, so you can reason about risk to a service rather than to raw hosts.
 3. Under **Compliance scope**, select the frameworks that apply: PCI-DSS, HIPAA,
    SOC2, GDPR, ISO27001, NIST.
 4. Under **Data handling**, tick **Handles personal data**, **Handles health data** and/or
-   **Handles Financial Data**.
+   **Handles financial data**.
 5. Enter **Availability (%)**, **Most data you can lose (min)**, **Longest downtime allowed (min)**, **Owner name** and
    **Owner email**, and save.
 6. Link the service's assets and say how the service uses them.
 
 The cards show **Services**, **Critical**, **Handle personal data** and **Handle financial
 data**. Use the row menu to **Edit** or **Delete** (deleting cannot be undone).
-Creating and editing needs the business-services write permission.
+Creating and editing needs the business-services write permission. The
+criticality, the linked assets and deleting need one more permission: see
+[Who can change criticality](#who-can-change-criticality).
 
 ### Business units
 
@@ -197,11 +215,24 @@ priorities follow the business.
 4. Enter the **Owner** and **Owner email**, and optional **Tags**.
 5. Click **Create**.
 
+Assets of an [asset group](04-discovery.md) linked to the unit count as its
+members too, for as long as they are in the group and the group is linked.
+
 Use **Manage assets** to attach assets, **View details** to see the key numbers,
 **Hierarchy** and sub-units, and **Edit**, **Delete** or **Export** as needed.
 Deleting a unit with sub-units warns you that they are affected too. From the
 asset inventory you can also select assets and use **Add to unit** or **Add to
 service**.
+
+### Who can change criticality
+
+The criticality of a business unit or service changes the priority of its
+findings. So changing it, a unit's parent, or the assets linked to either, and
+deleting a service, also needs the priority rules permission
+(`ctem:priority_rules:write`: owners, administrators and program leads). Other
+people who may edit still create units and services and change names,
+descriptions and owners. Lowering a criticality asks for a reason. Every change
+is in the audit log with the values before and after.
 
 ### How business context raises criticality
 
@@ -246,14 +277,22 @@ is out of scope, and an exclusion always wins. See also
 ![The Scope page with its Scope, Domain proof, Networks, Programs and Letters tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope: the entries in effect.*
 
-The page has one row of tabs under the title: **Scope**, **Domain proof** and
-**Networks** (these two need the attack surface module), **Programs** and
-**Letters** (see [Programs and letters](#programs-and-letters)). On **Scope**, a
-strip of figures (**In scope**, **Excluded**, **Pending proof** and **Found but
-unknown**) sits above the list, and **Show** in the list toolbar picks
-**Entries** or **Exclusions**. Under **Strict** scan approval (or while a change
-still waits), **Show** also offers **Approvals**. **Policy** opens the scope
-policy and **Check target** tells whether a target is in scope.
+The page has the tabs **Scope**, **Programs** and **Letters** (see
+[Programs and letters](#programs-and-letters)). On **Scope**, four counts at the
+top switch the list:
+
+- **In scope**: the scope entries.
+- **Out of scope**: the exclusions.
+- **Not decided**: found assets that are in neither list.
+- **Waiting**: changes that need another person. Shown only under **Strict**
+  scan approval, or while a change still waits.
+
+**Add** holds **Add to scope** (or **Request access**) and **Put out of scope**.
+**Policy** opens the [scope policy](#scope-policy). **Is it in scope?** checks
+targets: it shows what a scan would do with each one, the steps it goes through
+and the step that stopped it. Nothing is sent to the targets.
+[Changing many entries at once](../scanning/scope.md#changing-many-entries-at-once)
+is on the Scope reference page.
 
 ### Add to scope
 
@@ -262,7 +301,7 @@ write scope see **Request access**. Outside **Strict** scan approval what they
 add takes effect at once; under Strict it is a request that waits for an
 approver.
 
-1. In **What**, type the entry. Its kind is detected for you (use **Change** to
+1. Click **Add**, then **Add to scope**. In **What**, type the entry. Its kind is detected for you (use **Change** to
    pick it yourself): domain (`example.com`), IP address (`203.0.113.7`), IP range
    (`203.0.113.0/24`), URL (`https://app.example.com/portal`), repository
    (`github.com/example/web`) or cloud account.
@@ -302,13 +341,15 @@ kind is detected, repeats are counted once ("N repeated, counted once"), and
 values that are not recognised are listed so you can remove them. The
 **Covers** choice, the duration and the deepest probe apply to the whole
 list. A list holds up to 1,000 values; they are sent in batches of 200 with
-one identity check, and the result shows what was added, what was already in
+at most one identity check, and the result shows what was added, what was already in
 scope and what was refused, with the reason. (API:
 `POST /api/v1/scope/targets/bulk`, with optional `expires_in_days` and
 `max_tier` applied to every item.)
 
 The dialog tells you whether the entry needs approvals (Strict only) or takes
-effect at once; you are asked to confirm your identity first. Under Strict, a
+effect at once. When your organization asks for
+[re-verification](../identity/two-factor.md#re-verification-policy) on sensitive actions (off
+by default), you confirm your identity first. Under Strict, a
 member's request is limited to one name or address (no wildcard or range), is
 always one-off and at most T1. Some targets are always refused, whatever the settings: public suffixes,
 government and military names (unless the organization has verified that domain, below), shared-provider apexes used as wildcard roots,
@@ -361,7 +402,7 @@ manages scan zones. (API: `POST /api/v1/scope/targets/{id}/replace` with
 
 ### Put out of scope
 
-On **Scope**, choose **Show › Exclusions**, then click **Put out of scope**:
+On **Scope**, click **Add**, then **Put out of scope**:
 
 1. Enter **What** (a domain, IP address or range, URL or repository).
 2. Optionally block only part of a host: tick the path option, enter a **Path
@@ -426,7 +467,7 @@ An address that belongs to a CDN, edge, hosting or shared cloud provider
 serves many organizations. The inventory and the asset drawer label it
 *provider* **edge** (or **hosting**, **shared**), label a name or service
 served through it **Behind** *provider*, and show its ports as **Provider
-ports**. The platform never refuses such an address by itself: you decide.
+ports**. You decide about such an address: a scope entry on one is on hold, and scans skip it, until you answer it in the **Not decided** view of the Scope page.
 
 To stop scanning one, click its label on the address (you need scope write)
 and confirm **Add to out of scope**. The dialog explains that scanning a
@@ -481,7 +522,7 @@ win. See [Unclassified assets](../scanning/scope.md#unclassified-assets).
 ### Approvals
 
 Shown under **Strict** scan approval, or while something still waits. The
-**Approvals** list (**Show › Approvals**) is one queue for both entries ("Adds to scope") and
+**Waiting** view is one queue for both entries ("Adds to scope") and
 exclusions ("Puts out of scope"), one row per change: what it covers, who
 asked and when, and the approvals so far. Click **Approve** or **Reject** on a
 row; its More menu has **Remind approvers** and, when nobody else can approve,
@@ -498,18 +539,19 @@ is no longer the only one).
 
 ### Domain proof
 
-The **Domain proof** tab proves that you control a domain with a DNS TXT record:
-enter the **Domain**, click **Prove a domain**, publish the record and click
-**Check**. Proof does not put anything in scope; scope entries do. When the
-platform administrator requires it (off by default), scans on shared sensors
-and intrusive (T2) probes need a proved domain.
+Proving that you control a domain is in **Organization settings › Scanning ›
+Scope policy**, section **Proved domains**. Proof does not put anything in
+scope; scope entries do. See
+[Proof of control](../scanning/scope.md#proof-of-control) for the steps and for
+when proof is needed.
 
 ![The Domain proof tab with the field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
 *Figure: Domain proof.*
 
 ### Networks
 
-The **Networks** tab holds your **network starting points**: AS numbers (`AS64500`) and
+**Attack surface › Discovery**, section **Your networks**, holds your **network
+starting points**: AS numbers (`AS64500`) and
 organization names that are yours. Each is looked up in public routing data
 (RIPEstat; the value is sent there): an AS number lists the address ranges it
 announces, which you can add as scope entries, and an organization name lists
@@ -524,12 +566,15 @@ Monitoring**, in which case seeds are kept but not looked up.
 ### Scope policy
 
 **Organization settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
-change. Only scope approvers can edit it; saving asks you to confirm your
+change. Only scope approvers can edit it; saving can ask you to confirm your
 identity, is audited and notifies every administrator.
+
+The settings are grouped as **Changes**, **Found assets** and **Limits**. The
+most used ones:
 
 | Setting | Options | Default |
 |---|---|---|
-| **Approvals for widening** (applies under Strict) | Default (one, when there are two or more admins), None, One approver, Two approvers | Default |
+| **Approvals for widening** (Strict only; otherwise it reads **Applies at once**) | Default (one, when there are two or more admins), None, One approver, Two approvers | Default |
 | **One-off entries** (requests: Strict only) | Approvers; members request, or Approvers only, or Off | Approvers; members request |
 | **Longest one-off entry** | 1 to 30 days | 7 |
 | **Default deepest probe** | T0 passive, T1 safe active (T2 is never a default) | T1 |
@@ -537,6 +582,9 @@ identity, is audited and notifies every administrator.
 | **Review discovered assets first** | on or off | off |
 | **Confirming an asset adds it to scope** | on or off | on |
 | **Scan unclassified assets** | Off (passive only), Low-impact (default), Full | Low-impact |
+| **Addresses your names resolve to** | Add automatically (default), Ask for each, Never suggest | Add automatically |
+| **Hold shared provider addresses until answered** | on or off | on |
+| **Widest range one scan target may name** | /8 to /24 | /16 |
 | **Automatic coverage** | on or off | on (off under Strict until turned on) |
 | **Require proof for CI scopes** | on or off | off |
 
@@ -631,7 +679,7 @@ exposure assessment and threat models reason about.
 2. Enter the **Name** and a **Description**.
 3. Pick the **Profile type**: External (Unauthenticated), External (Stolen
    Credentials), Malicious Insider, Supply Chain Compromise or Custom.
-4. Set **Network access** (external, internal or dmz), **Credential level**
+4. Set **Network access** (external, internal or physical), **Credential level**
    (none, user or admin), whether it **Can establish persistence**, its **Tools**
    and its **Assumptions**.
 5. Click **Create**.

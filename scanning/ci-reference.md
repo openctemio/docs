@@ -30,18 +30,11 @@ or the image tag elsewhere. Older runners read scanner configuration and ignore
 files from the scanned tree, which could hide findings. The console's
 snippets pin the release the platform was built with.
 
-{: .warning }
-Platform v0.19.0 and later accept CTIS 2.0 documents only, and the first
-`openctem-ci` release that sends them is v0.4.0. A pipeline on a v0.3.x runner
-stops uploading to such a platform until you move the pin to v0.4.0 or later.
-Upgrade the platform first, then the pins; a report an older runner left
-pending for the gate is refused with a message that names the upgrade.
 
 Never pin a branch such as `@main`. `edge` images follow the main branch and
 change without notice. The workflow and the action run the images of the
 release tag they are pinned to. When you pin a commit instead, set
-`image-tag` to the same release, or they run `edge`. The console's snippets pin the
-release the platform was built with.
+`image-tag` to the same release, or they run `edge`.
 
 ### Upgrade from v0.4.0 to v0.5.0
 
@@ -222,6 +215,7 @@ signature before running it (`verify-signature`, on by default).
 | `diff` | `auto` | `auto`: on a pull request, sast reports only findings new since the merge base. `off`: full scan |
 | `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (v0.7.0 and later; see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
 | `trivy-db-repository` | | Air-gapped runners: an OCI reference of your mirror of trivy's vulnerability database, for example `registry.example.com/aquasec/trivy-db:2`. Sets `TRIVY_DB_REPOSITORY` for the `sca`, `iac` and `container` scans (v0.7.0 and later). Empty keeps trivy's default |
+| `code-snippets` | | `false` sends SAST and IaC results without their code ([Code shown with findings](#code-shown-with-findings)) |
 | `enforce` | `true` | `false` reports without failing the workflow (a scan error always fails) |
 | `upload-sarif` | `false` | Also upload SARIF to GitHub code scanning |
 | `image-tag`, `scanner-image`, `verify-signature` | | Advanced: the image tag, one image for every capability, signature check |
@@ -441,7 +435,7 @@ its "Hidden by decision" summary. No entry names a person. A pipeline that calls
 people whose reopens are paused, each with the number of reopens and of held
 requests. `PUT` takes `reopen_on_decision` and, for owners only,
 `resume_reopen_user_ids`; fields left out keep their value, and `require_oidc`
-is no longer required in a `PUT`. Changes need a recent sign-in and are audited.
+is not required in a `PUT`. Changes are audited.
 See [a decision reopens the check](ci-blocked-pr.md#a-decision-reopens-the-check).
 
 ## Platform settings (operators)

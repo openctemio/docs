@@ -55,7 +55,7 @@ flowchart LR
 | Principal | Credential | Notes |
 |---|---|---|
 | Person | Session from email and password (with optional TOTP 2FA), organization SSO (OIDC, SAML), or social sign-in | Short-lived access tokens, rotating refresh tokens |
-| Automation | Organization API key `oct_...` | Read-only on the REST API, acts as its creator with a subset of their permissions |
+| Automation | Organization API key `oct_...` | Read-only on the REST API, acts as its creator with a subset of their permissions. An import-only key of a service account can send scan reports and nothing else |
 | Identity provider (provisioning) | SCIM token `oct_scim_...` | One organization per token |
 | Sensor | A client certificate from the platform's sensor CA (protocol v3, mTLS), an Ed25519 key-bound identity (paired sensors), or a sensor key | Accepted only on sensor routes |
 | Platform administrator | Separate console session with a second factor (authenticator code or a security key or passkey) | Accepted only on admin routes. The same account may be an ordinary member on the organization site, with its organization role only; a break-glass account cannot sign in there |
@@ -138,9 +138,11 @@ organization's SSO enforcement or 2FA requirement.
 
 ### Step-up re-authentication
 
-Actions that create long-lived credentials, change who can sign in, widen scan scope, or delete the
-organization or a person's data require a proof of identity from the last 10 minutes in the same
-session (a TOTP code, a password, or a fresh sign-in at the identity provider). See
+A small core of actions always requires a proof of identity from the last 10 minutes in the same
+session (a TOTP code, a password, or a fresh sign-in at the identity provider): for example creating
+an API key, changing the sign-in security, making someone an administrator, and deleting the
+organization or a person's data. Other sensitive actions, such as widening scan scope or changing an
+integration, ask only when the organization turns that on (off by default). See
 [Step-up re-authentication](../identity/two-factor.md#step-up-re-authentication).
 
 ## Authorization
@@ -148,7 +150,7 @@ session (a TOTP code, a password, or a fresh sign-in at the identity provider). 
 Three layers apply to every organization request:
 
 1. **Roles and permissions**: built-in roles (owner, admin, member, viewer) and custom roles made of
-   about 180 permissions. Custom roles cannot hold more than their creator holds. The permissions that
+   185 permissions. Custom roles cannot hold more than their creator holds. The permissions that
    hand out or change sensor credentials, scan zones and CI trust configurations are reserved for the
    built-in owner and admin roles, and the owner role is never assigned through the Roles API: a
    system role reaches a person only through their membership. The audit log needs a role with full
@@ -189,8 +191,8 @@ exists:
 
 - **Scope entries.** A full active scan needs an active, unexpired scope entry of the organization.
   `*.example.com` covers `example.com` and every name below it. Creating, extending or raising the
-  tier of an entry is **widening**: it needs the scope write permission and step-up, and is audited
-  and notified to owners and admins. Narrowing is always one click. A second person's approval is
+  tier of an entry is **widening**: it needs the scope write permission (and step-up when the
+  organization asks for it on sensitive actions), and is audited and notified to owners and admins. Narrowing is always one click. A second person's approval is
   opt-in: under the organization's **Strict** scan approval (or a platform policy that forces it), a
   widening waits for another approver and members can only request one-off entries.
 - **Scan approval.** An organization (or the platform administrator for it) can require approval for
@@ -247,8 +249,8 @@ identity and refuse bearer-key sensors. Revoking or disabling a sensor takes eff
 and takes back its queued work. See [Pairing and enrollment](../sensors/pairing.md).
 
 **Grants.** Each sensor has a grant (what job types, tools and tiers it may run). Polls and claims are
-checked against it, and a missing grant withholds every job. Widening a grant needs step-up and is
-notified to admins.
+checked against it, and a missing grant withholds every job. Widening a grant is a sensitive action
+(see [Step-up](#step-up-re-authentication)) and is notified to admins.
 
 **Hostile input.** Everything a sensor sends is treated as untrusted:
 
@@ -359,8 +361,7 @@ answers `404` for the console API. The controls:
   runs (and refused with `503 AUDIT_UNAVAILABLE` if the log cannot be written); deleting an
   organization at once also fails closed. Read-only administrators do not see the network address,
   user agent or request body of log entries, and stored address fields keep only scheme and host. The administrators' audit log is append-only
-  and hash-chained, and can be streamed to a destination outside the database. A hosted service
-  (`MANAGED_SERVICE=true`) must have that destination. Roster changes are e-mailed to every other
+  and hash-chained, and can be exported. Roster changes are e-mailed to every other
   administrator. Actions inside an organization are also written to that organization's log.
 - **Limits on reach.** The console's identity tables, including administrators' passkeys, recovery
   codes and console sessions, are reachable only by a separate database role (`DB_ADMIN_USER`), so a

@@ -84,9 +84,9 @@ Notes:
 - **Ingest (measured).**
   - One import stream writes about 900 new findings/s, or about 1,000/s for
     findings seen again in a rescan.
-  - Scan results from sensors go through one ingest worker per API process.
-    That is roughly **3 million findings per hour** (extrapolated from the
-    per-stream rate).
+  - The API process applies up to four uploads at once (`INGEST_WORKERS`), at most
+    two of them for the same organization. Plan with roughly **3 million findings
+    per hour** for one stream (extrapolated from the per-stream rate).
   - Use `INGEST_MODE=async` with more than a few sensors.
 
 ### Web console
@@ -132,7 +132,7 @@ PostgreSQL takes most of the CPU, memory and disk.
 | | Evaluation | Small | Medium | Large |
 |---|---|---|---|---|
 | vCPU | 1 | 2 | 4-8 | 16+ (plus a read replica) |
-| Memory | 1 GB | 3-4 GB | 16 GB | 64 GB+ |
+| Memory (`POSTGRES_MEMORY_LIMIT` in Compose, default `4g`) | 1 GB | 3-4 GB | 16 GB | 64 GB+ |
 | `shared_buffers` | 256 MB | 1 GB | 4 GB | 16 GB |
 | `effective_cache_size` | 768 MB | 3 GB | 12 GB | 48 GB |
 | Disk (first year, with headroom) | 10 GB | 50-100 GB | 250 GB | 1 TB+ |
@@ -285,8 +285,8 @@ not meant for Medium or Large.
 
 ## Docker Compose
 
-Set limits and PostgreSQL memory in `.env` next to `docker-compose.yml`. The
-`PG_*` variables need a release that includes them; check `.env.example`.
+Set limits and PostgreSQL memory in `.env` next to `docker-compose.yml`, then run
+`docker compose up -d`.
 
 Small (8 GB host):
 
@@ -309,6 +309,7 @@ API_GOMEMLIMIT=3400MiB
 WEB_MEMORY_LIMIT=1g
 CONSOLE_MEMORY_LIMIT=512m
 GATEWAY_MEMORY_LIMIT=512m
+POSTGRES_MEMORY_LIMIT=16g
 PG_SHARED_BUFFERS=4GB
 PG_EFFECTIVE_CACHE_SIZE=12GB
 PG_WORK_MEM=32MB
@@ -330,7 +331,7 @@ and `values-large.yaml`. Each sets requests, limits, replicas, `GOMEMLIMIT`,
 values:
 
 ```bash
-helm upgrade --install openctem openctemio/openctem -n openctem \
+helm upgrade --install openctem openctem/openctem -n openctem \
   -f values-production.yaml -f values-medium.yaml
 ```
 
@@ -342,9 +343,9 @@ api:
   resources:
     requests: { cpu: "2", memory: 2Gi }
     limits: { cpu: "4", memory: 4Gi }
-  extraEnv:
-    - { name: GOMEMLIMIT, value: "3400MiB" }
-    - { name: DB_MAX_OPEN_CONNS, value: "40" }
+  goMemLimit: "3400MiB"
+database:
+  maxOpenConns: "40"
 ui:
   replicaCount: 2
   resources:
@@ -382,7 +383,8 @@ Grow in this order:
    imports.
 4. **Ingest.** Switch to `INGEST_MODE=async` before the sensor count reaches
    the tens. Watch `ingest_queue_depth`. One worker drains about 3M findings an
-   hour.
+   hour. `INGEST_WORKERS` (default 4) sets how many run at once; size it to
+   `DB_INGEST_MAX_CONNS` (default 8).
 5. **Sensors.** Scanning throughput scales with sensors, not with the platform.
    Add sensors to a scan zone.
 6. **Read replica and partitioning.**
@@ -421,8 +423,8 @@ others are estimates and are re-measured as the work below ships.
 | Area | Limit today | What lifts it |
 |---|---|---|
 | Dashboards and statistics | At 525,000 findings in one organization, 2 database vCPUs saturate at 13–18 requests per second (*measured*); cost grows with findings per organization | Precomputed per-asset dashboard data and snapshots; capped counts ("1,000+") instead of exact totals on large lists; keyset pagination |
-| Imports | About 900 new findings per second per stream, about 3M per hour per API instance | Parallel import workers; fewer indexes on the findings table |
-| Database connections | Each API process opens up to 25 connections; past two or three API instances the default PostgreSQL limit (100) is reached | A connection pooler in transaction mode |
+| Imports | About 900 new findings per second per stream, about 3M per hour | More ingest workers and database CPU |
+| Database connections | Each API process opens up to 25 connections, plus 8 for the ingest workers; past two or three API instances the default PostgreSQL limit (100) is reached | A connection pooler in transaction mode |
 | Sensors | About 1,500 sensors per API instance at a 30-second heartbeat; each heartbeat writes to the database | Heartbeats kept in Redis and written to the database only on state changes and periodic checkpoints (estimated 4,500 → 95 writes per second at 10,000 sensors) |
 | Platform-wide jobs | Jobs that scan every organization become heavy at about 50–100M findings in total | Per-organization, incremental, single-runner jobs |
 

@@ -53,7 +53,7 @@ flowchart LR
 |---|---|
 | Answer for the AI agent | Named on every change it makes: "AI agent *name*" with "Accountable: *owners*" |
 | Review its requests | Notified first for its approval requests; they approve only if they could approve anyway |
-| Attest | Confirm every 90 days that its preset, scope and behavior are still right |
+| Attest | Confirm every 90 days that its preset, scope and behavior are still right (an administrator may do it too) |
 | Stop it | Pause it at any time; administrators can disable it |
 
 The AI agent pauses on its own when no owner is active any more (someone left, a team was emptied) or
@@ -111,5 +111,6 @@ sequenceDiagram
 
 - An **AI agent** badge, "AI agent {name}", with "Accountable: {owners}" on the finding timeline.
 - Organization settings > Organization > AI > AI agents: each AI agent's preset, status, owners and attestation date.
-- Each AI run with its model, prompt version and the fields sent and withheld (API).
+- **AI review** on the finding: each run with its model, what the AI agent did, and why something was not done. The API also
+  lists the prompt version and the fields sent and withheld.
 - AI comments are internal: they are never sent to tickets or integrations.

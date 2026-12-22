@@ -37,7 +37,7 @@ work). A failed or warning check also makes an online sensor `degraded`.
 | `platform.ca_pin_host` `ip_url_with_pin` | `SENSOR_CA_FINGERPRINT` is set but `SENSOR_API_URL` is an IP address | Use the host name in the platform's certificate |
 | `config.commands_disabled` | Platform commands are turned off, so no platform scan runs here | Remove `-enable-commands=false` / `sensor.enable_commands: false` ([Daemon without jobs](#config-commands-disabled)) |
 | `config.tools_deprecated` | `SENSOR_TOOLS` or `-tools` is set; it only narrows the detected tools | Remove it; narrow with the local policy's `tools.allow` ([Deprecated tool list](#config-tools-deprecated)) |
-| `runtime.sandbox_network` (sensors after v0.18.0) | Scans are not network-confined | See [Host requirements](host-requirements.md), then [Tool confinement](deploy-docker.md#tool-confinement) |
+| `runtime.sandbox_network` | Scans are not network-confined | See [Host requirements](host-requirements.md), then [Tool confinement](deploy-docker.md#tool-confinement) |
 | `runtime.task_root_memory` `on_disk` | Files a tool writes for its run (with the keys the task received) are written to disk | Mount a tmpfs at the task directory root, or point `TMPDIR` at one ([Task files on disk](#runtime-task-root-memory)) |
 
 The same problems are printed at start as `Warning: ...` lines, followed by
@@ -53,7 +53,8 @@ loop until it is fixed.
 |---|---|---|---|
 | `missing: [SENSOR_API_URL]` (exit 2) | sensor | No platform URL | Set `SENSOR_API_URL` |
 | `environment variables a sensor no longer reads are set: API_URL (rename it to SENSOR_API_URL)` (exit 2) | sensor v0.17.0+ | An old variable name | Rename it as the message says ([Before you upgrade](operate.md#before-you-upgrade)) |
-| `Error: executor: network confinement required but not available: ...` (exit 2) | sensor | `SENSOR_SANDBOX_NETWORK=required` without the seccomp profile, or the host blocks user namespaces | [Tool confinement](deploy-docker.md#tool-confinement) |
+| `Warning: SENSOR_SANDBOX_NETWORK=required is not met on this host (...)`, or `network confinement required but not available: ...` (exit 2, a shared sensor or `SENSOR_SANDBOX_REQUIRED_EXIT=1`) | sensor | No seccomp profile, or the host blocks user namespaces. The sensor refuses every tool that contacts its targets | [Tool confinement](deploy-docker.md#tool-confinement) |
+| `Warning: a tool sandbox control is not enforced on this host: tools that contact their targets ... are refused` | sensor | The host has no tool sandbox (a kernel before Linux 5.13, macOS, Windows) | Run the sensor on Linux 5.13 or later, or set `SENSOR_SANDBOX=off` to run every tool unconfined ([Host requirements](host-requirements.md)) |
 | `Warning: tool network not confined (SENSOR_SANDBOX_NETWORK=auto): ... operation not permitted` | sensor | The container's seccomp profile refuses namespaces | Add the sensor's seccomp profile |
 | `... permission denied` in the same warning | sensor | The host restricts unprivileged user namespaces (Ubuntu 23.10+) | Keep the default AppArmor profile; binary: [an AppArmor profile](deploy-binary.md#tool-confinement-on-a-host) |
 | `nuclei keeps to a web scope only in a tool sandbox that confines its network` | task log | A nuclei job on a host with an excluded path, on an unconfined sensor | Run the sensor confined |
@@ -67,12 +68,11 @@ loop until it is fixed.
 | `PUSH_INGEST_NOT_GRANTED` / `push_ingest_not_granted` | collector / audit `sensor.push_refused_grant` | A collector's reports without a job: its grant lacks push ingest, or it is not trusted | Change the grant profile to `collector` and promote it to Trusted ([Grants and trust](pairing.md#grants-and-trust)) |
 | `tool-not-permitted: The report's tool is not declared by this sensor` (HTTP 422) | sensor / collector | A report for a tool the sensor's manifest does not list (often a report sent before the first manifest) | Run in daemon mode so the manifest registers; requeue the dead letter |
 | `You may not scan these targets: ... no scope entry covers it` | console / API | The target is out of scope | Add a scope entry ([Scope](../scanning/scope.md)) |
-| `NO_SENSOR_FOR_TOOL` | console / API | No sensor of the organization reports the tool | Install a sensor with the tool, or check the sensor's local policy `tools.allow`. From v0.20.0 only the step is skipped and the run ends `partial`; the trigger is refused only when no step can run (`NO_RUNNABLE_STEPS`). |
-| `scan target refused by guard: DNS lookup failed for scanner target "203.0.113.7:80"` | task log | Sensor v0.22.0 or older: the target guard looked up a `host:port` target (as a port scan hands to the HTTP probe) as a name, and refused the whole task | Upgrade the sensor to v0.22.1 or later |
-| `scan target refused by guard: ...` (other reasons) | task log | Up to v0.22.1 one target the guard refuses (a blocked address, a name that does not resolve) fails the whole task | Remove or fix the target; sensor v0.22.2 and later leave only that target out ([What targets need](network.md#what-targets-need)) |
-| *Step* `could not reach N targets (blocked by the sensor's network confinement)` | run page | The task's confinement refused every connection the tool made toward those targets (sensor v0.22.0 or later) | Check that the targets are what the job names (a redirect to another host is refused by design). On sensor v0.21.x a confined port scan found no open ports at all: upgrade to v0.22.0 or later |
+| `NO_SENSOR_FOR_TOOL` | console / API | No sensor of the organization reports the tool | Install a sensor with the tool, or check the sensor's local policy `tools.allow`. In a workflow only the step is skipped and the run ends `partial`; the trigger is refused only when no step can run (`NO_RUNNABLE_STEPS`). |
+| `scan target refused by guard: ...` | task log | The guard refused a target (a blocked address, a name that does not resolve). The other targets still run | Remove or fix the target ([What targets need](network.md#what-targets-need)) |
+| *Step* `could not reach N targets (blocked by the sensor's network confinement)` | run page | The task's confinement refused every connection the tool made toward those targets | Check that the targets are what the job names (a redirect to another host is refused by design) |
 | `lookup openctem.example.com on 127.0.0.11:53: server misbehaving` (heartbeat, poll, logs and results fail) | sensor | Docker's embedded DNS cannot reach the resolver it forwards to. Often an intrusive scan blocked or knocked over that DNS server, or tools' lookups overloaded it. After the lease ends, the platform hands the sensor's running jobs to another sensor | Pin the platform host with `extra_hosts`, check the resolver, and exclude the DNS server from intrusive scans ([Platform host name resolution](#runtime-control-dns)). Sensors with the last-known-good address keep reaching the platform through such an outage |
-| `Max dispatch attempts exceeded` | task | The task was taken back from its sensor too many times (lease lost, overrun) | On platforms before v0.9.6 a slow task with a long step timeout was taken back at twice its budget: upgrade the platform. Otherwise check the sensor's logs for restarts |
+| `Max dispatch attempts exceeded` | task | The task was taken back from its sensor too many times (lease lost, overrun) | Check the sensor's logs for restarts and lost connections |
 
 ## Read the logs
 
@@ -93,20 +93,18 @@ started still has a log with the reason.
 
 | Symptom | Cause and fix |
 |---|---|
-| The container exits with code 2 and `missing: [SENSOR_API_URL]` | Set `SENSOR_API_URL`. |
+
 | The container exits during pairing with `connection refused` or a TLS error | The platform URL is not reachable from the sensor, or its certificate is not trusted. Check the URL from the host (`curl https://openctem.example.com/health` with the built-in gateway) and [trust the CA](deploy-docker.md#trust-a-private-certificate-authority). |
-| `x509: certificate signed by unknown authority` | The platform uses a private CA. [Trust it](deploy-docker.md#trust-a-private-certificate-authority). |
 | `http 421 ... WRONG_ENDPOINT` or `API key required` | `SENSOR_API_URL` points at the web UI, or at a proxy that strips the `Authorization` header. Point it at the platform gateway or the API. |
-| `platform certificate does not match the pin stored at pairing` | The platform presents a certificate from another CA than at pairing (a changed CA, or a TLS-inspecting proxy added since). Re-pair, or set `SENSOR_CA_FINGERPRINT` to the new CA after a deliberate change. |
 | `This sensor is now key-bound: ...` | Not an error: a key-based sensor bound its own key. Back up its data volume and remove `SENSOR_API_KEY` from its configuration ([Bearer keys](pairing.md#bearer-keys-legacy)). |
-| `certificate chain does not contain the pinned CA` | `SENSOR_CA_FINGERPRINT` does not match the CA the platform presents, or a TLS-inspecting proxy is in between. |
+
 | An identity permission error at start | Run the `chmod` / `chown` it prints. On Kubernetes see [fsGroup](deploy-kubernetes.md#identity-files-and-fsgroup). |
 | `the platform rejected the API key (HTTP 401 ...)` | A key-based sensor whose key was revoked, regenerated or expired, or whose sensor was deleted. The sensor stays up and checks again (30 s, doubling to 10 min). Rotate the key, or pair the sensor. |
 | `SENSOR_ALLOW_PRIVATE_TARGETS="true" is not recognized` | Only `1` or `0` is accepted. |
 | `the platform does not serve sensor protocol v2` | The platform is older than the sensor supports. Upgrade the platform. A sensor older than v0.9.0 must be upgraded instead: the platform no longer serves protocol v1. |
-| A shared sensor cannot enroll (HTTP 401 at pairing) | Any unusable enrollment token answers the same 401: it was already used, expired (5 to 60 minutes after it was issued), or mistyped. Issue a new token under **Scanning > Platform scanning** in the admin console ([Shared sensors](shared-sensors.md#enroll-a-shared-sensor)). The token cannot be combined with `SENSOR_PAIRING_CODE`. |
+| A shared sensor cannot enroll (HTTP 401 at pairing) | Any unusable enrollment token answers the same 401: it was already used, expired (5 to 60 minutes after it was issued), or mistyped. Issue a new token under **Sensors and scanning > Platform sensors** in the admin console ([Shared sensors](shared-sensors.md#enroll-a-shared-sensor)). The token cannot be combined with `SENSOR_PAIRING_CODE`. |
 | A shared sensor refuses to start in shared mode | `SENSOR_SHARED_MODE=1` needs the tool sandbox, network confinement and a local policy, and pinned job-signing keys; the sensor says why it stops. Run it under the sensor's seccomp profile. |
-| A shared sensor is online but takes no jobs | Shared sensors are off until a super administrator turns them on, the organization must be allowed (and not opted out), and the sensor image must advertise `shared.isolation@1` (a release with shared mode). |
+| A shared sensor is online but takes no jobs | Expected: the current release does not send organizations' scans to shared sensors ([Shared sensors](shared-sensors.md)). It still does the platform's own work, such as the feed relay. |
 | A second sensor refuses to start on the same outbox | Each sensor needs its own outbox volume. |
 | `the sensor's data directory is not usable: ... permission denied` (older sensors: `Error: content: mkdir /var/lib/openctem/content: permission denied`) | A host directory mounted at `/var/lib/openctem` is not owned by the sensor's user. `sudo chown -R 999:999 <host dir>` (1001 on the per-tool images, 65532 on the slim image) or use a named volume. See [Permission denied on /var/lib/openctem](run-the-sensor.md#permission-denied-on-varlibopenctem). |
 | `-platform mode has been removed` | An old command line. Remove `-platform`: the sensor runs as the daemon with platform commands by default. |
@@ -135,7 +133,7 @@ only the lines marked **stops** need action.
 | Reason | Transport | Cause | Fix |
 |---|---|---|---|
 | (none) | `grpc` | Best case. | |
-| `platform_without_grpc` | `https` | The platform offers no gRPC endpoint this sensor can use. The platform administrator's Operations page says why (for example `foreign_certificate`: the stock gateway). A sensor older than v0.15.0 also gets this when the platform offers gRPC only on its own port. | Optional: [gRPC on port 443](transport.md#grpc-on-port-443-docker-compose), [TLS in the API itself](transport.md#the-api-terminates-tls-itself), or a [dedicated host name](transport.md#a-dedicated-sensor-host-name) for older sensors. |
+| `platform_without_grpc` | `https` | The platform offers no gRPC endpoint this sensor can use. The admin console's **Monitoring > Health** says why (for example `foreign_certificate`: the stock gateway). | Optional: [gRPC on port 443](transport.md#grpc-on-port-443-docker-compose) or [TLS in the API itself](transport.md#the-api-terminates-tls-itself). |
 | `grpc_unreachable` | `https` | The sensor cannot connect to the gRPC endpoint (DNS, firewall, timeout), although the platform's own probe can. | Allow TCP 443 (or the sensor port) from the sensor to the endpoint. Retried after 30 min, then up to every 4 h. |
 | `handshake_failed` | `https` | TLS to the gRPC endpoint failed on the sensor's path. | A device on the path terminates or alters TLS. |
 | `http2_refused` | `https` | Something on the path (often an HTTP proxy) does not carry HTTP/2. | Let the proxy tunnel HTTP/2, or accept HTTPS. |
@@ -144,7 +142,7 @@ only the lines marked **stops** need action.
 | `certificates_unavailable` | `https` | The sensor could not get a client certificate. | Usually temporary (issuance is rate-limited); retried within 10 minutes. With `protocol v3: the platform sent another gRPC CA bundle over an unpinned channel`, see [sensor CA replaced](#platform-certificate-refused). |
 | `https_binding_unavailable` | `v2` | The HTTPS transport failed at the network level. | Check that the proxy in front of the platform forwards `/api/v3/sensor/*` to the API. |
 | `platform_without_v3` | `v2` | The platform does not serve protocol v3 (an older platform, or `SENSOR_TRANSPORT_V3=off`). | Nothing, or upgrade the platform. |
-| `not_key_bound` | `v2` | The sensor uses an API key. | It binds its own key by itself from sensor v0.13.0 ([Bearer keys](pairing.md#bearer-keys-legacy)). |
+| `not_key_bound` | `v2` | The sensor uses an API key. | It binds its own key by itself ([Bearer keys](pairing.md#bearer-keys-legacy)). |
 | `forced_by_config` | as set | `SENSOR_TRANSPORT` forces a transport. | Unset it for `auto`. |
 | `identity_refused` | **stops** (heartbeat only) | The platform refused the sensor's identity: key revoked, sensor disabled, revoked or deleted. Logged as `protocol v3: the platform refused the sensor's identity`. | Enable the sensor, or [re-pair](pairing.md#re-pair-a-sensor). |
 | `platform_certificate_refused` | **stops** (sends nothing) | See below. | See below. |
@@ -257,7 +255,7 @@ pull a fresh image, or leave the scanner out of the local policy's `tools.allow`
 
 `tool.<name>.selection`. `not_selected`: the scanner is installed but left
 out by the deprecated `SENSOR_TOOLS` / `-tools` (Helm: `sensor.tools`); remove
-the setting (the sensor then offers every detected tool) or add the scanner. `policy_excluded`:
+the setting, and the sensor offers every detected tool. `policy_excluded`:
 the [sensor-local policy](network.md#sensor-local-policy) does not allow it.
 Only the network owner can change the policy on the sensor host.
 
@@ -297,9 +295,8 @@ See [Volumes](deploy-docker.md#volumes).
 it and deletes it once the platform accepted it. When the outbox is not on a
 mounted volume, recreating the container during an outage loses the results
 still queued. Mount the data volume at `/var/lib/openctem` (Helm:
-`sensor.data.persistence.enabled: true`). Sensor images before v0.16.0
-declared the outbox an unnamed volume of its own; from v0.16.0 they declare
-none, so mount it.
+`sensor.data.persistence.enabled: true`). The image declares no volume of its
+own, so mount it.
 
 ### API key renewal
 {: #identity-key-renewal }
@@ -419,13 +416,13 @@ environment, or remove the reference.
 `config.commands_disabled`: platform commands are turned off on this sensor
 (`-enable-commands=false`, or `sensor.enable_commands: false` in its config
 file), so it heartbeats but never runs a platform scan. Remove the setting:
-from sensor v0.21.0 the daemon takes platform commands by default.
+the daemon takes platform commands by default.
 
 ### Deprecated tool list
 {: #config-tools-deprecated }
 
 `config.tools_deprecated`: the sensor was started with `SENSOR_TOOLS` or
-`-tools`. From sensor v0.21.0 the sensor detects its tools itself, and this
+`-tools`. The sensor detects its tools itself, and this
 setting only narrows them; a listed tool that is not installed is ignored and
 named in the check. Remove the setting, and narrow the tools with the local
 policy's `tools.allow` instead.
@@ -467,8 +464,7 @@ with a pin).
 ### Tool network confinement
 {: #runtime-sandbox-network }
 
-`runtime.sandbox_network` (reported by sensors released after v0.18.0):
-whether each scan's network is confined to its targets. `confined` is the
+`runtime.sandbox_network`: whether each scan's network is confined to its targets. `confined` is the
 goal. `userns_disabled_host`: the host disables unprivileged user namespaces
 (`kernel.unprivileged_userns_clone=0` or `user.max_user_namespaces=0`); set
 the sysctl on the host and keep the AppArmor restriction on. `userns_blocked`:
@@ -555,7 +551,7 @@ the same. `no_resolvers`: no resolver is configured. `resolv_conf_unreadable`:
 {: #network-declared-vs-detected }
 
 `network.declared_vs_detected`: compares the networks declared in
-`SENSOR_REACH` with the host's routes. `unrouted` names how many have no route
+`SENSOR_NETWORK_REACH` with the host's routes. `unrouted` names how many have no route
 (no default route and no route covering them); give them a route or correct
 the setting. `nothing_declared` and `routes_unknown` need no action.
 

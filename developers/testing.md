@@ -120,12 +120,21 @@ On every pull request that touches the API:
 - **API static checks**: migration safety, migration version order, SQL schema drift (every SQL
   statement is prepared against a migrated database), security gates, the OpenAPI contract,
   gateway routing, lint on new code.
-- **Tests (Postgres + Redis)**: the whole Go suite with `-race` against PostgreSQL 17 and Redis 7,
-  with `OPENCTEM_TEST_DB_REQUIRED=1`; the job fails if any test skipped for want of a database.
-- **Tests (least-privilege DB role)**: migrations applied as the migrator role, then the
-  DB-backed suite run as the DML-only application role, so a migration that needs a superuser or
-  code that needs more than DML fails.
+- **Unit tests**: the changed Go packages and every package that imports them, without a database.
+  Database tests run on the pull request only for a migration or a changed `*_db_test.go` file (or
+  the file it tests).
 
-For web changes, **Web checks** (type check against the generated contract, ESLint, Prettier,
-Vitest). In the merge queue, release binaries are built and the all-in-one image is built and
-started against PostgreSQL and Redis. A nightly job fuzzes the sensor results decoder.
+For web changes, **Web checks** (type check against the generated contract, ESLint, Prettier) and
+the Vitest tests the change can affect.
+
+The merge queue runs the full tier before anything lands:
+
+- **Tests (Postgres + Redis)**: the whole Go suite with `OPENCTEM_TEST_DB_REQUIRED=1`; the job fails
+  if any test skipped for want of a database. Migrations run as the migrator role and the tests as
+  the DML-only application role, so a migration that needs a superuser or code that needs more than
+  DML fails;
+- the migrations on PostgreSQL 18, the end-to-end suite, the release binaries, and the all-in-one
+  image started against PostgreSQL and Redis.
+
+To run the full tier on a pull request, add the `ci:full` label. The race detector runs after the
+merge, on `develop`. A nightly job fuzzes the sensor results decoder.

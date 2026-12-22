@@ -16,6 +16,7 @@ OpenCTEM has one credential per audience. Use the one that matches what you are 
 | A script, report job or dashboard reading data | a tenant API key `oct_...` | no, keys are read-only |
 | An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments the person confirms, proposals and pentest drafts another person decides |
 | An integration that needs its own identity (SIEM export, ticketing bridge) | an API key minted for a [service account](#service-accounts) | no, keys are read-only |
+| A scheduled job or scanner that sends scan reports | an [import-only key](#import-only-keys) of a service account (v0.35.0 and later) | only report uploads |
 | A sensor | a sensor key `octs_...` (obtained by pairing or an enrollment token `octe_...`) | sensor results only |
 | A CI job | the CI system's OIDC identity, exchanged for a short-lived run token | CI results only |
 | Your identity provider (provisioning) | a SCIM token | SCIM only |
@@ -110,13 +111,19 @@ that is neither the request's host nor listed in `CORS_ALLOWED_ORIGINS`, `Origin
 
 ### Step-up for sensitive actions
 
-Some actions (for example creating or deleting an API key, creating a CI gate override, approving
-an MCP consent) require a recent re-authentication. Without one the API answers `403` with code `STEP_UP_REQUIRED`; the
-console then asks for your password or second factor again (`POST /api/v1/auth/step-up`) and
-retries. A credential that cannot step up, such as an API key, gets `STEP_UP_UNAVAILABLE`.
-From v0.26.0 widening automatic AI triage, loosening an AI use case and raising the AI autonomy limits
-also need a recent re-authentication; a server that cannot check one refuses them with `STEP_UP_UNAVAILABLE`.
-Tightening never asks.
+Some actions need a recent re-authentication (a "recent sign-in" on these pages). Without one the API
+answers `403` with code `STEP_UP_REQUIRED`; the console then asks for your second factor or password
+again (`POST /api/v1/auth/step-up`) and retries. A credential that cannot step up, such as an API key,
+gets `STEP_UP_UNAVAILABLE`.
+
+- **Core actions always ask**, for example creating an API key, revealing a stored secret or
+  allowing an AI assistant to read all organization data.
+- **Sensitive actions ask only when the organization turned that on** (off by default), for example
+  deleting an API key, creating a CI gate override, approving an MCP consent, changing a webhook
+  secret, or loosening an AI setting. API keys are refused on them even while the setting is off.
+
+The full list and the setting are in
+[Step-up re-authentication](../identity/two-factor.md#step-up-re-authentication).
 
 ### Refresh token rotation
 
@@ -171,15 +178,15 @@ curl -X POST https://openctem.example.com/api/v1/api-keys \
 | `name` | required, 1 to 255 characters |
 | `description` | optional, up to 1,000 characters |
 | `scopes` | up to 50 permission names; each must exist and you must hold it yourself |
-| `expires_in_days` | required, 1 to the organization's maximum key lifetime (365 by default, which is also the most it can be). Every key expires. A longer value is refused. |
+| `expires_in_days` | required, 1 to the organization's maximum key lifetime (365 by default, which is also the most it can be). Every key expires. A longer value is refused |
 | `rate_limit` | optional, requests per hour (0 = no per-key limit), up to 100,000 |
 
 The organization's maximum key lifetime applies to every way of minting a key (API keys, service
 accounts, the MCP connection key). `GET /api/v1/organization/settings/api-keys` returns
 `max_lifetime_days`, `default_max_lifetime_days` (365) and `ceiling_days` (365); it needs one of the
 API key permissions or `settings:read`. `PUT` with `{"max_lifetime_days": n}` (1 to 365) needs the
-administrator role and `settings:write`; raising the maximum needs a recent sign-in and is audited,
-and lowering it applies at once. Existing keys keep their expiry; a key minted for longer than the
+administrator role and `settings:write`; raising the maximum always needs a
+recent sign-in and is audited, and lowering it applies at once. Existing keys keep their expiry; a key minted for longer than the
 current maximum is flagged `exceeds_org_max`. The person who minted a key gets an in-app notice a
 week before it expires.
 
@@ -190,7 +197,7 @@ The response contains the key's metadata and, only in this response, `key`.
 | `GET /api/v1/api-keys` | list keys (metadata only: prefix, scopes, last used, expiry) |
 | `GET /api/v1/api-keys/{id}` | one key |
 | `POST /api/v1/api-keys/{id}/revoke` | revoke (the key stops working immediately) |
-| `DELETE /api/v1/api-keys/{id}` | delete (step-up required) |
+| `DELETE /api/v1/api-keys/{id}` | delete (a [sensitive action](#step-up-for-sensitive-actions)) |
 
 ### Use a key
 
@@ -213,7 +220,8 @@ cookie.
 
 - **Read-only.** On the REST API a key may use `GET`, `HEAD` and `OPTIONS` only. Any other method
   is `403 API keys are read-only`, whatever its scopes. Writing through the API needs a console
-  session; sending results needs a sensor or CI runner (see [Ingesting results](ingest.md)).
+  session. Sending results needs an [import-only key](#import-only-keys), a sensor or a CI runner
+  (see [Ingesting results](ingest.md)).
 - **Scoped.** On every request the key's effective permissions are recomputed:
 
   ```
@@ -226,9 +234,10 @@ cookie.
 - **Data scope applies.** A key sees only the data its user may see (asset groups, pentest
   campaign membership).
 - **Refused areas.** A key is refused (`403`) on `/api/v1/api-keys`, `/api/v1/scim-tokens`,
-  `/api/v1/service-accounts`, `/api/v1/me`, `/api/v1/notifications`, `/api/v1/ws`,
-  `/api/v1/platform`, `/api/v1/users`, `/api/v1/auth`, `/api/v1/admin`, `/api/v1/tenants`,
-  `/api/v1/invitations`, `/api/v1/oauth` and `/api/v1/mcp-access`. A key can never mint, list or
+  `/api/v1/service-accounts`, `/api/v1/me`, `/api/v1/notifications`, `/api/v1/assistant`,
+  `/api/v1/ws`, `/api/v1/platform`, `/api/v1/users`, `/api/v1/auth`, `/api/v1/admin`,
+  `/api/v1/tenants`, `/api/v1/invitations`, `/api/v1/oauth`, `/api/v1/mcp-access`,
+  `/api/v1/integrations/edge-links` and `/api/v1/threat-intel/freshness`. A key can never mint, list or
   revoke keys, change a password, change the MCP policy or reach the admin console.
 - **Network policy.** The organization's IP allowlist applies to keys exactly as to sessions
   (`403 IP_NOT_ALLOWED` from outside it).
@@ -268,17 +277,36 @@ in [Roles, groups and permissions](../identity/roles-and-permissions.md).
 A service account is an organization-owned identity for an integration. It has no password and
 never signs in, starts with no role, takes custom roles and teams like a member, and can never be an
 Owner or Administrator or hold full data access. It acts only through API keys minted for it; such
-a key carries at most what the account holds and, like every key, is read-only on the REST API.
+a key carries at most what the account holds and is read-only on the REST API, unless it is an
+[import-only key](#import-only-keys).
 Create one in **Organization settings > People and access > Service accounts**.
 
 | Route | Needs |
 |---|---|
 | `GET /api/v1/service-accounts` | `team:members:read` |
-| `POST /api/v1/service-accounts`, `DELETE /api/v1/service-accounts/{id}` | `service_accounts:manage` (owners and administrators); deleting needs a recent sign-in |
+| `POST /api/v1/service-accounts`, `DELETE /api/v1/service-accounts/{id}` | `service_accounts:manage` (owners and administrators); deleting is a [sensitive action](#step-up-for-sensitive-actions) |
 | `GET /api/v1/service-accounts/{id}/api-keys` | owners and administrators with `team:members:read` and `integrations:api_keys:read` |
-| `POST /api/v1/service-accounts/{id}/api-keys`, `DELETE .../{key_id}` | `service_accounts:manage` together with `integrations:api_keys:write` or `:delete`; minting and deleting need a recent sign-in, and you must hold every scope you grant |
+| `POST /api/v1/service-accounts/{id}/api-keys`, `DELETE .../{key_id}` | `service_accounts:manage` together with `integrations:api_keys:write` or `:delete`; minting always needs a recent sign-in, deleting is a [sensitive action](#step-up-for-sensitive-actions), and you must hold every scope you grant |
 
 Deleting the account removes its roles, team memberships and keys at once.
+
+### Import-only keys
+
+From v0.35.0 an owner or administrator can mint a service account key that only sends scan reports.
+In the console set **Key can** to **Import only**; over the API send `"access": "import"` and no
+scopes to `POST /api/v1/service-accounts/{id}/api-keys`.
+
+- It may call `POST /api/v1/findings/imports` and `GET /api/v1/findings/imports/{id}/result` (its own
+  uploads) and nothing else. Every other route, reads and MCP included, answers
+  `403 This key can only send imports`.
+- Optional limits: one asset group (`import_asset_group_id`) and one format or saved mapping
+  (`import_format`).
+- An expiry is required (at most the organization's maximum; the console suggests 90 days). It
+  allows 300 requests per hour by default, at most 3,600.
+- It never closes findings: `coverage=full` is refused.
+
+The steps, the role the account needs and the error answers are in
+[Import with an import-only key](../scanning/ci-import-key.md).
 
 ## Sensor credentials
 

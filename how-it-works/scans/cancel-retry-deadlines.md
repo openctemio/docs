@@ -40,8 +40,8 @@ sequenceDiagram
 2. The sensor hears about it on its next heartbeat (within about 5 seconds
    while it works) and stops the tool. An offline sensor hears it when it
    reports the task again.
-3. Results that arrived before the cancel stay. Late results are ignored.
-   Cancelling again does nothing.
+3. Results that arrived before the cancel stay. A result sent after it is not
+   filed under the run. Cancelling again does nothing.
 
 ### Deadline, unclaimed runs and retries
 
@@ -66,8 +66,9 @@ flowchart TD
 3. A run whose open tasks wait for a busy sensor of your organization, for
    their hosts or for their scan window is not failed or timed out.
 4. The platform retries `failed` and `timeout` runs (a timed-out run at most
-   twice), with a backoff, when the scan is still active and no step failed
-   for a permanent reason (scope, invalid settings, missing tools). `partial`,
+   twice), with a backoff, when the scan is still active, no newer run of it
+   started and no step failed for a permanent reason (scope, invalid settings,
+   missing tools). `partial`,
    `canceled` and `blocked` runs are never retried. There is no manual retry
    button: run the scan again.
 
@@ -83,8 +84,8 @@ flowchart TD
 ## Security
 
 - Cancel works only on runs of your organization that you may read.
-- A canceled task loses its lease, so its sensor can no longer send results
-  for it.
+- A canceled task loses its lease, so its sensor can no longer finish it or add
+  results to the run.
 
 ## Related
 

@@ -50,8 +50,12 @@ flowchart TD
 5. The result lists an outcome for every target, adds the targets refused at
    admission and the coverage gaps (for example targets the egress check
    kept the tool from reaching), and records what the run was confined by.
+   Sensor v0.44.0 and later adds a **run log**: how many requests went to each
+   host and when, and which checks ran
+   ([Run log](../../scanning/scans-and-runs.md#run-log-what-a-run-sent)).
 6. The result is tied to the job by its id and the lease epoch the sensor
-   holds. The platform refuses a result for a job the sensor no longer holds.
+   holds. A result for a job the sensor no longer holds never counts as that
+   job's result ([late reports](../results/result-ingest.md#the-flow)).
 
 ## When something fails
 
@@ -60,14 +64,15 @@ flowchart TD
 | The tool's output cannot be parsed | The task fails, never "0 findings" | Check the tool's version against the supported one. |
 | The output is over the limit | The task is partial, with a warning in its log | Narrow the scan, or split the targets. |
 | A tool reports a host outside its targets | The record is dropped | Nothing. |
-| The job was taken back during the run | The platform refuses the result | Nothing. The job runs again elsewhere. |
+| The job was taken back during the run | The job runs again elsewhere. What this sensor still sends is added only as observations | Nothing. |
 
 ## Security
 
 - **Untrusted input.** Tool output comes from scanned systems. It is checked
   on the sensor and again on the platform.
 - **Bound to its job.** A result names the job and the lease epoch, so a
-  late or stray result cannot land in another job or organization.
+  late or stray result cannot complete another job or land in another
+  organization.
 - **Missing is not clean.** A target without an outcome is not reported
   done, and a finding is never closed because of a skipped target.
 

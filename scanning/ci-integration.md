@@ -21,10 +21,9 @@ platform, inside your networks. A CI job runs a one-shot binary in a small
 image per tool. Both produce the same CTIS 2.0 reports.
 
 {: .note }
-Platform v0.19.x accepts CTIS 2.0 only. Use `openctem-ci` v0.4.0 or later:
-v0.3.1 and older send CTIS 1.x, and their uploads are refused. v0.5.x adds
-the code of SAST and IaC results and needs platform v0.29.0 or later (use v0.7.0)
-([Upgrade from v0.4.0 to v0.5.0](ci-reference.md#upgrade-from-v040-to-v050)).
+Use the current release of `openctem-ci`, {{ site.data.versions.ci }}. A runner
+older than {{ site.data.versions.min_ci }} is refused
+([Versions to pin](ci-reference.md#versions-to-pin)).
 
 1. TOC
 {:toc}
@@ -66,8 +65,8 @@ flowchart LR
   what blocked it. **Details** opens the run in the console. A developer sees
   the runs, pipelines and coverage of the repositories in their data scope.
   The usual way to give a team its runs: assign the repository asset to the
-  team, which makes the team an owner of it (**Organization settings › People and access › Teams › team ›
-  Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
+  team, which makes the team an owner of it (**Organization settings › People and access ›
+  Teams**, open the team, **Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
   Leaving the team takes the runs away. Anyone else sees "This run is not available to you", and an
   administrator can grant access to the repository.
 - **Owners and administrators** (`scans:ci:write`) set up trust, the CI
@@ -92,8 +91,11 @@ Owners and administrators hold all four. `scans:ci:policy` and
 
 Creating or changing a trust configuration, changing the CI settings,
 loosening a gate policy, connecting a code host and creating a break-glass
-all ask for a recent sign-in (step-up). Deleting a trust configuration only
-withdraws trust and does not.
+are sensitive actions. The console asks you to confirm your identity
+(step-up) when your organization turned that on; it is off by default
+([Re-verification policy](../identity/two-factor.md#re-verification-policy)).
+API keys are always refused for them. Deleting a trust configuration only
+withdraws trust and never asks.
 
 ## How a pull request is gated
 
@@ -138,8 +140,10 @@ sequenceDiagram
   fails. The check on a commit takes the **strictest** latest verdict of every
   pipeline on that commit, so a second workflow cannot turn a failing check
   green.
-- When the platform cannot be reached, the local `fail-on` threshold applies.
-  A broken scan never exits 0.
+- When the platform cannot be reached, the local `fail-on` threshold decides.
+  Without one the job passes with a loud warning that the results were not
+  uploaded; set `OPENCTEM_ON_UPLOAD_ERROR: fail` on a branch that must never
+  pass unjudged. A failed scan still fails the job.
 
 ## The gate baseline
 
@@ -161,7 +165,7 @@ branch when it was recorded:
 - Secrets in the baseline still block default-branch runs, unless the
   organization turns that off.
 - An administrator with the CI policy permission can **record a new baseline
-  now** (sign-in again, audited, every administrator is told) or remove it
+  now** (audited, every administrator is told) or remove it
   (every finding counts as new again). The repository's `.openctem.yml`
   cannot touch the baseline.
 - An optional **grace period** (days) gives baseline findings a due date.
@@ -178,8 +182,8 @@ business unit or this repository), and any lock.
   follows the organization, including later changes.
 - The organization (or a business unit) can **lock** a setting. Below a lock,
   a setting can only be made stricter, whoever asks.
-- Loosening a setting for one repository needs the CI policy permission, a
-  reason and a recent sign-in. It is audited and announced, and it can have an
+- Loosening a setting for one repository needs the CI policy permission and a
+  reason. It is audited and announced, and it can have an
   end date, after which the repository follows the organization again.
 - The repository's `.openctem.yml` can only make the gate stricter.
 - The Pipelines list filters on repositories with overrides, and the
@@ -187,7 +191,7 @@ business unit or this repository), and any lock.
 
 | Setting | Locks | A repository may loosen |
 |---|---|---|
-| Mode (enforce / warn) | yes | with permission, reason, sign-in |
+| Mode (enforce / warn) | yes | with permission and reason |
 | Fail-on severity | yes | same |
 | New findings only | yes | same |
 | KEV fails, EPSS threshold, fixable only | yes | same |
@@ -198,8 +202,8 @@ business unit or this repository), and any lock.
 ## Require OIDC for CI
 
 **Discovery › CI/CD › Connections** has a **Require OIDC for CI results** switch under **Organization rules**
-(`GET` and `PUT /api/v1/ci/settings`; changing it needs `scans:ci:write` and a
-recent sign-in). When on, a one-shot CI sensor key is refused on every sensor
+(`GET` and `PUT /api/v1/ci/settings`; changing it needs `scans:ci:write`).
+When on, a one-shot CI sensor key is refused on every sensor
 route (`403`, problem `ci-oidc-required`), so a stored key that leaks cannot
 send results. Organizations created before the setting existed keep accepting
 CI sensor keys and see a banner until they turn it on; every organization
@@ -211,14 +215,12 @@ created since starts with it on. Move your pipelines to OIDC (add trust, set
 - **Audience.** Every trust audience except Azure Pipelines' fixed one must
   contain the organization id. The default is `openctem:tenant:<id>`. A token
   made for one organization is then refused by every other.
-- **Older GitHub and GitLab trusts.** Platform v0.9.6 moved GitHub and GitLab
-  trust configurations whose audience did not name the organization to the
-  default audience. For 90 days after the upgrade, a pipeline that already
-  existed may still ask for the old audience, until it uses the new one once.
-  A new pipeline must use the new audience. Otherwise the exchange is refused
-  with `legacy_audience`. After the 90 days the old audience is refused like
-  any wrong audience. The trust card shows the old audience and the date
-  it stops working. Update each pipeline to the current snippet.
+- **Older GitHub and GitLab trusts.** An upgrade from before v0.9.6 moves GitHub
+  and GitLab trust configurations whose audience did not name the organization
+  to the default audience. For 90 days a pipeline that already existed may
+  still ask for the old audience, until it uses the new one once; after that
+  it is refused with `legacy_audience`. The trust card shows the old audience
+  and the date it stops working. Update each pipeline to the current snippet.
 - **GitHub issuers.** A GitHub Actions trust accepts github.com
   (`https://token.actions.githubusercontent.com`, the default), an
   enterprise's own issuer
@@ -235,16 +237,10 @@ created since starts with it on. Move your pipelines to OIDC (add trust, set
 
 ## Trust rules: branches and tags
 
-{: .note }
-The matching below, **Check a branch** and the judging on **Health** come
-with platform v0.29.0. Before it, `**` worked only alone or
-at the end of an entry after a name without wildcards.
-
 A trust configuration's **Branches and tags** rule lists the branches and
 tags a pipeline may report from. Leave it empty to admit every branch and
 tag. Owners and administrators (`scans:ci:write`) change it: open
 **Discovery › CI/CD › Connections**, open the configuration, then **Rules**.
-Saving asks for a recent sign-in.
 
 ### How an entry matches
 
@@ -304,8 +300,7 @@ text in one part (`a**b`): the message names the entry. Repositories
 
 A new connection accepts every branch, merge requests included. To admit only
 protected branches and tags, turn on **Tighten: protected branches and tags
-only** instead of listing them. A connection keeps the value it has stored; from
-v0.33.1 the server saves the switch as sent and no longer forces it on.
+only** instead of listing them.
 
 ### Fork events
 
@@ -441,7 +436,7 @@ A GitLab connection can accept every project of its instance instead of a
 list. It is for a self-managed GitLab only: the API refuses it on gitlab.com
 and other shared issuers. In the connection's form, turn on **Accept every
 project on this GitLab**. The console asks first, because any user of the
-instance can create a project. From v0.33.1 a new connection of this kind starts
+instance can create a project. A new connection of this kind starts
 on **Every project on this GitLab, new projects accepted automatically**, every
 branch and tag, and needs only the address. A project seen for the first time is
 accepted at once, bound to the project id it was first seen with, audited, and
@@ -451,14 +446,13 @@ switch **Tighten: protected branches and tags only**, and under **More rules**
 makes a new project wait for approval as described below. **Tell administrators
 when a project of a new group appears** also sits under **More rules**.
 
-The connection then has a **New repositories** tab (platform v0.31.0 and
-later): the projects accepted automatically, the projects seen for the first time that wait for a decision, grouped by top-level group, with
+The connection then has a **New repositories** tab: the projects accepted automatically, the projects seen for the first time that wait for a decision, grouped by top-level group, with
 their job count and when they were last seen, then the blocked projects and
 groups and the approved names. **Approve** or **Block** a project or a whole
 group. Every decision asks first: approving a project shows its full path and
 how many of its jobs were refused, and approving a group warns that a GitLab
 token carries no group id, so a renamed group's name can be taken over.
-Decisions need a recent sign-in and are audited. Turning the mode off keeps
+Decisions are audited. Turning the mode off keeps
 the approved projects and groups as the connection's list.
 
 ### Runs per hour
@@ -489,7 +483,7 @@ capabilities ran recently.
 A Degraded pipeline names the reason on
 its row and on the run, one line per problem: `Scanner sast (semgrep) failed:`
 why and what to do, or that the runner is older than the minimum and which
-image to update to (platform v0.31.0 and later). Every state and reason,
+image to update to. Every state and reason,
 and what to do about each, is in
 [Troubleshooting](ci-troubleshooting.md#a-degraded-pipeline).
 
@@ -544,3 +538,10 @@ the project's `default_branch` from GitLab when the job exchanges its token
 on the connection's single value) and records it on the repository. A default
 branch an administrator set is never replaced. Nothing a job sends sets it.
 Branch-only findings that no branch reports any longer expire.
+
+The repository's **package list** follows the same rule (from v0.35.0): only
+runs of the default branch write it. Runs of pull requests, tags, forks and
+other branches keep their packages on the run, and the upload's result lists
+them (`packages_kept_on_run`, `kept_packages`). If a repository's default
+branch is not `main`, make sure OpenCTEM knows it: import the repository from
+its code host, or set **Default branch** in its connection.

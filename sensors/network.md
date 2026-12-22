@@ -47,8 +47,9 @@ at the web UI: the web UI does not forward the sensor's credentials and
 answers sensor requests with `421 WRONG_ENDPOINT`. The sensor refuses
 redirects.
 
-- Use `https://`. A plain `http://` URL to anything but loopback works but
-  logs a warning.
+- Use `https://`. A plain `http://` URL to anything but loopback stops the
+  sensor at start (`SENSOR_ALLOW_INSECURE_HTTP=1` allows it, for development
+  only).
 - A private platform address, a Docker network name or a Kubernetes service
   name works without extra settings. Cloud metadata and link-local addresses
   are refused.
@@ -64,7 +65,7 @@ The sensor separates its three kinds of traffic:
 |---|---|---|
 | To the platform | `SENSOR_CONTROL_PROXY`: a proxy URL, or `direct` | `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` |
 | Content downloads | `SENSOR_CONTENT_PROXY`: a proxy URL, or `direct` | the control proxy setting |
-| Scanners to their targets | `SENSOR_SCAN_PROXY`: `inherit` or `direct` | `inherit` |
+| Scanners to their targets, on a sensor that does not confine its tools' network | `SENSOR_SCAN_PROXY`: `inherit` or `direct` | `inherit` |
 
 - Proxy URLs may be `http://`, `https://`, `socks5://` or `socks5h://`, with
   `user:password@` for Basic or SOCKS5 authentication. An `https://` platform
@@ -73,6 +74,9 @@ The sensor separates its three kinds of traffic:
   targets goes through the proxy unless `NO_PROXY` lists the target. That is
   rarely right for internal targets: set `SENSOR_SCAN_PROXY=direct`, or set
   `inherit` explicitly to keep it (the start-up warning then stops).
+- On a confined sensor `SENSOR_SCAN_PROXY` has no effect: scans leave through
+  the task's forwarder. If the host reaches the internet only through a proxy,
+  add that proxy as a [proxy pool](proxies.md) in the console.
 - Content downloads check the destination address before using the proxy,
   so a proxy cannot be used to reach private or metadata addresses.
 - gRPC to the platform also goes through the control proxy, as a `CONNECT`
@@ -137,14 +141,11 @@ comes from. See also [Scanner content and content packs](content-delivery.md).
 - **Always refused**, whatever is configured: loopback, link-local and cloud
   metadata (`169.254.0.0/16`), carrier-grade NAT (`100.64.0.0/10`),
   multicast and broadcast. A host name is refused when it resolves to such an
-  address, and a name that does not resolve is refused too. Sensor v0.22.2
-  and later also refuse NAT64, 6to4 and Teredo addresses,
-  `192.0.0.0/24` and `198.18.0.0/15`.
+  address, and a name that does not resolve is refused too. NAT64, 6to4 and
+  Teredo addresses, `192.0.0.0/24` and `198.18.0.0/15` are refused as well.
 - **How the target guard refuses.** The sensor checks every target before
   its tool runs. A `host:port` target (`203.0.113.7:80`, `[2001:db8::1]:443`,
-  as a port scan hands to the HTTP probe) is checked on its host (v0.22.1 and
-  later). Up to v0.22.1 one refused target fails the whole task with
-  `scan target refused by guard: ...`. Sensor v0.22.2 and later leave
+  as a port scan hands to the HTTP probe) is checked on its host. It leaves
   each refused target out with its reason, runs the others, and fails the
   task only when every target is refused; the run page counts them
   ([The run flow](../scanning/scans-and-runs.md#the-run-flow)).
@@ -261,10 +262,8 @@ kill_switch_file: /etc/openctem/STOP
 platform signs; the built-in deny list and the private-range rules still
 apply, and `*` cannot be mixed with other entries.
 
-{: .note }
-From sensor v0.11.0, `*.example.com` covers `example.com` and every name
-below it, as in platform [scope](../scanning/scope.md). Older sensors read it
-as the names below `example.com` only; list the apex separately for them.
+`*.example.com` covers `example.com` and every name below it, as in platform
+[scope](../scanning/scope.md).
 
 ### Mark this sensor's scan traffic
 

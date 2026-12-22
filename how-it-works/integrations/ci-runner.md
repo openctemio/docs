@@ -147,6 +147,14 @@ flowchart TD
   scan had closed; a feature branch never keeps a finding open or reopens
   one.
 
+- Only runs of the default branch write the repository's package
+  list (**Discovery > Components**). Pull requests, tags, forks and other
+  branches keep their packages on the run, and the upload's result names them
+  (`packages_kept_on_run`). If the default branch is not `main`, import the
+  repository from its code host or set **Default branch** on its connection in
+  **Discovery > CI/CD > Connections**. Until OpenCTEM knows it, that repository's
+  runs do not update the package list.
+
 ### Older pipelines with a sensor key
 
 Before OIDC, a CI job could report with a one-shot sensor key. With
@@ -187,7 +195,8 @@ with the fix for its CI system.
 - Uploads are stored encrypted with a key derived for your organization and
   deleted once applied.
 - Creating or changing a trust configuration, and changing the CI settings,
-  need `scans:ci:write` and a recent sign-in. Every exchange, refusal,
+  need `scans:ci:write` (and a recent sign-in when your organization asks for
+  re-verification on sensitive actions). Every exchange, refusal,
   upload and verdict is in the audit log under the CI identity
   `ci:<provider>:<login>`.
 

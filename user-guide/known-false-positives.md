@@ -24,7 +24,7 @@ flowchart TD
   known -->|no| open[Open finding]
   open --> req["Request: a person, a suppression rule,<br/>.openctem.yml, an inline ignore comment,<br/>or an AI triage proposal"]
   req --> pending[Pending approval]
-  pending -->|a second person approves| decided[False positive or accepted]
+  pending -->|"approved, by one or two people<br/>as your approval levels say"| decided[False positive or accepted]
   pending -->|rejected| open
   decided --> quiet
   decided -->|acceptance ends, rule deleted or expired,<br/>or taint source changes| open
@@ -32,13 +32,15 @@ flowchart TD
 
 ## Where a decision comes from
 
-Every route ends in a pending request that a person approves. Nothing in a
-scan result, a repository or a model output decides on its own.
+Every route ends in a request that a person approves. Nothing in a
+scan result, a repository or a model output decides on its own. Whether that
+person may be the one who asked depends on your approval levels, explained under
+the table.
 
 | Route | What it creates | Who approves |
 |---|---|---|
-| A person marks one finding **False Positive** or **Risk Accepted** | A [status approval request](05-exposures-and-findings.md#approval-requests) | Someone with `findings:approve` other than the requester |
-| A person writes a [suppression rule](08-mobilization.md#exceptions) | A pending rule for a class of findings (rule id, path, tool) | Someone other than the requester; approval closes the open findings it matches |
+| A person marks one finding **False positive** or **Risk accepted** | A [status approval request](05-exposures-and-findings.md#approval-requests) | Someone with `findings:approve`; by default this may be the person who asked |
+| A person writes a [suppression rule](08-mobilization.md#exceptions) | A pending rule for a class of findings (rule id, path, tool) | Someone who may approve rules; by default this may be the person who asked. Approval closes the open findings it matches |
 | A repository asks (`.openctem.yml`, an inline ignore comment, an ignore file) | A pending accepted-risk rule for that repository | As for any suppression rule |
 | [AI triage](../api/ai-triage.md#false-positive-proposals) is confident a medium or low finding is a false positive | A pending false-positive request made by `ai_triage` | Any approver; never automatic |
 
@@ -55,8 +57,8 @@ flagged for review when its severity rises, it is added to KEV or new evidence i
 attached, and it is listed in the other approvers' daily approvals digest. A request made by a ticket, a VEX
 statement or AI triage needs one more sign-off than its tier asks.
 
-In every case the requester cannot approve their own request. For a rule,
-the owner may approve their own only when nobody else can, and that is
+Once a request waits for a second person, the requester cannot approve it. For a
+rule, the owner may approve their own only when nobody else can, and that is
 recorded as a critical audit event. Exposure events follow the same rule for
 high and critical items
 ([Exposures](05-exposures-and-findings.md#overview-exposure-events)).

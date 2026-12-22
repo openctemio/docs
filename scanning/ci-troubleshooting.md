@@ -131,13 +131,6 @@ message names the runner's version, the minimum and the line to pin:
 
 See [Reference](ci-reference.md#versions-to-pin).
 
-Platform releases up to v0.9.5 compare the CI runner's version with the
-**sensor** minimum (`SENSOR_MIN_VERSION`, default v0.9.0) instead. Every
-`openctem-ci` release is below it, so every exchange from a released runner
-is refused with `RUNNER_OUTDATED`. Upgrade the platform: there is no setting to
-work around it on a current release. `SENSOR_MIN_VERSION` is retired, and the
-API refuses to start while it is set; the versions a platform accepts come from
-its release ([Versioning](../operations/versioning.md)).
 
 ## A degraded pipeline
 
@@ -208,7 +201,7 @@ capability (`sast`, `sca`, `secrets`, `iac`, `container`).
 |---|---|
 | The job scans but never uploads | `OPENCTEM_TENANT_ID` / `tenant-id` is unset, the change comes from a fork, or (GitHub) the job lacks `id-token: write`. |
 | GitHub: "The nested job 'scan' is requesting 'security-events: write', but is only allowed 'none'" | The reusable workflow's scan job asks for it even without `upload-sarif`. Grant `security-events: write` to the calling job ([Quickstart](ci-quickstart.md#github-actions)). |
-| `403 STEP_UP_REQUIRED` on a trust or CI settings change in the API | Creating or changing a trust configuration, and changing the CI settings, need a recent sign-in. The console asks for your second factor and retries. |
+| `403 STEP_UP_REQUIRED` on a trust or CI settings change in the API | Your organization re-verifies [sensitive actions](ci-integration.md#who-sees-what). The console asks for your second factor and retries; an API client must confirm first. |
 | Every finding counts as new | The default branch, or the release branch the pull request targets, was never scanned. Run the pipeline on it once. |
 | The check stays red after a break-glass | The override applies to the next run: re-run the pipeline on that commit. |
 | A break-glass does not apply | It must name the full commit id, and the provider must have signed the commit. |

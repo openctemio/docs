@@ -30,8 +30,8 @@ tool; owners and administrators (`sensors:write`) change them, everyone with
 page names the sensor and the option, because that tool's scan jobs on it fail
 until the defaults change. A tool no sensor reports any more shows only a reset
 to remove its defaults. Shared sensors never use these defaults. Changing an option marked as having
-impact (it raises the load or reach of each scan) asks you to confirm your
-identity.
+impact (it raises the load or reach of each scan) is a
+[sensitive action](../identity/two-factor.md#re-verification-policy).
 
 **Per sensor:** **Discovery > Sensors**, open a sensor, tab **Tool settings**. The tab is shown
 to people who can manage sensors (`sensors:write`; owners and administrators
@@ -106,7 +106,7 @@ the console shows exactly what your sensor declares.
 | naabu | `rate` (`-rate`, common), `retries` (`-retries`, common), `ports` (`-p`), `top_ports` (`-top-ports`), `exclude_ports` (`-exclude-ports`) |
 | httpx | `rate_limit` (`-rl`, common), `threads` (`-threads`, common), `timeout` (`-timeout`, common), `retries` (`-retries`, common), `ports` (`-ports`), `follow_redirects` (`-follow-host-redirects`), `tech_detect` (`-tech-detect`), `tls_grab` (`-tls-grab`) |
 | dnsx | `rate_limit` (`-rl`, common), `threads` (`-t`, common), `timeout` (`-timeout`, common), `retries` (`-retry`, common), `record_types`, `wildcard_filter` (`-auto-wildcard`) |
-| dnsx-enum (sensor v0.27.0 or later) | `rate_limit` (`-rl`, common; a scan only lowers it, the sensor settings raise it to 500 at most), `threads` (`-t`, common, at most 200), `timeout` (common), `retries` (common), `max_queries` (first N labels of the job's list) |
+| dnsx-enum | `rate_limit` (`-rl`, common; a scan only lowers it, the sensor settings raise it to 500 at most), `threads` (`-t`, common, at most 200), `timeout` (common), `retries` (common), `max_queries` (first N labels of the job's list) |
 | subfinder | `rate_limit` (`-rl`, common), `timeout` (`-timeout`, common), `sources` (`-sources`), `recursive` (`-recursive`), `max_results` |
 | katana | `rate_limit` (`-rl`, common), `concurrency` (`-c`, common), `timeout` (`-timeout`, common), `retries` (`-retry`, common), `depth` (`-d`), `js_parse` (`-js-crawl`), `max_urls` |
 | trivy | `parallel` (`--parallel`, sensor only), `dev_deps` (`--include-dev-deps`), `os_pkgs` (`--pkg-types`), `frameworks` (`--misconfig-scanners`) |
@@ -115,16 +115,18 @@ the console shows exactly what your sensor declares.
 | codeql | `languages` |
 | asn | `include_announced`, `max_ranges` |
 | rdap | `follow_registrar` |
+| webguess | `rate` (1 to 50 requests per second, default 5), `max_requests` (per web service, default 300), `extensions`, `exclude_paths`, `lists` |
+| webshot (`-browser` image) | `page_timeout` (5 to 60 seconds, default 15), `full_page`, `max_requests` (per page, 10 to 500, default 150), `max_image_kb` (64 to 640, default 640, sensor only) |
 
 semgrep declares no options.
 
-Two nuclei details (sensor v0.37.0 or later):
+Two nuclei details:
 
 - With no `severity` setting nuclei runs every severity, info included
   (technology detection, login panels, TLS and header posture, WAF
-  detection). Before, the default was low to critical. The platform files
-  info matches as info exposures of the asset, not as findings, and needs a
-  platform that reads them that way: upgrade the platform first. A scan or a
+  detection). A workflow step sets its own default by
+  [depth](../scanning/scan-workflows.md#depth). The platform files
+  info matches as info exposures of the asset, not as findings. A scan or a
   workflow step narrows the severities with its `severity` setting.
 - `response_read_kb` (64 to 65536 KiB, default 10240) is how much of each
   response nuclei reads and matches on; matches past it are missed.
@@ -139,7 +141,7 @@ signature or a database dump header). Only those ids are accepted (any other id
 fails the scan); the sensor runs its own signed copies of them, signatures stay
 required and the tier's excluded tags stay on.
 
-These options are the ones the current sensor release ({{ site.data.versions.sensor }}) declares (opengrep from v0.22.0); older sensors declare fewer.
+These options are the ones the current sensor release ({{ site.data.versions.sensor }}) declares; older sensors declare fewer.
 
 ## API
 
@@ -161,7 +163,7 @@ Related: [Tools and capabilities](../scanning/tools.md),
 
 Every tool that connects to a scan's targets runs under a **per-host budget**: 20 requests per second
 and 8 requests in flight toward one host by default (the Standard level). The budget is counted per host,
-whatever the scheme, port, path or spelling of the scan's targets. This is in sensor v0.42.0 and later.
+whatever the scheme, port, path or spelling of the scan's targets (sensor v0.42.0 and later).
 
 | Level | Requests per second per host | In flight per host |
 |---|---|---|

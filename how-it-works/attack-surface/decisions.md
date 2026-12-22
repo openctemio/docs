@@ -66,7 +66,7 @@ sequenceDiagram
   A->>Q: decide on up to 200 names
   Q->>Q: keep only names you may see in your organization
   alt Confirm as ours
-    Q->>S: add the exact scope entry, re-authenticate
+    Q->>S: add the exact scope entry
     S-->>Q: added, exists, covered or refused
   end
   Q->>Q: store the decision, audited
@@ -81,8 +81,8 @@ sequenceDiagram
 1. You decide on one name or up to 200 at once. Names outside your data
    scope or another organization's names are answered as not found.
 2. **Ours: add to scope** first adds the exact scope entry for each domain,
-   subdomain or public address, with re-authentication, the usual scope
-   approvals and one audit event per entry. It adds nothing when your
+   subdomain or public address, with the usual scope approvals and one audit
+   event per entry. It adds nothing when your
    organization turned this off, when scan approval is Strict, or when you
    cannot write scope. Services, certificates and web pages follow their
    host and get no entry of their own.
@@ -180,7 +180,7 @@ and sends nothing to the address.
 
 | What happens | What you see | What to do |
 |---|---|---|
-| Re-authentication missing | The confirm asks you to sign in again; nothing is saved | Re-authenticate and confirm again |
+| Your organization asks for re-verification and you have not confirmed | The confirm asks you to sign in again; nothing is saved | Re-authenticate and confirm again |
 | A scope entry is refused | The result lists it as refused with the reason (guardrail, deny list) | Ask a scope approver, or check the guardrails |
 | You can confirm but not write scope | The name is confirmed, no entry is added | Ask someone with scope write to add the entry |
 | A name you rejected comes back | It came back with a new kind of evidence | Check the evidence, reject again |
@@ -195,7 +195,7 @@ and sends nothing to the address.
   covers it.
 - **Re-authentication.** Adding scope entries needs a fresh sign-in when
   the organization asks for re-verification on sensitive actions (off by
-  default since v0.31.2), and every entry and decision is audited.
+  default), and every entry and decision is audited.
 - **Automation never overrides a person.** The scope join and later
   evidence only raise automatic records.
 

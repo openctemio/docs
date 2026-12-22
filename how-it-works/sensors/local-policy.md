@@ -59,7 +59,7 @@ sequenceDiagram
    sensor. After 3 refusals, or 6 hours, it fails with every reason.
 
 {: .note }
-> From v0.20.0: the platform remembers which policy version refused a task.
+> The platform remembers which policy version refused a task.
 > A sensor that refused under the same policy is not offered the task again,
 > and a refusal where every target name did not resolve completes the task
 > with skipped targets instead of re-queuing it.

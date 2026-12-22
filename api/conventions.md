@@ -103,7 +103,8 @@ curl -H "Authorization: Bearer $OPENCTEM_API_KEY" \
 A request takes at most two pattern or `_contains` filters; a third is `400 INVALID_FILTER`
 ("narrow the filter"). A list that runs past its time limit answers `503 QUERY_TIMEOUT`.
 
-For OR conditions and nesting, `POST /api/v1/findings/search` takes a filter document:
+For OR conditions and nesting, `POST /api/v1/findings/search` takes a filter document (as a `POST`, it
+needs a session; API keys can only `GET`):
 
 ```json
 {"v": 1, "filter": {"all": [ ... ]}, "sort": ["-epss_score"]}
@@ -144,7 +145,7 @@ caller's data scope. Send `expected_count`: when the selection no longer matches
 `409 SELECTION_CHANGED` with the new count. The cap is 10,000 findings; up to 1,000 run in the
 request and more run in the background as an operation you read with `GET /api/v1/operations/{id}`
 (only its creator can). False positive, accepted risk and duplicate are never set by filter, and a
-closing status needs a fresh step-up and a note. An organization may change 20,000 findings by
+closing status needs a note and is a [sensitive action](authentication.md#step-up-for-sensitive-actions). An organization may change 20,000 findings by
 filter per hour, and a person may have one operation running. Every run writes a summary audit row
 and every changed finding its own.
 
@@ -182,7 +183,7 @@ is something to add.
 |---|---|---|
 | `400` | malformed input | `BAD_REQUEST`, `INVALID_FILTER`, `INVALID_INCLUDE`, `TOO_MANY_IDS` |
 | `401` | not authenticated, or the credential is invalid, expired or revoked | `UNAUTHORIZED` |
-| `403` | authenticated but not allowed; module turned off for the organization; read-only API key | `FORBIDDEN`, `MODULE_NOT_ENABLED`, `APPROVAL_REQUIRED`, `STEP_UP_REQUIRED`, `IP_NOT_ALLOWED` |
+| `403` | authenticated but not allowed; module turned off for the organization; an API key on a route it may not use | `FORBIDDEN`, `MODULE_NOT_ENABLED`, `APPROVAL_REQUIRED`, `STEP_UP_REQUIRED`, `IP_NOT_ALLOWED` |
 | `404` | does not exist, **or** outside your organization or data scope | `NOT_FOUND` |
 | `409` | state conflict, or a value that must be unique is taken | `CONFLICT`, `ORGANIZATION_URL_NOT_AVAILABLE` |
 | `422` | semantically invalid | `VALIDATION_FAILED`, `UNPROCESSABLE_ENTITY` |
@@ -217,9 +218,8 @@ allowed values as suggestions.
 From v0.32.0 every list of ids in a request body (`asset_ids`, `finding_ids`, `ids`, `zone_ids`
 and the others) has a ceiling. The list is trimmed and de-duplicated, and a longer one answers
 `400 TOO_MANY_IDS`; `message` and `details.params.max` name the ceiling (for example 500 for
-linking assets or findings to a compensating control, 100 for attacker profiles on a cycle). The
-ceilings follow what the console sends (one page of rows for a bulk bar); use the by-filter routes
-below for more. Bulk dismiss keeps its own code, `BULK_DISMISS_TOO_LARGE`.
+linking assets or findings to a compensating control, 100 for attacker profiles on a cycle). For
+more findings, use the [by-filter routes](#bulk-change-by-filter). Bulk dismiss keeps its own code, `BULK_DISMISS_TOO_LARGE`.
 
 The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 (`application/problem+json`) instead.
@@ -259,8 +259,8 @@ X-RateLimit-Reset: 1791450000
 Retry-After: 1
 ```
 
-Back off for `Retry-After` seconds before retrying. `RATE_LIMIT_ENABLED=false` turns the global and
-read limits off (not recommended).
+Back off for `Retry-After` seconds before retrying. `RATE_LIMIT_ENABLED=false` turns most
+of these limits off outside production; with `APP_ENV=production` the API refuses to start with it.
 
 ## CSRF
 

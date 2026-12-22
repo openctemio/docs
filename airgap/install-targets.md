@@ -128,7 +128,7 @@ Create the pull secret from a pull-only robot account:
 kubectl create secret docker-registry openctem-registry \
   --docker-server=registry.example.internal \
   --docker-username='robot$openctem-pull-prod' \
-  --docker-password-file=/run/secrets/robot-pull
+  --docker-password="$(cat /run/secrets/robot-pull)"
 ```
 
 **Third-party images** are not changed by `global.imageRegistry`. Mirror them
@@ -195,11 +195,10 @@ registry.example.internal/openctem-trusted/openctem:vX.Y.Z@sha256:<digest from t
 ```
 
 Replace the image reference in your run command or manifest with it. The rest
-of the setup is in [All-in-one image](../install/all-in-one.md). The Kyverno
-template's `imageReferences` list `openctem-*`, `migrations*`
-and `seed*` under the trusted path. The plain path `openctem` (the all-in-one
-image) does not match `openctem-*`: add it to `imageReferences` if you run
-that image.
+of the setup is in [All-in-one image](../install/all-in-one.md). The current
+Kyverno template covers this image too. A policy you copied from an earlier
+release may lack it: add the two `openctem-trusted/openctem` lines of
+[the template](reference.md#kyverno-policy).
 
 ## Binaries with systemd
 

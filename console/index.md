@@ -38,18 +38,41 @@ organization app can never reach it:
 The console is at the root of its site. There is no `/admin` path in the
 organization app and no redirect from it.
 
-Who can reach it is checked twice, and both lists default to private networks
+### Reach the console after an install
+
+A Docker Compose install publishes the console's port on the host's loopback
+address only (`OPENCTEM_ADMIN_BIND=127.0.0.1`), so another computer cannot open
+`https://<OPENCTEM_HOSTNAME>:8443` yet. Choose one:
+
+- **SSH tunnel** (nothing to change). On your own computer, run the command that
+  `setup.sh` prints, then open `https://localhost:8443/`:
+
+  ```bash
+  ssh -L 8443:127.0.0.1:8443 you@<OPENCTEM_HOSTNAME>
+  ```
+
+  Security keys and passkeys work only on the console's own address, so sign in
+  through a tunnel with the authenticator app.
+- **A private or VPN address of the host.** Install with
+  `setup.sh --admin-bind <address>` (`install.sh` takes the same option). On an
+  existing install, set `OPENCTEM_ADMIN_BIND=<address>` in `.env` and run
+  `docker compose up -d gateway`. Use an IPv4 address of the host; `0.0.0.0` is
+  refused by `setup.sh`.
+- **A DNS name of its own** (`setup.sh --admin-host <name>`, recommended for
+  production). The console then uses the main HTTPS port.
+
+A published container port is not filtered by the host firewall.
+
+### Who can reach it
+
+Every request is checked twice, and both lists default to private networks
 (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and their IPv6
 equivalents):
 
 - the gateway refuses clients outside `OPENCTEM_ADMIN_ALLOWED_CIDRS`;
 - the API refuses console requests from outside `ADMIN_ALLOWED_CIDRS` with
   `403 ADMIN_NETWORK_NOT_ALLOWED`. The Compose stack copies the gateway list into
-  the API's; with the all-in-one image or your own deployment, set both.
-
-A published container port is not filtered by the host firewall. To keep the
-console on one interface only (a VPN or management address), set
-`OPENCTEM_ADMIN_BIND` to that address.
+  the API's, and so does the all-in-one image; in your own deployment, set both.
 
 {: .warning }
 Set the API's `ADMIN_PUBLIC_URL` to the console's origin (for example
@@ -166,12 +189,9 @@ your roles allow.
 
 By default (`ADMIN_ELEVATION=required`) every administrator acts as read-only
 after sign-in. To change anything, click **Elevate**, choose one of your **Roles** and a duration (**For**, 15 to 60 minutes), give a reason and
-type your authenticator code, all in one dialog (from v0.20.0 no second "Confirm it is you"
-dialog opens on top; a wrong code shows under the code field, and an administrator with a
-security key can leave the code empty and confirm with the key). From v0.20.0 the state is a
-compact control in the header row with the role and the end time, and **End elevation**
-(**End now** before v0.32.0) returns to read-only and confirms "Elevation ended. You are
-read-only again." (before v0.20.0, a full-width banner read **Acting as {role} until {time}**).
+type your authenticator code (with a security key, leave the code empty and confirm with the
+key). The header row then shows the role and the end time; **End elevation** returns to
+read-only ("Elevation ended. You are read-only again.").
 Elevating needs a fresh authenticator code or security-key
 confirmation given within the last minute (an earlier step-up does not count);
 that proof also opens the step-up window, so the first protected action after
@@ -218,9 +238,9 @@ page whose permission none of your roles holds is hidden.
 | Group | Pages | Guide |
 |---|---|---|
 | (top) | **Overview** | [below](#overview) |
-| **Customers** | **Organizations**, **Users** (roles that hold `platform.users.read`: platform owner, platform admin, support), **Access requests**, **Sign-ups**, **Support access** (roles that hold `platform.support.access`), **Announcements** | [Organizations and users](organizations-and-users.md) |
+| **Customers** | **Organizations**, **Users** (roles that hold `platform.users.read`: platform owner, platform admin, support), **Access requests**, **Sign-ups**, **Support access** (roles that hold `platform.support.access`), **Announcements** | [Organizations and users](organizations-and-users.md), [Announcements](settings.md#announcements) |
 | **Sensors and scanning** | **Platform sensors**, **Target mappings**, **Content packs**, **Content catalog**, **Threat intelligence** | [Scanning](scanning.md) |
-| **Security and audit** | **Admin activity**, **Approvals**, **Administrators**, **Sessions**, **Roles**, **AI applications** | [Security](security.md) |
+| **Security and audit** | **Admin activity**, **Approvals**, **Administrators**, **Sessions**, **Roles**, **AI applications** | [Security](security.md), [AI applications](settings.md#ai-applications) |
 | **Monitoring** | **Health**, **Software updates** | [Monitoring](monitoring.md) |
 | **Settings** | The settings rail, below | [Settings](settings.md) |
 
@@ -230,12 +250,11 @@ On a settings page the sidebar shows the **settings rail** with a way back to th
 |---|---|
 | **General** | **Configuration**, **Keys and trust**, **Private networks**, **Outbound connections**, **Legal** |
 | **Sign-in and sign-up** | **Sign-up**, **Social login**, **CAPTCHA**, **Admin sign-in** |
-| **Organizations** | **Limits**, **Two-factor** |
+| **Organizations** | **Limits**, **Two-factor**, **Leaked credentials** |
 | **Scanning** | **Scan approval**, **Scan identification**, **Platform scanning** |
 | **Notifications** | **Email**, **Alerts** |
 | **AI** | **AI provider** |
 
-Page addresses did not change with the rails, and the command palette finds every page.
 **About > Open-source licenses** (Help) lists the open-source components of the build.
 
 The sidebar footer holds **Help** and your account menu (your name), with **My

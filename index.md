@@ -42,6 +42,9 @@ Each role page sorts its links into tutorials, how-to guides, reference and conc
 | Connect your identity provider | [Identity and access](identity/) |
 | Scan your environment | [Sensors](sensors/) and [Scanning](scanning/) |
 | Use the console day to day | [User guide](user-guide/) |
+| Run the CTEM workflow in Jira | [CTEM in Jira](jira/) |
+| Run and report penetration tests | [Pentest](pentest/) |
+| See how a part works inside | [How it works](how-it-works/) |
 | Automate it or integrate with it | [API](api/) |
 | Contribute or write a tool | [Developers](developers/) |
 

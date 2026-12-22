@@ -53,8 +53,9 @@ sequenceDiagram
    a reason and a fresh code, for 15 to 60 minutes.
 4. A change is not made when it cannot be audited first.
 5. Some changes need a second super administrator to approve: adding or
-   removing a super administrator, deleting an organization now, sign-in
-   provider and two-factor policy changes, and others.
+   removing a super administrator, deleting an organization now, resetting
+   someone's second factor, changing the administrators' identity provider,
+   opening sign-up, and others ([Approvals](../../console/security.md#approvals)).
 
 ### Break-glass account
 
@@ -77,6 +78,9 @@ flowchart TD
   administrators.
 - Other platform administrators may also be members of organizations on the
   main site. Only break-glass accounts are limited to the console.
+- From v0.35.0 a super administrator can also promote an existing account; its
+  owner must accept from the main site. See
+  [Administrators](../../console/security.md#administrators).
 
 ## When something fails
 

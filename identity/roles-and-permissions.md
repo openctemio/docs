@@ -86,17 +86,16 @@ shows **Template update available** with what it adds and removes, and your own 
 you apply it. Every role shows a risk tier and what it views or changes.
 
 In the role editor, **All read** selects only view-only permissions: reads that are not secret reads
-(the API marks each permission `view_only` on `GET /api/v1/permissions`). Before v0.32.0 it matched
-permission names and also selected approve, fix-apply, evidence reveal and people and role management
-permissions, and counted them as reads. Roles saved before keep their permissions: review custom roles
-that were widened with **All read** (the Roles list shows each role's risk and areas). A permission
-without the mark counts as a change.
+(the API marks each permission `view_only` on `GET /api/v1/permissions`; one without the mark counts
+as a change). Before v0.32.0 it also selected some permissions that change things. Roles saved then
+keep them: review custom roles that were widened with **All read** (the Roles list shows each role's
+risk and areas).
 
 A role that members still hold offers no delete: the dialog says how many hold it now (also through a
 team), says to remove them first and opens the role's member list. Delete, with the role's name typed,
 is offered once nobody holds it.
 
-v0.18.0 adds three templates, each also offered as a team preset:
+Three templates for leads, each also offered as a team preset:
 
 | Template | For | Adds | Never |
 |---|---|---|---|
@@ -104,12 +103,8 @@ v0.18.0 adds three templates, each also offered as a team preset:
 | **Validation lead** | Pentest and red team leads | A validation engineer who also maintains methodology checklists and attacker profiles | Changing or approving scope, approving risk |
 | **Detection engineer** | Detection, SOC and purple team defenders | Reads simulations, control tests and observed campaigns; records compensating controls and their test results | Running attacks or scans, changing findings |
 
-The same release audited every template against the routes its people use. New template versions
-fix grants that opened no page and add work that was missing (for example the program lead and the
-risk approver approve exposure dispositions, the validation engineer runs targeted scans, the
-security analyst drops `scans:execute`, which opened nothing without `scans:write`). Roles and team
-presets created from an older version keep their permissions and show **Template update available**
-until you apply it.
+Roles and team presets created from an older template version keep their permissions and show
+**Template update available** until you apply it.
 
 A custom role has a name, a slug, a description, a level below 80, a list of permissions and a
 **full data access** flag. Rules:
@@ -262,8 +257,9 @@ request is allowed through and the permission and data-scope checks still apply.
 ## API keys
 
 Organization API keys (`oct_...`) act as the user who created them, with a chosen subset of that
-user's permissions, and are read-only on the REST API. A key never gets the owner/admin bypass or
-full data access. See [API authentication](../api/authentication.md).
+user's permissions, and are read-only on the REST API. The one exception, from v0.35.0, is an
+[import-only key](../scanning/ci-import-key.md) of a service account: it can only send scan reports
+and read their result. A key never gets the owner/admin bypass or full data access. See [API authentication](../api/authentication.md).
 
 ## Platform administrators
 
@@ -272,4 +268,5 @@ own platform roles (base roles `platform_owner`, `platform_admin`, `platform_vie
 `super_admin`, `ops_admin`, `readonly`; additional roles `operator`, `support`, `security_auditor`,
 `billing`), and an organization token never works on admin routes or the other way round. An
 administrator's account may also be an ordinary member of an organization, where it holds only its
-organization role. See [Roles and elevation](../console/index.md#roles-and-elevation). See [Identity and access](index.md#platform-administrators-and-organization-users).
+organization role. See [Roles and elevation](../console/index.md#roles-and-elevation) and
+[Identity and access](index.md#platform-administrators-and-organization-users).

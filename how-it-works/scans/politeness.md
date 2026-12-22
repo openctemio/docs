@@ -75,8 +75,10 @@ stateDiagram-v2
 1. When the tool's network is confined, the sensor paces every host. It
    starts at a quarter of the ceiling and raises the rate while the host
    answers.
-2. The ceiling is the lowest of the scan's rate limit, the scan window,
-   program rules, the sensor's local policy and the sensor setting.
+2. The ceiling is the lowest of the sensor's pacing level, the scan's rate
+   limit, the scan window, program rules and the host's local policy. The
+   default level, Standard, allows 20 requests a second and 8 at once to one
+   host. See [How hard a scan works one host](../../sensors/tool-settings.md#how-hard-a-scan-works-one-host).
 3. A `429` or `503` halves the rate and the sensor waits as long as the host
    asks (at most 5 minutes). It does not stop the host.
 4. Five failures in a row (timeouts, refused connections, TLS failures), 20
@@ -91,6 +93,7 @@ stateDiagram-v2
 |---|---|---|
 | Another task scans the same host | **Waiting for its hosts** | Nothing; it starts when the host is released |
 | The sensor has no free slot | **Waiting for a sensor** | Add sensors or raise the sensor's job limit |
+| A scan of your own hosts is too slow | The task log says what rate was asked for and what applied | Raise the pacing level on that sensor (`SENSOR_PACING_LEVEL`) |
 | A host keeps pushing back | Step **Completed with N hosts not fully covered**, reason **kept rate-limiting the scan** | Lower the scan's rate or allow the scanner addresses |
 | A host blocks the scanner | Reason **blocked the scan** or **blocked or challenged by edge protection** | Allow the scanner addresses at the host or its firewall |
 

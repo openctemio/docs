@@ -158,10 +158,16 @@ cosign verify ghcr.io/openctemio/connector-tenable:{{ site.data.versions.connect
 
 ## Upgrading
 
-Connector v0.2.0 sends CTIS 2.0 documents, and a platform from v0.19.0
-accepts nothing else. Run connector v0.2.0 or later with platform v0.19.0 or
-later; an older connector shows "version unsupported" in the console and its
-results are refused. Upgrade the platform first, then the connector.
+Upgrade the platform first, then the connector. Every current platform needs
+connector v0.2.0 or later: an older one shows "version unsupported" in the
+console and its results are refused.
+
+**With platform v0.35.0, update the connector to v0.4.0 or later.** From that
+platform release a Tenable.sc finding closes only on a **host check**: proof that the
+same machine was scanned, the login worked and the vulnerability was not found
+([Connectors](../how-it-works/integrations/connectors.md#security)). Connector v0.4.0 is
+the first to report host checks. With an older one, syncs and scans keep working, but
+no Tenable.sc finding closes by itself. No configuration changes.
 
 ## Moving from the sensor
 

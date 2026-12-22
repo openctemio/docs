@@ -80,10 +80,6 @@ stateDiagram-v2
   end note
 ```
 
-{: .note }
-> From v0.20.0: this lifecycle is how the check works. In v0.19.1 the check
-> resolves `dangling_cname`, and a confirmed takeover, as soon as the missing
-> target exists again, which is also what a successful takeover looks like.
 
 1. **Into your organization** is the only automatic resolution: the CNAME
    ends under the name's own registrable domain or a root domain you

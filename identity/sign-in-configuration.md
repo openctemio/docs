@@ -78,7 +78,7 @@ environment variables. These variables support them:
 ### Microsoft Entra ID
 
 Microsoft Entra ID is set up per organization in the console, as an identity provider of that
-organization (**Organizations**, the organization, **Sign-in**). There is no platform-wide Entra app and no
+organization (**Organizations**, the organization, **Single sign-on**). There is no platform-wide Entra app and no
 environment variable for it. From v0.34.0 the `SSO_ENTRA_*` variables are removed: the API does not
 start while any of them is set, so unset them before you upgrade. `GET /api/v1/auth/providers` no
 longer returns `sso_env_entra_enabled`. Steps: [Entra ID](sso-entra-id.md).
