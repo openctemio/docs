@@ -11,7 +11,7 @@ stores, where, for how long, how it is deleted, and what leaves the installation
 software. Whoever runs an installation decides how it is used and is responsible for it as a data
 controller; the [privacy policy](../legal/privacy-policy.md) covers the general terms.
 
-OpenCTEM sends no usage telemetry to the project, and the web console loads no third-party analytics or tracking. The one automatic outbound request is the daily version check (see [What leaves the installation](#what-leaves-the-installation)), which you can turn off.
+OpenCTEM sends no usage telemetry to the project, and the web console loads no third-party analytics or tracking. Two public files are downloaded automatically: the release feed (the daily version check) and the signed vulnerability feed. Neither request says anything about your installation (see [What leaves the installation](#what-leaves-the-installation)).
 
 ## What is stored, and where
 
@@ -71,6 +71,10 @@ Retention is automatic only where the table says so. Everything else stays until
 | Evidence records | 365 days | no |
 | Per-task sensor logs | 14 days | no |
 | Scan run timelines | 30 days | no |
+| Scan run logs (which hosts a scan task contacted and when, and the address the traffic left from; from v0.35.0) | 400 days, then moved to history tables, not deleted | no |
+| Screenshots of web assets | 30 days; the captured page text 365 days | no |
+| Asset change timeline | `ASSET_CHANGE_RETENTION_DAYS`, 400 days by default, at least 30 | yes |
+| Automation runs | 180 days; simulated runs 30 days | no |
 | Sensor activity events | 90 days | no |
 | Sensor heartbeat history | 48 hours | no |
 | CI runs | Findings of a CI run 90 days; runs 400 days (the latest runs are kept) | no |
@@ -165,11 +169,13 @@ Treat logs as personal data: send them to a store with access control, and set i
 
 ## What leaves the installation
 
-Nothing leaves the installation unless an administrator configures it:
+Apart from the first two rows, nothing leaves the installation unless an administrator configures
+it:
 
 | Destination | Data | Configured by |
 |---|---|---|
 | Version check | One anonymous download a day of the signed release feed (no instance id, version or counts); the host of the file (GitHub by default) sees the source address | on by default; `VERSION_CHECK_ENABLED=false` stops it |
+| Vulnerability feed (CVE data, EPSS, CISA KEV) | Nothing about you: the signed release is downloaded from the project's GitHub releases or your mirror. The platform never calls CISA or FIRST | on by default; a platform administrator can set mirrors, let a relay sensor download it, or load it offline (see [Feeds](../operations/feeds.md)) |
 | Email (SMTP) | Invitations, password and set-password links, security notices, notifications | operator / organization |
 | Notification channels (Slack, Microsoft Teams, Telegram, email, webhooks, Splunk HEC) | Depends on the channel's detail level: headline, severity and a link (minimal); plus asset, finding facts and next step (standard, the default for new channels); plus the description (full). Never secrets, evidence or internal IDs | organization admins |
 | AI assistants (MCP) | What a connected application asks for through the MCP server, limited to what the person who connected it can see and to the organization's settings under **Organization settings > People and access > AI assistants (MCP)** | each person connects an application; organization owners can turn AI assistants off |
@@ -179,7 +185,9 @@ Nothing leaves the installation unless an administrator configures it:
 | AI triage providers (Anthropic Claude, OpenAI, Google Gemini) | Finding details sent for analysis | available when a platform administrator sets a provider and key (Console > Settings > AI provider, or `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` in the environment) or an organization stores its own key; each organization chooses platform AI, its own API key, or off |
 | Identity providers | Sign-in requests; SCIM is inbound | platform administrator |
 | Error reporting (Sentry) | Errors from the web console server, with request context | off unless the operator sets `NEXT_PUBLIC_SENTRY_DSN` |
-| Threat-intelligence feeds (EPSS, CISA KEV) | Nothing about you: the API downloads public data | platform administrator |
+
+From v0.35.0 these requests can go through your own proxy, except e-mail: see
+[Outbound connections](../console/settings.md#outbound-connections).
 
 Data sent to a third-party service is subject to that service's terms. Review them before you enable
 an integration, in particular AI triage.

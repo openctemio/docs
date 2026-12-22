@@ -15,6 +15,8 @@ platform console, the way the console does it today. You can connect Entra ID wi
 (recommended: OpenCTEM keeps only Entra's public signing certificate, no secret) or with
 **OpenID Connect (OIDC)** (an app registration and a client secret). Both give the same result:
 members of that organization sign in through Entra ID, and the organization can then require it.
+One difference matters when people already use OpenCTEM: an account that has a password can be
+linked to **OIDC** single sign-on, but not to SAML yet. If many members have a password, use OIDC.
 
 {: .note }
 SAML is the shorter path for Entra ID: about five actions, with no secret to store. The steps are in
@@ -73,7 +75,7 @@ Microsoft" button. They do not share configuration:
    - **Role**: **Platform owner**. **For**: 15, 30 or 60 minutes. **Reason**: at least 10
      characters, for example `Entra ID SSO for example.com, ticket 1234`. Type the **Code from your
      authenticator app** (or leave it empty and confirm with your security key when you have one).
-   - Click **Elevate**. The header shows **Platform owner until** the end time, and **End now**
+   - Click **Elevate**. The header shows **Platform owner until** the end time, and **End elevation**
      returns to read-only.
 
    If **Elevate** is missing, or **Platform owner** is not in the **Role** list, you do not hold the
@@ -174,7 +176,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
 |---|---|
 | **IdP entity ID (issuer)** | **Microsoft Entra Identifier**, `https://sts.windows.net/<directory-id>/` |
 | **IdP SSO URL** | **Login URL**, `https://login.microsoftonline.com/<directory-id>/saml2` |
-| **IdP signing certificates (PEM, one or more)** | **Certificate (Base64)**, pasted as `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----`. Up to five, for example the current and the next one during a rollover. |
+| **Signing certificates (one or more)** | **Certificate (Base64)**, pasted as `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----`. Up to five, for example the current and the next one during a rollover. |
 
 ## Step 5 (SAML): Test sign-in and turn on
 
@@ -189,8 +191,8 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
    - If it has an owner, the toast says "Submitted for approval: an owner of the organization must
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
-3. **Who can join** (folded): lets people with an address on a verified domain join on their first
-   sign-in. The default role is **Viewer**; **Member** is the other choice. SSO never makes anyone an
+3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** is the other choice. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -296,10 +298,11 @@ Members** with the default role.
 - An **existing member** signs in when their account is already bound to this Entra user, or when
   their account has no password yet (for example invited or SCIM-provisioned), the Entra email
   matches it and the email domain is verified for the organization.
-- A member who has a **password** signs in with it once and links Entra under **Account > Security
+- With **OIDC**, a member who has a **password** signs in with it once and links Entra under **Account > Security
   > Organization sign-in**, confirming with their authenticator code (or password when two-factor
   authentication is off) and signing in at Entra again. SSO never takes over a password account by
   itself. See [Link your organization's sign-in](sign-in-methods.md#link-your-organizations-sign-in-to-a-password-account).
+  With **SAML** this link does not exist yet: a member who has a password keeps signing in with it.
 - A **new person** joins on first sign-in only when auto-provision is on, their email domain is
   verified for the organization (and admits new people), it is in the provider's allowed domains
   (if set) and in the organization's allowed email domains (if set). They get the default role.
@@ -315,8 +318,10 @@ its preconditions as checks; the switch turns on only when all hold:
 - a working provider exists (SAML or OIDC; otherwise "Configure SAML or an OIDC provider first.");
 - at least one domain is verified for SSO;
 - "An owner or admin has signed in through the identity provider." (otherwise "Waiting for an owner
-  or admin to sign in through the identity provider once."; an owner who signed up with a password
-  does this by linking Entra under **Account > Security**);
+  or admin to sign in through the identity provider once."). With OIDC, an owner who signed up with
+  a password does this by linking Entra under **Account > Security**. With SAML it must be a person
+  whose account has no password, for example someone who joined through SAML and was then made an
+  administrator;
 - "An owner has two-factor authentication, so emergency sign-in for owners works." (otherwise
   "Waiting for an owner to turn on two-factor authentication.").
 
@@ -355,10 +360,8 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 ## Certificates and secrets expire
 
 - **SAML signing certificate.** The owners get an in-app alert and an email 30, 7 and 1 day(s)
-  before it expires, and when it has expired. The step **Paste Entra's federation metadata URL**
-  shows "N, the first expires on &lt;date&gt; (in N days)" under **Signing certificates**. When Entra
-  rolls its key, click **Import** there again, save, and have
-  the owner approve. During a rollover keep both certificates (the import does this when Entra
+  before it expires, and when it has expired. When Entra rolls its key, click **Import** again
+  (step 4), save, and have the owner approve. During a rollover keep both certificates (the import does this when Entra
   publishes both). See [Certificate expiry](sso-saml.md#certificate-expiry).
 - **OIDC client secret.** Create a new secret in Entra before the old one expires, paste it into
   **Client secret** and save (the owner approves).
@@ -368,7 +371,7 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 Each organization sets up its own Entra provider in the console, as above. The `SSO_ENTRA_*` environment
 variables (one shared Entra app for chosen organizations) are removed in v0.34.0: the API does not start
 while any of them is set. For an organization that used the shared app, add an Entra provider
-(**Organizations**, the organization, **Sign-in**), then unset the variables.
+(**Organizations**, the organization, **Single sign-on**), then unset the variables.
 
 ## Redirect URI allow-list (OIDC)
 
@@ -406,7 +409,7 @@ failed`.
 | The tab says "You are acting as read-only. Elevate to do this." (or "Needs a Platform owner.") and the fields are greyed out | Your session is read-only. **Elevate** as **Platform owner** (step 1). Without that role, ask a platform owner. |
 | "Your console role cannot do this. Ask a platform owner." | The session is not acting as Platform owner, or the elevation ended. Elevate again. |
 | "Enter a fresh code from your authenticator." (`STEP_UP_REQUIRED`) | The five-minute confirmation window ended or the code was already used. Type a new code. |
-| **Service provider details** says the public address is not set | `APP_URL` is not set on the API. Set it and restart. |
+| The page says the public address of the app is not set | `APP_URL` is not set on the API. Set it and restart. |
 | Save fails with "invalid SAML configuration" | A required field is empty, the IdP SSO URL is not a URL, the certificate is not PEM, every certificate has expired, or there are more than five. Import the metadata again. |
 | Import says "This address is not allowed: it points to a private or internal network, or redirects there or to plain http." | Upload the Federation Metadata XML file instead. |
 | Import says "The metadata has no signing certificate." or "Every signing certificate in the metadata has expired." | Create or activate a signing certificate under **SAML Certificates** in Entra. |
@@ -414,14 +417,14 @@ failed`.
 | "This domain is verified by another organization. ..." (409) | Another organization holds the claim; it can move only 7 days after that organization's DNS proof lapses. |
 | "Still pending. The TXT record for ... was not found yet." | DNS has not propagated, or the record is on the wrong host. The host is `_openctem-verify.<domain>`. |
 | The save is not live yet | It is waiting for the owner (**Waiting for an owner's approval**). Pending changes expire after 7 days. |
-| Back on the sign-in page with "Single sign-on could not be completed." (`?error=saml_failed`) | Check the API log. `assertion is not signed`: set **Sign SAML assertion** in Entra. `weak algorithm`: set SHA-256. `cannot validate signature`: the stored certificate is not Entra's current one; import the metadata again. `an audience restriction does not name this service provider`: the **Identifier (Entity ID)** in Entra differs from **Metadata / Entity ID**. `InResponseTo` or `expired`: the sign-in was not started from OpenCTEM, took more than 5 minutes, or the clocks differ by more than 3 minutes. `assertion already used`: the response was posted twice. `assertion has no email address`: the user has no mail in Entra, or the `emailaddress` claim was removed. `SAML login is not enabled`: turn on **Enable SAML login** and save. A response that comes back to a plain-http address also fails: SAML needs HTTPS. |
+| Back on the sign-in page with "Single sign-on could not be completed." (`?error=saml_failed`) | Check the API log. `assertion is not signed`: set **Sign SAML assertion** in Entra. `weak algorithm`: set SHA-256. `cannot validate signature`: the stored certificate is not Entra's current one; import the metadata again. `an audience restriction does not name this service provider`: the **Identifier (Entity ID)** in Entra differs from the one the console shows. `InResponseTo` or `expired`: the sign-in was not started from OpenCTEM, took more than 5 minutes, or the clocks differ by more than 3 minutes. `assertion already used`: the response was posted twice. `assertion has no email address`: the user has no mail in Entra, or the `emailaddress` claim was removed. `SAML login is not enabled`: click **Turn on** in the console (an owner approves). A response that comes back to a plain-http address also fails: SAML needs HTTPS. |
 | `AADSTS50105` | The user is not assigned to the enterprise application. Assign them under **Users and groups**. |
 | `AADSTS700016` | The **Identifier (Entity ID)** in Entra differs from the SP metadata. Upload it again. |
 | `AADSTS50011` | OIDC: the redirect URI in Entra does not exactly match `https://<app>/auth/sso/callback/entra_id`. |
 | "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The email domain is not verified for the organization, or not in the allowed email domains. |
 | "You do not have access to this organization. Contact your administrator." (`not_member`) | Not a member and joining on first sign-in is not allowed: verify the domain, turn on **Auto-provision users** and **Admit new people** on the domain, or invite the person. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on. An administrator approves them under Members. |
-| "An account with this email already exists. Sign in with your password, then link this sign-in under Account > Security." (`link_required`) | The address belongs to a password account. The person signs in with it and links the organization's sign-in. |
+| "An account with this email already exists. Sign in with your password, then link this sign-in under Account > Security." (`link_required`) | The address belongs to a password account. With OIDC, the person signs in with it and links the organization's sign-in. With SAML it cannot be linked yet: they keep using the password. |
 | "This email is registered with a different sign-in method." (`different_method`) | The account is bound to another sign-in method or another Entra user. This is the account-takeover guard. |
 | "Your identity provider has not verified your email address." (`email_unverified_at_idp`) | OIDC: add the `xms_edov` optional claim; personal accounts and guests whose domain is not verified in the directory are refused. |
 | `404` "SSO provider not configured" (`SSO_NOT_CONFIGURED`) | Wrong `?org=` slug, no active `entra_id` provider, a change still waiting for the owner, or a provider without a Directory (tenant) ID GUID (**Needs directory ID**). |

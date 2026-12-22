@@ -51,7 +51,7 @@ flowchart LR
    ([Docker](../sensors/deploy-docker.md), [Pairing](../sensors/pairing.md)).
    Promote it to **Trusted** so it may run active checks.
 2. **Add a scope entry** for what you want to scan under
-   **Scoping > Scope**, **Show: Entries**, for example `*.example.com` or
+   **Scoping > Scope** (**Add**, then **Add to scope**), for example `*.example.com` or
    `203.0.113.0/24`. Without one, internet-facing targets are refused.
 3. **Create the scan**: **Discovery > Scans > New scan**. The wizard has
    five steps: **What**, **Targets**, **Options**, **Schedule** and
@@ -80,16 +80,16 @@ saved:
   seen). A subdomain discovery tool gets the apex only; an active tool given
   the wildcard itself is refused (`WILDCARD_TARGET`).
 - An address range is scanned in one of three ways, chosen on the
-  **Targets** step under **Address ranges**: **Find live hosts first** (a
+  **Targets** step under **Address ranges**: **Live hosts first** (a
   light probe finds the live addresses, then the deeper steps scan those and
   the addresses the inventory already holds; the default for a new scan
   that can run it, and it needs a Host discovery step in a workflow),
-  **Sweep the whole range**, or **Only the hosts already in the inventory**.
+  **Every address**, or **Known hosts only**.
 - One range target holds at most a /16 (65,536 addresses; IPv6 /112) unless
   your organization raised **Widest range one scan target may name** in
   [Scope policy settings](scope.md#scope-policy-settings), up to a /8
   (16,777,216 addresses; IPv6 /104). A range wider than a /16 is scanned only
-  by **Find live hosts first** in a workflow with a Host discovery step: each
+  by **Live hosts first** in a workflow with a Host discovery step: each
   run cuts it into /16 pieces covering only the addresses your scope entries
   hold, minus exclusions, and only the live hosts go to the deeper steps.
   New scan shows the address count, the number of /16 pieces and a rough
@@ -110,31 +110,17 @@ needs the `scans:write` and `scans:execute` permissions.
 | A wildcard goes only to a tool that can take it | Refused (`WILDCARD_TARGET`) |
 | The scanner can scan at least one of the targets (names, addresses, ranges) | Refused (`NO_COMPATIBLE_TARGETS`) |
 | An address range can be cut into at most 4,096 pieces around its exclusions | Refused (`RANGE_TOO_FRAGMENTED`) |
-| **Find live hosts first** has a Host discovery step to run | Refused (`LIVENESS_NEEDS_HOST_DISCOVERY`) |
-| A range wider than a /16 is within the organization's widest range, runs **Find live hosts first** in a workflow with Host discovery, and was confirmed | Refused (the size reason, `LARGE_RANGE_NEEDS_LIVENESS`, `LIVENESS_NEEDS_HOST_DISCOVERY` or `LARGE_RANGE_UNCONFIRMED`) |
+| **Live hosts first** has a Host discovery step to run | Refused (`LIVENESS_NEEDS_HOST_DISCOVERY`) |
+| A range wider than a /16 is within the organization's widest range, runs **Live hosts first** in a workflow with Host discovery, and was confirmed | Refused (the size reason, `LARGE_RANGE_NEEDS_LIVENESS`, `LIVENESS_NEEDS_HOST_DISCOVERY` or `LARGE_RANGE_UNCONFIRMED`) |
 | A range that holds any private address (for example `172.0.0.0/8`, which holds `172.16.0.0/12`) is scanned only inside a scan zone | Refused |
 | An active scope entry covers the target at the needed tier, or the target is an unclassified inventory asset that the scope policy lets get low-impact checks; no exclusion matches | Refused, or the target is skipped with a run warning ([Scope](scope.md)) |
 | The person (or the scan owner, for scheduled runs) may act on the asset | Refused or skipped |
-| A sensor that may run the tool is online | Refused (`NO_SENSOR_FOR_TOOL`) |
+| The tool is switched on and an online sensor may run it | A single-tool scan is refused (`NO_SENSOR_FOR_TOOL` or `TOOL_DISABLED`). A workflow skips the steps that cannot run and ends `partial`; it is refused only when no step can run (`NO_RUNNABLE_STEPS`). See [Starting a run](scans-and-runs.md#starting-a-run) |
 | A scan sent to shared sensors is within the organization's **shared sensor scans a day** limit, and the platform's proof rule is met ([Shared sensors](../sensors/shared-sensors.md)) | Refused (`PLATFORM_SENSOR_REFUSED`); an organization at its **shared sensor jobs at a time** limit has its extra jobs wait |
 | The scan and the organization are under their limits of runs at once | Refused (`MAX_CONCURRENT_RUNS`) |
 | A scan window opens for the targets | Refused when it never opens (`SCAN_WINDOW_NEVER_OPENS`); otherwise the work waits for the window |
 | The target is routed to a zone with sensors | Uncovered targets are skipped and listed |
 | Enough time is left before the run's deadline for the step's tool | The step is not started (`DEADLINE_TOO_CLOSE`) |
-
-{: .note }
-From v0.20.0, the sensor and tool rows above no longer refuse the whole scan: a scan runs as far as your tools and sensors support. A step whose
-tool is not installed, is switched off, has no sensor, or whose capability no
-tool implements is no longer a reason to refuse the scan or the run. At run
-time the step is skipped with its reason and a code (`NO_MATCHING_TOOL`,
-`TOOL_NOT_INSTALLED`, `TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`, required or
-optional), the steps that need its results are skipped as `DEPENDENCY_SKIPPED`,
-the other steps run, and the run ends `partial`. Saving or activating a scan or
-workflow is no longer refused for these reasons (`WORKFLOW_NOT_RUNNABLE` is
-removed). Only a trigger in which no step can run is refused, as a blocked run
-with `NO_RUNNABLE_STEPS` that names the missing steps and why. Scope, intensity
-and approval checks still refuse a run. The run API lists each step's
-`skip_reason`.
 
 Then, when a sensor claims the work, the scope is checked again, and on the
 sensor its grant, its sensor-local policy and its target guard apply. A

@@ -20,8 +20,8 @@ actions, and the record of what administrators did.
 
 ## Administrators
 
-**Administrators** (super admin only) lists the people who administer the
-installation, with their role, how they sign in (**Password**, **Temporary
+**Administrators** (a super admin changes it, a security auditor reads it) lists the people who
+administer the installation, with their role, how they sign in (**Password**, **Temporary
 password**, **Identity provider**), when a break-glass account was last tested,
 their status and last activity.
 
@@ -112,9 +112,9 @@ in the source).
 
 ## Sessions
 
-**Sessions** (super admin) lists every open console session with the
+**Sessions** (super admin; a security auditor reads it) lists every open console session with the
 administrator, role, how they signed in, the IP address, when it started and when
-it was last seen. **End** signs that administrator out at once (with a fresh code;
+it was last seen. **End** (super admin) signs that administrator out at once (with a fresh code;
 recorded in the admin activity log). The session rules (15 minutes idle, 8 hours
 at most, three per administrator) are on the [console page](index.md#sessions).
 
@@ -135,6 +135,7 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 | Reset a user's two-factor authentication | [Users](organizations-and-users.md#users) |
 | Re-sign an organization's audit chain | [Organizations](organizations-and-users.md#one-organization) |
 | Delete an organization now | [Organizations](organizations-and-users.md#delete-an-organization) |
+| With `MANAGED_SERVICE=true` only: let an organization scan a government or military name, or turn that block off | [Platform scanning](scanning.md#platform-scanning) |
 
 How it works:
 

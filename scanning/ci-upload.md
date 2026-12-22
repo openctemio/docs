@@ -22,8 +22,7 @@ openctem-ci upload [flags] <file or directory>...
 openctem-ci upload --gate trivy.json zap.xml
 ```
 
-Needs `openctem-ci` v0.4.0 or later (`upload` is not in v0.3.1) and OpenCTEM
-v0.11.0 or later. Platform v0.19.x accepts CTIS 2.0 only, which v0.4.0 sends.
+Needs `openctem-ci` {{ site.data.versions.min_ci }} or later.
 
 1. TOC
 {:toc}

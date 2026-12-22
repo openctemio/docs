@@ -52,21 +52,19 @@ flowchart TD
 4. **Skipped steps.** A step skipped because of the scan's intensity, its
    depth or a condition does not change the outcome.
 
-{: .note }
-> From v0.20.0: a scan runs as far as your tools and sensors support. A step
-> whose tool is not installed (`TOOL_NOT_INSTALLED`), is turned off
-> (`TOOL_DISABLED`), has no sensor (`NO_SENSOR_FOR_TOOL`) or whose capability
-> no tool implements (`NO_MATCHING_TOOL`) is skipped with that reason, the
-> steps that need its results are skipped as `DEPENDENCY_SKIPPED`, and the run
-> ends `partial`. Only a run in which no step can run is refused, with
-> `NO_RUNNABLE_STEPS`. Before v0.20.0, a missing tool for a required step
-> refused the run.
+5. **Missing tools.** A scan runs as far as your tools and sensors support. A
+   step whose tool is not installed (`TOOL_NOT_INSTALLED`), is turned off
+   (`TOOL_DISABLED`), has no sensor (`NO_SENSOR_FOR_TOOL`) or whose capability
+   no tool implements (`NO_MATCHING_TOOL`) is skipped with that reason, the
+   steps that need its results are skipped as `DEPENDENCY_SKIPPED`, and the run
+   ends `partial`. Only a run in which no step can run is refused, with
+   `NO_RUNNABLE_STEPS`.
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
-| A step is skipped for a missing tool (from v0.20.0) | The step's card reads **Skipped** with the reason and code | Install or enable the tool, or pair a sensor that has it |
+| A step is skipped for a missing tool | The step's card reads **Skipped** with the reason and code | Install or enable the tool, or pair a sensor that has it |
 | Hosts not fully covered | **Coverage gaps** in the task panel, with each host's reason | Allow the scanner addresses, or lower the rate |
 | Targets unfinished at the deadline | Run `partial`, **unfinished targets** | Raise **Max duration**; the next scheduled run starts with them |
 | A partial run | The run counts as a success with coverage gaps | Read the gaps; findings on those hosts stay open |

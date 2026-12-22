@@ -36,7 +36,7 @@ Open the source and choose **Add document**: paste text (plain text or Markdown)
 
 ## Approval
 
-Nothing reaches an AI agent until it is approved. By default the author may approve it (a self-approval); an organization that turns on **High-risk automations and AI knowledge need a second person** under **Settings > Approvals** needs a second person. The reviewer sees the documents
+Nothing reaches an AI agent until it is approved. By default the author may approve it (a self-approval); an organization that turns on **High-risk automations and AI knowledge need a second person** under **Organization settings > Approvals** needs a second person. The reviewer sees the documents
 and chooses **Approve** or **Reject** (with a **Reason**). Where a second person is asked for, the organization owner may still approve a
 source they added themselves; the source then says **Approved by the organization owner who added
 it**, and the approval is recorded as a self-approval. Approving asks for a recent sign-in.

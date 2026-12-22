@@ -72,10 +72,11 @@ from it are not notified one by one (a move into P0 still notifies).
 
 Then a few adjustments apply: a finding with significant business impact (for
 example a high CIA rating or compliance impact) can move up one class (never
-into P0); an AI-triage false-positive verdict can lower it one class; a finding on
+into P0); a finding on
 an asset with **no owner** is never lower than P2; and a finding on an asset whose
 ownership is **not yet confirmed** is held at P2 at most, so nobody is paged for
-an asset that may not be yours. Informational findings are pinned to P3 and skip every adjustment. When nothing
+an asset that may not be yours. Informational findings are pinned to P3 and skip every adjustment. An AI verdict
+never changes the class: it is a suggestion for a person. When nothing
 says whether the asset is reachable, exploitation evidence (KEV, or high EPSS)
 still raises a finding to P1, and other findings stay at P2 until reachability is
 known. Finally, [priority rules](#priority-rules) can override the class.
@@ -105,7 +106,9 @@ How this was scored**: a score you can break down, not a black box.
   so controls cut the score by **at most half** and never to zero.
 
 The result is between 0 and 15, shown as `x / 15` with the three sub-scores as
-bars. The score **explains** the priority class; it does not change it. The
+bars. When a crown jewel, a business unit or a business service raised the
+criticality, **Why it matters** shows **Raised by** with a link to it.
+The score **explains** the priority class; it does not change it. The
 class still comes from the rules above and from your priority rules. It is
 computed on request and is most useful when you need to defend "fix this before
 that".
@@ -222,15 +225,18 @@ platform defaults apply.
 
 ### Indicators and detections
 
-- **Indicators (IOCs)** (`/threat-intel/iocs`): indicators of compromise, matched
-  against runtime telemetry to reopen the findings they belong to. **Add IOC**
-  takes the value (for example `203.0.113.10`), its type, source and confidence
-  (0 to 100). Open an indicator to see its source finding, first seen and runtime
-  matches.
-- **Detections** (`/threat-intel/detections`): runtime detections from your EDR,
-  XDR or SIEM that matched a known indicator. A match on a resolved finding
-  reopens it. Detections appear when a collector sensor forwards a matching
-  runtime event.
+- **Indicators (IOCs)** (`/threat-intel/iocs`): a list of indicators of
+  compromise. **Add indicator** takes the value (for example `203.0.113.10`), its
+  type, source and confidence (0 to 100). Open an indicator to see its source
+  finding and when it was first seen.
+- **Detections** (`/threat-intel/detections`): earlier detections that matched an
+  indicator.
+
+{: .note }
+OpenCTEM cannot receive events from a SIEM, EDR or XDR today, so indicators are
+not matched against live events, no new detection appears and no finding reopens
+this way. To send findings the other way, to Splunk, see
+[Event forwarding](10-settings-and-integrations.md#event-forwarding).
 
 Both need the threat-intel read permission and the IOCs module.
 
@@ -263,6 +269,8 @@ priority of findings on the assets they protect when a fix is not possible yet
    Detection or Other) and the **Risk reduction (%)** (1 to 100).
 2. **Link assets**: a control only affects the assets linked to it. Linking or
    changing a control re-classifies the findings on those assets.
+   **Link findings** in the row menu names the open findings the control already
+   covers.
 3. **Test** records a test result (pass, fail or partial) and updates **Last
    tested**.
 4. Delete a control from its row (this cannot be undone).

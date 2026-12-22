@@ -111,10 +111,10 @@ winget and Scoop packages are not offered yet.
 
 ## Import
 
-Set the console address and an API key with Update Findings, Manage Assets and Import Assets:
+Set the address of your OpenCTEM web app and an [import-only API key](../scanning/ci-import-key.md) (from v0.35.0):
 
 ```powershell
-$env:OPENCTEM_URL = 'https://console.example.com'
+$env:OPENCTEM_URL = 'https://ctem.example.com'
 $env:OPENCTEM_API_KEY = '...'
 openctem import C:\scans\*.nessus
 nmap -sV -oX - 192.0.2.0/24 | openctem import --format nmap

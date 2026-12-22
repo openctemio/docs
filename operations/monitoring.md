@@ -101,8 +101,7 @@ well. It shows service health (API, web, gateway), free space of the data volume
 (`SYSTEM_BACKUP_STATUS_FILE`), certificate expiry (the sensor CA and `SYSTEM_TLS_CERT_FILES`),
 the schema state and the running version, and what the API reports about its own work: sensor
 transport and counts, command and scan queues and background jobs. The two halves load
-independently, so one failing read never hides the other. The older System and Operations pages
-no longer exist; `/system` and `/operations` do not redirect.
+independently, so one failing read never hides the other.
 
 A watcher checks the host values every `SYSTEM_WATCH_INTERVAL` (5 minutes), sets the
 `openctem_system_*` metrics (`storage_free_ratio`, `storage_level`, `database_bytes`,
@@ -181,9 +180,9 @@ docker compose -p openctem-obs --env-file {{ site.data.versions.backend_dir }}/d
 
 ### Feed freshness
 
-From v0.23.0 a vulnerability or exploit feed that keeps failing is loud. The `FeedStale` alert
+The `FeedStale` alert
 fires when an enabled feed has had no successful import for longer than its window: 36 hours for the
-vulnerability bundle (published hourly), 12 hours for CISA KEV and 72 hours for EPSS. The alert
+vulnerability bundle, 12 hours for CISA KEV and 72 hours for EPSS. The alert
 reads `openctem_feed_last_success_timestamp_seconds{source}`, which moves only on a successful
 import (a run that found nothing newer counts), and `openctem_feed_failing{source}` is 1 while the
 last run failed. The API also logs "vulnerability corpus is stale" once there has been no successful

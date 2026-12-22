@@ -21,8 +21,9 @@ troubleshooting, read [Run the sensor](run-the-sensor.md).
 
 ## Before you start
 
-- Docker on a Linux host in the network you want to scan. Linux 5.13 or later
-  lets the tool sandbox use Landlock; older kernels work with a warning.
+- Docker on a Linux host in the network you want to scan, with Linux 5.13 or
+  later. On an older kernel (no Landlock) the sensor refuses every tool that
+  contacts its targets; passive lookups and code scans still run.
 - The platform URL, for example `https://openctem.example.com`. With the
   built-in gateway it is the address you open the console with; see
   [The platform URL](network.md#the-platform-url).
@@ -37,17 +38,16 @@ docker pull ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}
 ```
 
 The default image runs nuclei and the recon tools (subfinder, dnsx, naabu,
-httpx, katana). From v0.29.0 there are profile images too: `:{{ site.data.versions.sensor }}-passive`
+httpx, katana). There are profile images too: `:{{ site.data.versions.sensor }}-passive`
 (passive discovery only: subfinder, with RDAP and ASN lookups built in; it holds
-no program that can touch a target, and since v0.38.4 its binary registers no
-compiled-in tool above tier T0, such as the path discovery tool `webguess`;
-v0.38.3 has no images, use v0.38.4 or later), `:{{ site.data.versions.sensor }}-standard` (the default image) and
-`:{{ site.data.versions.sensor }}-full` (every tool, code, dependency and image scanning included). For
+nothing that can touch a target), `:{{ site.data.versions.sensor }}-standard` (the default image) and
+`:{{ site.data.versions.sensor }}-full` (the default tools plus semgrep, betterleaks and trivy, for code,
+dependency and image scanning). For
 code scanning on a daemon you can also use a per-tool image such as
 `ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }}-opengrep` (or `-semgrep`). See
 [What runs inside](how-it-works.md#what-runs-inside).
 
-For web screenshots, `:{{ site.data.versions.sensor }}-browser` (from v0.40.0) adds the `webshot` tool
+For web screenshots, `:{{ site.data.versions.sensor }}-browser` adds the `webshot` tool
 (capability `capture.screenshot@1`, tier T1): headless Chromium loads each web origin of a job
 and the sensor reports the picture with status, title, server and final URL as the origin's
 web evidence. The browser runs only in the full task sandbox (the image sets
@@ -58,7 +58,7 @@ pixel and size caps. Its settings are `page_timeout`, `full_page`, `max_requests
 `max_image_kb` (per sensor). The platform asks for screenshots only while the organization has
 web screenshots turned on. The default image carries no browser.
 
-`:{{ site.data.versions.sensor }}-relay` (from v0.42.0) is a sensor that only relays the platform's
+`:{{ site.data.versions.sensor }}-relay` is a sensor that only relays the platform's
 signed feeds for a platform without outbound access: it carries no tool, reports only `feed.relay@1`,
 and the platform never places a scan on it. It must be a shared sensor of the instance with a pinned
 job-signing key, and refuses to start otherwise or with `SENSOR_FEED_RELAY=0`. Give it about
@@ -113,8 +113,8 @@ No mode or tool flags are needed: the image's default command is `-verbose`,
 the sensor runs as the daemon that takes platform commands, and it enables
 every tool in the image whose binary passes its check. Optional additions:
 `--stop-timeout 45` (Compose: `stop_grace_period: 45s`), `--dns-search .`
-(Compose: `dns_search: .`), and `-e SENSOR_SANDBOX_NETWORK=required` to refuse
-to start unless each scan's network can be confined (see below).
+(Compose: `dns_search: .`), and `-e SENSOR_SANDBOX_NETWORK=required` so that no
+tool contacts a target unless its network is confined (see below).
 
 - The image's default command is `-verbose`: the sensor runs as the daemon and
   takes platform commands. Without `SENSOR_API_URL` the container exits with
@@ -220,9 +220,10 @@ default `auto`).
 | `Warning: tool network not confined (SENSOR_SANDBOX_NETWORK=auto): network: user namespaces: ... operation not permitted` | The container runs under Docker's default seccomp profile, which refuses the namespaces. Add `--security-opt seccomp=openctem-sensor-seccomp.json`. |
 | `Warning: tool network not confined ...: ... operation not permitted` with the setup check `userns_disabled_host` | The host disables unprivileged user namespaces; no container setting fixes it. See [Host requirements](host-requirements.md). |
 | `Warning: tool network not confined ...: ... permission denied` | The host restricts unprivileged user namespaces. Keep Docker's default AppArmor profile (do not add `apparmor=unconfined`); see below. |
-| `Error: executor: network confinement required but not available: ...` (exit 2) | `SENSOR_SANDBOX_NETWORK=required` and confinement is not possible. Fix the cause above, or use `auto`. |
+| `Warning: SENSOR_SANDBOX_NETWORK=required is not met on this host (...)` | The sensor stays online and refuses every tool that contacts its targets; passive lookups still run. Fix the cause above, or use `auto`. |
+| `network confinement required but not available: ...` (exit 2) | The same on a shared sensor, or with `SENSOR_SANDBOX_REQUIRED_EXIT=1`: the sensor does not start. |
 
-An unconfined sensor still runs most scans, but:
+With `auto`, a sensor whose network is not confined still runs most scans, but:
 
 - a nuclei job on a host where the organization excluded a path fails with
   `nuclei keeps to a web scope only in a tool sandbox that confines its network`;
@@ -237,9 +238,10 @@ Notes:
   Docker's default AppArmor profile allows them, so the profile above works on
   Ubuntu 24.04 unchanged. Do not run the sensor with `apparmor=unconfined`.
 - `SENSOR_SANDBOX_NETWORK` takes `auto` (the default: confine when the host
-  allows it, otherwise warn and run unconfined), `required` (refuse to start
-  unconfined; checked before pairing) and `off`. Use `required` for a sensor
-  that must never scan unconfined, as in the examples above.
+  allows it, otherwise warn and run unconfined), `required` (refuse every tool
+  that contacts its targets while the host cannot confine it) and `off`. Use
+  `required` for a sensor that must never scan unconfined. Add
+  `SENSOR_SANDBOX_REQUIRED_EXIT=1` to make it exit at start instead.
 - A confined sensor advertises the capability `net.confined@1`. The platform
   sends jobs that need confinement only to such sensors; without one, the
   task waits, and its **Why waiting?** panel says that it needs a sensor whose
@@ -252,14 +254,14 @@ Notes:
 
 ## Volumes
 
-Mount **one** volume at `/var/lib/openctem`. The sensor keeps three
-directories on it and creates them on a fresh volume (`state/` and `outbox/`
-`0700`, owned by the sensor's user):
+Mount **one** volume at `/var/lib/openctem`. The sensor creates its
+directories on a fresh volume. The ones to know (the full list is in
+[What lives in /var/lib/openctem](run-the-sensor.md#what-lives-in-varlibopenctem)):
 
 | Directory | Holds | Keep it? |
 |---|---|---|
 | `state/` | The sensor's identity (`identity/`: its private key, client certificate and pinned CAs) and other local state | **Yes.** It is the sensor's only credential: back it up encrypted and never share it. Without it the sensor must be paired again. |
-| `outbox/` | Results not yet accepted by the platform (encrypted) | **Yes.** Without it, results queued during an outage or an upgrade are lost. One sensor per outbox: a second process refuses to start. |
+| `outbox/`, `store/` | Results not yet accepted by the platform (encrypted), and the keys that open them | **Yes, both together.** Without them, results queued during an outage or an upgrade are lost. One sensor per outbox: a second process refuses to start. |
 | `content/` | Scanner content (nuclei templates and, on per-tool images, the trivy database and semgrep rules) | Optional. A cache: it can be deleted and is downloaded again. |
 
 The image declares no `VOLUME`: an unnamed volume is lost with the
@@ -377,7 +379,7 @@ for it, which it receives over the pinned HTTPS connection.
 | `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets. Only `1` or `0` is accepted. Loopback, link-local, cloud metadata and CGNAT addresses stay blocked. |
 | `SENSOR_NAME` | `sensor-<hostname>` | Name the sensor proposes; the approver may change it. |
 | `SENSOR_PAIRING_CODE` | none | The code (`XXXX-XXXX`) of the Add sensor command to attach to on first start. Ignored once paired. |
-| `SENSOR_SANDBOX_NETWORK` | `auto` | `required` refuses to start without network confinement; `off` turns it off. |
+| `SENSOR_SANDBOX_NETWORK` | `auto` | `required` refuses every tool that contacts its targets without network confinement; `off` turns confinement off. |
 | `SENSOR_TOOLS` | every detected tool | Deprecated. In the daemon it only narrows the detected tools; use the local policy's `tools.allow`. |
 | `SENSOR_NUCLEI_MAX_RATE_LIMIT`, `SENSOR_NUCLEI_MAX_CONCURRENCY`, `SENSOR_NUCLEI_MAX_BULK_SIZE` | nuclei's defaults (150, 25, 25) | The host operator's ceilings for nuclei. [Tool settings](tool-settings.md) cannot go above them. |
 | `SENSOR_MAX_JOBS` | sized from CPU, memory and tool cost | Cap on jobs run at once, 1 to 100. |
@@ -390,8 +392,7 @@ Every setting is in the [settings reference](settings.md).
 
 Pull and verify the new tag, download the seccomp profile of that release, and recreate
 the container with the same volume. The identity, the outbox and the content
-cache carry over. Read the upgrade notes first: v0.41.1, for example, needs
-platform v0.22.0 or later. Step-by-step commands for `docker run` and Compose, the
+cache carry over. Read the [upgrade notes](operate.md#before-you-upgrade) first. Step-by-step commands for `docker run` and Compose, the
 check after the upgrade, and rollback:
 [Upgrade, back up and remove](operate.md#upgrade).
 

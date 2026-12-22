@@ -105,7 +105,7 @@ values, and enter the relay in the console instead.
 To have email working before anyone signs in, pass the relay to
 `bootstrap-admin` (see [First administrator](../install/first-admin.md)). It
 stores these as the platform setting when none is stored yet. Change them later
-in the console. With the Helm chart (0.22.0 and later), set them in
+in the console. With the Helm chart, set them in
 `api.bootstrapAdmin.extraEnv` (see [Kubernetes](../install/kubernetes.md)).
 
 | Variable | Meaning |
@@ -132,6 +132,9 @@ that holds it, for example `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS=10.20.30.0/24`.
 The list applies to every outbound connection of the API, for every
 organization: webhook and integration URLs in that range become reachable too. A relay on the Docker host itself must be reached through
 an address other than `127.0.0.1`.
+
+E-mail never goes through the proxy set under
+[Outbound connections](../console/settings.md#outbound-connections): the API connects to the relay directly.
 
 ## Check that it works
 

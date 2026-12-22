@@ -85,7 +85,7 @@ then edit `group_vars/all.yml`:
 openctem_app_host: ctem.example.com
 openctem_version: {{ site.data.versions.platform }}
 
-openctem_ingress: cloudflared          # the default
+openctem_ingress: cloudflared          # the kit's default is loopback
 cloudflared_management: remote         # or local, see step 3
 
 admin_cidrs:
@@ -422,7 +422,7 @@ sudo docker compose -p openctem -f /opt/openctem/compose.yml -f /opt/openctem/co
 
 The gateway believes `Cf-Connecting-Ip` only from the connector's fixed address on the tunnel
 network and ignores it from anything else. If the log shows an internal address for every
-request, the gateway image predates that fix: deploy a release that has it and re-run
+request, check that the gateway has `OPENCTEM_CLIENT_IP_HEADERS=Cf-Connecting-Ip` and re-run
 `playbooks/50-openctem.yml`. The host monitor repeats the Access, sensor-path and client-address
 checks every five minutes and alerts when one fails.
 
@@ -450,8 +450,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
 - **Upgrade**: [shared procedure](ansible.md#upgrade). The tunnel adds one thing to watch: when an
   upgrade (or any change) alters the route file `cloudflared.yml` of a **locally managed** tunnel,
   for example when you add `openctem_admin_host`, the running connector must be recreated to read
-  it. The kit does that in the same run in versions that include the "recreate the connector when
-  its route file changes" change. With an older kit, or if the new host name still answers 404
+  it. The kit does that in the same run. If the new host name still answers 404
   after Access although the route file has it, recreate it by hand (the tunnel is interrupted for a
   few seconds):
 
@@ -461,7 +460,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
   ```
 
   A remotely managed tunnel needs none of this: its routes live in Cloudflare.
-- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay sensor ([Feeds](../operations/feeds.md)). With `openctem_egress_policy: restricted`, add a private proxy to `openctem_egress_allow`.
+- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay sensor ([Feeds](../operations/feeds.md)). The default outbound policy blocks private addresses: add a private proxy to `openctem_egress_allow`.
 - **Rollback**: [shared procedure](ansible.md#rollback). Rolling back OpenCTEM does not touch
   Cloudflare: the Access applications and routes stay.
 - **Take OpenCTEM offline at once**: disable the public hostname route in the dashboard (the connector
@@ -483,7 +482,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
 | Sensors or CI get an HTML login page | The Bypass application for that path is missing or its path is wrong (leading slash, wildcard not at the end). |
 | Sensors get 429 | The WAF rule is too low for the number of sensors behind one address. |
 | CI jobs get 429 from Cloudflare on `oidc/exchange` | A per-IP limit sized for one machine; hosted runners share addresses. Use 600 a minute per IP. |
-| The audit log shows the connector's internal address for every request; one person's sign-in throttling hits everyone | The gateway predates the client-address fix, or lacks `OPENCTEM_CLIENT_IP_HEADERS=Cf-Connecting-Ip`. Check `sudo docker inspect openctem-gateway-1 --format '{{.Config.Env}}'` and upgrade. |
+| The audit log shows the connector's internal address for every request; one person's sign-in throttling hits everyone | The gateway lacks `OPENCTEM_CLIENT_IP_HEADERS=Cf-Connecting-Ip`. Check `sudo docker inspect openctem-gateway-1 --format '{{.Config.Env}}'` and re-run `playbooks/50-openctem.yml`. |
 | The console loads but live updates never connect | WebSockets are off in the zone (step 8), or the public URL differs from the origin in the browser. |
 | Uploads over 100 MB fail | Cloudflare's request body limit on Free and Pro. |
 | A script gets 302 to Access | It sends no service token, or the token is not in a Service Auth policy on the application, or has expired. |

@@ -24,8 +24,7 @@ one you copied to it), verifies it against a key you pin, and imports it.
 
 The platform never calls the vulnerability sources or the bug-bounty
 platforms. CISA KEV and EPSS travel with each vulnerability release too (see
-[KEV and EPSS](#kev-and-epss)); from v0.24.0 that is their only source, and the
-platform never calls CISA or FIRST itself.
+[KEV and EPSS](#kev-and-epss)).
 
 1. TOC
 {:toc}
@@ -36,20 +35,13 @@ platform never calls CISA or FIRST itself.
 
 The vulnerability feed publishes a signed release several times a day in
 [`openctemio/vulnfeed-bundles`](https://github.com/openctemio/vulnfeed-bundles)
-(tags `v1-N`); the platform release that makes this repository its default
-pins the official root key id, so nothing needs configuring. The program feed
+(tags `v1-N`). Its address and the official root key id are built into the
+platform, so nothing needs configuring. The program feed
 has not published a signed release yet:
 `https://github.com/openctemio/programfeed/releases/latest/download/latest.dsse.json`
 answers 404 and there is no root key id to pin; until then the public program
 monitor shows only the programs of a [local bundle](#program-feed-a-local-bundle)
 you build yourself.
-
-{: .note }
-The feed used to be published in the releases of `openctemio/vulnfeed`, which
-now holds only the collector code and a copy of the feed for a transition
-period. Platforms older than the release that changed the default keep reading
-that copy; to switch an older platform now, set `VULNFEED_BASE_URL` to
-`https://github.com/openctemio/vulnfeed-bundles/releases`.
 
 ## How it works
 
@@ -70,7 +62,7 @@ A bundle that fails a check is not imported; the previous data stays.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VULNFEED_ROOT_KEY_ID` | the official root | The pinned root key id (`SHA256:...`, `keys/root-keyid.txt` of the vulnfeed-bundles repository). Set it only to trust a feed you sign yourself. Platforms older than the release that built the official root in need it set. |
+| `VULNFEED_ROOT_KEY_ID` | the official root | The pinned root key id (`SHA256:...`, `keys/root-keyid.txt` of the vulnfeed-bundles repository). Set it only to trust a feed you sign yourself. |
 | `VULNFEED_BASE_URL` | `https://github.com/openctemio/vulnfeed-bundles/releases` | Where the releases are. Setting it pins the address; unset, a platform owner changes it in the console |
 | `VULNFEED_MIRRORS` | empty | Comma-separated https mirrors, tried after the release (direct mode only). Setting it pins the address too |
 | `VULNFEED_BUNDLE_DIR` | empty | Air-gapped: a directory holding the files of one release (server only; the console shows whether it is set) |
@@ -83,9 +75,7 @@ without importing ([console](../console/scanning.md#vulnerability-feed-address))
 environment variables are the default; when either is set the console shows the address
 locked. The root key id stays a server setting: it is what every file is checked against.
 
-The `vuln-feed-import` worker runs every 20 minutes. On a platform older than
-the built-in root, with `VULNFEED_ROOT_KEY_ID` unset it imports nothing; the `vulnfeed` row of the
-threat-intelligence sync status stays `pending`.
+The `vuln-feed-import` worker runs every 20 minutes.
 
 **Air-gapped**: on a connected machine, download a release and verify it
 with the feed's own tool, then copy the directory to the platform and point
@@ -106,10 +96,8 @@ and attribution. The platform verifies them with the same pinned root key and
 applies each one only when its data date is newer than the data it already
 holds, so an older or replayed release never rolls them back.
 
-From v0.24.0 the release is the **only** source of KEV and EPSS: the platform no
-longer calls `www.cisa.gov`, `raw.githubusercontent.com` or
-`epss.empiricalsecurity.com`, and the console setting "Where KEV and EPSS come
-from" is gone (a stored value is ignored). Each release that carries KEV or EPSS
+From v0.24.0 the release is the **only** source of KEV and EPSS: the platform calls neither
+CISA nor FIRST. Each release that carries KEV or EPSS
 counts as a check of that feed; when the release carries a copy older than the
 feed's stale limit, the feed fails with `source_stale`. **Sync now** on the KEV or
 EPSS card imports the newest release. An installation that does not receive the
@@ -139,7 +127,7 @@ installation keeps fetching directly until an administrator switches it.
 | Install | Toggle | Default |
 |---|---|---|
 | Docker Compose (`docker-compose.sensor.yml`) | the sensor-token step runs `bootstrap-admin sensor-token -feed-relay` | relay for a new install |
-| Helm chart `openctem` | `feedRelay.newInstallRelay` (passes `-feed-relay` to the enrollment Job; `false` by default, set it to `true` together with `sensor.enabled` and a platform image that knows the flag), `sensor.feedRelay.enabled` (`false` sets `SENSOR_FEED_RELAY=0`), `sensor.feedRelay.origins` (extra origins, also added to the signer's `SIGNER_FEED_ORIGINS`) | direct unless `feedRelay.newInstallRelay=true` |
+| Helm chart `openctem` | `feedRelay.newInstallRelay` (passes `-feed-relay` to the enrollment Job; `false` by default, set it to `true` together with `sensor.enabled`), `sensor.feedRelay.enabled` (`false` sets `SENSOR_FEED_RELAY=0`), `sensor.feedRelay.origins` (extra origins, also added to the signer's `SIGNER_FEED_ORIGINS`) | direct unless `feedRelay.newInstallRelay=true` |
 | Installer kit (openctem-ansible) | `openctem_feed_relay_sensor: true` runs a relay sensor beside the stack; `openctem_sensor_feed_relay_origins` (extra origins for the signer's `SIGNER_FEED_ORIGINS` and the relay) | relay for a new install with the switch on, else direct |
 
 The new-install switch never changes an existing installation: the platform
@@ -222,15 +210,14 @@ the alert webhook (Console > Settings > Alerts) when:
 Each condition alerts once and sends one "resolved" notice when it clears;
 restarting the API does not repeat it. Open alerts are listed on the card. How old
 the data itself is gets watched in every mode, relay or direct, by the freshness
-check (catalog and KEV 12 hours, EPSS 36 hours; KEV 6 hours before v0.24.2), which also shows the banner
-to every user; it replaced the relay's own 48-hour "feed out of date" alert from
-v0.24.0 ([Troubleshooting](vulnerability-feed-setup.md#troubleshooting)). From v0.24.2 the
+check (catalog and KEV 12 hours, EPSS 36 hours), which also shows the banner
+to every user ([Troubleshooting](vulnerability-feed-setup.md#troubleshooting)). The
 bundle limit is a console setting, **Threat intelligence > How old the data may
 be** (6 to 168 hours, 12 by default); KEV follows it and EPSS gets that limit plus a day, at
 least 36 hours.
 
-The "CVEs published" volume alert (the last 24 hours of new CVEs far below usual) compares, from
-v0.26.0, each of the last two 24-hour windows with the median of the same weekday over the 8 weeks
+The "CVEs published" volume alert (the last 24 hours of new CVEs far below usual) compares
+each of the last two 24-hour windows with the median of the same weekday over the 8 weeks
 before, and alerts only when both are under 30% of it. A quiet weekend or a public holiday no longer
 alerts; no new CVEs for 48 hours still does. Its log line carries `scope=corpus`, `observed_24h` and
 `expected_24h`.
@@ -249,7 +236,7 @@ bundle directory remain the other ways to receive the feeds.
 
 Where the platform may call out only through a proxy, set it in the platform console under
 [Outbound connections](../console/settings.md#outbound-connections) (from v0.35.0), or on the
-server with `OPENCTEM_EGRESS_PROXY` or the standard `HTTPS_PROXY`. The feeds follow it like
+server with `OPENCTEM_EGRESS_PROXY` or, when that is not set, the standard `HTTPS_PROXY`. The feeds follow it like
 every other outbound request; **Advanced > Route per type > Vulnerability feeds and updates**
 can send them another way. The proxy must allow CONNECT to the feed hosts on 443. TLS stays end
 to end and the bundles are verified against the built-in root key whatever path delivered

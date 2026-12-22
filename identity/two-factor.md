@@ -124,13 +124,10 @@ The platform sets the lowest two-factor requirement every organization is held t
 
 - **Default.** `admins` on a hosted service (`MANAGED_SERVICE=true`) and on a new self-managed
   install. An installation that already had users when the floor shipped keeps `none`, so an
-  upgrade locks nobody out; the console API then recommends raising it (`recommend_raise`). The server
+  upgrade locks nobody out; the console then recommends raising it. The server
   default is `AUTH_MFA_FLOOR`; a value a platform owner stores wins.
-- **Who changes it.** A platform owner, through the console API (`GET`/`PUT
-  /api/v1/admin/settings/auth-mfa`, permission `platform.settings.mfa`, held only by the platform owner
-  role), with a fresh authenticator code and a reason. The change applies at once on every server, is
-  audited at critical severity and announced to every administrator. In the console it is
-  **Settings > Two-factor** (see [Console settings](../console/settings.md#two-factor-floor)).
+- **Who changes it.** A platform owner, in the platform console under **Settings > Two-factor** (see
+  [Console settings](../console/settings.md#two-factor-floor)).
 - **Grace.** People the floor newly covers keep signing in without two-factor for a while: 14 days
   from the floor taking effect for existing members, 7 days from account creation for new accounts,
   whichever ends later (both settable, 0 to 90 days; raising the floor starts a new grace period).
@@ -257,7 +254,8 @@ users, member, team and role changes, integrations and their secrets, sensors an
 tokens, the secret store, content sources, storage settings, CI and code host settings, connected
 apps, scope, scan and retest approvals, audit export, deleting a service account or a key, and
 leaving an organization. It also covers the actions that were already sensitive: governance
-settings, finding approvals and closing several findings at once. See the
+settings, finding approvals and closing several findings at once. Approving a new sensor's pairing
+is the exception: it always takes your code or password in its own form. See the
 [re-verification policy](#re-verification-policy) below for when they ask.
 
 ### Re-verification policy
@@ -302,8 +300,7 @@ When needed, the console shows one dialog and retries the action:
 | SSO account without an authenticator | "Sign in again" at the identity provider, which is asked for a fresh authentication (`prompt=login` and `max_age=0` for OIDC, `ForceAuthn` for SAML). The provider's signed authentication time (`auth_time` or `AuthnInstant`) must be under 5 minutes old. For Entra ID, add the `auth_time` optional claim. |
 
 Self-approvals (an owner approving their own request) and the scan window override need no separate
-authenticator code. They use the same dialog, which accepts any way the person signs in: a passkey
-or security key, an authenticator code, or their password.
+authenticator code. They use the same dialog and accept the proof in the table above.
 
 The window is stored on the server for that one session and is not extended by use. A session created
 by the organization's SSO counts the identity provider's authentication time, not the session's

@@ -38,10 +38,11 @@ is: **set your scope → run a scan → review the assets and findings it found.
 
 ## Scans
 
-**Discovery › Scans** has four tabs: **Scans** (the saved scans and their
+**Discovery › Scans** has five tabs: **Scans** (the saved scans and their
 schedules), **Runs** (every run they produced), **Workflows** (the scan
-workflows a scan can run) and **Approvals** (scan approval requests, see
-[Scan approvals](#scan-approvals)). The header has **Quick scan** and **New scan** (both
+workflows a scan can run), **Approvals** (scan approval requests, see
+[Scan approvals](#scan-approvals)) and **Was this us?** (find the scan behind
+some traffic, see [Was this us?](../scanning/scans-and-runs.md#was-this-us)). The header has **Quick scan** and **New scan** (both
 need the scan write permission). See also [Scans and scan runs](../scanning/scans-and-runs.md).
 
 ![The Scans page with its Scans, Runs, Workflows and Approvals tabs, Quick scan and New scan, and the list of scan configurations]({{ site.baseurl }}/assets/images/scanning/scans-list.png)
@@ -117,9 +118,9 @@ passive tools and workflows.
      zone, and localhost may be blocked.
    - A wildcard is expanded at every run to the domain and the names your
      inventory holds under it; the step says how many names that is now.
-   - For address ranges, **Address ranges** chooses **Find live hosts
-     first** (the default when the scan can run it), **Sweep the whole
-     range** or **Only the hosts already in the inventory**.
+   - For address ranges, **Address ranges** chooses **Live hosts
+     first** (the default when the scan can run it), **Every address**
+     or **Known hosts only**.
    - A **Scope check** shows which targets your [scope](03-scoping.md#scope)
      allows; refused targets must be fixed before the scan can start.
 3. **Options**
@@ -285,21 +286,21 @@ dependencies between steps. Scans run either one scanner or one workflow. See
 
 - The cards: **Active**, **Total runs** and **Success rate**. Filter **All
   workflows**, **My workflows** or **System templates**.
-- **System templates** are built-in, read-only workflows. **Use template** (or
-  **Add to my workflows**) creates your own editable copy.
+- **System templates** are built-in, read-only workflows. **Clone** creates your
+  own editable copy in **My workflows**.
 - **New workflow** opens a three-step form:
-  - **Basics**: **Workflow Name**, **Description** and **Tags**.
+  - **Basics**: **Workflow name**, **Description** and **Tags**.
   - **Steps**: **Add step**; for each step choose **What it does** (a
     capability), or start from a specific tool, and optionally set the step key
     and timeout. The platform picks a tool for the capability unless you prefer
     or pin one.
   - **Settings**: the workflow **Timeout (seconds)** (a scan's own timeout
-    wins), **Max Parallel Steps** and **Sensor selection**.
+    wins), **Max parallel steps** and **Sensor selection**.
 - A row's menu: **View details**, **Open editor** and **Clone**.
 
 **The workflow editor** (`/scans/workflows/{id}`) is a visual canvas:
 
-- Drag tools from the **Scanner Tools** palette (search, platform and custom
+- Drag tools from the **Scanner tools** palette (search, platform and custom
   tools) onto the canvas; connect steps to create dependencies.
 - Click a step to edit its settings in the inspector (or **Remove** it). Every
   step needs a scanner or capability; the editor lists the steps that still need
@@ -356,7 +357,7 @@ details** on the Overview opens it.
 |---|---|---|
 | **Overview** | `/attack-surface` (and **Posture**, `/attack-surface/posture`) | `assets:read` |
 | **Technologies**, **Certificates**, **Web surface** | `/attack-surface/technologies`, `/attack-surface/certificates`, `/attack-surface/web` | `assets:read` |
-| **Exposures**, **Lookalikes** | `/attack-surface/exposures`, `/attack-surface/lookalikes` | `findings:exposures:read` (and `findings:read`); `scope:read` |
+| **Exposures**, **Lookalikes** | `/attack-surface/exposures`, `/attack-surface/lookalikes` | `findings:exposures:read` (and `findings:read`); `attack_surface:scope:read` |
 | **Changes**, **Page changes** | `/attack-surface/changes`, `/attack-surface/pages` (see [Page changes](../scanning/easm.md#page-changes)) | `assets:read` |
 | **Discovery**, **Review** | `/attack-surface/discovery`, `/attack-surface/review` | `scans:read`; `assets:read` |
 
@@ -577,8 +578,8 @@ API: `GET /api/v1/attack-surface/exposures`, `/stats` and `/assets`. See also
 ### Lookalikes
 
 **Lookalikes** (`/attack-surface/lookalikes`) finds domains that others
-registered to imitate yours, without contacting them: DNS lookups and Certificate
-Transparency only, daily for registered lookalikes and weekly for the rest.
+registered to imitate yours, without contacting them: DNS lookups only, daily for
+registered lookalikes and weekly for the rest.
 
 - Under **Watched domains**, **Watch a domain** takes one of your root domains
   (a permanent domain scope entry or a verified domain). Each watch has **Monitor**
@@ -587,15 +588,13 @@ Transparency only, daily for registered lookalikes and weekly for the rest.
   hyphen, look-alike characters, bit flips, another ending; none selected means
   all). **Stop watching** resolves its open lookalike exposures.
 - **Registered lookalikes** lists the names that exist, with whether they have
-  addresses, receive mail or hold certificates (mail servers or a certificate make
-  phishing more likely). Decide each: **Ours or benign**, **Not a threat** or
+  addresses or receive mail (mail servers make phishing more likely). Decide each: **Ours or benign**, **Not a threat** or
   **Taken down**; the states are **To review**, **Ours or benign**, **Not a
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
-- Certificate lookups of lookalikes go to crt.sh through a platform sensor (from
-  v0.21.0; without one they stay off); **Certificate checks of
-  lookalike domains** in the Monitoring settings turns them off, and lookalikes
-  are then checked through DNS only.
+- Lookalikes are checked through DNS only today: their certificates are not looked
+  up, whatever **Certificate checks of lookalike domains** in the Monitoring
+  settings says.
 
 ### Changes
 
@@ -636,6 +635,8 @@ access to all of the organization's assets (without it the page answers 403
   sensors to stop; your own scans are not touched and automatic coverage keeps
   its schedule. It needs `scans:write` and is audited as
   `easm_discovery.aborted`.
+- **Your networks**, under the stages, lists the AS numbers and organization names
+  discovery looks up ([Networks](03-scoping.md#networks)).
 
 See [Automatic coverage](../scanning/asset-coverage.md).
 
@@ -661,7 +662,7 @@ clear** line.
   added automatically, through your approval rules), **No** marks it not yours
   and is not asked again. Shared addresses (CDN, edge, hosting, provider,
   another organization's network) are listed under **No decision needed**; one
-  can be added with **Add anyway**. See
+  can be added with **Add to scope anyway**. See
   [Decisions](../how-it-works/attack-surface/decisions.md#one-decision-per-network).
 - **Names outside every entry**: a table of suggested rules (the rule, the
   names it decides, why they may be yours, its strength) with **Accept as
@@ -722,14 +723,15 @@ review and are never scanned; findings on them stay visible with the tag
 ![The asset inventory with its Inventory, Needs attention, Groups and Activity tabs, the Basic and Query switch, and an asset with its risk, scope and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
 *Figure: The asset inventory.*
 
-- While the inventory is open, the sidebar lists its **views** under
-  **Assets**: **All assets**, then the lenses **External surface**,
+- The first token of the toolbar is the open **lens** with its count. Its menu
+  lists **All assets**, then **External surface**,
   **Applications**, **Cloud & infrastructure**, **Containers & Kubernetes**,
   **Code**, **Identities**, **Data** and **Network**, each with its count
   (`/assets?lens=external_surface`). Lenses with no asset are hidden, and
   **Other** collects assets whose type belongs to no lens. Counts cover only
-  the assets you can see. The first line of the list names the open view, its
-  total and what the lens holds.
+  the assets you can see. Before v0.35.0 the lenses were in the sidebar.
+- Archived assets are not in the list until you filter by the status
+  **Archived** (from v0.35.0). Their findings are kept.
 - On **All assets** with no filter, the first line also shows the
   inventory's health from 768 px wide: how many assets miss details, how
   many miss a link, how many possible duplicates wait for review and how
@@ -849,9 +851,10 @@ page:
 - **Add {type}** (needs `assets:write`) opens a form built from the type's
   fields, and **Export** writes the list as CSV.
 - A scannable type shows, per row, whether scans can reach the asset.
-- A row's menu holds the type's actions (for example **Scan** and **Sync from
-  source** for a repository, **Open link**, **Copy IPs**, **Copy name**),
-  **Edit** and **Delete**.
+- A row's menu holds the type's actions (for example **Sync from source** for a repository, **Copy
+  IPs**, **Copy name**), **Edit** and **Delete**. An asset with findings is not
+  deleted: the message offers **Archive** instead, which keeps the finding
+  history and can be undone with **Undo**.
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see
@@ -919,9 +922,14 @@ full page `/assets/{id}`):
     of the addresses the name resolves to, with the address, service,
     product, version and last seen time. Addresses outside your data scope
     are only counted.
-  - **Web** (a web origin: an HTTP service or website): an **Overview** of the
-    origin's security header posture, and **Endpoints**, **Parameters** and
-    **Changes** tabs filtered to that origin, each with **Export CSV**.
+  - **Web** (a web origin: an HTTP service or website): the site's paths as a
+    tree on one side and the detail of the selected path or endpoint on the
+    other. The top of the tree holds the site summary (sensitive paths that
+    answer without sign-in, paths never tested, security headers and cookie
+    flags). **Parameters** and **Changes** open from the toolbar. On an endpoint
+    you can open its finding, retest its open findings (needs the verify
+    permission) and list the other assets with the same path. See
+    [Web monitoring](../how-it-works/attack-surface/web-monitoring.md).
   - **Scope and scanning** says whether scans can reach the asset and why
     ("In scope through the scope entry *.example.com"; **Why** opens the
     ownership panel), with the actions you may take: **Scan now**, **Add to
@@ -991,7 +999,13 @@ full page `/assets/{id}`):
 - **Software**: what the asset runs (from SBOM uploads of CI, service and
   version detection scans, or an endpoint sensor), matched against known CVEs,
   with the severity counts of each version. A name that matches no product the
-  vulnerability feed knows is marked **No CPE match: CVEs not checked**.
+  vulnerability feed knows is marked **No CPE match: CVEs not checked**. An
+  operating system build that its vendor patches in place (a Linux distribution
+  kernel, for example) is marked **Vendor build** (from v0.35.0): its version
+  number does not tell which fixes it has, so its CVEs come from the scanner's own
+  checks and the vendor's advisories.
+- **Services** (on the asset's page): its ports and services. People who may
+  change assets can add one with **Add service**.
 - **Findings**: the asset's findings.
 - **Details**: ownership and scope (with "Is it yours?" when you can decide it),
   **How we found this** (see below), which source decides each attribute, **Data freshness** (when DNS records,
@@ -1040,7 +1054,7 @@ scan targets and team scopes.
    Development or Testing; **Criticality**; optional business unit, owner and
    tags) → **Members** (a rule, a pick or a pasted list; see
    [Groups that update themselves](groups-that-update-themselves.md)) →
-   **Review** → **Create Group**.
+   **Review** → **Create group**.
 3. Filter by environment, criticality, findings and risk score; search; **Export
    as CSV** or **Export as JSON**.
 4. A row's menu: **Quick view**, **Open full page**, **Edit**, **Add assets**,
@@ -1089,7 +1103,8 @@ the same lists the reasons show, so they cover only assets you may open.
   set**, **Missing details** (an owner, environment or other detail the
   asset's type should have is empty, for example a host without an
   environment), **Missing link** (an asset not linked to what it runs on,
-  for example an open port without its address or host), **Relationships**
+  for example an open port without its address or host), **Owner not
+  confirmed** (see [Asset owners](asset-owners.md)), **Relationships**
   (listed only while that module is on) and **Possible duplicates**,
   described below.
 - **Missing details** and **Missing link** follow rules set per asset type.
@@ -1265,5 +1280,5 @@ file lists replace the ones recorded for the same manifest.
 The document lists each component with its package URL, licenses (SPDX
 identifiers where the license is one), ecosystem and vulnerability count. The
 API is `GET /api/v1/components/sbom?format=cyclonedx|spdx`, with an optional
-`asset_id` for one asset (permission `components:read`). An inventory of more
+`asset_id` for one asset (permission `assets:components:read`). An inventory of more
 than 10,000 components is refused: export one asset at a time.

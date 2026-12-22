@@ -12,8 +12,10 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the
 
 | Directory | Section |
 |---|---|
+| `start/` | Reading lists per role |
 | `overview/` | What OpenCTEM is, architecture, concepts, glossary |
 | `install/` | Requirements, Docker Compose, all-in-one image, Kubernetes, TLS |
+| `airgap/` | Air-gapped and private registry installs |
 | `configuration/` | Environment variables reference, email, notifications |
 | `operations/` | Upgrades, versioning, backups, monitoring, scaling, troubleshooting, logs |
 | `console/` | The platform console for platform administrators |
@@ -22,6 +24,9 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the
 | `sensors/` | Deploying and pairing sensors, scan zones, network requirements |
 | `scanning/` | Scope, scan workflows, scans and runs, tools, CI integration |
 | `user-guide/` | Using the web console |
+| `how-it-works/` | How each part works, with diagrams |
+| `jira/` | Running the CTEM workflow in Jira |
+| `pentest/` | Report templates and methodology checklists |
 | `api/` | REST API, authentication, conventions, webhooks, MCP, ingest |
 | `developers/` | Local setup, contributing, testing, migrations, releases, writing a tool |
 | `legal/` | Licenses, privacy policy, terms |
@@ -68,7 +73,8 @@ Docs CI also refuses:
   (`scripts/check_sensor_commands.py`); a one-shot command that is not an install may stay with a
   `<!-- docs-check: hand-written sensor command: <reason> -->` line before its block;
 - on the first-day pages, a bold UI label in a step or a menu path that the release's web console
-  does not have, a flag the release's help does not list, and a retired setting
+  does not have, a flag the release's help does not list, and a retired setting; in the console
+  guides, a menu path the web console does not have and a label in another case than the console's
   (`scripts/check_release_refs.py`; labels that come from server data are listed with a reason in
   `scripts/release_refs_allow.txt`).
 

@@ -25,7 +25,7 @@ The endpoint, the tool list and the API-key method are in the [MCP server refere
 
 | It can | It cannot |
 |---|---|
-| Read findings (with the Findings page's filters), vulnerabilities and their priority, assets (search the inventory, or read one asset as its page shows it) and attack paths, compliance posture, and pentest campaigns, findings, retests and templates, as far as you were allowed to grant (see [the permissions list](#what-each-line-of-the-consent-screen-means)). | Change anything on its own. The tool that adds a comment to a finding runs only after you confirm the exact comment in OpenCTEM, and is off unless your administrator allows it. The tool that saves a pentest finding as a draft (`draft_pentest_finding`, scope `mcp:pentest.draft`, shown as **Pentest drafts**) is off by default, and its drafts are confirmed by another campaign member; see [Pentest findings](07-validation.md#write-a-finding). The tool that proposes a false positive or an accepted risk (`propose_finding_status`, scope `mcp:findings.propose`, shown as **Proposals**) only files an approval request in your name, marked as written by the AI application; another person decides it, never you. Both are granted only when your organization allows them; see [MCP server](../api/mcp.md). |
+| Read findings (with the Findings page's filters), vulnerabilities and their priority, assets (search the inventory, or read one asset as its page shows it) and attack paths, compliance posture, and pentest campaigns, findings, retests and templates, as far as you were allowed to grant (see [the permissions list](#what-each-line-of-the-consent-screen-means)). | Change anything on its own. The tool that adds a comment to a finding runs only after you confirm the exact comment in OpenCTEM. The tool that saves a pentest finding as a draft (`draft_pentest_finding`, scope `mcp:pentest.draft`, shown as **Pentest drafts**) saves drafts that another campaign member confirms; see [Pentest findings](07-validation.md#write-a-finding). The tool that proposes a false positive or an accepted risk (`propose_finding_status`, scope `mcp:findings.propose`, shown as **Proposals**) only files an approval request in your name, marked as written by the AI application; another person decides it, never you. From v0.33.1 an organization that never changed its policy allows all three; an administrator can turn each off. See [MCP server](../api/mcp.md). |
 | See what **you** can see in that organization: your role, your teams and your data scope apply exactly as in the console. | See more than you can. An administrator's bypass never applies to an assistant, and the assistant never gets a permission you do not hold. |
 | Keep working until the connection ends (see [how long a connection lasts](#how-long-a-connection-lasts)). | Keep working after you lose access. If you are suspended or removed from the organization, or lose a permission, the assistant loses it at the next request. |
 | | Read evidence files or attachments. The tools return only counts for them. |
@@ -380,7 +380,7 @@ The **Policy** tab has one **Save policy** button. It applies to existing connec
 |---|---|---|---|
 | **Access** | **AI assistants** | Off: no application or API key can use the MCP server, and existing connections stop working. | On |
 | **What assistants may do** | **Read** | The permission groups a member can let an assistant read: findings, vulnerabilities, priorities and remediation groups; assets and attack paths; compliance posture; pentest campaigns, findings, retests and templates. Unticking one removes it from new consent screens (shown as **(not allowed by your organization)**) and from existing connections. At least one must stay ticked. | All read access |
-| **What assistants may do** | **Change: Add comments to findings** | Lets an assistant ask to add a comment to a finding. It changes data: the member approves it on the consent screen, and each comment waits for the member to confirm the exact text in OpenCTEM before it is saved. It never changes severity or status. | Off |
+| **What assistants may do** | **Change: Add comments to findings** | Lets an assistant ask to add a comment to a finding. It changes data: the member approves it on the consent screen, and each comment waits for the member to confirm the exact text in OpenCTEM before it is saved. It never changes severity or status. | On (from v0.33.1, unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
 | **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. | Off |
@@ -463,8 +463,9 @@ persuaded, so use the assistant in a way that limits the damage.
 
 ### For administrators
 
-- Keep the defaults: only approved applications, and read access only. Approve a request only for a
-  publisher you recognize, and allow **Add comments to findings** only if you need it. Never turn on
+- Keep the default of approved applications only. Approve a request only for a
+  publisher you recognize. If assistants should only read, untick the entries under **Change** in
+  the policy: they are on by default. Never turn on
   **Allow unverified applications** to get one assistant working.
 - Set **Highest TLP sent to AI applications** to the most restrictive level your contracts allow, and
   exclude sensitive pentest campaigns from assistants.

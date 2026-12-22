@@ -67,6 +67,7 @@ files together.
 |---|---|---|
 | `configs/asset-types.yaml` (asset types, classes, inventory lenses) | `pkg/domain/asset/registry_generated.go`, `web/src/features/asset-types/registry.generated.ts` | `make generate-asset-types` |
 | `configs/relationship-types.yaml` (asset relationship types and constraints) | `pkg/domain/asset/relationship_types_generated.go`, `web/src/features/assets/types/relationship.types.generated.ts` | `make generate-relationships` |
+| `configs/lead-types.yaml` (lead types) | the lead type catalog in Go and TypeScript | `make generate-lead-types` |
 | `configs/modules/<id>.yaml` (the module registry: one file per top-level module, its sub-modules inside) | `pkg/domain/module/registry_generated.go`, `web/src/config/modules.generated.ts` | `make generate-modules` |
 | `internal/config/env_registry.yaml` (every environment variable) | `server/.env.example`, `server/docs/configuration/environment-variables.md` | `make env-docs` (a test fails when they are stale) |
 

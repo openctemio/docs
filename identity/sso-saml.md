@@ -13,6 +13,9 @@ OpenCTEM acts as a SAML 2.0 service provider (SP) for one organization at a time
 provider works, for example Microsoft Entra ID, Okta, Google Workspace, ADFS or Keycloak. Each
 organization has at most one SAML configuration.
 
+An account that already has a password cannot use SAML sign-in yet: it cannot be linked. If many
+members have a password, connect the provider with [OpenID Connect](sso-oidc.md) instead.
+
 Step-by-step guides per provider: [Microsoft Entra ID](sso-entra-id.md), [Okta](#okta),
 [Google Workspace](#google-workspace). This page is the reference for every SAML provider.
 
@@ -60,7 +63,7 @@ has an owner, every saved change waits for that owner's approval.
 In the console: **Organizations >** the organization **> Single sign-on**. Everything is on this one
 page.
 
-1. Pick the provider: **Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML 2.0**.
+1. Pick the provider: **Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML**.
    Picking it creates the organization's sign-in address (audited).
 2. Work through the four steps below.
 
@@ -71,7 +74,7 @@ organization's name:
 |---|---|
 | Entity ID | `<APP_URL>/api/v1/auth/saml/<key>/metadata` (public; this is the SP metadata) |
 | ACS (reply) URL | `<APP_URL>/api/v1/auth/saml/<key>/acs` (HTTP-POST binding) |
-| Login URL | `<APP_URL>/api/v1/auth/saml/<key>/login` |
+| Login URL (**Sign-on URL** in the console, under **Details**) | `<APP_URL>/api/v1/auth/saml/<key>/login` |
 
 The addresses never change when the organization is renamed, and one organization's slug never
 addresses another organization's connection. Deleting the configuration retires its addresses: a new
@@ -106,7 +109,7 @@ Provider by provider:
   sign in. The full walk-through is in [Microsoft Entra ID](sso-entra-id.md).
 - **Okta**: see [Okta](#okta).
 - **Google Workspace**: see [Google Workspace](#google-workspace).
-- **Other SAML 2.0**: create a SAML 2.0 app, set the name identifier to **Persistent** and send the
+- **Other SAML**: create a SAML 2.0 app, set the name identifier to **Persistent** and send the
   e-mail as `email`.
 
 ### Step 2: Import the provider's metadata
@@ -126,7 +129,7 @@ The console shows the host it found and the certificate's expiry. For a provider
 |---|---|
 | **IdP entity ID (issuer)** | The issuer of your IdP |
 | **IdP SSO URL** | The IdP single sign-on endpoint (redirect binding) |
-| **IdP signing certificates (PEM, one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired. |
+| **Signing certificates (one or more)** | One to five IdP signing certificates, each `-----BEGIN CERTIFICATE-----` ... `-----END CERTIFICATE-----` (for example the current and the next key during a rollover). An assertion signed with any of them verifies. Expired certificates are refused when all of them are expired. |
 
 The import only fills the form; nothing is saved until the next step. It fetches the URL over https
 only through the platform's outbound address guard (no private or internal addresses, no redirect to
@@ -151,13 +154,13 @@ one in the identity provider. Pending changes expire after 7 days.
 
 ### Who can join
 
-This section is folded. It lets people from verified domains join on their first sign-in. The default
+This section is folded. **Let people from verified domains join** gives them an account on their first sign-in. The default
 role is **Viewer**; **Member** is the other choice. Admins and owners are never provisioned by SSO.
 **Allowed email domains** is optional and comma-separated; blank allows any verified domain of the
 organization.
 
-**Verify domain** and **Require single sign-on** work as before. Verify the domain first, because
-DNS can take a while: **Add domain**, enter the organization's e-mail domain, publish the TXT record
+The page also has **Verify the email domain** and **Require single sign-on**. Verify the domain
+first, because DNS can take a while: **Add domain**, enter the organization's e-mail domain, publish the TXT record
 shown (host `_openctem-verify.example.com`, value `openctem-domain-verification=<token>`), then
 **Verify now**. New people are admitted only from verified domains.
 
@@ -166,8 +169,9 @@ once and people can no longer sign in through the IdP.
 
 ## The sign-in page
 
-An organization's SAML connection shows as a button on its sign-in page,
-`https://<app>/login?org=<slug>`, next to the OIDC providers. People can start there, or at the
+From v0.35.0 an organization's SAML connection shows as the button **Continue with single sign-on**
+on its sign-in page, `https://<app>/login?org=<slug>`, next to the OIDC providers. Typing an email
+at a verified domain of the organization on `https://<app>/login` offers it too. People can start there, or at the
 connection's **Login URL**. A SAML-only organization can therefore turn on **Require single sign-on**.
 People who join through SAML on a verified domain get the **Viewer** role unless you chose another
 default.
@@ -297,8 +301,10 @@ over.
 - An **existing account** signs in only if it is already a member of the organization **and** its
   email domain is DNS-verified for the organization. Membership alone is not enough, because one
   account may belong to several organizations.
-- A password account is never taken over by a SAML sign-in with the same email.
-- A **new person** is provisioned just in time only when auto-provision is on, their email domain is
+- An account that has a password is refused, also when it is a member with the same email. It keeps
+  signing in with the password; when the organization requires SSO, only an owner can still do that,
+  or a member the owner gave a [time-limited exception](sso-entra-id.md#step-9-require-single-sign-on).
+- A **new person** is provisioned just in time only when **Let people from verified domains join** is on, their email domain is
   DNS-verified for the organization (and admits new people), it is in the allowed email domains of
   the SAML configuration and of the organization (if set).
 - A refusal redirects to `/login?error=<code>`: a refusal of the assertion itself is always
@@ -347,7 +353,7 @@ API log; its `error` field names the reason.
 | "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The domain is not verified for the organization, or not in the allowed email domains. |
 | "You do not have access to this organization." (`not_member`) | Not a member and joining on first sign-in is off or not allowed for the domain. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on; an administrator approves them under Members. |
-| "An account with this email already exists. ..." (`link_required`) | A password account owns the address. Sign in with it and link the organization's sign-in under **Account > Security**. |
+| "An account with this email already exists. ..." (`link_required`) | A password account owns the address, and SAML cannot be linked to it yet. Sign in with the password. The text about linking applies to OIDC providers. |
 | Sign-in works but lands on `localhost:3000` | `APP_URL` is not set. Set it (or `OAUTH_FRONTEND_CALLBACK_URL`) to the web app origin. |
 | The API does not start and the log says `APP_URL is required: SAML sign-in is enabled for N organization(s)` | A production server with SAML enabled needs `APP_URL` (from v0.24.0). Set it to the public origin of the installation, the one in the SP metadata your IdP has, and start again. |
 | Saving says "invalid SAML configuration" | An empty entity ID or SSO URL, a certificate that is not PEM, more than five certificates, or only expired ones. |

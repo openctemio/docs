@@ -56,8 +56,7 @@ cosign verify-attestation --type spdxjson "ghcr.io/openctemio/{{ site.data.versi
 ```
 
 Run the same for every image you deploy (`openctem-web`, `openctem-console`,
-`openctem-gateway`, `openctem`, `migrations`, `seed`). Signed SBOM attestations start with the first
-release after v0.8.0. Each image also carries a signed SLSA build provenance (the
+`openctem-gateway`, `openctem`, `migrations`, `seed`). Each image also carries a signed SLSA build provenance (the
 repository, workflow, tag and commit it was built from):
 
 ```bash
@@ -67,9 +66,8 @@ cosign verify-attestation --type slsaprovenance1 "ghcr.io/openctemio/{{ site.dat
 ```
 
 The signatures and attestations are Sigstore bundles stored as OCI referrers of the image
-digest: use cosign v3, and copy them along when you mirror an image. Some releases (v0.10.1,
-v0.11.0) have no `sbom-*.spdx.json` files attached to the GitHub Release; the signed SBOM
-attestation is the reference, and
+digest: use cosign v3, and copy them along when you mirror an image. The signed SBOM
+attestation is the reference;
 [Air-gapped and controlled supply chain](../install/air-gapped.md#verify-the-signature-the-sbom-and-the-provenance)
 shows how to extract it, mirror the images with their signatures, and pin the exact identity
 of the release you approve.
@@ -142,7 +140,7 @@ against ranges the platform owns, whatever the product. Two things are kept apar
 | `sdk.min` | A sensor of any product built with an older sdk-go is degraded with the reason `sdk_unsupported`. In platform {{ site.data.versions.platform }} it is {{ site.data.versions.min_sdk_go }}; it is raised only when a protocol change requires it. |
 | `sdk.advisories` | SDK releases with a published security advisory: a sensor built with one is degraded with a warning. |
 | `ci.latest` | The CI runner (openctemio/ci) release this platform release was built with. The pipeline snippets pin the newest known release and pipelines on an older runner show "update available". The feed can only raise it; `CI_RUNNER_LATEST_VERSION`, when set, wins. |
-| `ci.min` | The oldest CI runner the token exchange accepts: v0.4.0, the first runner that speaks CTIS 2.0. An older runner is refused (`RUNNER_OUTDATED`) and its pipeline is degraded. |
+| `ci.min` | The oldest CI runner the token exchange accepts: {{ site.data.versions.min_ci }}. An older runner is refused (`RUNNER_OUTDATED`) and its pipeline is degraded. |
 
 The SDK checks apply to sensors built with sdk-go. Everything a sensor declares is
 untrusted input: it changes only what the organization sees. Authorization, grants, scope
@@ -222,8 +220,8 @@ follows every release without an edit here.
 
 The current versions of each product are in
 [`versions.yaml`](https://github.com/openctemio/openctem/blob/develop/versions.yaml)
-(`sensor.latest`, `sdk.latest`, `ci.latest`; since v0.16.0 it holds no platform or chart
-version, the platform version is the release tag) and on each repository's releases page; this page does not repeat them, so it cannot go stale. The
+(`sensor.latest`, `sdk.latest`, `ci.latest`; it holds no platform or chart
+version: the platform version is the release tag) and on each repository's releases page; this page does not repeat them, so it cannot go stale. The
 Helm chart is published after the platform tag, so its `appVersion` can trail the platform:
 check `helm search repo openctem/openctem --versions` for the newest chart, and the
 [Kubernetes guide](../install/kubernetes.md) for the release it installs.

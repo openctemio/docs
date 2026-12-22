@@ -53,7 +53,9 @@ sequenceDiagram
 
 1. The upload needs the **Update Findings** (`findings:write`), **Manage
    Assets** (`assets:write`) and **Import Assets** (`assets:import`)
-   permissions. Your organization may start 6 uploads a minute.
+   permissions. Your organization may start 6 uploads a minute. An import-only
+   key has its own limit (300 requests an hour by default) and can be limited to
+   one asset group and one format; it never closes findings.
 2. The format is read from the content, never from the file name. A ZIP is
    unpacked in a private place with limits: 50 files, 100 MiB each, 400 MiB
    in all, no links, nested archives or paths that leave the archive.
@@ -77,7 +79,7 @@ flowchart TD
   M -->|yes| P2["partial only: closes nothing,<br/>coverage=full refused"]
   M -->|no| F{"coverage=full with 1 to 100 assets?"}
   F -->|no| P
-  F -->|yes| V{"recent sign-in, Change Status and Bulk Update,<br/>every asset visible to you?"}
+  F -->|yes| V{"a person, not an import-only key, with Change Status<br/>and Bulk Update, every asset visible to you?"}
   V -->|no| X["refused"]
   V -->|yes| C{"Verify Findings permission?"}
   C -->|no| N["imported, nothing closed (needs_verify)"]
@@ -87,6 +89,8 @@ flowchart TD
 - An import from the console closes nothing by itself, except a Nessus file,
   which proves on its own what it covered (see
   [What a Nessus file closes](#what-a-nessus-file-closes)).
+- `coverage=full` also asks for a recent sign-in when your organization asks for
+  re-verification on sensitive actions.
 - When a file carries its own coverage, `coverage=full` does not decide it:
   the file's proof does.
 - Hosts in a recon directory that your scope does not cover join the inventory

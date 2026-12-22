@@ -45,17 +45,20 @@ stateDiagram-v2
 ```
 
 1. **New**: the first report from a scan, an import or an integration.
-2. **Confirmed, In Progress, Fix Applied**: moved by people with the
+2. **Confirmed, In progress, Fix applied**: moved by people with the
    status permission. Claiming a fix needs the fix permission, a note, and
    being someone who owns the fix (assignee, assigned group or asset owner).
-3. **Resolved** by a person needs the verify permission and evidence that
-   grows with the risk: a note for a standard finding, a completed checklist
-   or a passing retest for a high one, and for a critical one a passing
-   retest or a checklist completed by another person.
+3. **Resolved** by a person needs the verify permission and a note. Your
+   organization can ask for more under
+   [Proof needed to close](../../user-guide/closing-findings.md#proof-needed-to-close)
+   (off by default): a completed checklist or a passing retest for a high
+   finding, and for a critical one a passing retest or a checklist completed by
+   another person.
 4. **Resolved** by the platform: a covered scan of the same tool no longer
    sees it ([Automatic closing](auto-close.md)), the source says it is
-   mitigated, or a retest passes when your retest setting allows it.
-5. **False Positive** and **Risk Accepted** need an approved request (unless
+   mitigated, or a retest passes. Your closing mode decides whether it closes,
+   waits for a person or stays open.
+5. **False positive** and **Risk accepted** need an approved request (unless
    your approval levels let the request apply at once) or an approved
    suppression rule. An accepted risk has an end date and comes back as
    Confirmed when it passes.
@@ -65,7 +68,7 @@ stateDiagram-v2
 
 Not drawn: suppression rules can also move findings that are in progress,
 and lifting a rule returns them to New. Ticket integrations can only set
-Confirmed, In Progress or Fix Applied; automations cannot reopen a closed
+Confirmed, In progress or Fix applied; automations cannot reopen a closed
 finding.
 
 ```mermaid
@@ -80,7 +83,7 @@ sequenceDiagram
     F-->>P: the rule that refused it
   else allowed
     F->>F: status saved only if nobody changed it meanwhile
-    F->>F: timeline, audit log, SLA, notifications,<br/>retest queued on Fix Applied
+    F->>F: timeline, audit log, SLA, notifications,<br/>retest queued on Fix applied
     F-->>P: new status
   end
 ```
@@ -90,19 +93,19 @@ sequenceDiagram
 | What happens | What you see | What to do |
 |---|---|---|
 | A move the lifecycle does not allow | An error naming the rule | Take the allowed steps, or ask someone with the permission |
-| Not enough evidence to resolve | Resolve refused for the risk tier | Complete the checklist or run a retest |
+| Not enough evidence to resolve, where your organization asks for proof | Resolve refused for the risk tier | Complete the checklist or run a retest |
 | Someone changed the finding meanwhile | A conflict | Reload and try again |
-| **Verify** on a standard finding without a checklist | Refused, while a status change with a note works | Use the status change, or complete the checklist |
+| **Verify** without a completed checklist, on a finding that needs only a note | Refused, while a status change with a note works | Use the status change, or complete the checklist |
 
 ## Security
 
 - Every move checks your organization, your membership, the permission and
   your data scope; a finding outside it is answered as not found.
 - Approvals need a second person only where your organization's approval levels
-  ask for one (an organization that never saved a level has one person decide,
-  from v0.33.1); the requester cannot approve their own request.
+  ask for one (by default one person decides); the requester cannot approve
+  their own request, except an owner when nobody else can.
 - Every status move a person or the platform makes writes the timeline and
-  an audit log entry. A move made by a retest writes only the timeline today.
+  an audit log entry.
 
 ## Related
 

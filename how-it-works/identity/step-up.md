@@ -14,13 +14,11 @@ accepting ownership, need a recent proof of identity even when the person is
 signed in. The console shows **Confirm it is you**, the person proves
 themselves once, and for the next 10 minutes the session may do such actions.
 
-Since v0.31.2 only a small core of actions always asks. Every other action
-that used to ask is a sensitive action, and it asks only when the
-organization turns it on: it is off for a new organization, for one that never
-saved a re-verification policy, and for one still on the default it was
-created with. An owner turns it on at **Organization settings > Sign-in and oversight > Sign-in**,
+Only a small core of actions always asks. Every other protected action is a
+sensitive action, and it asks only when the organization turns it on (off by
+default). An owner turns it on at **Organization settings > Sign-in and oversight > Sign-in**,
 **Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
-once per sign-in). A policy an owner saved is kept. See the
+once per sign-in). See the
 [re-verification policy](../../identity/two-factor.md#re-verification-policy)
 for the core actions and the choices.
 
@@ -87,8 +85,9 @@ sequenceDiagram
   another.
 - **Audit.** Every proof and every failed proof is audited.
 - **Policy floor.** Core actions (deleting the organization, ownership,
-  security settings, SSO and SCIM changes, API keys, revealing a secret,
-  support access and privileged role grants) ask every time or once per
+  security settings, SSO and SCIM changes, API keys, proxy pools, revealing a
+  secret, resetting a member's second factor, offboarding a member, support
+  access and privileged role grants) ask every time or once per
   10 minutes in every organization, and cannot be turned off. API keys and
   connected-app tokens never pass core or sensitive actions, even when
   sensitive actions are off.

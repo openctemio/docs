@@ -82,8 +82,9 @@ sequenceDiagram
    | GitHub reopened | In progress |
 
    A published ticket field mapping for the issue's project and type
-   replaces the Jira names above with its own. A status no rule maps is
-   ignored.
+   replaces the Jira names above with its own. A status no rule maps changes
+   nothing. When it is a done status, Jira gets one note that says so, and the
+   audit log records it.
 6. **Same rules as a person.** Each finding moves through the legal steps
    of its lifecycle. A closed finding, a pentest finding or a move that
    needs approval is refused. Jira gets one comment listing the findings
@@ -135,7 +136,7 @@ flowchart TD
 
 ### Remediation campaigns and their Jira epic
 
-**Create Jira Epic** on a campaign (`remediation:write`) files one epic in
+**Create Jira epic** on a campaign (`findings:remediation:write`) files one epic in
 the project you choose, with the campaign's description and progress, using
 your default Jira connection. Asking again returns the same epic.
 
@@ -187,8 +188,8 @@ finding's timeline, so the history stays in OpenCTEM.
 - **Status changes** of the issue are always recorded (from, to, who moved
   it). They do not change the finding by themselves.
 - Each comment or change is recorded once, even when Jira sends it again.
-- Subscribe the Jira webhook to **Issue updated**, **Comment created** and
-  **Comment updated**.
+- Subscribe the Jira webhook to **Issue updated**, **Issue deleted**, **Comment
+  created** and **Comment updated**.
 
 ## When something fails
 
@@ -211,9 +212,9 @@ remove every link with it, and with them the issue keys, links and last
 status on your findings. The delete answers that the connection still links
 issues, and offers **Disconnect and keep history** instead.
 
-**Disconnect and keep history** (connection menu under **Settings >
-Integrations > Ticketing**, needs **Manage integrations** and a recent
-sign-in):
+**Disconnect and keep history** (connection menu under
+**Organization settings > Integrations > Ticketing**, needs **Manage integrations**, and a recent
+sign-in when your organization asks for re-verification on sensitive actions):
 
 - stops all sync both ways, for good;
 - removes the saved API token and the inbound webhook secret;
@@ -231,8 +232,9 @@ deleted.
   `X-Hub-Signature-256`: an HMAC-SHA256 of the raw body with the
   connection's own secret, compared in constant time. The secret is stored
   encrypted, shown once, never returned, and changing it needs the
-  Manage integrations permission (`integrations:manage`) and a recent
-  sign-in. Each change is a critical audit event.
+  Manage integrations permission (`integrations:manage`) and, when your
+  organization asks for it, a recent sign-in. Each change is a critical audit
+  event.
 - **Organization isolation.** The URL names one connection, and the
   connection names its organization. There is no platform-wide secret and
   no search across organizations' secrets.

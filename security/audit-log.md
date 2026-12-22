@@ -119,6 +119,8 @@ audit rows and their ids as recorded. Only the retention job removes old rows (s
 
 ### Verifying
 
+- **In the console:** **Check integrity** on the audit log page (owners and administrators) walks the
+  chain and lists every entry that was changed, removed or reordered.
 - **On demand:** `GET /api/v1/audit-logs/verify` (owner or admin) walks the chain and answers
   `200` with `ok: true` when it is intact, or `409` with a `breaks[]` list naming each position
   that does not verify.
