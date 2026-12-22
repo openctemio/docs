@@ -78,9 +78,12 @@ stateDiagram-v2
 ```
 
 1. Each heartbeat lists the tasks the sensor runs and their progress; the
-   platform renews their leases (3 minutes by default).
+   platform renews their leases (3 minutes by default). A task the sensor
+   took but never started is not kept alive: it returns after one lease.
 2. If heartbeats stop, the lease runs out and the task returns to the queue
-   within about a minute, for another sensor of the zone.
+   within about a minute, for another sensor of the zone. After an outage of
+   the platform itself, expired leases are extended once instead, so tasks
+   that kept running on their sensors are not handed out twice.
 3. A task that makes no progress for its stall window is asked to stop and
    hand back what it finished; only the unfinished targets run again.
 4. Every action of the sensor on a task (start, complete, fail, results) must
@@ -95,7 +98,7 @@ stateDiagram-v2
 |---|---|---|
 | No sensor may take the task | **Waiting for a sensor** with **Why waiting?** | Read the reason: tool not installed, zone, local policy, scan window, slots |
 | The task waits for its hosts | **Waiting for its hosts** | Nothing: it starts when the other task releases the host |
-| The job signer is down | Tasks stay queued; nothing leaves unsigned | Restore the signer service |
+| The job signer is down | Tasks stay queued; nothing leaves unsigned. Sensors are told to ask again later (5 seconds, up to 1 minute) and no task is charged a retry | Restore the signer service |
 | The sensor goes silent | The task returns to the queue after its lease | Check the sensor's heartbeat on the Sensors page |
 | 3 attempts are used up | Task `failed` with each cause named, or "Max dispatch attempts exceeded" | Fix the sensor or tool named in the causes |
 
