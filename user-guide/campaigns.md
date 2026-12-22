@@ -32,6 +32,9 @@ The tabs split the list by stage:
 | **Planned** | Plan | Plan (draft) |
 | **Closed** | Closed, Canceled | Closed, Canceled |
 
+![The Campaigns page: the Active, Planned and Closed tabs, the Kind and Type filters, and test and fix campaigns with their stage, dates and progress]({{ site.baseurl }}/assets/images/user-guide/campaigns.png)
+*Figure: Campaigns.*
+
 Each row shows the name, the kind, the stage, the lead, the dates and the
 progress. A late campaign says so next to its end date.
 

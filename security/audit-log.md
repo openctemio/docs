@@ -60,7 +60,7 @@ Secrets are never written to audit entries: tokens, keys and codes appear only a
 In the web console: **Organization settings > Sign-in and oversight > Audit log** (owners and admins), and **Organization settings > Your membership > Activity** for
 your own actions.
 
-![The Audit log page listing recent actions with their actor, resource and result]({{ site.baseurl }}/assets/images/security/audit-log.png)
+![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
 *Figure: The audit log in the console.*
 
 Over the API (tenant from the access token):

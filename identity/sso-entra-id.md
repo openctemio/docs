@@ -212,7 +212,7 @@ owners are notified in the app and by email. An owner:
 A pending change expires after 7 days; a newer change replaces an older one. Deleting a
 configuration, verifying domains and requiring SSO do not wait for approval.
 
-![The Single sign-on tab of an organization in the admin console with a change waiting for the owner's approval]({{ site.baseurl }}/assets/images/identity/admin-organization-sso.png)
+![The Single sign-on tab of an organization in the platform console: a change waiting for the owner's approval, the choice of identity provider, and the OIDC setup in use]({{ site.baseurl }}/assets/images/identity/admin-organization-sso.png)
 *Figure: Platform console, organization, Single sign-on.*
 
 ![The Joining tab of the Sign-in settings, ending with the SSO changes section]({{ site.baseurl }}/assets/images/identity/sso-approvals.png)

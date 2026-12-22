@@ -83,7 +83,7 @@ shared scanning switch: while shared scanning is off it says that
 sensors connected now serve platform roles (passive discovery, the AI worker) and
 start scanning for organizations only when shared scanning is turned on.
 
-![The Platform sensors page: Enroll a sensor, the empty sensor list and the Platform scan zones section]({{ site.baseurl }}/assets/images/console/platform-sensors.png)
+![The Platform sensors page: Enroll a sensor, two platform sensors with their status and version, and the Platform scan zones section]({{ site.baseurl }}/assets/images/console/platform-sensors.png)
 *Figure: Platform sensors.*
 
 The page holds:

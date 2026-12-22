@@ -5,7 +5,8 @@
   "description": "Demo data seed and screenshot capture for the documentation site",
   "scripts": {
     "seed": "tsx demo-seed/seed.ts",
-    "capture": "tsx capture-screenshots.ts"
+    "capture": "tsx capture-screenshots.ts",
+    "capture:report-templates": "tsx capture-report-templates.ts"
   },
   "devDependencies": {
     "playwright": "1.64.0",

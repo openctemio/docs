@@ -161,7 +161,7 @@ Each entry has a status and a tier ceiling:
 | T1 | Non-intrusive active checks | port scans, HTTP probes, crawling, nuclei templates (intrusive, DoS, fuzzing and brute-force templates are always excluded) |
 | T2 | Intrusive | DAST. Derived targets are never fed to it. Needs a verified domain when the platform requires proof, and a T2 entry under Strict |
 
-![The Scope page with its tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
+![The Scope page: the Scope, Programs and Letters tabs, the counts In scope, Out of scope, Not decided and Waiting, and the list of scope entries with their kind, status and intensity]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
 An exclusion that is in effect and gets a **later end date** stays in effect in
 every scan approval mode, with no new approval. The change
@@ -235,7 +235,7 @@ entry themselves with a reason and a code from their authenticator app.
 This is recorded in the audit log and every administrator is told; nothing
 is ever approved automatically.
 
-![The Scope page showing approvals: a cloud account, an out-of-scope rule and repositories waiting for a second administrator]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Under Strict scan approval: a cloud account and an exclusion waiting for approval.*
 
 When an organization leaves Strict, entries and exclusions still pending are
@@ -401,7 +401,7 @@ Platform scanning**; off by default). Then:
 The **In effect now** section of the scope policy shows whether the platform
 requires proof.
 
-![The field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
+![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
 *Figure: Proved domains.*
 
 To verify a domain, open **Organization settings > Scanning > Scope policy**,
