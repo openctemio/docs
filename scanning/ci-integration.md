@@ -39,6 +39,7 @@ the code of SAST and IaC results and needs platform v0.29.0 or later (use v0.7.0
 | Let one urgent commit through | [Break-glass](ci-break-glass.md) | AppSec admin, owner |
 | Roll out to every repository of an organization | [Organization rollout](ci-rollout.md) | AppSec admin, CISO |
 | Send reports my pipeline's own scanners already write (SARIF, trivy, ZAP, ...) | [Upload existing reports](ci-upload.md) | Developer, AppSec admin |
+| Send reports from a scheduled job or a CI system without OIDC | [Import with an API key](ci-import-key.md) | Administrator |
 | Fix a refused pipeline or a failing upload | [Troubleshooting](ci-troubleshooting.md) | Everyone |
 | Look up an input, a variable, an exit code or a version pin | [Reference](ci-reference.md) | Everyone |
 
