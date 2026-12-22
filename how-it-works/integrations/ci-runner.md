@@ -152,8 +152,8 @@ flowchart TD
   branches keep their packages on the run, and the upload's result names them
   (`packages_kept_on_run`). If the default branch is not `main`, import the
   repository from its code host or set **Default branch** on its connection in
-  **Discovery > CI/CD > Connections**. Until OpenCTEM knows it, that repository's
-  runs do not update the package list.
+  **Discovery > CI/CD > Connections**. Until OpenCTEM knows it, runs of
+  that repository's branches add packages to the list and remove none (from v0.35.1).
 
 ### Older pipelines with a sensor key
 

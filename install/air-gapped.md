@@ -177,7 +177,7 @@ versions you approved, like any other software:
 
 | Tool | Used for | Notes |
 |---|---|---|
-| [cosign](https://github.com/sigstore/cosign) v3 | Verifying signatures and attestations, countersigning | Also published as an image: `ghcr.io/sigstore/cosign/cosign:v3.1.3` |
+| [cosign](https://github.com/sigstore/cosign) v3 | Verifying signatures and attestations, countersigning | Also published as an image: `ghcr.io/sigstore/cosign/cosign:v3.1.7` |
 | [oras](https://oras.land) v1.2 or later | Copying images **with** their referrers (`oras cp -r`), to a registry or to files | Recommended for both approaches |
 | [crane](https://github.com/google/go-containerregistry) | Resolving digests, copying single tags | Does not follow referrers by itself |
 | [skopeo](https://github.com/containers/skopeo) | Copying images between registries and archives | Copies the image, not the referrers |

@@ -445,8 +445,10 @@ lead). Never paste tokens or passwords into a link: credentials in a link are
 refused, and the query and fragment are dropped.
 
 With [Jira connected](10-settings-and-integrations.md), **Find a Jira issue or
-epic** searches your Jira site by key or summary, through the organization's
-integration (the credential never reaches the browser), and links the issue. A
+epic** searches by key or summary, through the organization's integration (the
+credential never reaches the browser), and links the issue. From v0.35.1 it searches
+only the projects used for tickets: the default project and those of routing rules
+and field mappings. A
 Jira link must be on your organization's connected Jira site.
 
 On a linked Jira epic, **Create tickets for open findings** creates a Jira

@@ -84,8 +84,8 @@ A pipeline proves who it is with a short-lived token of the CI system, so
 
 [Notification channels](../configuration/notifications.md): e-mail, Slack, Microsoft Teams, Telegram,
 Discord, Mattermost and signed webhooks. [Splunk](../user-guide/10-settings-and-integrations.md#event-forwarding)
-receives events. For Teams with v0.35.0, use the
-[channel's e-mail address](../install/accounts-and-rights.md#teams-slack-and-telegram).
+receives events. Microsoft Teams needs v0.35.1 or later
+([before that](../configuration/notifications.md#microsoft-teams)).
 
 ## Sign-in
 

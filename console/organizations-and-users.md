@@ -210,7 +210,8 @@ support"). Its live connections close and its scheduled work (scheduled scans,
 reports, retests, syncs, sweeps, sensor commands) is skipped. Nothing is deleted.
 
 **Lift suspension** makes every credential work again; schedules that came due run
-on their next tick. Both actions write a critical row in the admin activity log.
+on their next tick. Both actions ask for a new code each time; one entered for an
+earlier action does not count (from v0.35.1). Both write a critical row in the admin activity log.
 Use suspension for abuse, an unpaid invoice or a security incident; use deletion
 when the data must go.
 

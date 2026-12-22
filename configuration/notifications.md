@@ -38,10 +38,40 @@ shown again; to change one, enter a new value.
 | Provider | Settings | Message format |
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
-| Microsoft Teams | Incoming webhook URL. With v0.35.0, use an **Email** channel to the Teams channel's e-mail address instead ([why](../install/accounts-and-rights.md#teams-slack-and-telegram)) | Adaptive card. |
+| Microsoft Teams | The URL of a Workflows webhook (from v0.35.1, see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |
+
+### Microsoft Teams
+
+Microsoft switched off the old Office 365 connector webhooks
+(`webhook.office.com`) in May 2026. Make the new kind with the **Workflows** app:
+
+1. In Teams, open **Workflows** and search for the template **Send webhook alerts
+   to a channel**. Take exactly this one: the templates "from specific people" and
+   "from people in an org" expect a sign-in that OpenCTEM does not send.
+2. Choose the team and the channel, and click **Save**.
+3. Copy the webhook URL from the details page of the workflow.
+4. In OpenCTEM, add a **Microsoft Teams** channel with this URL and use **Send
+   test**. Look in Teams too: Teams only confirms that it received the message, not
+   that it was posted.
+
+- **The URL is a secret.** Anyone who has it can post to the channel.
+- **The workflow belongs to the person who made it.** Add a co-owner, so that it
+  keeps running when that person leaves.
+- **Firewall or proxy:** allow HTTPS to the host in the URL. Microsoft lists
+  `*.api.powerplatform.com` and `*.logic.azure.com`.
+
+{: .note }
+> Needs OpenCTEM v0.35.1 or later. Earlier releases show delivered messages as
+> failed and send them again: use an **Email** channel to the
+> [e-mail address of the Teams channel](https://support.microsoft.com/en-us/teams/teams-channels/send-an-email-to-a-channel-in-microsoft-teams)
+> instead. We have not tried the webhook on a real Teams channel yet; if **Send
+> test** fails, use the e-mail address too.
+
+Microsoft's own steps:
+[Send messages in Teams using incoming webhooks](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498).
 
 ### Email
 
