@@ -467,7 +467,7 @@ An address that belongs to a CDN, edge, hosting or shared cloud provider
 serves many organizations. The inventory and the asset drawer label it
 *provider* **edge** (or **hosting**, **shared**), label a name or service
 served through it **Behind** *provider*, and show its ports as **Provider
-ports**. The platform never refuses such an address by itself: you decide.
+ports**. You decide about such an address: a scope entry on one is on hold, and scans skip it, until you answer it in the **Not decided** view of the Scope page.
 
 To stop scanning one, click its label on the address (you need scope write)
 and confirm **Add to out of scope**. The dialog explains that scanning a

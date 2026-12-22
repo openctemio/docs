@@ -119,8 +119,9 @@ network in an IP address exclusion, or a URL in a domain exclusion.
   scans capped to the web ports. An address labeled an edge only by its
   network holder or its CDN record counts as dedicated here.
 
-The platform labels such addresses and never refuses them by itself; you
-decide with one click (**Add to out of scope** on the label). See
+The platform labels such addresses and you decide. A scope entry on one is on
+hold until you answer it ([scope policy](#scope-policy-settings)); an address
+without an entry is excluded with one click (**Add to out of scope** on the label). See
 [CDN and edge addresses](easm.md#cdn-and-edge-addresses).
 
 Addresses in a published edge range are not offered for scope. On the

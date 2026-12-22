@@ -72,10 +72,11 @@ from it are not notified one by one (a move into P0 still notifies).
 
 Then a few adjustments apply: a finding with significant business impact (for
 example a high CIA rating or compliance impact) can move up one class (never
-into P0); an AI-triage false-positive verdict can lower it one class; a finding on
+into P0); a finding on
 an asset with **no owner** is never lower than P2; and a finding on an asset whose
 ownership is **not yet confirmed** is held at P2 at most, so nobody is paged for
-an asset that may not be yours. Informational findings are pinned to P3 and skip every adjustment. When nothing
+an asset that may not be yours. Informational findings are pinned to P3 and skip every adjustment. An AI verdict
+never changes the class: it is a suggestion for a person. When nothing
 says whether the asset is reachable, exploitation evidence (KEV, or high EPSS)
 still raises a finding to P1, and other findings stay at P2 until reachability is
 known. Finally, [priority rules](#priority-rules) can override the class.

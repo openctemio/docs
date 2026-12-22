@@ -3,7 +3,7 @@ title: CDN and shared hosting
 parent: Attack surface flows
 grand_parent: How it works
 nav_order: 3
-description: How the platform labels CDN, edge and shared hosting addresses, why it never refuses them by itself, and what happens when you put one out of scope.
+description: How the platform labels CDN, edge and shared hosting addresses, why scans pause on them until you answer, and what happens when you put one out of scope.
 ---
 
 # CDN and shared hosting
@@ -11,8 +11,9 @@ description: How the platform labels CDN, edge and shared hosting addresses, why
 
 Many of your names are served by a CDN, a WAF or a hosting platform. Their
 addresses belong to the provider and serve many organizations. The platform
-labels them from one built-in classifier and never refuses them by itself:
-your organization decides. Putting such an address out of scope stops scans
+labels them from one built-in classifier, and your organization decides. If a
+scope entry of yours names such an address, scans skip that entry until someone
+answers it. Putting such an address out of scope stops scans
 of the address but keeps scanning the names you serve through it.
 
 1. TOC
@@ -28,9 +29,11 @@ flowchart TD
   K -- "not a provider" --> L3["Your address or unknown"]
   L1 --> N["Never offered on the<br/>addresses card"]
   L1 --> W["Names behind it: port scans<br/>limited to the web ports"]
-  L1 --> D{"Your organization<br/>puts it out of scope?"}
-  D -- no --> SC["Names keep being scanned<br/>through the edge"]
-  D -- yes --> EX["Exclusion blocks the address,<br/>its host:port and URL forms,<br/>and the address inside ranges"]
+  L1 --> D{"A scope entry names it:<br/>your answer?"}
+  D -- "none yet" --> H["The entry is on hold:<br/>scans skip the address"]
+  H --> SC["Names keep being scanned<br/>through the edge"]
+  D -- "Keep scanning" --> KS["The address is scanned<br/>like any other entry"]
+  D -- "Move to out of scope" --> EX["Exclusion blocks the address,<br/>its host:port and URL forms,<br/>and the address inside ranges"]
   EX --> SC
   L3 --> O["Offered on the addresses card<br/>with its ownership evidence"]
 ```
@@ -46,9 +49,14 @@ flowchart TD
 4. A port scan of a name served through a shared front end may reach only
    the web ports, whatever your scope entries say: the provider's other
    ports are not yours.
-5. The platform never refuses the address on its own. Someone with scope
-   write clicks the label and chooses **Add to out of scope**.
-6. That exclusion stays on the address. Names that resolve to it keep being
+5. When a scope entry names such an address (or a range wholly inside one of
+   these ranges), the entry is **on hold** until someone answers it in the
+   **Not decided** view of the Scope page: **Move to out of scope** or **Keep
+   scanning**. Scans skip it meanwhile. The hold is on by default; see
+   [Hold shared provider addresses until answered](../../scanning/scope.md#scope-policy-settings).
+   An address without an entry can be excluded from its label with **Add to out
+   of scope**.
+6. An exclusion of a shared address stays on the address. Names that resolve to it keep being
    scanned through the edge. An exclusion of any other address (a dedicated
    or unknown one) also stops every name that resolves to it.
 
@@ -57,14 +65,16 @@ flowchart TD
 
 | What happens | What you see | What to do |
 |---|---|---|
+| A scan skips an address that is in scope | The target's outcome says **Provider's shared address, on hold** | Answer it in the **Not decided** view of the Scope page |
 | An address is labeled an edge only by its network holder | The exclusion preview lists the names it would stop too | Read the preview: for such an address the exclusion reaches its names |
 | A name behind an edge is challenged or blocked | The coverage gap says **Blocked by edge protection** | Allow the scanner addresses at the provider, or accept the gap |
 | A port scan asks for non-web ports on a name behind an edge | The name is left out of that job with the reason web ports only | Scan the web ports, or scan your own origin address directly |
 
 ## Security
 
-- **Your organization decides scope.** The platform labels; it does not
-  refuse provider addresses for you, and it never adds them for you.
+- **Your organization decides scope.** The platform labels and holds; it never
+  adds a provider address to scope for you. **Keep scanning**, and turning the
+  hold off, widen scans to addresses that serve other organizations.
 - **No new data leaves the platform.** The label is computed from data the
   platform already holds; the ranges ship with the platform and are never
   downloaded at run time.

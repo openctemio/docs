@@ -313,8 +313,12 @@ platform labels it, from one built-in address classifier:
 | *provider* **edge**, *provider* **hosting** or *provider* **shared** | An address that belongs to the provider (inventory, asset drawer, and in-scope address, range or CIDR entries) |
 | **Provider ports** | The ports found on such an address, which are the provider's, not yours |
 
-The platform never refuses these addresses by itself: **your organization
-decides**. A person with scope write can click the label on an address and
+**Your organization decides** about these addresses. A scope entry on one is on
+hold until someone answers it in the **Not decided** view of the
+[Scope page](scope.md) (**Move to out of scope** or **Keep scanning**): scans skip
+the entry, and names that point at the address are still scanned. The hold is on by
+default ([scope policy](scope.md#scope-policy-settings)). For an address without an
+entry, a person with scope write can click the label on an address and
 **Add to out of scope**. The dialog explains that scanning a shared edge
 address tests the provider, not your systems, and shows what the exclusion
 stops; confirming adds one *Do not scan* exclusion through the normal
