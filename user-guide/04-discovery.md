@@ -730,6 +730,11 @@ review and are never scanned; findings on them stay visible with the tag
   **Other** collects assets whose type belongs to no lens. Counts cover only
   the assets you can see. The first line of the list names the open view, its
   total and what the lens holds.
+- On **All assets** with no filter, the first line also shows the
+  inventory's health from 768 px wide: how many assets miss details, how
+  many miss a link, how many possible duplicates wait for review and how
+  many were not seen lately. Each figure opens the list that fixes it, and
+  figures at zero are left out. They cover only the assets you can see.
 - Every active filter is a chip under the search box ("Criticality:
   Critical, High"); click its **×** to remove it. **Add filter** (or the `f`
   key) lists the filters by group with a search box; pick one and tick its
@@ -1081,8 +1086,15 @@ the same lists the reasons show, so they cover only assets you may open.
   starts from, not yet confirmed as yours), **Decide monitoring** (names
   awaiting review, or found with too little evidence), **Not scanned in 30
   days**, **No owner** (`/assets/attention/no-owner`), **Criticality not
-  set**, **Relationships** (listed only while that module is on) and
-  **Possible duplicates**, described below.
+  set**, **Missing details** (an owner, environment or other detail the
+  asset's type should have is empty, for example a host without an
+  environment), **Missing link** (an asset not linked to what it runs on,
+  for example an open port without its address or host), **Relationships**
+  (listed only while that module is on) and **Possible duplicates**,
+  described below.
+- **Missing details** and **Missing link** follow rules set per asset type.
+  They are checked again every 15 minutes, and an asset you fix leaves the
+  list at once.
 - **All clear**: reasons with nothing to do are named in one line under the
   list instead of a row each.
 - **The selected reason** opens beside the list with its count, a line on
