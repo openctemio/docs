@@ -34,7 +34,13 @@ Which sensor, SDK, CI runner and chart releases go with the current platform rel
 ## Releases before v0.35.1
 
 The repository [openctemio/openctem](https://github.com/openctemio/openctem) was created again on
-22 December 2026, at the same address and with a new history. For v0.35.0 and earlier this means:
+22 December 2026, at the same address and with a new history. v0.35.1 is the first release with
+files there.
+
+**Do you run v0.35.0 or earlier? Upgrade straight to v0.35.1 or later.** You do not install the
+versions in between, but read [what changed](#every-change-of-a-release) in each of them first.
+
+For v0.35.0 and earlier this means:
 
 | What | Now |
 |---|---|
