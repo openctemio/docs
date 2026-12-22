@@ -529,8 +529,9 @@ It shows in the CI gate, on the run and on the branch. It does not show in
 exposure views, dashboards, SLA clocks or notifications. It joins the
 organization's exposure when the code reaches a branch that counts: the
 default branch or a protected branch (a name such as `release/x` alone does
-not count). In a
-repository whose default branch is not known yet, nothing is hidden.
+not count). While a
+repository's default branch is not known yet, its own branches all count; pull and merge
+requests, forks and tags never do (from v0.35.1).
 
 For a GitLab project that one of your connections holds, the platform reads
 the project's `default_branch` from GitLab when the job exchanges its token
@@ -542,6 +543,7 @@ Branch-only findings that no branch reports any longer expire.
 The repository's **package list** follows the same rule (from v0.35.0): only
 runs of the default branch write it. Runs of pull requests, tags, forks and
 other branches keep their packages on the run, and the upload's result lists
-them (`packages_kept_on_run`, `kept_packages`). If a repository's default
-branch is not `main`, make sure OpenCTEM knows it: import the repository from
+them (`packages_kept_on_run`, `kept_packages`). While nobody has
+named the default branch, runs and scans of the repository's branches add packages and remove none
+(from v0.35.1). If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
 its code host, or set **Default branch** in its connection.

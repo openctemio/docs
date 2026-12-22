@@ -75,7 +75,7 @@ cosign verify ghcr.io/openctemio/sensor:{{ site.data.versions.sensor }} \
   --certificate-identity https://github.com/openctemio/sensor/.github/workflows/docker-publish.yml@refs/tags/{{ site.data.versions.sensor }}
 ```
 
-Without a local cosign: `docker run --rm ghcr.io/sigstore/cosign/cosign:v3.1.3 verify ...`
+Without a local cosign: `docker run --rm ghcr.io/sigstore/cosign/cosign:v3.1.7 verify ...`
 with the same arguments.
 
 ## 2. Start it
