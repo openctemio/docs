@@ -148,7 +148,8 @@ task and no campaign.
 
 A finding that is already in an active task stays there. The preview counts
 these, because a finding belongs to at most one task. New findings that match
-the alert later join their owner's task, unless the person who started the
+the alert later join their owner's task while the alert is open, unless the
+person who started the
 response has a limited data scope.
 
 An alert has one response. Opening **Start response** again shows a link to
