@@ -22,7 +22,8 @@ import urllib.request
 USER_AGENT = "openctem-docs-link-check/1.0 (+https://github.com/openctemio/docs)"
 SKIP_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
 # Hosts that refuse automated requests; links to them are not checked.
-SKIP_HOSTS = {"localhost", "127.0.0.1", "example.com", "example.org", "example.net"}
+SKIP_HOSTS = {"localhost", "127.0.0.1", "example.com", "example.org", "example.net",
+              "techcommunity.microsoft.com"}
 
 
 class Page(html.parser.HTMLParser):
