@@ -15,7 +15,9 @@ CycloneDX, SPDX, OSV, CSAF, OpenVEX, DefectDojo, a recon results directory, or
 a ZIP of these. A file in any other CSV, JSON or XML shape is read through an
 **import mapping** your organization saved. The platform converts the file
 to a CTIS report, queues it, and applies it with the rights of the person who
-uploaded it.
+uploaded it. A scheduled job sends it with an import-only service account key
+([Import with an API key](../../scanning/ci-import-key.md)), which can call
+this upload and read its result, nothing else.
 
 1. TOC
 {:toc}

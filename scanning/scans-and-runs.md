@@ -87,6 +87,19 @@ Other actions:
 - **Quick scan**: one scanner on up to 1,000 targets now, without saving a
   scan (**Save as scan** keeps it). It needs `scans:write` and
   `scans:execute`. A quick scan never run again is archived after 30 days.
+- **Scan from the asset list**: the row menu (**⋯**) and the **More** menu of
+  the bulk bar start a real scan of the assets you chose. For a domain,
+  subdomain or IP address, **Scan now** opens the same dialog as the asset page:
+  it checks scope again, and the notice that the scan started links to its run.
+  The item shows only with `scans:write` and `scans:execute`, and it is dimmed
+  with the reason when scope does not let scans reach the asset. Hosts, URLs,
+  services and other network assets have **Scan…**, which opens the New scan
+  form with the asset filled in. A repository has no network address: it is
+  scanned through an asset group, so its item is dimmed and says so. In the bulk
+  bar, assets of other types are skipped and counted in the dialog. The server
+  decides each time (organization, data scope, scope entries and exclusions).
+  The old **Scan** action on repositories, and `POST /api/v1/assets/{id}/scan`,
+  only recorded a time and never started a scan; both are removed.
 - **Managed scans**: the scans [automatic coverage](asset-coverage.md) and
   automatic enrichment run are listed read-only under **Managed by
   continuous coverage**. They cannot be edited, run, scheduled or deleted;
@@ -390,7 +403,9 @@ task's targets, with the same inputs the run was dispatched with (tier, act
 scope of the person who triggered it, scan zone). A task can wait in the queue
 while scope changes: an exclusion is added, an entry is removed or lowered, an
 asset is marked "Not ours", a zone shrinks, or the person loses access. Targets
-that are now refused are removed from the task before the sensor receives it.
+that are now refused are removed from the task before the sensor receives it,
+and the run's timeline says so ("2 of 5 targets left out: the scope changed
+while the task was queued").
 A task left with no target is not handed out: it fails with `SCOPE_CHANGED`,
 naming each removed target and its refusal code, and its step fails with the
 same code (not retried). If the check itself cannot run, the task stays queued
@@ -399,7 +414,10 @@ for a later claim.
 A task is claimed by a sensor under a lease that the sensor's heartbeats
 renew. If a sensor goes silent, its tasks go back to the queue about a minute
 after the lease runs out (3 minutes by default) and another sensor of the
-zone takes them.
+zone takes them. A task a sensor took but never started goes back after one
+lease too. After the platform itself was down (a restart or a database
+outage longer than a lease), the leases are extended once instead: sensors
+that kept running renew them, and no task is handed out a second time.
 
 Within one organization, a task is not handed out while another task of the
 organization is scanning one of its hosts. See

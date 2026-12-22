@@ -214,8 +214,10 @@ membership ends or expires. Each move made this way is recorded in the audit log
 
 ### Campaigns
 
-**Campaigns** (`/remediation/campaigns`) are programs that track many fixes
-toward one goal and deadline. A campaign's status is one of **Draft**,
+Fix campaigns track many fixes toward one goal and deadline. They are listed
+with test campaigns on [Campaigns](campaigns.md) (`/campaigns`); the old
+address `/remediation/campaigns` opens it filtered to fix campaigns. A
+campaign's status is one of **Draft**,
 **Active**, **Completed** or **Canceled**; open one
 (`/remediation/campaigns/{id}`) to see its progress, dates, owner, validator and
 findings, and to **Create Jira epic**.
@@ -259,16 +261,21 @@ work that matters, each Jira connection has a create policy.
      **Not used** to look at severity only.
    - **Always for known exploited (KEV)** (on by default): a finding in the KEV
      catalog always gets an issue.
-3. **Daily limit** (default 200) is the most issues automations may create per day
+3. **Create the issue** sets the finding status at which the issue is filed:
+   **As soon as found (New)** (default), **After triage (Confirmed)** or **When a
+   fix is under way (In progress)**. A finding that passes waits for that status
+   and gets its issue right after it is moved there.
+4. **Daily limit** (default 200) is the most issues automations may create per day
    (UTC). 0 means no limit. Findings over the limit wait for the next day, most
    severe first.
-4. **Preview** counts how many findings first seen in the last 30 days would get an
+5. **Preview** counts how many findings first seen in the last 30 days would get an
    issue, and how many findings held now would be created after saving.
-5. **Save.** The change applies to the next automatic issue and is recorded in the
+6. **Save.** The change applies to the next automatic issue and is recorded in the
    audit log.
 
 A finding an automation held back shows **Not sent to Jira: below the create
-policy** (or **today's limit is reached**) next to its tickets. It is created later
+policy** (or **today's limit is reached**, or **Sent when the finding is
+Confirmed**) next to its tickets. It is created later
 by itself when it rises above the policy (its severity or priority goes up, or it
 is added to KEV) or when you loosen the policy, within the daily limit. People who
 may create tickets can still choose **Create anyway**; the platform asks for a

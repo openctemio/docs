@@ -29,7 +29,7 @@ column of a queued task says what it waits for:
 | **Waiting for a sensor** | No sensor has taken it yet. Open **Why waiting?** for the reason. |
 | **Waiting for its hosts: another task is scanning them** | Another task of your organization is scanning one of its hosts. See [Waiting for its hosts](#waiting-for-its-hosts). |
 | **Handed back: its sensor is still scanning one of its hosts** | A sensor took it, found one of its hosts busy on that sensor, and gave it back. |
-| **Withheld:** *reason* | A sensor asked for work and its checks kept this task from it: its grant, its local policy, or the scan's intensity. The reason is the same one the panel lists (see [Reasons that rule out one sensor](#reasons-that-rule-out-one-sensor)). |
+| **Withheld:** *reason* | A sensor asked for work and its checks kept this task from it: its grant, its local policy, the scan's intensity, the scan window, the program rules, the tool settings, its proxy path, or targets limited to ports or paths it cannot enforce. The reason is the same one the panel lists (see [Reasons that rule out one sensor](#reasons-that-rule-out-one-sensor)). |
 
 The run map (the step cards above the task list) says the same per step.
 A step whose queued tasks all wait for one reason reads:
@@ -110,6 +110,9 @@ with `withheld_at`.
 | The task has private targets, and the sensor is set to require a local policy and has none (or its policy allows no target). | Install a local policy on the sensor ([Sensor-local policy](../sensors/network.md#sensor-local-policy)). |
 | The task uses an option the organization has not enabled (callbacks or custom templates). | Enable the option for sensors, or change the scan. |
 | The sensor's local policy refuses the task. | The owner of the scanned network reviews the policy. |
+| The task's targets are limited to some ports or paths, and this sensor does not enforce scope limits (or the scope check could not run). | A sensor that enforces scope limits takes it. Update the sensor if none does; a failed check is tried again on the next claim. |
+| The program rules of its target (testing hours, identification or rate limits) cannot be honoured by the sensor now. | Nothing: it starts when the program allows it, or on a sensor that honours the program rules. |
+| The organization's tool settings do not fit the sensor's tool. | Update the tool on the sensor, or check the tool settings. |
 | The sensor runs as many scans as it can. | Nothing: it takes the task when a slot frees up. |
 
 ## Waiting for its hosts

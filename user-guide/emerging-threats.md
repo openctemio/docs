@@ -29,8 +29,13 @@ threshold, or the source rejects it. When such a change touches a product
 version your assets run (see [Vulnerability matching](vulnerability-matching.md)),
 the platform opens one alert for your organization. An alert also opens for an
 asset whose product matches but whose version is unknown. If nothing you run
-is affected any more, the alert resolves by itself. A rejected vulnerability
-resolves its alert too.
+is affected any more, the alert resolves by itself and says why: **Fixed**,
+the hosts were removed, the hosts are out of scope, or it no longer matches
+(nothing was fixed). A rejected
+vulnerability resolves its alert too. When the known exploited list drops a
+vulnerability, or its severity or exploit likelihood goes down, the alert
+lowers its priority without a message. The daily digest counts closed alerts
+and, among them, the fixed ones.
 
 ## The list
 
@@ -132,10 +137,32 @@ Changing the state needs `findings:triage`:
 | **Mark not affected** | Hides the alert and stops messages about it for 180 days. Choose a reason: the match is the wrong product, the versions you run are not affected, the affected feature is not used, a compensating control is in place, or the asset is decommissioned. A stronger match, or the vulnerability being added to the known exploited list, reopens it. You can only do this when every affected asset is in your data scope. |
 | **Reopen** | Back to **New** |
 
-**Create remediation task** (needs `findings:remediation:write`) opens one task
-with the alert's open findings. A finding that is already in an active task is
-listed and left there, because a finding belongs to at most one task. See
-[Mobilization](08-mobilization.md).
+### Start response
+
+{: .note }
+> From v0.35.0. Earlier versions offer a single remediation task instead.
+
+**Start response** (needs `findings:remediation:write`) turns the alert's open
+findings into remediation work. It shows a preview first:
+
+- one task per owner team (or owner, when a finding has no team), with its
+  finding count and deadline;
+- a **No owner** task for findings that have no owner;
+- a due date you can change. No task deadline is later than the due date.
+
+**Create N tasks** confirms. With two or more owners, or a P0 finding, the
+tasks go into a new remediation campaign. With one owner you get a single
+task and no campaign.
+
+A finding that is already in an active task stays there. The preview counts
+these, because a finding belongs to at most one task. New findings that match
+the alert later join their owner's task while the alert is open, unless the
+person who started the
+response has a limited data scope.
+
+An alert has one response. Opening **Start response** again shows a link to
+the campaign or task that was made. A campaign linked to Jira becomes an epic
+there, as any campaign does. See [Mobilization](08-mobilization.md).
 
 State changes are audited.
 

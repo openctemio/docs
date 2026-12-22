@@ -575,7 +575,7 @@ only on request).
 | **Remediation** | For remediation owners and engineering leads: what is past SLA, what breaches next, what to fix first, the fix rate, time to fix by priority, campaign progress and accepted risks ending |
 | **Code security** | For AppSec: open code, dependency, secret, infrastructure-as-code and container findings, exposed secrets, known exploited dependencies, SLA, their age and mix |
 | **Threat intel** | For threat intel: known exploited vulnerabilities and which are reachable, exposed crown jewels, attack paths, what to fix first and the emerging threats that affect you |
-| **Platform operations** | For platform operators: key figures, what each source sent and what became of it, sensor health, noisy tools, findings by source and new assets |
+| **Platform operations** | For platform operators: key figures, what each source sent and what became of it, sensor health, noisy tools, findings by source and new assets, then ticket noise (below) |
 | **Compliance and audit** | For compliance and audit: SLA adherence, findings past SLA, time to fix, a year of new against fixed, findings about to breach, accepted risks and how closes held |
 
 Every template opens on its headline figures, then the widgets that say what
@@ -592,6 +592,25 @@ one to four columns; widgets keep their share of the row), **Set as my
 default** and **Delete**, which asks first. An earlier personal copy of a
 template is offered the newer widgets or layout (see above); nothing changes
 until you choose.
+
+### Ticket noise
+
+Four widgets show whether the tracker issues the platform makes help the teams
+or swamp them. They are on the **Platform operations** template and in the
+gallery under **Remediation and SLA**, and they work on organization dashboards
+only: an issue can carry findings a member may not see, so on a personal
+dashboard they say they cannot be measured.
+
+| Widget | What it counts |
+|---|---|
+| **Tickets per team per week** | Issues made in the period, per week, for each owning team: the task's team, else the finding's team, else the team that owns its asset. Busiest teams first, at most 10. Above about three a week per developer, tickets turn into noise. |
+| **Findings per ticket** | Issues made in the period by how many findings each carries: 1, 2 to 4, 5 or more. A task issue counts the task's current findings. Many single-finding issues for scanner findings mean findings are not grouped into tasks. |
+| **Tickets out of step** | Now: open issues whose finding is already closed, and done issues whose finding is still open. Both should be zero. An issue whose state the platform never received is not counted. |
+| **Ticket outcomes** | Of the findings behind an issue that were closed or came back in the period: the share that came back, the share that were false positives and the share that were duplicates. Shown from 10 closes. High shares mean issues are made too early. |
+
+They count only findings that every finding widget counts: none on a branch
+only, on a deleted asset or on a private program's asset. An issue with no
+such finding is left out.
 
 ### More widgets
 

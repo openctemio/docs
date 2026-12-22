@@ -311,8 +311,10 @@ OpenCTEM address must be reachable from Jira.
 ## 11. Decide when issues are created
 
 **When to create issues** limits what OpenCTEM's automations file: a minimum
-severity or priority class, always for known exploited findings, and a daily
-limit. People can still create an issue for any finding. Details:
+severity or priority class, always for known exploited findings, the finding
+status at which the issue is created, and a daily limit. If your process files
+issues only after triage, choose **After triage (Confirmed)**. People can
+still create an issue for any finding. Details:
 [Decide when automations file issues](../user-guide/connect-jira.md#4-decide-when-automations-file-issues).
 
 Issues OpenCTEM creates start in **New**. Security presses **Triage** in Jira

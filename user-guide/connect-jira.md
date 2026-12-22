@@ -154,16 +154,27 @@ confirming.
   (default P2, or **Not used**): a finding passes when either passes.
 - **Always for known exploited (KEV)**: a finding in the KEV catalog always
   passes.
+- **Create the issue**: the finding status at which the issue is filed.
+  **As soon as found (New)** is the default. **After triage (Confirmed)** waits
+  until a person has confirmed the finding; **When a fix is under way (In
+  progress)** waits until work on the fix has started. A finding that is
+  already past the chosen status passes too.
 - **Daily limit**: the most issues automations may create per day (UTC);
   default 200, at most 10000, and `0` means no limit. The rest wait for the next day, most severe first.
+
+A finding must pass the severity, priority class or KEV rule **and** have
+reached the chosen status. One that passes but has not reached the status
+waits, and its issue is created right after it is moved to that status. The
+dialog counts these findings (for example **Waiting for triage: 4**).
 
 **Preview** counts how many findings first seen in the last 30 days would get
 an issue, and how many held findings would be created after saving. Click
 **Save** ("Policy saved").
 
 A finding an automation held shows **Not sent to Jira** with the reason
-(below the create policy, today's limit reached, or the last attempt failed)
-and a **Create anyway** button.
+(below the create policy, waiting for a status, today's limit reached, or the
+last attempt failed) and a **Create anyway** button. A person can create the
+issue at any status.
 
 ## 5. Bring Jira status changes back
 
@@ -174,7 +185,8 @@ and a **Create anyway** button.
    paste the secret Jira generated into **Or enter the secret from Jira**
    (at least 16 characters, no spaces) and click **Save secret**.
 4. In Jira, open **System > WebHooks > Create a WebHook**, paste the URL and
-   the secret, and select the **Issue updated** and **Issue deleted** events.
+   the secret, and select the **Issue updated**, **Issue deleted**,
+   **Comment created** and **Comment updated** events.
 
 Until a secret is set, every delivery is refused. **Generate a new secret**
 replaces it, and the old one stops working at once.

@@ -458,19 +458,7 @@ const shots: Shot[] = [
   // Validation and mobilization
   { section: 'user-guide', name: 'validation', route: '/validation' },
   { section: 'user-guide', name: 'retest-queue', route: '/validation/retests' },
-  { section: 'user-guide', name: 'pentest-campaigns', route: '/pentest/campaigns' },
-  {
-    section: 'user-guide', name: 'pentest-campaign-wizard', route: '/pentest/campaigns', height: 1000,
-    open: async (page) => {
-      await page.getByRole('button', { name: /new campaign/i }).first().click()
-      const d = dialog(page)
-      await d.waitFor()
-      await d.getByLabel(/campaign name/i).first().fill('Mobile banking app test').catch(() => {})
-      await d.getByLabel(/^client/i).first().fill('Example Corp, Payments team').catch(() => {})
-      await hideBehind(page)
-    },
-    crop: dialog,
-  },
+  { section: 'user-guide', name: 'campaigns', route: '/campaigns' },
   { section: 'user-guide', name: 'pentest-campaign', route: () => pentestId && `/pentest/campaigns/${pentestId}` },
   { section: 'user-guide', name: 'remediation', route: '/remediation' },
   { section: 'user-guide', name: 'remediation-campaign', route: () => {

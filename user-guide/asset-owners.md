@@ -106,6 +106,29 @@ counts, so an asset with only a stakeholder is not listed; a direct access
 grant does not count. Select assets and use **Assign owner** from the bulk bar.
 When nothing is left you see **Nothing needs attention here**.
 
+## Confirm that you still own an asset
+
+Once an organization turns on **Ask owners to confirm their key assets**
+(**Organization settings › Findings and assets › Asset lifecycle › Owner
+confirmation**), the owners of crown jewels and of public assets rated critical
+or high are asked, once a day at most, whether the asset is still theirs. The
+interval is **Every N days**, from 30 to 730 (180 by default). Each user owner gets one
+notification that names the assets, and one reminder after 14 days. Nothing is
+blocked or removed by the question.
+
+**Discovery › Assets › Needs attention**, reason **Owner not confirmed**
+(`/assets/attention/owner-not-confirmed`), lists the assets still waiting for an
+answer. Select assets and use **Yes, mine** or **Not mine** in the bulk bar (up
+to 200 at a time), with an optional note.
+
+- **Yes, mine** records the confirmation and the asset leaves the list until
+  the next interval.
+- **Not mine** keeps the owners as they are, marks the asset as disputed and
+  tells the other user owners and the administrators. They stay the owner until
+  an administrator changes it.
+- You can answer for an asset only if you are one of its owners or can edit
+  assets; others are left out of a bulk answer and counted in the message.
+
 ## Give one member access without ownership
 
 Use a direct access grant when a member needs to see one asset (for example a
@@ -126,11 +149,24 @@ grants replaced a former owner's access. You cannot grant access to yourself.
 
 On **Findings**, group the list by owner. When there is an unassigned group,
 click **Assign to asset owners**. The dialog **Assign unassigned findings to
-their asset owners?** explains that every unassigned finding goes to the owner
-of its asset; findings that already have an assignee stay as they are, and
-findings on assets without an owner are skipped. Click **Assign to owners**.
-A finding is assigned to its asset's primary user owner; an asset whose only
-primary owner is a team leaves the finding unassigned.
+their asset owners?** says what happens; click **Assign to owners**. Each open
+finding that has no assignee goes to the first of these its asset has:
+
+1. the primary owner who is a person;
+2. the secondary owner who is a person;
+3. the owning team, primary before secondary. The finding is routed to the team
+   and appears in its members' **My team** work; nobody is named.
+
+Findings that already have an assignee stay as they are. A suspended member or
+an inactive team is passed over, and stakeholders and informed owners never
+receive findings. A **Confirmed** finding given to a person moves to **In
+progress**; a **New** one stays **New**, because assigning is not triage.
+
+The message afterwards says how many findings were assigned, how many of them
+went to a team, and how many have no asset owner. Click **Show** in it to open
+the **No owner** list (`/findings?no_owner=true`): findings with no assignee,
+no team and no asset owner who could take them. Give their assets an owner,
+then run **Assign to owners** again.
 
 ## Route new findings to teams with assignment rules
 
@@ -211,5 +247,7 @@ their team.
   changing and deleting rules is audited.
 - **No self-service escalation.** You cannot make yourself a primary or
   secondary owner or grant yourself access; only the owner deletes rules.
+- **Answers are audited** ("Owner confirmed an asset", "Owner said an asset is
+  not theirs"), and changing the owner confirmation settings is audited too.
 - Every owner, grant and rule belongs to one organization; another
   organization's asset, member or team answers "not found".

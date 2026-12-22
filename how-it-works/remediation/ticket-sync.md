@@ -172,6 +172,24 @@ otherwise from a check that reads each linked issue at most once a day.
 - An epic moved to Done marks tasks fixed but does not change the
   campaign, so no epic move is sent back.
 
+## Jira history on the finding
+
+Comments and status changes of a linked Jira issue are copied into the
+finding's timeline, so the history stays in OpenCTEM.
+
+- **Comments** are copied when the project's mapping profile has
+  **Import Jira comments to the timeline** on. Secrets and e-mail addresses
+  are masked. The comment shows the Jira author, is marked **From Jira**, and
+  cannot be edited or deleted in OpenCTEM. Comments restricted to a role or
+  group in Jira, and internal service-desk notes, are never copied. Edits of
+  a comment show as one "edited" entry with the latest text; a comment
+  deleted in Jira stays.
+- **Status changes** of the issue are always recorded (from, to, who moved
+  it). They do not change the finding by themselves.
+- Each comment or change is recorded once, even when Jira sends it again.
+- Subscribe the Jira webhook to **Issue updated**, **Comment created** and
+  **Comment updated**.
+
 ## When something fails
 
 | What happens | What you see | What to do |
@@ -185,6 +203,27 @@ otherwise from a check that reads each linked issue at most once a day.
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
 | The linked issue was deleted in Jira | The finding stays open and says so | Click **Create a new ticket** if the work still needs one |
 | Bidirectional status sync is off | Jira issues do not follow finding changes | Turn it on under **Configure** |
+
+## Stopping a tracker connection
+
+A connection that has linked issues **cannot be deleted**: deleting it would
+remove every link with it, and with them the issue keys, links and last
+status on your findings. The delete answers that the connection still links
+issues, and offers **Disconnect and keep history** instead.
+
+**Disconnect and keep history** (connection menu under **Settings >
+Integrations > Ticketing**, needs **Manage integrations** and a recent
+sign-in):
+
+- stops all sync both ways, for good;
+- removes the saved API token and the inbound webhook secret;
+- keeps every issue link on its findings, read-only, with its key, link and
+  last status;
+- is recorded in the audit log.
+
+The row then says when it was disconnected. To use the connection again, save
+a new token and enable it. A connection with no linked issues can still be
+deleted.
 
 ## Security
 
