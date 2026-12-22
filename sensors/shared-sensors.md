@@ -152,6 +152,23 @@ of use and Cert Spotter's unauthenticated tier is for personal use: the
 operator of the platform sensor answers for the sources' terms, and a
 service run for other organizations gives its sensors a Cert Spotter key.
 
+**DNS posture lookups.** A platform sensor with a pinned job-signing key also
+answers the platform's DNS questions by default (`check.dns_posture@1`, needs a
+sensor release with DNS posture lookups). A job covers one organization's
+registered domain and names under it, and is signed for that organization and
+that sensor; an organization's sensor is never asked. The sensor asks its
+resolver about those names and the names their records lead to, such as an alias
+target or a name server, and sends back the raw answers. When a delegation does
+not resolve, it also asks the zone's public name servers. It never asks one with
+a private or reserved address, and a job ends after 80 seconds even when a zone
+is slow.
+
+The sensor needs outbound port 53 (UDP and TCP) to its resolver, and to public
+name servers for the delegation check. `SENSOR_DNS_RESOLVER` sets the resolvers
+(default: those of the host). Use one that validates DNSSEC: without it a broken
+DNSSEC chain cannot be told. `SENSOR_DNS_POSTURE=0` turns the lookups off. See the
+[settings reference](settings.md#SENSOR_DNS_POSTURE).
+
 **Feed relay.** A platform sensor with a pinned job-signing key relays the
 platform's signed feeds (the vulnerability feed with its KEV and EPSS data, and
 the release feed of the version check) by default, so a platform with no
