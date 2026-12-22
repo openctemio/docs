@@ -12,11 +12,8 @@ description: Run attack-surface scanning on a host outside your network and brin
 {: .note }
 > Edge mode needs sensor v0.43.0 or later (on the edge host and on the relay
 > sensor) and OpenCTEM v0.31.0 or later. The kit's edge plays refuse to run
-> with an older sensor. The sensor that OpenCTEM v0.31.0 to v0.31.2 install
-> with themselves is v0.42.1, so on those releases set `SENSOR_VERSION` to
-> v0.43.0 or later on the relay sensor
-> ([Run a newer sensor than the platform pins](../operate.md#the-bundled-sensor-of-the-compose-install)).
-> From v0.32.0 the bundled sensor is v0.43.0, and from v0.33.3 it is v0.43.1.
+> with an older sensor. The sensor bundled with OpenCTEM v0.32.0 and later is
+> new enough.
 > The web console has no page for external scanning yet: you create and
 > approve the link through the API ([Create the link](#create-the-link)).
 

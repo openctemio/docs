@@ -44,6 +44,25 @@ The platform operator can turn the loop off for the whole installation
 | IP address | Network lookup (ASN), port scan (top 1,000 ports) | every 7 days | |
 | Open port | HTTP probe | every 3 days | it is a web port |
 | Web service | Vulnerability templates | every 7 days | no web service reached by a host name serves the same address and port |
+| Web service | Info-level templates (technologies, panels, TLS and header posture) | every 30 days | as above, and **Info checks** are on |
+| Web service | Path discovery (`enumerate.web_paths`) | every 30 days | a scope entry names its host, new endpoints were found since the last run, and no edge protection blocked the last probe |
+| Web service | Screenshot | every 30 days | as for the templates, and the organization keeps screenshots |
+
+Three of these have a switch of their own:
+
+- **Info checks** are on by default, every 30 days (7 to 90): **Advanced** in
+  the **Limits** section of the
+  [scope policy](scope.md#scope-policy-settings).
+- **Path discovery** asks a web service for paths derived from your own
+  inventory (for example backup copies of files it serves), with GET and HEAD
+  only, on a confined sensor. It sends at most 300 requests per web service in
+  30 days and 50,000 a day per organization (the platform operator's
+  `PATH_DISCOVERY_REQUESTS_PER_ORIGIN` and `PATH_DISCOVERY_DAILY_REQUESTS`).
+  It is on by default; the switch is in the API only (`path_discovery` in
+  `PUT /api/v1/scope/settings`).
+- **Screenshots** are off by default. They need **Screenshots of web assets**
+  in the attack surface [monitoring settings](easm.md#monitoring-settings) and
+  a sensor of the `browser` image.
 
 A new asset, or one whose condition holds again, is due at once. The two
 kinds of subdomain discovery are explained in
@@ -113,7 +132,7 @@ first reason that applies, and nothing is started:
 | Reason | Fix |
 |---|---|
 | The check's tool is switched off, or an organization policy refuses the run | **Organization settings > Tools and sensors > Tools**, or the policy named |
-| No active scope entry | Add scope entries |
+| No active scope entry, while **Scan unclassified assets** is **Off (passive only)** | Add scope entries |
 | No sensor reports the tool, or the sensors' grant or local policy does not allow it | Install the tool, or widen the grant or policy |
 | Sensors with the tool are offline, or too old | Start or upgrade them |
 | No online sensor, or no scan zone can place the run | Pair a sensor, or fix the zones |

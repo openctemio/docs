@@ -95,7 +95,7 @@ edit `group_vars/all.yml`:
 openctem_app_host: ctem.example.com
 openctem_version: {{ site.data.versions.platform }}
 
-openctem_ingress: loopback             # gateway on 127.0.0.1:8080 for your TLS proxy
+openctem_ingress: loopback             # gateway on 127.0.0.1:8080 for your TLS proxy (the default)
 openctem_loopback_port: 8080
 
 admin_cidrs:
@@ -105,6 +105,7 @@ admin_cidrs:
 openctem_admin_site: host
 openctem_admin_host: admin.example.com
 openctem_admin_allowed_cidrs: [203.0.113.0/24]    # your staff's networks or VPN range
+openctem_loopback_proxy_sets_xff: true # your proxy overwrites X-Forwarded-For (Caddy as in step 5 does)
 
 monitoring_external_probes: false      # those probes are for the Cloudflare path
 monitoring_webhook_url: "{{ vault_monitoring_webhook_url | default('') }}"
@@ -118,6 +119,7 @@ backup_offsite_command: ''             # set it, see Backups
 | `openctem_loopback_port` | The loopback port. Must differ from `openctem_admin_port`. |
 | `openctem_admin_site: host`, `openctem_admin_host` | The platform console as its own service on its own host name. The gateway serves it on the same loopback port, selected by the `Host` header, so the proxy must keep the `Host` header (Caddy does). |
 | `openctem_admin_allowed_cidrs` | The gateway admits only these client addresses to the console. The client address is what your proxy puts in `X-Forwarded-For`, that is the real visitor. The default (private networks only) suits the private variant. |
+| `openctem_loopback_proxy_sets_xff: true` | Your confirmation that the proxy sends the real client address for the console's host name. Without it the kit's checks stop the deploy. Another proxy must overwrite the header, not add to it. |
 | `monitoring_external_probes: false` | The monitor's outside probes assume Cloudflare's Access challenge and edge certificate; without Cloudflare they would raise false alerts. The stack, disk and backup checks still run. |
 
 **Console in port mode instead** (`openctem_admin_site: port`, the default): the console is served
@@ -421,7 +423,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
       the whole internet.
 - [ ] A hosting-provider firewall or security group allows only the same ports as ufw (two walls).
 - [ ] `openctem_admin_audit_sink` is empty and no file on the server sets an `ADMIN_AUDIT_SINK*` variable: the release's own images do not support them from v0.22.0 ([hosted service](ansible.md#hosted-service)).
-- [ ] The outbound policy of the API container suits you ([firewall](ansible.md#outbound-firewall-of-the-stacks-containers)); the host's own outbound access is yours to restrict, and a restricted policy needs `openctem_egress_allow` for an internal SMTP relay.
+- [ ] The outbound policy of the API container suits you ([firewall](ansible.md#outbound-firewall-of-the-stacks-containers)); the host's own outbound access is yours to restrict. The default policy (`restricted`) needs `openctem_egress_allow` for an internal SMTP relay.
 - [ ] Optional: continuous archiving and point-in-time restore ([guide](ansible.md#continuous-archiving-and-point-in-time-restore)).
 - [ ] Monitoring: your own outside uptime and certificate checks, in addition to the kit's monitor.
 
@@ -434,7 +436,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
   is expected. Keep the proxy itself updated with the OS (`apt`), and re-run the checks of step 9 after.
 - **Add a name or change the console host**: edit the inventory and the Caddyfile together, then re-run
   `playbooks/50-openctem.yml` and `sudo systemctl reload caddy`.
-- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay sensor ([Feeds](../operations/feeds.md)). With `openctem_egress_policy: restricted`, add a private proxy to `openctem_egress_allow`.
+- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay sensor ([Feeds](../operations/feeds.md)). The default outbound policy blocks private addresses: add a private proxy to `openctem_egress_allow`.
 - **Rollback**: [shared procedure](ansible.md#rollback); the proxy is unaffected.
 - **Take OpenCTEM offline at once**: `sudo systemctl stop caddy` (nothing reaches the gateway), or close 443 in
   ufw.

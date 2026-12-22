@@ -29,13 +29,6 @@ already applies to the platform sensors. A **platform sensor** can still be
 enrolled today for the platform's own work (see
 [Platform sensors for the platform's own work](#platform-sensors-for-the-platforms-own-work)).
 
-{: .note }
-Shared mode and instance enrollment need a sensor release that includes them
-(`SENSOR_SHARED_MODE` and `SENSOR_INSTANCE_ENROLLMENT_TOKEN`). Sensor v0.23.2
-and older do not (both came with v0.24.0): such a sensor cannot enroll with a token, or enrolls but
-receives no shared job, because it does not advertise the `shared.isolation@1`
-capability the platform requires. Check the sensor's release notes before you
-install one.
 
 1. TOC
 {:toc}
@@ -121,7 +114,7 @@ which also gives it the job-signing key and designates it when it enrolls.
      ghcr.io/openctemio/sensor:<version>
    ```
 
-   `<version>` is a sensor release with shared mode (see the note above).
+   `<version>` is the sensor release, for example {{ site.data.versions.sensor }}.
 
    The sensor makes its own key, enrolls without a further approval and logs
    `Enrolled: shared sensor ...`. It has no organization and the
@@ -183,6 +176,10 @@ docker compose -f docker-compose.yml -f docker-compose.sensor.yml up -d
 docker compose -f docker-compose.yml -f docker-compose.sensor.yml logs sensor
 # "Enrolled: shared sensor ..."
 ```
+
+With `install.sh` you need neither command: `--sensor` adds the overlay (on by
+default for a DNS name) and records it in `COMPOSE_FILE` in `.env`, so plain
+`docker compose` commands include it.
 
 A one-shot `sensor-enrollment` service registers the token (valid one hour,
 single use, audited) with `bootstrap-admin sensor-token -from-env

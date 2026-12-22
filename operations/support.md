@@ -7,9 +7,6 @@ nav_order: 7.5
 # Diagnose and get support
 {: .no_toc }
 
-Available from the release after v0.23.0.
-{: .label .label-yellow }
-
 1. TOC
 {:toc}
 

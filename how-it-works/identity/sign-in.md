@@ -64,7 +64,7 @@ sequenceDiagram
    sign-in page explains, for every account, that repeated failures lock an
    account for a few minutes. Where the person has already proved the password
    (the second-factor step, step-up, changing the password), `403 ACCOUNT_LOCKED`
-   carries the end of the lock (`details.params.until`, from v0.32.0) and the
+   carries the end of the lock (`details.params.until`) and the
    console says when to try again.
 4. A person may have at most 10 sessions. A new one ends the oldest.
 5. The organization token is issued only when the person is a member, the
@@ -97,7 +97,7 @@ access tokens at once. Resetting the password ends every session.
 - **No enumeration.** Every reason for a refused password gets the same
   answer and takes the same time.
 - **Cookies.** The refresh token is in an HttpOnly cookie and never in the
-  answer body. The access token lasts 15 minutes. From v0.26.0 the grace for a
+  answer body. The access token lasts 15 minutes. The grace for a
   token that was just rotated needs the browser's own client binding as well as
   the same user agent, so a copied token cannot use it.
 - **Organization isolation.** Each access token names one organization. Its

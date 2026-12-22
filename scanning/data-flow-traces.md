@@ -11,8 +11,6 @@ A taint rule follows untrusted data from where it enters the code (the
 is the finding's **data-flow trace**: each step with its file, line and code.
 The trace shows a reviewer why the finding is real, or why it is not.
 
-This needs platform v0.9.6 or later.
-
 ## How a trace reaches a finding
 
 ```mermaid

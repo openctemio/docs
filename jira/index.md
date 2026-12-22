@@ -70,7 +70,7 @@ Details: [Roles, permissions and security levels](access.md) and
 | Issue types | Finding, Epic, Risk Exception, Sub-task, Task | the same, plus Remediation Task |
 | Finding statuses | 9 | 10 (adds Mitigated) |
 | Finding transitions | 13, plus one hidden transition for Automation | 19, plus the hidden one |
-| New custom fields | about 12 | about 40 in all |
+| New custom fields | about 13 | about 50 in all |
 | Automation rules | 12 (start with 4) | 23 |
 | Boards | Findings, Program (Scanner if you need it) | Triage, Fix work, Retest queue, Scanner, Exceptions, Program |
 

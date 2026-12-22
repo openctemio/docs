@@ -24,7 +24,7 @@ under **Account settings** in the same menu, see
 | People and access | Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
 | Sign-in and oversight | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Approvals | Approvals: who decides false positives and accepted risks |
-| Findings and assets | Finding lifecycle, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
+| Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
 | Tools and sensors | Tools, Tool defaults, Capabilities, Sensor products, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Source credentials, Tool source keys |
 | Integrations | All integrations, Source control, Vulnerability scanners, Ticketing, Ticket field mapping, Import mappings, Notification channels, Event forwarding |
@@ -116,11 +116,13 @@ The owner's **Danger zone** at the bottom of the General tab has two actions:
   and everything works again as before. User accounts survive and keep their
   other organizations. You confirm by typing the organization's name.
 
-Leaving an organization is in **Account settings › Profile**, for every member.
+**Time zone** on the General tab is the organization's clock: alert quiet hours, the
+daily digest and scan approval hours use it.
 
-Each user chooses their own time zone, date format and theme under
-[Preferences](01-getting-started.md#preferences). Organization sign-in rules are
-under [Authentication](02-team-and-access.md#sign-in-policy).
+To leave an organization, see
+[Leave the organization](02-team-and-access.md#leave-the-organization). Each person
+sets their own theme and language under
+[Preferences](01-getting-started.md#preferences).
 
 ### Modules
 
@@ -345,8 +347,10 @@ access and never signs in.
   to it. The API keys of an account (prefixes, scopes, creators) are visible to
   owners and administrators only, and the last-used address of a key is shown to
   administrators only.
-- **Read-only keys.** API keys are read-only, so the key dialog offers read scopes
-  only (`*:read` or `*:view`); a key with a write scope is refused.
+- **Read-only or import-only keys.** **Key can** has two choices: read (with the
+  read scopes you tick) or **Import only** (from v0.35.0), which sends scan reports
+  and does nothing else ([Import with an API key](../scanning/ci-import-key.md)). A
+  key with a write scope is refused.
 - **No full data through a team.** A service account cannot be given full data
   access by joining a team or a team role either; the platform refuses it.
 - **Keys end with the person who made them.** When a member who created keys is
@@ -362,10 +366,10 @@ approvals** under Findings and assets) decides who approves false positives and
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
 below with the other finding settings. An organization that never saved a
-  false positive or risk acceptance level has one person decide (from v0.33.1);
-  the page says so, and **Always** asks for a second person. The switch
-  **High-risk automations and AI knowledge need a second person** sits on this page
-  too; it is off by default and only the owner changes it.
+false positive or risk acceptance level has one person decide (from v0.33.1);
+the page says so, and **Always** asks for a second person. The switch
+**High-risk automations and AI knowledge need a second person** sits on this page
+too; it is off by default and only the owner changes it.
 
 - **Who approves** has one row per approval type: **False positives**,
   **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
@@ -466,6 +470,10 @@ fresh exposure. It needs the `team:update` permission; without it the page says
   one sensor)**, **Assets with findings marked gone per day**). See
   [Asset liveness](../how-it-works/results/asset-liveness.md).
 
+- **Owner confirmation**: **Ask owners to confirm** (on by
+  default) and **Every N days** (30 to 730, 180 by default). See
+  [Confirm that you still own an asset](asset-owners.md#confirm-that-you-still-own-an-asset).
+
 Click **Save changes**.
 
 ### Asset sources
@@ -477,7 +485,9 @@ disagree.
 
 ## Scanning
 
-These pages define what runs where and how.
+These pages define what runs where and how. Deploying sensors is covered in
+[Sensors](../sensors/index.md); tools are described in
+[Tools and capabilities](../scanning/tools.md).
 
 - **Scope policy** (`/settings/scope`): see
   [Scoping › Scope policy](03-scoping.md#scope-policy).
@@ -493,10 +503,8 @@ approval too). Only an owner changes the mode, with a reason. Rules can start
 from a preset (**Light**, **Standard**, **Strict**), run in **Monitor** mode to
 record what they would hold, and be tried on existing scans. A platform
 administrator can set the mode for the whole installation or an organization;
-the page then shows it as in force.
- Deploying sensors is covered in
-[Sensors](../sensors/index.md); tools are described in
-[Tools and capabilities](../scanning/tools.md).
+the page then shows it as in force. See
+[Scan profiles, windows and approvals](scan-profiles-windows-approvals.md).
 
 ### Scan windows
 
@@ -542,7 +550,7 @@ narrow what is sent.
 
 - **Private targets need a sensor-local policy**: jobs that scan private
   addresses go only to sensors whose network owner installed a local policy.
-- **Allow out-of-band callbacks (interactsh)** and **Allow custom templates**:
+- **Out-of-band callbacks** (interactsh) and **Custom templates**:
   callbacks are off by default and turning them on is audited at critical
   severity. Custom templates are on by default from v0.33.2 (an organization
   that turned them off keeps them off); the templates stay signed and bound by the
@@ -553,6 +561,13 @@ narrow what is sent.
 - **Sensor keys and shared sensors**: the key-bound sensor identity and key
   binding requirements and the shared sensors opt-out. Each of these switches
   applies as soon as you change it.
+- **Sensor results**: what happens to a report a sensor sends without a job.
+  **Hold results for review** keeps every such report under
+  [Held results](../sensors/operate.md#review-held-results) until a person
+  decides; turning it off asks first. **Keep advisory evidence** keeps validation
+  evidence sent without a job; it never changes a finding. Each switch saves at
+  once. Until you choose, reports from your own trusted sensors are applied with
+  limits, and reports from other sensors are held.
 
 The scan-job fields are saved with the bar at the bottom of the page; turning
 protection off is listed and confirmed first.
@@ -724,7 +739,7 @@ on takes effect at once; turning it off takes effect 24 hours later.
 Semgrep and Betterleaks templates, uploaded here,
 validated and versioned.
 
-- **Upload template**: choose the **Template Type**, a **Name** and description,
+- **Upload template**: choose the **Template type**, a **Name** and description,
   and the file (Nuclei and Semgrep YAML, Betterleaks TOML) or paste its content.
   It is validated as you go.
 - Filter by type and status (Active, Pending review, Deprecated, Revoked).
@@ -767,8 +782,8 @@ form, the credential type and the fingerprint, and nothing can be revealed; valu
 already kept stay. The fingerprint of a leaked secret is keyed per organization
 from v0.20.0, so the same password leaked for two organizations no longer has the
 same fingerprint; stored fingerprints are re-keyed on the first start after the
-upgrade, with nothing to do. While the platform default (System > Leaked
-credentials in the console) is unset, values are kept on a self-managed install
+upgrade, with nothing to do. While the platform default (**Settings > Leaked
+credentials** in the platform console) is unset, values are kept on a self-managed install
 and not kept on a managed service.
 
 ### Scanner content
@@ -809,8 +824,8 @@ Bitbucket or Azure DevOps so you can import repositories for scanning.
 
 1. Click **Add connection**, pick the **Provider**, name the connection, check
    the **Base URL**, optionally set the organization or group, and paste a
-   **Personal Access Token** with read access to repositories.
-2. **Test Connection**, then **Add Connection**.
+   **Personal access token** with read access to repositories.
+2. **Test connection**, then **Add connection**.
 3. From the row menu, **Sync repositories**, select the repositories and
    **Import** them. Imported repositories appear under the repository assets.
 
@@ -855,8 +870,11 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   administrator checks the last batch and clicks **Resume** (asks for your
   second factor again). Every removal is in the audit log (repository,
   number of addresses, batch). A host's findings never close because it
-  left the rotation repository: they close only when a later batch scans
-  the host and no longer finds the vulnerability.
+  left the rotation repository: they close only when a later check of the
+  same machine proves the vulnerability is gone (from v0.35.0; needs
+  connector v0.4.0 or later).
+- **DefectDojo**: when a DefectDojo connection exists, its card has **Sync now**,
+  which pulls the latest findings (`integrations:manage`).
 - Connectors are **Beta**: the parts of the Tenable.sc API only its
   documentation describes are confirmed on a first real installation.
 
@@ -890,8 +908,12 @@ Step by step, with the permissions, the webhook and troubleshooting:
    first match wins; otherwise the default project is used.
 
 A row's menu also has **Test connection** (when not connected), **Sync now**
-(re-checks the connection) and **Delete**. This is what powers **Create Jira
-ticket** on findings and **Create Jira Epic** on remediation campaigns. Jira is
+(re-checks the connection), **Disconnect and keep history** and **Delete**. A
+connection that has linked issues cannot be deleted, since that would remove
+the issue links from your findings: **Disconnect and keep history** stops it
+for good, removes its saved token and webhook secret, and keeps every link
+read-only ([details](../how-it-works/remediation/ticket-sync.md#stopping-a-tracker-connection)). This is what powers **Create Jira
+ticket** on findings and **Create Jira epic** on remediation campaigns. Jira is
 the only ticketing system the console connects to; for GitHub Issues, use your
 GitHub source-control connection.
 
@@ -932,14 +954,15 @@ notifications are set under
 1. Click **Add channel** and pick the provider: a webhook URL for Slack, Teams
    and custom webhooks; a bot token and chat ID for Telegram; SMTP server
    settings and recipients for email.
-2. Name the channel, choose the **Severity Filters** (Critical and High by
+2. Name the channel, choose the **Severity filters** (Critical and High by
    default) and the event types to send.
-3. Under **Advanced Settings**, choose a message template, whether to **Include
-   details in notifications**, and a rate limit (5 to 60 minutes). Details are
-   off by default: messages carry only the event type, severity and a link, with
-   no finding or asset names. Turn it on to send finding titles and descriptions
-   to that channel.
-4. Click **Create Channel**, then **Send test** from the row menu. A toast says
+3. Choose **What this channel receives**: **Minimal** (what happened, its
+   severity and a link; no finding or asset names), **Standard** (the default: adds
+   the asset, what was found and why it matters) or **Full** (adds a short
+   description). Secrets and evidence are never sent. **Group similar alerts**
+   sends alerts of the same kind that arrive close together as one message, after
+   **Wait before sending**; the message layout is there too.
+4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
 
 **View events** shows what each channel sent and whether delivery succeeded;
@@ -955,7 +978,7 @@ SLA breaches to **Splunk** through the HTTP Event Collector (HEC).
 1. Click **Add Splunk event collector**.
 2. Enter a **Name**, the **Collector endpoint URL** (for example
    `https://splunk.example.com:8088`), the **Collector token** (stored encrypted) and,
-   optionally, the **Index** and **Sourcetype**.
+   optionally, the **Index** and **Source type**.
 3. Click **Create integration**, then **Send test event** from the row menu.
 
 Events go out through the same delivery queue and filters as notifications.

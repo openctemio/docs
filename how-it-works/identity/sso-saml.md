@@ -32,7 +32,7 @@ sequenceDiagram
     box Identity provider
     participant I as SAML IdP
     end
-    U->>B: sign in with SAML
+    U->>B: Continue with single sign-on
     B->>P: start SAML for the organization
     P->>P: provider configured and enabled
     P-->>B: redirect to the IdP, request id in a 5 minute cookie
@@ -51,8 +51,9 @@ sequenceDiagram
     end
 ```
 
-1. The platform sends the request by redirect and remembers its id in a
-   cookie for 5 minutes.
+1. The person clicks **Continue with single sign-on** on the organization's
+   sign-in page, or enters a work email on a verified domain. The platform sends
+   the request by redirect and remembers its id in a cookie for 5 minutes.
 2. The response must hold exactly one assertion, signed on its own by one of
    the organization's configured certificates (up to five). SHA-1, encrypted
    assertions and artifact responses are refused.
@@ -64,6 +65,9 @@ sequenceDiagram
 5. Membership and just-in-time sign-up follow the same rules as OIDC: a
    verified email domain, just-in-time on, and the role **Member** or
    **Viewer**.
+
+The platform administrator can try the connection before turning it on with
+[Test sign-in](../../identity/sso-saml.md#test-sign-in), which opens no session.
 
 ## When something fails
 

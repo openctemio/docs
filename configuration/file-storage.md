@@ -68,6 +68,10 @@ STORAGE_SSE_KMS_KEY_ID=        # optional KMS key for aws:kms
   An empty `STORAGE_REGION` means `us-east-1`; a store that wants a fixed
   region name (some use `auto`) needs that value in `STORAGE_REGION`.
 
+- **Docker Compose**: the stack does not pass `STORAGE_*` variables from `.env`. Set them on the
+  `api` service in `docker-compose.override.yml`
+  ([Setting other variables](../install/docker-compose.md#setting-other-variables)).
+
 Bucket checklist:
 
 - block all public access and deny requests without TLS;
@@ -81,9 +85,18 @@ Bucket checklist:
 ### Moving between a local volume and S3
 
 Switching `STORAGE_PROVIDER` does not move files: copy them first with
-`bootstrap-admin` from the `{{ site.data.versions.server_image }}` image (`/app/bootstrap-admin`; with
-Docker Compose, `docker compose run --rm bootstrap-admin ...`), using the
-`STORAGE_*` variables the API will use:
+`bootstrap-admin` from the `{{ site.data.versions.server_image }}` image (`/app/bootstrap-admin`), using the
+`STORAGE_*` variables the API will use. With Docker Compose, put `STORAGE_BUCKET`, `STORAGE_REGION`,
+`STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY` and `STORAGE_SECRET_KEY` in your shell and give the one-off
+container the file volume and those variables:
+
+```sh
+docker compose run --rm -v openctem_api-data:/app/data \
+  -e STORAGE_BUCKET -e STORAGE_REGION -e STORAGE_ENDPOINT -e STORAGE_ACCESS_KEY -e STORAGE_SECRET_KEY \
+  bootstrap-admin storage migrate -from local -to s3 -local-path /app/data/attachments -dry-run
+```
+
+The steps, wherever the command runs:
 
 ```sh
 # what would be copied
@@ -149,7 +162,8 @@ purpose): it is listed apart with the signature, never shown inline or put
 in a report, and downloads only after a confirmation that is recorded in the
 audit log.
 
-**Docker Compose** (from the `deploy` directory of the release):
+**Docker Compose**: add `:docker-compose.clamav.yml` to `COMPOSE_FILE` in `.env` and run
+`docker compose up -d`; without a `COMPOSE_FILE` line (a by-hand install), run
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.clamav.yml up -d

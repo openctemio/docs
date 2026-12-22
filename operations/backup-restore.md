@@ -48,7 +48,8 @@ job signer's key and the certificate authorities, the restored platform cannot
 read its stored credentials and every sensor must be paired again. The recovery
 kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
 (a passphrase, scrypt), so it can be stored off the server next to nothing else.
-Available from v0.32.0 for the Docker Compose install. Kubernetes (Helm) and the
+This section is about the Docker Compose install, from v0.32.0. The Ansible kit writes
+one too ([Install with Ansible](../install/ansible.md#recovery-kit)). Kubernetes (Helm) and the
 all-in-one image do not write a kit yet: back up their secret and volumes as
 their guides say.
 
@@ -98,8 +99,8 @@ network (see [Restoring to a new host](#restoring-to-a-new-host)).
 
 ## Back up (Docker Compose)
 
-`{{ site.data.versions.backend_dir }}/deploy/backup.sh` backs up a running Compose stack. Run it in
-`{{ site.data.versions.backend_dir }}/deploy` of your checkout:
+`backup.sh` backs up a running Compose stack. Run it in the directory you installed from (the
+bundle's directory, or `{{ site.data.versions.backend_dir }}/deploy` of your checkout):
 
 ```bash
 ./backup.sh            # back up now
@@ -148,9 +149,12 @@ Settings, as environment variables:
 daily run with cron or a systemd timer, for example:
 
 ```bash
-# /etc/cron.d/openctem-backup
-15 2 * * * root METRICS_TEXTFILE_DIR=/var/lib/node_exporter/textfile /opt/openctem/{{ site.data.versions.backend_dir }}/deploy/backup.sh >> /var/log/openctem-backup.log 2>&1
+# /etc/cron.d/openctem-backup (one line; the path is your install directory)
+15 2 * * * root BACKUP_AGE_RECIPIENT=age1... BACKUP_DIR=/var/backups/openctem METRICS_TEXTFILE_DIR=/var/lib/node_exporter/textfile /opt/openctem/{{ site.data.versions.backend_dir }}/deploy/backup.sh >> /var/log/openctem-backup.log 2>&1
 ```
+
+A `BACKUP_DIR` outside the install directory survives an upgrade that moves the install to a new
+directory. After such an upgrade, change the path of `backup.sh` in the schedule.
 
 `./backup.sh verify [<dir>]` restores the newest backup (or the one given) into
 a throwaway PostgreSQL container with no network, compares the row count of
@@ -238,9 +242,13 @@ and enabling archiving restarts PostgreSQL once.
 ```bash
 cd {{ site.data.versions.backend_dir }}/deploy
 install -d -m 0700 backup-secrets
-openssl rand -base64 32 | tr -d '\n' > backup-secrets/cipher_pass   # then copy it off this host
+# only when it does not exist yet (the installer creates it); then copy it off this host
+[ -s backup-secrets/cipher_pass ] || openssl rand -base64 32 | tr -d '\n' > backup-secrets/cipher_pass
 docker compose -f docker-compose.yml -f docker-compose.backup.yml up -d --build
 ```
+
+On an install made with `install.sh`, add `:docker-compose.backup.yml` to `COMPOSE_FILE` in `.env`
+instead and run `docker compose up -d --build`.
 
 The credentials are files under `backup-secrets/` (`cipher_pass` always; `s3_access_key` and
 `s3_secret_key` for S3; `sftp_private_key` for SFTP), never environment variables. Losing
@@ -294,7 +302,7 @@ Recover to a time just before the damage (UTC; `latest` replays the whole archiv
 age identity file to the server for the duration only:
 
 ```bash
-sudo openctem-restore --pitr "2026-10-18 14:02:00 UTC" /root/pitr.key --yes
+sudo openctem-restore --pitr "2026-10-18 14:02:00 UTC" /root/pitr.key --yes --allowed-signers=/root/allowed_signers
 sudo rm -f /root/pitr.key
 ```
 

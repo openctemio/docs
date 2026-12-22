@@ -106,7 +106,7 @@ flowchart LR
 
 ## How a sensor gets work
 
-Sensors pull their work. Each heartbeat renews the leases of running jobs and brings back hints. A claim gets a task with a new lease number, signed by the signer. The sensor verifies it, fetches its secrets sealed to a one-time key, runs the tool and uploads the result in signed segments. If a sensor loses its lease, the platform reclaims the task and the sensor drops its results.
+Sensors pull their work. Each heartbeat renews the leases of running jobs and brings back hints. A claim gets a task with a new lease number, signed by the signer. The sensor verifies it, fetches its secrets sealed to a one-time key, runs the tool and uploads the result in signed segments. If a sensor loses its lease, the platform takes the task back. Results that sensor still sends are kept only as observations: they never finish or close anything of the new run.
 
 ```mermaid
 sequenceDiagram
@@ -129,7 +129,7 @@ sequenceDiagram
   A-->>S: secrets sealed to a one-time key
   S->>S: run the tool, write the outbox
   S->>A: upload results in segments, signed request with lease number
-  A->>Q: check the lease number (a stale lease is refused)
+  A->>Q: check the lease number (a stale lease cannot finish the task)
   A->>I: queue for ingest, answer 202
   I->>I: bind to the job, write receipt, apply
   S->>A: report the task result
@@ -255,7 +255,7 @@ flowchart LR
 
 ## System 1 and System 2
 
-The two links between the modes, described below, are **planned**.
+Two links between the modes are described below. The first is **planned**; the first part of the second works today.
 
 The machine works in two modes. **System 1** is fast and deterministic: fixed rules and reflexes that handle the common case the same way every time. **System 2** is slow and deliberate: a planner with the full picture, an AI agent, or a person, for cases that are novel, ambiguous or high risk.
 
@@ -271,18 +271,18 @@ The machine works in two modes. **System 1** is fast and deterministic: fixed ru
 
 ### What runs as System 2
 
-- The coverage planner and the scan planner, which choose what to scan and when .
+- The coverage planner and the scan planner, which choose what to scan and when.
 - AI agents that suggest or apply triage under organization consent (available for some use cases).
-- People who approve scope, accept risk, mark false positives and change priority rules .
+- People who approve scope, accept risk, mark false positives and change priority rules.
 
 ### The invariant
 
-Everything System 2 proposes still passes the System 1 gates. A planner cannot start a scan outside scope, an AI agent cannot close a finding outside the closure mode, and a person's approval is recorded in the audit trail like any other decision. The brain proposes and the rules dispose. Nothing System 2 does skips the gates.
+Everything System 2 proposes still passes the System 1 gates. A planner cannot start a scan outside scope, an AI agent cannot close a finding, and a person's approval is recorded in the audit trail like any other decision. The brain proposes and the rules dispose. Nothing System 2 does skips the gates.
 
-### The two bridges (planned)
+### The two bridges
 
-- **Escalation, System 1 to System 2.** When a rule cannot decide, it hands the case up through one shared escalation record (reason, subject, target, state). Triggers: low confidence, conflicting sources, high impact (production or crown-jewel assets, lowering a security attribute, bulk close), novelty (a new CVE matching the inventory, an unknown asset, an anomalous sensor), and a rule lacking the authority to act (an intrusive scan needs approval). Today such cases are handled by separate mechanisms, not one shared record.
-- **Compile-down, System 2 to System 1.** Repeated human or AI decisions produce **rule suggestions**. A person approves each one, and the resulting rule is versioned, audited and can be switched off. Examples: the same false-positive template accepted five times suggests a suppression rule; an AI suggestion type accepted more than 95 percent of the time becomes a deterministic rule.
+- **Escalation, System 1 to System 2 (planned).** When a rule cannot decide, it hands the case up through one shared escalation record (reason, subject, target, state). Triggers: low confidence, conflicting sources, high impact (production or crown-jewel assets, lowering a security attribute, bulk close), novelty (a new CVE matching the inventory, an unknown asset, an anomalous sensor), and a rule lacking the authority to act (an intrusive scan needs approval). Today such cases are handled by separate mechanisms, not one shared record.
+- **Compile-down, System 2 to System 1.** Repeated decisions become **rule suggestions**. Today, when a person adds a rule, the form opens with a **Suggested** list built from the organization's own data: for example, a scanner rule with at least three findings closed as false positive and none fixed suggests a suppression rule. A person reviews and saves it like any other rule. Suggestions from AI decisions are planned.
 
 Planned measures: the share of cases handled by System 1, the escalation rate, the suggestion acceptance rate and the number of rules compiled.
 
@@ -294,17 +294,17 @@ flowchart LR
   DONE["Handled and recorded"]
   ESC["Escalate to System 2 (planned)"]:::planned
   S2["System 2: planner, AI agent, people"]
-  SUG["Suggested rule, a person approves (planned)"]:::planned
+  SUG["Suggested rule, a person reviews and saves it"]
   IN --> S1 --> DONE
   S1 -.-> ESC -.-> S2
   S2 -->|"decision goes back through the gates"| S1
-  S2 -.-> SUG
-  SUG -.->|"becomes a rule"| S1
+  S2 --> SUG
+  SUG -->|"becomes a rule"| S1
 ```
 
 ## Where work runs
 
-Sensors belong to scan zones, such as an internal site or the internet. Shared sensors can serve several organizations. Traffic leaves through the forwarder, directly or through a proxy pool. Connectors run near the system they read, never inside the platform. Intelligence feeds come through a platform-owned relay sensor. Multiple cells for a large managed service, zone egress settings and the sensor relay are planned.
+Sensors belong to scan zones, such as an internal site or the internet. Shared sensors can serve several organizations. Traffic leaves through the forwarder, directly or through a proxy pool. Connectors run near the system they read, or, on an installation with one organization, in their own container beside the platform. The platform downloads its intelligence feeds itself or receives them through its own relay sensors. Multiple cells for a large managed service, zone egress settings and the sensor relay are planned.
 
 ```mermaid
 flowchart TB
@@ -323,7 +323,7 @@ flowchart TB
   subgraph SH["Shared sensors (managed service)"]
     SS1["Shared sensor"]
   end
-  FR["Feed relay sensor (platform-owned)"]
+  FR["Feed relay sensor (platform-owned, optional)"]
   CR["Remote Tenable.sc connector (shipped)"]
   CB["Connector bundled as a container (shipped)"]
   CT["Connector as a tool on a sensor (planned)"]:::planned
@@ -336,7 +336,7 @@ flowchart TB
   API --> SH
   API --> FR
   API --> CR
-  API -.-> CB
+  API --> CB
   API -.-> CT
   SD1 --> PP
   SS1 --> PP

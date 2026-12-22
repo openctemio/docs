@@ -28,7 +28,7 @@ flowchart LR
   end
   subgraph Platform["Platform"]
     R["runtime event route"]
-    C["indicator catalogue<br/>(Threat intel > Indicators)"]
+    C["indicator catalogue<br/>(Prioritization > Indicators)"]
     X["correlation and auto-reopen"]
     D["Detections page"]
     O["notification delivery"]
@@ -45,11 +45,11 @@ flowchart LR
 
 1. **Inbound (not available).** There is no route a SIEM can send runtime
    events to. A forwarder that used the old sensor protocol route gets 404.
-2. **Indicator catalogue.** **Threat intel > Indicators (IOCs)** still
+2. **Indicator catalogue.** **Prioritization > Indicators (IOCs)** still
    stores your indicators (IP, domain, URL, file hash), each optionally tied
    to the finding it came from. Adding and deleting needs the **Manage Threat
    Intel** permission (`threat_intel:write`).
-3. **Detections.** **Threat intel > Detections** lists matches that were
+3. **Detections.** **Prioritization > Detections** lists matches that were
    stored before the route was removed. No new match is made, so no finding
    is reopened by a runtime detection.
 4. **Outbound (works).** **Organization settings > Integrations > Event forwarding** forwards
@@ -69,8 +69,8 @@ flowchart LR
 ## Security
 
 - Outbound, the Splunk endpoint is your organization's setting: it is
-  checked against private and internal addresses when saved and again at
-  every connection, and the HEC token is stored encrypted.
+  checked when saved and again at every connection (private addresses only when
+  the platform operator opened them), and the HEC token is stored encrypted.
 - Indicators and stored detections are your organization's only and need the
   threat intel permissions to read or change.
 - With no inbound route there is no SIEM credential to issue or protect.

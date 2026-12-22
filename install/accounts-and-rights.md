@@ -79,8 +79,8 @@ The platform only calls out. Nothing on the internet has to call in, unless you
 want changes from Jira Cloud or GitHub, or sensors outside your network. The
 names depend on what you use: see
 [Outbound](index.md#outbound-from-the-api). From v0.35.0 one HTTPS proxy can
-carry all of it except e-mail; set it in the platform console under **Settings**,
-**Outbound connections**.
+carry all of it except e-mail; set it in the platform console under
+[Outbound connections](../console/settings.md#outbound-connections).
 
 **Do not give:** open internet access. If your proxy inspects TLS, OpenCTEM
 needs the proxy's CA certificate, never its key.

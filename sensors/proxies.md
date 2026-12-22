@@ -47,7 +47,7 @@ default.
 
 The page opens with the organization's proxy health: **Proxies in use**,
 healthy, on probation and quarantined, re-read every 30 seconds while the page
-is visible. From v0.27.0 the **Healthy**, **Probation** and **Quarantined** tiles filter the
+is visible. The **Healthy**, **Probation** and **Quarantined** tiles filter the
 pool cards below (press a tile again to clear it), and **Pools shown** counts what is left. The default pool and every other pool use the same card (health
 summary, routing strategy, assigned sensors, **Test**, **Edit**) and the same
 edit dialog, so the default pool can set its strategy and description too.
@@ -109,7 +109,7 @@ http://proxy.example.com:3128#backup
 
 ### Changing a pool asks you to confirm it is you
 
-From platform v0.33.3, creating, editing or deleting a pool, changing its
+Creating, editing or deleting a pool, changing its
 proxies or credentials, turning the organization default on or off and setting
 a sensor's network path ask for **Confirm it is you** first, like the other
 [core actions](../identity/two-factor.md#re-verification-policy). This cannot
@@ -132,9 +132,8 @@ that job, over its authenticated connection, and passes them to its own scan
 forwarder. The scan tools never see them.
 
 {: .warning }
-From platform v0.21.0 these credentials reach a sensor only as a sealed task
-secret, for sensor v0.38.0 and later that are paired with a key and trusted;
-the earlier route is removed. A sensor older than v0.38.0, a bearer-key sensor or
+These credentials reach a sensor only as a sealed task secret, and only a
+sensor v0.38.0 or later that is paired with a key and trusted. An older sensor, a bearer-key sensor or
 an untrusted one gets no pool logins and refuses a job whose pool needs them.
 Pools without credentials are not affected
 ([Proxy credentials](../how-it-works/secrets/proxy-credentials.md)).
@@ -212,8 +211,8 @@ score (0 to 100 %) and a state:
   hosts the pool could not carry (`proxy_unavailable`), that fault is charged
   to exactly those proxies. 5 faulted jobs within 30 minutes, or more than half
   of at least 5 jobs, quarantine a proxy. A sensor cannot name a proxy it was
-  not handed, and target-side failures never count. From platform v0.33.3,
-  a job that lost only some hosts while the proxy kept carrying
+  not handed, and target-side failures never count. A job that lost only some
+  hosts while the proxy kept carrying
   other connections lowers its score but no longer quarantines it: a proxy
   that drops a few connections is not a dead one. A job the pool carried
   nothing for still quarantines it.
@@ -313,8 +312,7 @@ A scan never silently leaves a proxy:
   findings.
 - If every proxy of the pool is quarantined, the job waits until the first
   proxy is back (the run page's "Why waiting?" says
-  `egress_pool_quarantined`, with the pool and the time), from platform
-  v0.33.3; before, it failed with `egress_unavailable`. It never runs
+  `egress_pool_quarantined`, with the pool and the time). It never runs
   directly.
 - A pool is never combined with "direct" as a fallback.
 
@@ -382,11 +380,11 @@ a sandbox without network confinement, or CI mode.
 | Jobs wait with `egress_pool_quarantined` | Every proxy of the pool is quarantined. They start when the first proxy is back; to start sooner, fix the proxy and use **Reset health** |
 | **Test** says no sensor can run it | No online sensor of the organization accepts platform proxy pools. Upgrade a sensor to v0.27.0 or later, and check it is not set to `direct-only` |
 | A test shows **No answer from the test page** | The proxy works but cannot reach the platform's test page. Check `PROXY_TEST_ECHO_URL` and that the proxy may reach that https origin |
-| Jobs fail with `egress_unavailable` | Every proxy of the pool is quarantined. Check the last error in the table, fix the proxy, use **Reset health** |
+| Jobs fail with `egress_unavailable` | The pool chosen for the sensor is turned off, or the sensor's tools do not run behind its forwarder ([Which tools use the pool](#which-tools-use-the-pool)). Turn the pool on, choose another path, or run the sensor confined |
 | Jobs refused with `egress_refused_by_host` | The sensor host's `SENSOR_SCAN_EGRESS` or `SENSOR_SCAN_EGRESS_ALLOW` does not allow the proxy |
 | Save fails with `INVALID_PROXY_ENDPOINT` | The line number is shown; check scheme, host, port and the refused address classes |
 | A proxy is stuck in probation | It gets a small share of traffic: run a scan through it, or wait for the next job |
 | Scans of non-443 ports fail through an HTTP proxy | The proxy refuses `CONNECT` to those ports; see [Requirements for your proxies](#requirements-for-your-proxies) |
 | A scan is partial with `proxy_unavailable` gaps | The pool could not carry those connections: proxies down, credentials refused, or a port the proxy does not allow. Check the pool's health table |
-| Jobs fail with `egress_unavailable` right after you turned a pool off | Sensors chosen to use that pool fail closed. Turn it back on, or set their Network path to another pool or Direct |
+
 | Validation jobs stay pending | The sensors a pool applies to do not send validation through the pool (older than v0.27.0). Upgrade them, or run validation from a sensor set to Direct |

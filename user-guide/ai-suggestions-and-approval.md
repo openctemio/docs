@@ -20,14 +20,14 @@ an assessment of the finding. It needs the `ai_triage:trigger` permission and a 
 ([Organization settings > Organization > AI](10-settings-and-integrations.md#ai)). The tooltip says it: a suggestion only,
 nothing on the finding changes.
 
-The result appears on the **Overview** tab as **AI Triage Analysis**, with the **AI** badge, the
+The result appears on the **Overview** tab as **AI triage analysis**, with the **AI** badge, the
 provider and model, and:
 
 - a short summary;
 - **Severity** and the justification for it;
-- **Risk Score**;
+- **Risk score**;
 - **Exploitability** (Theoretical, Low, Medium or High) and the details;
-- **False Positive**: how likely the finding is a false positive, in percent, and why;
+- **False positive**: how likely the finding is a false positive, in percent, and why;
 - a **Priority** and the business impact;
 - recommended remediation steps, each with an effort (Low, Medium or High).
 

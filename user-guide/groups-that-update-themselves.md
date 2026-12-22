@@ -58,7 +58,7 @@ rejected with the reason. A name you cannot see counts as not found.
 **Create the missing names as assets** creates what is not in your inventory
 yet, at most 1,000 at a time. Names your scope covers join the inventory. Names
 outside your scope join the inventory as discovered, unless your organization turned on
-**Review discovered assets first** (**Organization settings > Scope**). Then they are held for review as candidates and are not scanned until
+**Review discovered assets first** (**Organization settings > Scanning > Scope policy**). Then they are held for review as candidates and are not scanned until
 someone decides.
 
 A rule on an IP range (`in_cidr`) matches a host by its name or any address it has recorded, as the
@@ -95,4 +95,5 @@ is recorded in the audit log. If a team with a privileged role uses the group,
 only the owner can change its rule or members, after signing in again.
 
 A rule never authorizes scanning. Scans on a group still pass the scope check
-and your exclusions.
+and your exclusions. Where scan approval is on, an approval covers the group's rule
+as it was when the scan was approved: changing the rule needs a new approval.

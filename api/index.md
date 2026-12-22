@@ -41,7 +41,7 @@ and a user's API key cannot submit sensor results.
 
 | Plane | Prefix | Who calls it | Credential |
 |---|---|---|---|
-| Tenant (user) | `/api/v1/...` | the web console, scripts | session (console) or `oct_` API key (read-only) |
+| Tenant (user) | `/api/v1/...` | the web console, scripts | session (console) or `oct_` API key (read-only, or [import-only](authentication.md#import-only-keys)) |
 | Self | `/api/v1/me/...` | the signed-in user | session |
 | Auth | `/api/v1/auth/...`, `/api/v1/invitations` | browsers, identity providers | none (rate limited) |
 | Admin | `/api/v1/admin/...` | the platform admin console (its own app and site) | admin console session |

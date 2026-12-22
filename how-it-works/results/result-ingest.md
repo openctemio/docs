@@ -55,16 +55,21 @@ sequenceDiagram
    names no organization, and the platform never uses ids from it.
 3. The report must be for a task this sensor holds (or finished within 15
    minutes), under the current lease. A report for a task that was taken back
-   and handed out again is refused.
+   and handed out again is not filed under the new run. The sensor that held
+   the lost lease may send it again as a late report: it is applied as
+   observations, kept inside that task's targets and tool (anything outside
+   waits in the results quarantine), and never closes, resolves or finishes
+   anything of the run that replaced it. Any other sensor's late report is
+   refused.
 4. The report must be CTIS 2.x and valid, from a tool the sensor declared. A
-   report from a sensor with no task goes through the
-   [results quarantine](../../sensors/security.md), except that from v0.33.1 an
-   organization that never saved its result policy applies the unsolicited reports of
-   its own trusted sensors with the unsolicited limits (existing assets and findings a
-   person resolved are left alone; audited and counted). New sensors, shared sensors
-   and other organizations' sensors stay in quarantine. To hold every unsolicited
-   report for review again, save the policy mode `quarantine`
-   (`PUT /api/v1/sensors/result-policy`).
+   report from a sensor with no task is **unsolicited**. By default, the
+   unsolicited reports of your own trusted sensors are applied with limits
+   (existing assets and findings a person resolved are left alone; audited and
+   counted), and those of new and shared sensors wait in the
+   [results quarantine](../../sensors/operate.md#review-held-results) for a person.
+   To hold every unsolicited report, turn on **Hold results for review**
+   (**Organization settings > Scanning > Sensor job safety**, or
+   `PUT /api/v1/sensors/result-policy` with mode `quarantine`).
 5. When your organization already has a lot queued, the sensor is asked to
    try again later; it keeps the report and retries.
 6. The worker applies the report: [assets](asset-identity.md), then
@@ -84,9 +89,9 @@ queue and get the same checks and receipt.
 |---|---|---|
 | The report is not valid CTIS 2.x | The sensor logs `schema-invalid` or `version-mismatch`; the task fails | Upgrade the sensor, connector or CI integration |
 | The queue is full | The sensor retries later; results arrive late | Nothing; if it persists, the operator adds ingest workers |
-| The task was taken back | The report is refused or dropped; the run shows the newer task's results | Nothing |
+| The task was taken back | The newer run's results are the record. The sensor that held the lost lease may send its results late: they are added as observations, audited as `sensor.late_results_applied`; items outside the task wait in the quarantine (reason `late_run`). Any other sender is refused | Review held items under the sensor's quarantine |
 | Applying keeps failing | The import or run shows the report as failed | Read the receipt errors; contact the operator |
-| A tool reports asset types it should not | The report waits in the results quarantine | Review it under the sensor's quarantine |
+| A tool reports asset types it should not | The report waits in the results quarantine | Review it under **Discovery > Sensors > Held results** |
 
 ## Security
 

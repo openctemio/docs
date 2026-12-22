@@ -23,14 +23,17 @@ pages are in the sidebar group.
 **Scan approval** sets whether organizations choose their own scan approval
 (**The organization decides**, the default: each owner turns scan approval off, on or strict, and it is off until they do) or the platform sets it for all
 (**Off**, **On**, **Strict**). One organization can also be set on its
-**Scope** tab. In every mode, widening scope still needs re-authentication and
-passes the platform deny list. Changes need a super admin, a fresh code and a
-reason; the organization's administrators are told. See
+**Scope** tab. In every mode, widening scope still passes the platform deny
+list, and asks for re-authentication when the organization turned that on for
+[sensitive actions](../identity/two-factor.md#re-verification-policy). Changing
+the platform setting needs a platform owner or an operator, changing one
+organization's needs a platform owner; both need a fresh code and a reason, and the
+organization's administrators are told. See
 [Scope](../scanning/scope.md).
 
 ## Scan identification
 
-**System > Scan identification** sets the User-Agent and up to 4 request
+**Scan identification** sets the User-Agent and up to 4 request
 headers that every organization's scans send, each optionally enforced so an
 organization cannot replace it. Saving needs a fresh code and a reason and
 notifies every administrator. See
@@ -39,7 +42,8 @@ notifies every administrator. See
 ## Platform scanning
 
 **Platform scanning** holds the rules for scans that run on the platform's own
-sensors and, once a release enables them, the shared sensor fleet.
+sensors and, once a release enables them, the shared sensor fleet. It has two
+tabs, **Policy** and **Blocked names**.
 
 ![The Platform scanning page: the notice that shared sensors are not available in this release, and the Verified domain before platform sensors scan section]({{ site.baseurl }}/assets/images/console/platform-scanning.png)
 *Figure: Scanning, Platform scanning.*
@@ -51,9 +55,22 @@ sensors and, once a release enables them, the shared sensor fleet.
   on for a public multi-tenant service, so nobody can point your sensors at someone
   else's systems. Either way, scope entries, exclusions, the platform deny list,
   scan zones for private addresses and tier ceilings stay in force.
-- **Shared sensors** (tabs **Policy**, **Queue**, **Egress**, **Anomalies**): this
-  release does not make shared sensors available, so the page shows the notice
-  **Shared sensors are not available in this release** instead of the tabs. What
+- **Blocked target names** (tab **Blocked names**): names no organization may add
+  to its scope or scan. They are checked when an entry is added and again before
+  every scan.
+  - **Block government and military names** is on by default. Instead of turning
+    it off, use **Grant exception**: one organization, one name, until a date,
+    with the reference of the written authorisation. You can extend or revoke an
+    exception.
+  - **Also blocked on this installation** takes your own list, one domain per
+    line. An exception never lifts these names. Names set in `SCOPE_DENY_EXTRA`
+    on the server are shown too.
+  - Changes need a platform owner, a fresh code and a reason. With
+    `MANAGED_SERVICE=true`, an exception and turning the rule off also need a
+    second platform owner's approval.
+- **Shared sensors**: this release does not make them available, so the
+  **Policy** tab shows the notice
+  **Shared sensors are not available in this release**. What
   they will do is described in [Shared sensors](../sensors/shared-sensors.md). The
   sensors themselves and the instance scan zones are on
   [Platform sensors](#platform-sensors), which the page links to.
@@ -79,7 +96,7 @@ The page holds:
 - the **instance scan zones** (the private address ranges platform sensors may reach).
 
 Any administrator with `platform.sensors.read` sees the page; enrolling, pausing,
-retiring and editing zones need `platform.sensors.manage` (a super admin), a reason
+retiring and editing zones need `platform.sensors.manage` (platform owner or operator), a reason
 and a fresh code, enforced by the API. The **Platform sensors online** tile of the
 console **Overview** opens it.
 
@@ -119,7 +136,7 @@ admin, a fresh code and a reason.
 ## Content catalog
 
 **Content catalog** is the instance's signed catalog of rules, templates, sensors
-and other packages that organizations install from (under **Settings › Scanning** in the organization app).
+and other packages that organizations install from (under **Organization settings › Scanning** in the organization app).
 
 ![The Content catalog page: Publish a package and Import a bundle, the empty package list and the Trust section]({{ site.baseurl }}/assets/images/console/content-catalog.png)
 *Figure: Scanning, Content catalog.*
@@ -152,11 +169,11 @@ size and the last run's changes, the last attempt and the last success, the next
 run, and for the vulnerability bundle feed its sequence, signature and per-source
 freshness.
 
-**Sync now** (operations admin) queues a run in the background and answers at once;
+**Sync now** (operations admin or operator) queues a run in the background and answers at once;
 the card shows **Running**, the page refreshes every two seconds meanwhile, and a
 message reports each feed's real outcome. A feed runs once at a time across servers;
 a feed that is off or not configured is not started, and a second request within 15
-seconds is refused. Turning a feed on or off needs an operations admin and a
+seconds is refused. Turning a feed on or off needs the same roles and a
 confirmation.
 
 KEV and EPSS arrive only inside the signed vulnerability release: from v0.24.0 the
@@ -165,6 +182,10 @@ setting is gone. **Sync now** on the KEV or EPSS card imports the newest release
 any of the three feeds is out of date or was never loaded, every user sees a banner and
 the administrators are alerted; setup and every error code:
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
+
+**How old the data may be** sets after how many hours without a newer release the feeds show
+as stale, the administrators are alerted and every user sees the banner. It needs a platform
+owner. A higher limit hides out-of-date data for longer.
 
 ### Feed delivery
 

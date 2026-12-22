@@ -94,9 +94,9 @@ and every 10 minutes.
 - **Encrypted at rest.** The queue is encrypted, with a separate key per
   organization on a shared sensor, so one organization's data can be erased
   by deleting its key.
-- **Tied to the job.** Every result names its job and lease epoch. The
-  platform drops a result for a job the sensor no longer holds, or of a
-  sensor revoked since.
+- **Tied to the job.** Every result names its job and lease epoch. A result
+  for a job the sensor no longer holds never completes that job, and the
+  platform drops the results of a sensor revoked since.
 - **Out of the tools' reach.** Tools cannot read the queue or its key.
 
 ## Related

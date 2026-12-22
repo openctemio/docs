@@ -15,14 +15,16 @@ findings where state = open and severity = critical and is_in_kev = true
   and asset.internet_facing = true and first_detected_at < -14d | count
 ```
 
-The query language is available over the REST API (`/api/v1/query/*`). The web console has no
-general query editor; it uses the language in one place, **New task from a filter** in the remediation
-hub, which selects the findings of a remediation task with a query and shows a live check and a preview. From
-v0.32.0 it reads a condition typed without `findings where`, such as
-`severity in (critical, high) and status = new`, as that condition (text that is not a condition stays
-a text search), says so when a value is not one of the field's, and suggests a task title from the
-conditions in words. A query problem for an unknown value carries `field` and, when no allowed value
-is close, the allowed values as suggestions.
+Full queries with `count`, tables and time series run over the REST API (`/api/v1/query/*`). The
+console uses the conditions of the language in two places:
+
+- **Findings**, **Assets** and **Scans**: the **Query** side of the **Basic** | **Query** switch filters
+  the list.
+- **New task from a filter** in the remediation hub selects the findings of a task, with a live check and
+  a preview.
+
+In both, a condition typed without `findings where`, such as
+`severity in (critical, high) and status = new`, is read as that condition.
 
 1. TOC
 {:toc}
@@ -71,11 +73,8 @@ The entity defaults to `findings`.
   `-14d` is 14 days ago (`h`, `d`, `w`, `mo` = 30 days, `y` = 365 days).
 - `state` is the lens of the findings list: `open` (new, confirmed, in progress,
   fix applied), `fixed`, `dispositioned`, `closed` (fixed and dispositioned) or `all`. `status`
-  names one status. From v0.23.0 `state` can be negated: `state != open` and `not state = open` mean the same, and the
-  short search form writes `-state:closed`. A query then says what the State chip of the findings
-  list says. A
-  negation is the `not` of the same condition the list's state filter uses; it never widens
-  your scope.
+  names one status. `state` can be negated: `state != open` and `not state = open` mean the same, and the
+  short search form writes `-state:closed`.
 - `verification_state` is `unchecked`, `held`, `verified` or `not_reproduced`
   (see [Held findings](../user-guide/05-exposures-and-findings.md#held-findings)).
 - `asset.ip` takes an address or a CIDR range and matches the asset's name or any address it has
@@ -90,7 +89,7 @@ The entity defaults to `findings`.
 Ask the API for the fields you may use, with their types, operators and values:
 
 ```bash
-curl -s https://ctem.example.com/api/v1/query/schema?entity=findings \
+curl -s "https://openctem.example.com/api/v1/query/schema?entity=findings" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -152,15 +151,18 @@ assets where crown_jewel = true | stats count(), avg(risk_score) by environment
 | `POST /api/v1/query/run` | `{"query": "..."}` | `columns`, `rows`, `truncated`, `elapsed_ms` and the scope |
 | `GET /api/v1/query/schema?entity=findings` | | The fields you may use |
 
+`explain` and `run` are `POST` requests, so they need a signed-in session token; an API key can only
+read the schema.
+
 ```bash
-curl -s -X POST https://ctem.example.com/api/v1/query/run \
+curl -s -X POST https://openctem.example.com/api/v1/query/run \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"query": "findings where state = open | count by severity"}'
 ```
 
 Each route needs `findings:read` or `assets:read`, then the permission of the
-entity and of every field used. With an organization API key the query runs with
-the key's permissions and never with full data access. Runs are not stored.
+entity and of every field used. Runs are not stored. A problem with an unknown value names the
+`field` and, when no allowed value is close, lists the allowed values.
 
 ## Limits
 

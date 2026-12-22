@@ -87,6 +87,14 @@ Each step needs a confirmation and is written to the admin activity log and to
 the organization's audit log. Once someone has accepted, or anyone is in the
 organization, the console can no longer invite an existing account into it.
 
+**The owner's address was typed wrong** (from v0.35.0). While the owner has never
+set a password or signed in, use **Change email** on the owner's row in the
+**Members** tab. The new address must not have an account. Every earlier link and
+invitation stops working, and a new one-time link is sent, or shown once when the
+platform cannot send e-mail. It needs a reason and your authenticator code. Both
+audit logs record the two addresses masked, and the other platform administrators
+are told.
+
 ### Without e-mail
 
 When the platform cannot send e-mail, nothing is sent and the console says so.
@@ -126,7 +134,9 @@ Open an organization for its tabs:
   sign-on and verified domains), slug, ID, creation date and recent administrator
   actions on it. Operations admins and above see the owners' addresses here; each
   view is written to the admin activity log (`organization.view`). A read-only
-  administrator does not see the free-text suspension reason.
+  administrator does not see the free-text suspension reason. **Dashboard data**
+  shows the state of the figures behind the organization's dashboards;
+  **Rebuild dashboard data** recomputes them, at most once per hour.
 - **Members**: the organization's members (a read-only admin sees only the
   count). While an organization has no owner, **Create first owner** adds one
   (or, for an organization waiting for an ownership invitation, the invitation
@@ -140,7 +150,7 @@ Open an organization for its tabs:
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
   overrides the default storage quota). No limit applies unless one is set. A
   lower limit never removes anything: additions over it are refused. Changing a
-  limit needs an operations admin and a confirmation, and is audited. From
+  limit needs an operations admin or the Billing role and a confirmation, and is audited. From
   v0.21.0 the number of SSO connections (SAML plus OIDC) is the limit
   `sso_connections`: at the limit only adding another connection is refused;
   changing or deleting one, signing in and requiring SSO keep working. Signing in
@@ -156,13 +166,14 @@ Open an organization for its tabs:
   audit controls are never features.
 - **Single sign-on**: **Which identity provider does the organization use?** (**Microsoft Entra ID**,
   recommended, **Okta**, **Google Workspace** and **Other SAML**, all SAML with no secret to store,
-  and **OIDC (advanced)**; an organization with SSO opens on the one it uses), then that provider's
-  setup as numbered steps with a tick when done. SAML: **Create the sign-in address**, register it
-  at the provider (metadata file, addresses and claims with copy buttons), import the provider's
-  metadata (fills every field and shows the certificate expiry; **Enter details by hand** is
-  folded), **Turn on sign-in and save**. OIDC: the providers Microsoft Entra ID, Okta and Google
+  and **OIDC (advanced)**; an organization with SSO opens on the one it uses). SAML is set up on one
+  page in four steps: add OpenCTEM to the provider, import the provider's metadata, **Test sign-in**
+  and **Turn on**. The test runs every check of a real sign-in without saving anything, and
+  **Turn on** works after a test passes; **Turn on without testing** is under **More**
+  ([SAML 2.0](../identity/sso-saml.md#test-sign-in)). OIDC:
+  the providers Microsoft Entra ID, Okta and Google
   Workspace, each with the redirect URI to register, built from `APP_URL`, and for Entra ID the ID
-  token claims as copy fields. Both then: **Verify the email domain** (a DNS TXT record shown with
+  token claims as copy fields. SAML and OIDC both have **Verify the email domain** (a DNS TXT record shown with
   copy buttons; automatic joining through SSO admits only addresses on verified domains), **Test
   sign-in** and, optional, **Require single sign-on**. Any role can read the tab: without the
   permission the steps show the saved values as text and, in place of each action, the role that
@@ -191,7 +202,7 @@ Open an organization for its tabs:
 ### Suspend an organization
 
 In the **Danger zone** at the end of the **Overview** tab, **Suspend organization**
-(operations admin or above, a fresh confirmation and a reason) closes the organization to every credential from the next request on:
+(operations admin, operator or platform owner, a fresh confirmation and a reason) closes the organization to every credential from the next request on:
 sign-in and session refresh, API keys, MCP tokens, sensor keys, SCIM tokens, CI
 run tokens and inbound Jira and GitHub webhooks answer
 `403 ORGANIZATION_SUSPENDED` ("This organization is suspended — contact
@@ -206,11 +217,12 @@ when the data must go.
 ### Delete an organization
 
 There are two ways to delete an organization, and both delete everything in it:
-assets, findings, scans, members, roles, settings and its audit log. Member
-accounts are kept (people may belong to other organizations).
+assets, findings, scans, memberships, roles, settings and files. Member accounts
+are kept (people may belong to other organizations). The rows of its audit log
+are kept without a link to the organization.
 
 - **The owner deletes it, with a 14-day grace period.** In the organization app,
-  an owner uses **Settings › Organization › General**, **Delete organization**.
+  an owner uses **Organization settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
   active owner can open the sign-in page, sign in and choose **Cancel deletion**;

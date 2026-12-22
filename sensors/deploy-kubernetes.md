@@ -47,11 +47,13 @@ kubectl -n openctem logs deploy/openctem-openctem-sensor   # the code and finger
 - `sensor.sandbox.seccompProfile=openctem` installs the sensor's seccomp
   profile on the nodes (a small DaemonSet) and runs the sensor with it, so
   each scan's network is confined ([Tool confinement](#tool-confinement)).
-  It is the chart's default from chart 0.23.0; with `runtime-default` (the
-  runtime's own profile) the sensor runs unconfined.
-- The local policy is the network owner's list of what the sensor may scan;
-  without it a paired sensor refuses every job with network targets
-  ([Sensor-local policy](network.md#sensor-local-policy)).
+  It is the chart's default. With `runtime-default` (the runtime's own
+  profile) scans cannot be confined.
+- The local policy is optional: the network owner's list of what the sensor may
+  scan. Without it (leave out the last two lines) the sensor follows your
+  organization's signed scope
+  ([Sensor-local policy](network.md#sensor-local-policy)). An enrollment as a
+  shared sensor needs one.
 
 To use an API key instead (an organization that turned off **Require key-bound
 sensor identity** in **Organization settings > Scanning > Sensor job safety**; new organizations
@@ -69,9 +71,9 @@ helm upgrade openctem openctem/openctem -n openctem --reuse-values \
 |---|---|---|
 | `sensor.enabled` | `false` | Run the bundled sensor |
 | `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want (the pin of chart {{ site.data.versions.chart }} is in its `values.yaml`). A sensor from v0.41.1 needs platform v0.22.0 or later; see [Upgrade, back up and remove](operate.md#before-you-upgrade) |
-| `sensor.sandbox.seccompProfile` | `openctem` | The sensor's own seccomp profile, installed on the nodes by a DaemonSet (`sensor.sandbox.installProfile`), so scans are network-confined. `runtime-default` where a DaemonSet with a host path cannot run; tasks then run unconfined |
-| `sensor.sandbox.mode` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX`: `required` never runs a tool that contacts its targets without every control of the tool sandbox (the sensor stays online, refuses those tools and reports why; `SENSOR_SANDBOX_REQUIRED_EXIT=1` makes it refuse to start instead); `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
-| `sensor.sandbox.network` | `required` (chart 0.41.0 and later; `auto` before) | `SENSOR_SANDBOX_NETWORK`: `required` refuses to run a task unconfined, so a node that cannot confine tasks fails loudly. Set `sensor.sandbox.mode` and `sensor.sandbox.network` to `auto` only for nodes where the profile cannot be installed, and accept that tasks there may run unconfined |
+| `sensor.sandbox.seccompProfile` | `openctem` | The sensor's own seccomp profile, installed on the nodes by a DaemonSet (`sensor.sandbox.installProfile`), so scans are network-confined. `runtime-default` where a DaemonSet with a host path cannot run; scans then run only with `sensor.sandbox.network` and `sensor.sandbox.mode` set to `auto`, unconfined |
+| `sensor.sandbox.mode` | `required` | `SENSOR_SANDBOX`: `required` never runs a tool that contacts its targets without every control of the tool sandbox (the sensor stays online, refuses those tools and reports why; `SENSOR_SANDBOX_REQUIRED_EXIT=1` makes it refuse to start instead); `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
+| `sensor.sandbox.network` | `required` | `SENSOR_SANDBOX_NETWORK`: `required` refuses every tool that contacts its targets while the node cannot confine it, and says so in the log and the setup checklist. Set `sensor.sandbox.mode` and `sensor.sandbox.network` to `auto` only for nodes where the profile cannot be installed, and accept that tasks there may run unconfined |
 | `sensor.caFingerprint` / `sensor.platformKey` | empty | `SENSOR_CA_FINGERPRINT` and `SENSOR_PLATFORM_KEY` pins (see [Security notes](security.md#tls-and-pinning)) |
 | `sensor.existingSecret` / `.existingSecretKey` | none / `api-key` | Secret holding an API key (preferred over `sensor.apiKey`). Empty: the sensor pairs |
 | `sensor.enrollment` | `pairing` | How a sensor without an API key gets its identity: `pairing` (an organization administrator approves it), `token` (an organization enrollment token from **Sensors > Enrollment tokens**, in a Secret named by `sensor.enrollmentToken.existingSecret`) or `instance` (a shared sensor of the installation; the render needs `sensor.sandbox.network=required`, the sensor's seccomp profile and `sensor.localPolicy.enabled=true`) |
@@ -176,10 +178,10 @@ spec:
               value: /tmp/.config
             - name: XDG_CACHE_HOME
               value: /tmp/.cache
-            # What this sensor may scan. Without it (or a policy file) a newly
-            # paired sensor refuses every job with network targets.
-            - name: SENSOR_ALLOWED_RANGES
-              value: "203.0.113.0/24,*.example.com"
+            # Optional: refuse every target outside these. Without it the
+            # sensor follows your organization's signed scope.
+            # - name: SENSOR_ALLOWED_RANGES
+            #   value: "203.0.113.0/24,*.example.com"
             # - name: SENSOR_CA_FINGERPRINT
             #   value: "<SHA-256 of the platform CA>"
             # - name: SENSOR_ALLOW_PRIVATE_TARGETS
@@ -299,11 +301,6 @@ gateway use a dedicated sensor host name passed through by SNI
 The `openctem` chart README describes the options ("Sensor protocol v3" and
 "Single-port gateway"). Every other setup uses HTTPS, which runs every scan.
 
-{: .warning }
-Do not set `api.sensorTransport.enabled` (charts 0.16.0 and 0.17.0) with a
-current platform: the chart sets `SENSOR_TRANSPORT_V3_ENABLED`, a retired
-variable the API refuses at start (`retired environment variables are set and
-no longer read`). The platform serves protocol v3 without it.
 
 ## One job per pod
 

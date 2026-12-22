@@ -64,50 +64,17 @@ sensor to run. To narrow the list further, use the local policy's
 
 ## Run as a systemd service
 
-Create a dedicated user and let systemd create the state, outbox and content
-directories with mode `0700`. Everything the sensor keeps is under
-`/var/lib/openctem`: back that directory up (`content/` is a cache that is
-downloaded again):
+Take the command from the console: **Discovery > Sensors > Add sensor**, pick the
+Linux service and **Show the command**. It downloads the binary, creates a
+dedicated user, writes the settings and a hardened service, and starts it. The
+release's command, with example values (your console fills in yours):
 
 ```bash
-sudo useradd --system --home-dir /var/lib/openctem --shell /usr/sbin/nologin openctem
+{% include generated/snippets/sensor/console/internet/linux-service.sh %}
 ```
 
-`/etc/systemd/system/openctem-sensor.service`:
-
-```ini
-[Unit]
-Description=OpenCTEM sensor
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-User=openctem
-Group=openctem
-StateDirectory=openctem/state openctem/outbox openctem/content
-StateDirectoryMode=0700
-Environment=SENSOR_API_URL=https://openctem.example.com
-Environment=SENSOR_ALLOWED_RANGES=203.0.113.0/24,*.example.com
-Environment=SENSOR_STATE_DIR=/var/lib/openctem/state
-Environment=SENSOR_OUTBOX_DIR=/var/lib/openctem/outbox
-Environment=SENSOR_CONTENT_DIR=/var/lib/openctem/content
-# Optional: SENSOR_PAIRING_CODE=XXXX-XXXX, the code of the Add sensor command (first start only)
-ExecStart=/usr/local/bin/openctemio-sensor -verbose
-Restart=on-failure
-TimeoutStopSec=45
-NoNewPrivileges=true
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Start the service. On its first start it has no identity, so it pairs:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now openctem-sensor
-journalctl -u openctem-sensor -f       # read the code and fingerprint here
-```
+Everything the sensor keeps is under `/var/lib/openctem`: back that directory up
+(`content/` is a cache that is downloaded again).
 
 Approve the sensor as described in [Pairing](pairing.md), then check the
 start-up lines:
@@ -117,11 +84,11 @@ journalctl -u openctem-sensor | grep -E 'Tool network:|Transport:|Preflight:'
 ```
 
 [Check that it works](index.md#4-check-that-it-works) explains each line.
-`SENSOR_ALLOWED_RANGES` limits what it may scan; a newly paired sensor without
-it (or a policy file) refuses every job with network targets. A sensor-local
-policy file goes in `/etc/openctem/sensor-policy.yaml`, owned by root and not
-writable by the sensor's user (see [Network](network.md#sensor-local-policy));
-it replaces `SENSOR_ALLOWED_RANGES`, which must then be removed. Reload it with `systemctl kill -s HUP openctem-sensor`.
+The sensor follows your organization's signed scope. To narrow it on this host,
+write `/etc/openctem/sensor-policy.yaml`, owned by root and not writable by the
+sensor's user (see [Network](network.md#sensor-local-policy)), or set
+`SENSOR_ALLOWED_RANGES` in `/etc/openctem/sensor.env` (one of the two, not
+both). Reload a policy file with `systemctl kill -s HUP openctem-sensor`.
 
 ## Pin the platform host
 
@@ -164,9 +131,11 @@ unshare -Urn true && echo "user namespaces: allowed"
 - Other distributions: `kernel.unprivileged_userns_clone` (Debian) or
   `user.max_user_namespaces` must allow them.
 
-An unconfined sensor still runs most scans; see
+On Linux, a sensor whose network is not confined still runs most scans; see
 [Tool confinement](deploy-docker.md#tool-confinement) for what it cannot run.
-macOS and Windows sensors never confine.
+macOS and Windows have no tool sandbox: a sensor there refuses every tool that
+contacts its targets, and runs passive lookups and code scans. To run every tool
+unconfined, set `SENSOR_SANDBOX=off`.
 
 ## Upgrade and remove
 

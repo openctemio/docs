@@ -19,10 +19,8 @@ of the `openctemio/openctem` repository. Each release also ships them as
 `openctem-image-kit-<version>.tar.gz`, covered by the release's signed
 `checksums-sha256.txt`.
 
-The older page [Air-gapped and controlled supply chain](../install/air-gapped.md)
-describes the same goal with manual commands. This section adds the tested
-supply paths, the scripts, the CI templates and the install-target settings.
-Where the two differ, follow the release you install and its notes.
+[Air-gapped and controlled supply chain](../install/air-gapped.md) reaches the
+same goal with manual commands.
 
 1. TOC
 {:toc}
@@ -140,5 +138,5 @@ Details: [Lifecycle](lifecycle.md).
 
 Everything here is taken from the release tooling in `deploy/airgap/`, the
 release workflows and the chart and Ansible kit READMEs. Where a feature does
-not exist yet (for example offline KEV and EPSS), the page says so under
+not exist yet (for example an upload endpoint for the program feed), the page says so under
 [known gaps](feeds.md#known-gaps).

@@ -20,8 +20,8 @@ actions, and the record of what administrators did.
 
 ## Administrators
 
-**Administrators** (super admin only) lists the people who administer the
-installation, with their role, how they sign in (**Password**, **Temporary
+**Administrators** (a super admin changes it, a security auditor reads it) lists the people who
+administer the installation, with their role, how they sign in (**Password**, **Temporary
 password**, **Identity provider**), when a break-glass account was last tested,
 their status and last activity.
 
@@ -42,6 +42,28 @@ their status and last activity.
   to showing the link.
 - The new administrator's first console sign-in is announced by e-mail to every
   other administrator.
+- **Promote an existing account**: when the email already has an account, New
+  administrator offers **Promote existing account** instead. A new, dedicated
+  account stays the safer default; promotion is for people who have one email
+  only. It needs a super admin, a recent second factor and a reason; a super
+  admin role also needs a second super admin's approval. The account must be
+  able to sign in, have a confirmed email and two-step sign-in turned on;
+  emergency access accounts are never promoted.
+  - The person gets an email and a notice in the app. They accept on the main
+    site, signed in to that account, with a fresh code from their own
+    authenticator, within 72 hours. Their organizations do not change.
+  - They become an administrator at their first console sign-in, which also
+    sets up the console's own second factor and asks for a code from their own
+    authenticator once more. The identity provider alone never replaces the
+    console's second factor for them, and every console sign-in of theirs is
+    e-mailed to the other administrators.
+  - **Waiting to accept** lists open promotions; **Withdraw** cancels one.
+    Removing a promoted administrator makes the account a normal user again,
+    with its organizations untouched.
+  - Without platform e-mail, run `bootstrap-admin promote -email=... -role=...
+    -reason="..."` on the host: it prints the accept link once.
+  - Requests, answers, expiry, creation and removal are audited at high
+    severity and e-mailed to every other administrator.
 - A row's menu (never on your own account): **Make {role}**, **Mark as
   emergency access** / **Unmark emergency access**, **Confirm last sign-in was a test**,
   **Remove identity provider binding**, **Reset two-step verification**, and
@@ -90,9 +112,9 @@ in the source).
 
 ## Sessions
 
-**Sessions** (super admin) lists every open console session with the
+**Sessions** (super admin; a security auditor reads it) lists every open console session with the
 administrator, role, how they signed in, the IP address, when it started and when
-it was last seen. **End** signs that administrator out at once (with a fresh code;
+it was last seen. **End** (super admin) signs that administrator out at once (with a fresh code;
 recorded in the admin activity log). The session rules (15 minutes idle, 8 hours
 at most, three per administrator) are on the [console page](index.md#sessions).
 
@@ -113,6 +135,7 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 | Reset a user's two-factor authentication | [Users](organizations-and-users.md#users) |
 | Re-sign an organization's audit chain | [Organizations](organizations-and-users.md#one-organization) |
 | Delete an organization now | [Organizations](organizations-and-users.md#delete-an-organization) |
+| With `MANAGED_SERVICE=true` only: let an organization scan a government or military name, or turn that block off | [Platform scanning](scanning.md#platform-scanning) |
 
 How it works:
 

@@ -37,16 +37,14 @@ stateDiagram-v2
   are all refused, and scheduled work is skipped.
 - A suspension needs a reason of 10 to 500 characters and is audited as
   critical, with WebSocket connections closed at once.
-- The owner deletes from **Organization settings > Organization > Danger zone**. During
+- The owner deletes from **Organization settings > Organization > General**, **Delete organization**. During
   the 14 days, the owner sees **Organization scheduled for deletion** at
   sign-in and can cancel.
 - The purge job deletes files first, then the organization's data. People's
   accounts are kept.
 - Before it erases anything, the purge job claims the organization (status
-  `purging`, from v0.29.0). From then on the owner can no longer cancel: a
-  cancel after the 14 days ended, or once the purge was claimed, is refused
-  with `409`. Before, a cancel that arrived while the purge was running could
-  report success while the data was deleted. A claim that did not finish is
+  `purging`). From then on the owner can no longer cancel: a cancel after the
+  14 days ended, or once the purge was claimed, is refused with `409`. A claim that did not finish is
   claimed again after 30 minutes.
 - **Delete now** in the platform console works whatever the status. It needs
   a fresh code, a reason and approval by a second super administrator. The request is audited before

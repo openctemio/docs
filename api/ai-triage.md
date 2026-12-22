@@ -26,17 +26,19 @@ An organization chooses the **AI source** in **Organization settings > Organizat
 [AI](../user-guide/10-settings-and-integrations.md#ai)): the platform's provider, its own provider
 (Claude, OpenAI, Gemini or an OpenAI-compatible server at a public https base URL, with a write-only
 key) or off. `GET` and `PUT /api/v1/organization/settings/ai` read and change it (the `PUT` is a
-partial change and returns 409 when another change was saved first), and
+partial change and answers `409` when another change was saved first), and
 `POST /api/v1/organization/settings/ai/test` checks the connection with one tiny prompt that carries no
 finding data. Saving needs an owner or administrator with `settings:write` and a recent sign-in, and
-is audited without the key. An own provider is subject to the same consent, data-egress policy,
+is audited without the key. (A "recent sign-in" on this page is a
+[sensitive action](authentication.md#step-up-for-sensitive-actions): it is asked for only when the
+organization turned that on.) An own provider is subject to the same consent, data-egress policy,
 monthly token cap and rate limit as platform mode; each result records the provider and model.
 
-AI triage is available in platform mode when the operator configured at least one provider key (`ANTHROPIC_API_KEY`,
-`OPENAI_API_KEY` or `GEMINI_API_KEY`; the provider and model of platform mode are
+Platform mode needs a provider set by the operator, in the platform console or with
+`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (provider and model:
 `AI_PLATFORM_PROVIDER` and `AI_PLATFORM_MODEL`, see
-[Environment variables](../configuration/environment-variables.md)) and the AI triage module is
-turned on for the organization. The API refuses to start while `AI_TRIAGE_ENABLED` is set: unset it, and turn AI triage on per organization in the organization settings (**AI**). Automatic triage of
+[Environment variables](../configuration/environment-variables.md)), and the AI triage module turned
+on for the organization. The API refuses to start while the removed `AI_TRIAGE_ENABLED` is set. Automatic triage of
 new findings is an organization setting (platform defaults `AI_AUTO_TRIAGE_DEFAULT_ENABLED`, off,
 and `AI_AUTO_TRIAGE_DEFAULT_SEVERITIES`, `critical,high`).
 
@@ -52,7 +54,7 @@ an `oct_` key whose scopes include the permissions listed.
 | `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): triage several findings; use the single-finding route | `findings:write` and `ai_triage:trigger` |
+| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): triage several findings; use the single-finding route | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
 
 Triage runs asynchronously. A request answers `202` with a job:
 
@@ -126,6 +128,7 @@ finding commands as a person, and its changes go through the same approvals and 
 | `GET /api/v1/ai/agents`, `GET /api/v1/ai/agents/{id}` | list AI agents or read one, with owners, preset, status and attestation date | `ai_triage:read` |
 | `POST /api/v1/ai/agents` | create (name, description, preset `suggest` or `triage`, at least one accountable owner) | `service_accounts:manage` and a recent sign-in |
 | `PUT /api/v1/ai/agents/{id}/owners`, `PUT .../preset` | change the accountable owners or the preset | `service_accounts:manage` and a recent sign-in |
+| `PUT /api/v1/ai/agents/{id}/executor` | where it runs: `builtin` (the platform calls the model, the default) or `tenant_worker` (the organization's own AI workers) | `service_accounts:manage` and a recent sign-in |
 | `POST /api/v1/ai/agents/{id}/reactivate` | resume a paused AI agent | `service_accounts:manage` and a recent sign-in |
 | `POST /api/v1/ai/agents/{id}/disable` | the kill switch | `service_accounts:manage` |
 | `POST /api/v1/ai/agents/{id}/suspend` | pause | an accountable owner, or `service_accounts:manage` |
@@ -155,17 +158,12 @@ The organization's masking policy is read and changed with
 sign-in, audited), and `POST .../masking/preview` returns the exact masked context of one finding
 (see [data masking](../user-guide/ai-data-masking.md)).
 
-AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions. The earlier
-sub-modules `ai_triage.bulk`, `ai_triage.auto`, `ai_triage.workflow`, `ai_triage.byok`,
-`ai_triage.agent` and `ai_triage.custom_prompts` no longer exist: nothing ever checked them.
-Model output stays a suggestion on the triage result until a person acts on it; AI triage never
-writes a finding's severity or priority.
+AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 ## Limits and data handling
 
-- Triage requests are rate limited per organization (10 per minute by default) and by the
-  organization's monthly token limit when one is set.
+- Triage requests are limited to 10 per minute per organization, and by the organization's monthly
+  token limit (2,000,000 by default, `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
 - The finding's details are sent to the configured model provider, with hosts, addresses, people
   and secrets replaced by placeholders first (see
   [data masking](../user-guide/ai-data-masking.md)). Decide on the provider with that in mind.
-- Automatic triage of new findings (by severity) is an organization setting, off by default.

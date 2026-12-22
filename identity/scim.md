@@ -131,13 +131,17 @@ that has no password gets none by email (see [Sign-up and invitations](sign-up-a
 Group membership in the identity provider can set a member's organization role:
 
 - A group whose display name is `member` or `viewer` (case-insensitive) maps its members to that role.
-- Any group can be mapped to a role with `PUT /api/v1/scim-tokens/group-mappings`:
+- Any group can be mapped to a role under **Organization settings > People and access > Directory
+  sync (SCIM)**, section **Group roles** (from v0.35.0): choose **Add group**, type the **Directory
+  group** as it is named in your identity provider, pick **Admin**, **Member** or **Viewer**, and
+  save. Saving asks for a recent second factor.
+- The same over the API is `PUT /api/v1/scim-tokens/group-mappings`:
 
   ```json
   {"mappings": {"OpenCTEM-Admins": "admin", "OpenCTEM-Analysts": "member"}}
   ```
 
-  There is no console page for mappings yet; use the API with an owner or admin session.
+  Use an owner or admin session.
 - A member's role is the highest role among their mapped groups (`admin` > `member` > `viewer`). With
   no mapped group nothing is raised: a provisioned person stays `viewer`, and only an administrator
   falls back to `member` when they leave the admin group. To give SCIM users the member role, map a

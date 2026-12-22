@@ -12,8 +12,7 @@ description: How the platform generates lookalikes of your domains, checks them 
 A lookalike is a domain someone registers to look like yours: a typo, a
 swapped letter, another top-level domain. The platform generates the
 candidates of each domain you watch and checks them passively, with DNS
-questions and Certificate Transparency only. It never contacts a candidate
-host.
+questions only. It never contacts a candidate host.
 
 1. TOC
 {:toc}
@@ -29,9 +28,6 @@ sequenceDiagram
   participant X as Exposures
   end
   participant R as Platform resolver
-  box Internet
-  participant L as crt.sh
-  end
   U->>W: watch one of your domains
   W->>W: refuse a domain that is not your scope entry or verified domain
   W->>W: generate candidates, 300 by default
@@ -41,7 +37,6 @@ sequenceDiagram
       W->>X: resolve the lookalike exposure if it was registered
     else Registered
       W->>R: addresses and mail servers
-      W->>L: certificates for the candidate, at most weekly
       W->>X: raise or update lookalike_domain
     else Resolver error
       W->>W: skip, check next time
@@ -60,12 +55,10 @@ sequenceDiagram
    300 per organization. A registered candidate is checked again daily,
    others weekly.
 4. A candidate with name servers is registered. The platform then asks for
-   its addresses and mail servers, and Certificate Transparency for its
-   certificates (at most 10 such questions per organization per run, each
-   candidate at most weekly).
+   its addresses and mail servers. Certificates of candidates are not looked up
+   today, because the platform makes no Certificate Transparency request itself.
 5. A registered candidate raises a `lookalike_domain` exposure: medium when
-   it can receive mail, or has addresses and a certificate (ready to phish);
-   low otherwise.
+   it can receive mail, low otherwise.
 6. A candidate that no longer exists is resolved by itself. Removing a watch
    resolves its open lookalikes.
 7. You triage each one: accept it (yours or harmless), mark it a false
@@ -77,14 +70,12 @@ sequenceDiagram
 |---|---|---|
 | The domain is not one of yours | The watch is refused | Add a permanent scope entry or verify the domain first |
 | The resolver fails | The candidate is skipped this time | Nothing; it is checked next time |
-| Certificate Transparency lookups are off | Severity uses DNS only | Turn the lookups on in the attack surface settings if you accept sending candidate names |
 | Many candidates | Not all are checked in one hour | Nothing; the rest follow |
 
 ## Security
 
-- **Passive only.** DNS questions go through the platform's resolver and
-  certificate questions through the guarded client. No candidate host is
-  ever contacted, so the owner of a lookalike learns nothing.
+- **Passive only.** DNS questions go through the platform's resolver. No
+  candidate host is ever contacted.
 - **Only your domains.** A watch needs an active permanent scope entry or a
   verified domain, so the feature cannot watch another organization.
 - **Organization isolation.** Watches, candidates and exposures belong to

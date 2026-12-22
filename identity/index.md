@@ -44,10 +44,11 @@ never less.
 
 The organization is chosen by the sign-in link (`/login?org=<organization-slug>`), or, once a
 domain is verified for the organization, by typing an email at that domain on `/login`: the page then
-offers that organization's OIDC providers. Both list OIDC providers only. A SAML connection is
-started at its own **Login URL (SP-initiated)**, `/api/v1/auth/saml/<connection key>/login`, and the
-assertion is posted to `/api/v1/auth/saml/<connection key>/acs` (before v0.24.2 the key was the
-slug); see [SAML 2.0](sso-saml.md). The diagram shows OpenID Connect; SAML follows the same
+offers that organization's sign-in options: its OIDC providers and its SAML connection, as a button
+each. A SAML connection can also be started at its own **Login URL**,
+`/api/v1/auth/saml/<connection key>/login`, and the assertion is posted to
+`/api/v1/auth/saml/<connection key>/acs` (before v0.24.2 the key was the slug); see
+[SAML 2.0](sso-saml.md). The diagram shows OpenID Connect; SAML follows the same
 admission checks.
 
 ```mermaid

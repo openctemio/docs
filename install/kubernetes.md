@@ -9,8 +9,8 @@ nav_order: 4
 
 The `openctem` chart from
 [openctemio/helm-charts](https://github.com/openctemio/helm-charts) deploys the
-API, the web console, the migrations, an optional single-port gateway and an
-optional bundled sensor. The chart's
+API with the job signer, the web console, the platform console, the migrations, an
+optional single-port gateway and an optional bundled sensor. The chart's
 [README](https://github.com/openctemio/helm-charts/blob/main/charts/openctem/README.md)
 documents every value; this page covers a production install.
 
@@ -34,9 +34,8 @@ version with the OpenCTEM release it targets. Pin the chart version you tested
 (`--version`).
 
 The chart is released separately from the platform: a platform release is
-followed by a chart whose `appVersion` is that release, and
-`versions.yaml` in the openctem repository (`chart.version`) names the newest
-chart that targets the platform release ([Versioning](../operations/versioning.md#sensors-sdk-and-helm-chart)).
+followed by a chart whose `appVersion` is that release
+([Versioning](../operations/versioning.md#sensors-sdk-and-helm-chart)).
 The newest chart is **{{ site.data.versions.chart }}**, whose `appVersion` is **{{ site.data.versions.chart_app }}**.
 {% if site.data.versions.chart_app == site.data.versions.platform -%}
 It installs the newest platform release, so no image tag override is needed: drop
@@ -51,9 +50,7 @@ component to {{ site.data.versions.platform }} in your values file. That
 combination is what you choose to run: the chart's own tests cover its
 `appVersion`. Once a chart whose `appVersion` is the release you want is
 published, drop the tag overrides.
-{%- endif %} Chart {{ site.data.versions.chart }} has the platform console as its
-own service, the console's database role (`database.console`), `api.signupMode`,
-`api.fingerprint` (the `FINGERPRINT_KEY`) and the job signer.
+{%- endif %}
 
 The chart is secure by default: `api.appEnv` is `production`, so the API refuses
 to start without TLS to PostgreSQL and Redis, a JWT secret of at least 64
@@ -62,9 +59,8 @@ characters, an encryption key and secure cookies. See
 
 ## Requirements
 
-- PostgreSQL 17 and Redis 7, external and reachable over TLS. PostgreSQL 17 is
-  the version the test suites run on. From v0.9.1 every migration is also
-  applied to PostgreSQL 18 in CI; the v0.9.0 migrations stop on PostgreSQL 18. The chart can bundle
+- PostgreSQL 17 (recommended; 16 and 18 are supported) and Redis 7, external and
+  reachable over TLS. The chart can bundle
   Bitnami PostgreSQL and Redis subcharts, for evaluation only: they are single
   instance, not backed up, and the bundled Redis cannot serve TLS, so it never
   passes the production checks (with `api.appEnv: production` the chart refuses
@@ -113,9 +109,16 @@ kubectl -n openctem create secret generic openctem-db-migrator \
 
 kubectl -n openctem create secret generic openctem-redis \
   --from-literal=REDIS_PASSWORD='your Redis password, 32+ characters'
+
+# The job signer's key. Production needs it: the chart does not render without one.
+# The command prints the key id; note it.
+docker run --rm -v "$PWD:/out" --entrypoint /app/openctem-signer \
+  ghcr.io/openctemio/{{ site.data.versions.server_image }}:{{ site.data.versions.platform }} keygen -out /out/signer.pem
+kubectl -n openctem create secret generic openctem-signer-key --from-file=signer.pem
 ```
 
-Back up `openctem-api-secrets` and `openctem-fingerprint` outside the cluster.
+Back up `openctem-api-secrets`, `openctem-fingerprint` and `signer.pem` outside the cluster, then
+delete the local `signer.pem`. Without the signing key every sensor must trust a new one.
 
 ## 2. Write the values file
 
@@ -137,6 +140,9 @@ api:
   encryption:
     existingSecret: openctem-api-secrets
     keyRef: APP_ENCRYPTION_KEY
+  signer:
+    key:
+      existingSecret: openctem-signer-key
   redis:
     tlsEnabled: true
   migrations:
@@ -183,6 +189,8 @@ admin:
   site:
     mode: host             # the console on its own DNS name (recommended)
     host: admin.ctem.example.com
+  allowedCidrs:            # the networks your administrators come from
+    - 203.0.113.0/24
 
 gateway:
   mode: caddy
@@ -202,22 +210,27 @@ The platform console is its own Deployment on its own site. `admin.site.mode`
 is `host` (its own DNS name on the gateway's port 443, recommended: point
 `admin.ctem.example.com` at the same address), `port` (a second port, 8443, on a
 ClusterIP Service: use `kubectl port-forward`; for evaluation or private
-networks) or `off`. Only the networks in `admin.allowedCidrs` (private networks
-by default) reach it. With `gateway.mode` `ingress` or `httpRoute`, publish it
-with `console.ingress` in host mode.
+networks) or `off`. With `gateway.mode` `ingress` or `httpRoute`, publish it
+with `console.ingress` in host mode. The chart sets the API's `ADMIN_PUBLIC_URL`, the
+address security keys are bound to, from these values (`admin.publicUrl` overrides it).
+
+Only the networks in `admin.allowedCidrs` reach the console. The default is private
+networks, and behind a `LoadBalancer` or `NodePort` Service the chart (from 0.48.0) refuses
+to render with a private range there, because a load balancer that hides the client's address
+would let everyone in. List your administrators' public networks as above, name the
+proxies in front in `gateway.caddy.frontProxies`, or, when the load balancer keeps
+the client's address, set `admin.loadBalancerPreservesSource: true`.
 
 `gateway.trustedProxies` is the pod CIDR of your cluster (`10.244.0.0/16` on
 kubeadm with flannel, `10.42.0.0/16` on k3s): only those addresses may assert a
 client IP to the API.
 
-From chart 0.22.0 the bundled gateway runs `ghcr.io/openctemio/openctem-gateway`
-at the chart's `appVersion`. It carries the sensor gRPC binding on the same port
+The bundled gateway also carries the sensor gRPC binding on the same port
 443 (sensors are routed by their ALPN id), so one address serves browsers, API
 clients and sensors.
 
 When your PostgreSQL or Redis certificate comes from a private CA, put the CA in
-a Secret (key `ca.crt`) and add it, with `sslMode: verify-full` (chart 0.22.0
-and later):
+a Secret (key `ca.crt`) and add it, with `sslMode: verify-full`:
 
 ```yaml
 api:
@@ -233,7 +246,7 @@ database:
 ```
 
 To have the first organization owner's set-password link e-mailed on a fresh
-install, give the bootstrap Job the relay (chart 0.22.0 and later; see
+install, give the bootstrap Job the relay (see
 [Email](../configuration/email.md#headless-installs)):
 
 ```yaml
@@ -290,7 +303,7 @@ The Job name is `<release>-openctem-api-bootstrap-admin`, or
 the tool later (for example to add an organization):
 
 ```bash
-kubectl -n openctem exec deploy/openctem-api -- /app/bootstrap-admin \
+kubectl -n openctem exec -it deploy/openctem-api -c api -- /app/bootstrap-admin \
   -email=admin@example.com -backup-email=breakglass@example.com \
   -org-name="Second Org" -org-owner-email=owner2@example.com
 ```
@@ -302,10 +315,11 @@ kubectl -n openctem exec deploy/openctem-api -- /app/bootstrap-admin \
 | `api.appEnv` | `production` | `APP_ENV`. Keep `production`. |
 | `api.auth.provider` | `local` | `AUTH_PROVIDER`. |
 | `api.auth.existingSecret` / `api.encryption.existingSecret` | empty | Secrets holding `AUTH_JWT_SECRET` and `APP_ENCRYPTION_KEY`. With `appEnv: production` the chart refuses to render without stable values for both. `FINGERPRINT_KEY` goes in through `api.fingerprint.existingSecret` (see step 1); empty, it falls back to the encryption key. |
+| `api.signer.key.existingSecret` / `api.signer.key.generate` | empty / `false` | The job signer's key: a Secret (step 1), or `true` to create it on the first start in its own volume. Production needs one of the two. |
 | `api.replicaCount` | `1` | Keep 1: see [Scaling](../operations/scaling.md). The chart refuses more unless `api.allowMultipleReplicas` is set. |
 | `api.signupMode` | `disabled` | `SIGNUP_MODE`: `disabled`, `domain` or `open` ([Sign-up and invitations](../identity/sign-up-and-invitations.md#creating-organizations)). `open` needs the platform e-mail and, in production, the Turnstile keys. |
 | `admin.site.mode` / `admin.site.host` / `admin.site.port` | `port` / empty / `8443` | Where the platform console is reached (`host`, `port` or `off`) and its DNS name or port. |
-| `admin.allowedCidrs` | private networks | Client networks that may reach the platform console. |
+| `admin.allowedCidrs` | private networks | Client networks that may reach the platform console. Behind a `LoadBalancer`, see [step 2](#2-write-the-values-file). |
 | `console.enabled` / `console.image.tag` | `true` / `appVersion` | The platform console Deployment. |
 | `api.attachments.storage` | `local` | `local`: a 10 GiB ReadWriteOnce volume at `/app/data`. `s3`: an S3-compatible bucket (`api.attachments.s3.*`). Encryption, retention, malware scanning and direct downloads: [File storage](../configuration/file-storage.md). |
 | `database.console.existingSecret` | empty | The console's own database role (`DB_ADMIN_USER`, `DB_ADMIN_PASSWORD`): the API writes administrators, console sessions and approvals through it, and `bootstrap-admin` connects as it. Needs `database.migrator`. Run `least-privilege-roles.sql` with `-v admin_user=… -v admin_password=…` first, and again on every upgrade (below). |
@@ -339,19 +353,6 @@ kubectl -n openctem exec deploy/openctem-gateway -- \
   cat /data/caddy/pki/authorities/local/root.crt > openctem-root-ca.crt
 ```
 
-## Security keys for the console
-
-The chart does not set `ADMIN_PUBLIC_URL`, so the API uses the origin of
-`APP_URL` and administrators cannot register security keys on the console's
-origin (Compose and the all-in-one image set it for you; the chart does not). Set it in the values:
-
-```yaml
-api:
-  extraEnv:
-    - name: ADMIN_PUBLIC_URL
-      value: https://admin.ctem.example.com   # admin.site.host, or https://<host>:8443
-```
-
 ## Hosted service
 
 For a hosted multi-tenant service add `MANAGED_SERVICE: "true"` to `api.extraEnv`.
@@ -371,11 +372,12 @@ choose one of these ([Feeds](../operations/feeds.md) explains the modes):
   request, and the files are kept in PostgreSQL, so no volume is needed. On a new database
   `feedRelay.newInstallRelay: true` starts in relay mode; the chart default is `false`, and an
   existing installation stays on direct delivery until an administrator selects relay in the
-  console. Turn it on only with an API image whose `bootstrap-admin` knows `-feed-relay`
-  (v0.19.0 and later). `sensor.feedRelay.enabled: false` stops that sensor from relaying, and
+  console. `sensor.feedRelay.enabled: false` stops that sensor from relaying, and
   `sensor.feedRelay.origins` adds your own mirror to the allowed download origins.
-- **An HTTPS proxy.** Set `OPENCTEM_HTTPSEC_FEED_PROXY` on the API (a Secret through
-  `api.extraEnvFrom`, because the URL may hold a password). Only the feed fetchers use it.
+- **A proxy.** Set it in the platform console under
+  [Outbound connections](../console/settings.md#outbound-connections), or set `OPENCTEM_EGRESS_PROXY`
+  on the API (a Secret through `api.extraEnvFrom`, because the URL may hold a password). From
+  v0.35.0 every outbound request of the API uses it, except e-mail (SMTP).
 - **A bundle directory** (`VULNFEED_BUNDLE_DIR`) that you fill yourself.
 
 Step by step for every mode, how to check it and what each error means:

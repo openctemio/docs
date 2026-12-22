@@ -82,8 +82,12 @@ The output contains, for each administrator, a block like this:
   Password: ...   (temporary, shown once; must be changed at first sign-in)
 ```
 
-and an `=== Organization created ===` block. The tool prints one-time credentials, so it refuses to run, and changes nothing, when its output is not a terminal unless you pass `-print-secrets` (the Helm chart's Job does). Run it attached to a terminal (`docker compose run` and `docker exec -it` do). Copy the passwords now; they are not
+and an `=== Organization created ===` block. Copy the passwords now; they are not
 stored anywhere you can read them again. Keep the break-glass credentials offline.
+
+Run the tool attached to a terminal (`docker compose run` and `docker exec -it` do).
+When its output is not a terminal it refuses to run and changes nothing, unless you
+pass `-print-secrets` (the Helm chart's Job does).
 
 The organization owner gets a one-time set-password link, valid for 24 hours:
 emailed when the platform e-mail is configured, otherwise printed in the output.
@@ -108,13 +112,11 @@ sign-in page.
 
 1. Each administrator signs in to the platform console, not to the
    organization sign-in page: it is its own site, with its own sign-in page.
-   Where it is depends on how you installed
-(`setup.sh` prints the address; for what the console offers once you are in, see
-[the console guide](../user-guide/11-platform-administration.md)):
+   Where it is depends on how you installed (`install.sh` and `setup.sh` print the address):
 
    | Install | Platform console address |
    |---|---|
-   | Compose or all-in-one, port mode (default) | `https://<host>:8443/` (`OPENCTEM_ADMIN_PORT`), from the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (private networks by default). From elsewhere, use your VPN or an SSH tunnel: `ssh -L 8443:127.0.0.1:8443 you@<host>`, then `https://localhost:8443/`. |
+   | Compose or all-in-one, port mode (default) | The port is open on the server itself only. From your computer, open an SSH tunnel, `ssh -L 8443:127.0.0.1:8443 you@<host>`, then `https://localhost:8443/`. `https://<host>:8443/` works only after you publish the port on a private or VPN address of the server (`OPENCTEM_ADMIN_BIND`, see [Docker Compose](docker-compose.md#platform-console)). |
    | Host mode (`OPENCTEM_ADMIN_SITE=host`) | `https://<OPENCTEM_ADMIN_HOST>/`, its own DNS name. Recommended for production: the browser then isolates it from the main site. |
    | Kubernetes | `admin.site.host` (host mode), or `kubectl port-forward` in port mode; see [Kubernetes](kubernetes.md). |
    | Ansible kit | The console host or port you chose (`openctem_admin_host`); behind Cloudflare it first asks for the Cloudflare Access login. The kit's wrapper is `sudo openctem-bootstrap-admin`, see [Install with Ansible](ansible.md#first-administrator). |
@@ -168,18 +170,20 @@ The platform console is read-only until you elevate: **Organizations** shows
 | `-link` | | Link an administrator created by v0.8.0 or earlier to a sign-in account, keeping its role and authenticator. |
 | `-db` | `DATABASE_URL` | Database URL. Default: built from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSLMODE`. |
 
-Five subcommands share the binary: `bootstrap-admin sensor-token -from-env
+Six subcommands share the binary: `bootstrap-admin sensor-token -from-env
 SENSOR_INSTANCE_ENROLLMENT_TOKEN` (the bundled sensor's enrollment job),
 `bootstrap-admin connector-token` (the enrollment token of the installation's
 own Tenable.sc connector), `bootstrap-admin invite` (invite another platform
-administrator, see [More platform administrators](#more-platform-administrators)),
+administrator) and `bootstrap-admin promote` (offer the role to an existing account; for
+both see [More platform administrators](#more-platform-administrators)),
 `bootstrap-admin storage migrate` (copy file storage between local disk and S3)
 and `bootstrap-admin verify-audit` (check the administrators' audit chain).
 
 The tool is idempotent: an administrator that already exists is reported and left
 unchanged, and an organization whose slug exists is skipped. Re-run it to add a
-break-glass administrator or an organization to an existing installation. An
-email that already has an ordinary account cannot become a platform administrator.
+break-glass administrator or an organization to an existing installation. It refuses an
+email that already has an ordinary account: use another address of the same person, such
+as `name+admin@example.com`, or `bootstrap-admin promote`.
 
 ## More platform administrators
 
@@ -194,8 +198,22 @@ for a super admin while second-approver approvals are on (refused with
 docker compose run --rm bootstrap-admin invite -email=second-admin@example.com -role=super_admin
 ```
 
-It prints the link once and writes a critical audit entry. Every administrator
+It prints the link once and writes a critical audit entry. Without `-role` the new
+administrator is an `ops_admin`. Every administrator
 is told by e-mail when a new administrator signs in for the first time.
+
+From v0.35.0 an account that already exists can become a platform administrator
+([Promote an existing account](../console/security.md)). The console sends the link by
+e-mail; without platform e-mail, run it from the host:
+
+```bash
+docker compose run --rm bootstrap-admin promote -email=person@example.com -role=ops_admin -reason="On-call operator"
+```
+
+It prints a link once, valid for 72 hours. The person opens it on the main site and accepts
+with their own sign-in and a code from their authenticator app; the account must have a
+confirmed e-mail and two-step sign-in on. A break-glass administrator is always a separate
+account.
 
 ## Sign-up and more organizations
 
