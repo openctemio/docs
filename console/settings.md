@@ -401,7 +401,7 @@ data, so it is off by default.
 
 **Allow organizations to use their own provider** (on by default) is a policy of
 its own: organizations may send their findings to their own AI provider with their
-own key (**Settings › Organization › AI**, see
+own key (**Organization settings › Organization › AI**, see
 [AI](../user-guide/10-settings-and-integrations.md#ai)). Turning it off stops every
 own provider at its next call; none falls back to the platform key.
 

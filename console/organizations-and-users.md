@@ -87,6 +87,14 @@ Each step needs a confirmation and is written to the admin activity log and to
 the organization's audit log. Once someone has accepted, or anyone is in the
 organization, the console can no longer invite an existing account into it.
 
+**The owner's address was typed wrong** (from v0.35.0). While the owner has never
+set a password or signed in, use **Change email** on the owner's row in the
+**Members** tab. The new address must not have an account. Every earlier link and
+invitation stops working, and a new one-time link is sent, or shown once when the
+platform cannot send e-mail. It needs a reason and your authenticator code. Both
+audit logs record the two addresses masked, and the other platform administrators
+are told.
+
 ### Without e-mail
 
 When the platform cannot send e-mail, nothing is sent and the console says so.
@@ -210,7 +218,7 @@ assets, findings, scans, members, roles, settings and its audit log. Member
 accounts are kept (people may belong to other organizations).
 
 - **The owner deletes it, with a 14-day grace period.** In the organization app,
-  an owner uses **Settings › Organization › General**, **Delete organization**.
+  an owner uses **Organization settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
   active owner can open the sign-in page, sign in and choose **Cancel deletion**;

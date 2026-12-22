@@ -45,7 +45,7 @@ stateDiagram-v2
 ```
 
 1. **New**: the first report from a scan, an import or an integration.
-2. **Confirmed, In Progress, Fix Applied**: moved by people with the
+2. **Confirmed, In progress, Fix applied**: moved by people with the
    status permission. Claiming a fix needs the fix permission, a note, and
    being someone who owns the fix (assignee, assigned group or asset owner).
 3. **Resolved** by a person needs the verify permission and evidence that
@@ -55,7 +55,7 @@ stateDiagram-v2
 4. **Resolved** by the platform: a covered scan of the same tool no longer
    sees it ([Automatic closing](auto-close.md)), the source says it is
    mitigated, or a retest passes when your retest setting allows it.
-5. **False Positive** and **Risk Accepted** need an approved request (unless
+5. **False positive** and **Risk accepted** need an approved request (unless
    your approval levels let the request apply at once) or an approved
    suppression rule. An accepted risk has an end date and comes back as
    Confirmed when it passes.
@@ -65,7 +65,7 @@ stateDiagram-v2
 
 Not drawn: suppression rules can also move findings that are in progress,
 and lifting a rule returns them to New. Ticket integrations can only set
-Confirmed, In Progress or Fix Applied; automations cannot reopen a closed
+Confirmed, In progress or Fix applied; automations cannot reopen a closed
 finding.
 
 ```mermaid
@@ -80,7 +80,7 @@ sequenceDiagram
     F-->>P: the rule that refused it
   else allowed
     F->>F: status saved only if nobody changed it meanwhile
-    F->>F: timeline, audit log, SLA, notifications,<br/>retest queued on Fix Applied
+    F->>F: timeline, audit log, SLA, notifications,<br/>retest queued on Fix applied
     F-->>P: new status
   end
 ```

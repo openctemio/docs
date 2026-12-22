@@ -106,7 +106,7 @@ has no pin button.
   narrow screen): **Assigned to me** (yours, on assets you own, or your
   team's), **Severity**, **Hide informational**, **Priority** (P0 to P3),
   **In CISA KEV**, **Reachable**, **Status**, **SLA**, **Branch** (only on a
-  feature branch) and **Source**. Draft and In Review pentest findings are hidden
+  feature branch) and **Source**. Draft and In review pentest findings are hidden
   until you filter on a status.
 - **Filter chips.** Every active filter is a chip under the toolbar, the panel's
   filters included ("Severity: Critical, High", "EPSS score ≥ 0.5"). Click a
@@ -256,7 +256,7 @@ apply to the finding stays in its place, disabled, with the reason (for
 example, a finding that already has a ticket).
 
 Select rows to **Assign to…**, create a **Remediation task**, or change the
-**Status** to Confirmed, In Progress or Resolved (Resolved needs the verify
+**Status** to Confirmed, In progress or Resolved (Resolved needs the verify
 permission). False positive and accepted risk are never offered in bulk because
 they need approval.
 
@@ -323,10 +323,10 @@ joined with `;` in CSV).
 ### Verify fixes
 
 The **Awaiting verification** button opens the verify view: fixes marked
-**Fix Applied**, grouped by CVE. People with the verify permission click
+**Fix applied**, grouped by CVE. People with the verify permission click
 **Approve** to accept the fix, or **Reject** with a reason (for example
 "Vulnerability still present"); rejected findings go back to the assignee as In
-Progress.
+progress.
 
 From v0.29.0, verifying is recorded and needs a second person:
 
@@ -498,7 +498,7 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
   sensor (not offered for pentest, bug bounty, red team, audit, incident or manual
   findings;
   needs `findings:write`). See [Validation](07-validation.md#re-verify-a-finding).
-- **AI Triage** (when the AI triage module is on and AI is configured): asks for
+- **AI triage** (when the AI triage module is on and AI is configured): asks for
   an assessment; the result appears as **AI analysis** on the Overview tab.
 - The **⋯** menu: **Copy link**, **Create ticket** and **Mark as duplicate**
   (search a finding on the same asset; comments, retests, evidence and tickets
@@ -514,7 +514,7 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 the default branch first, then the protected ones (marked **protected**).
 Each branch reads **Open**, **Fixed** with the date, or **Not scanned since**
 a date: the branch was not scanned for longer than your organization's
-setting (30 days by default; **Settings › Findings and assets › Branch
+setting (30 days by default; **Organization settings › Findings and assets › Branch
 status**), so its state there is unknown. When the default branch is fixed
 but a protected branch still has the finding, a line says so, for example
 "Fixed on main, still on release/1.x". The finding stays open until every
@@ -809,8 +809,8 @@ delete your comments and add reactions. Posting needs `findings:write`.
 Every finding, whatever its source (scanner, import, CI or pentest), takes its
 status from one set:
 
-**New → Confirmed → In Progress → Fix Applied → Resolved**, plus **Duplicate**,
-**False Positive** and **Risk Accepted**.
+**New → Confirmed → In progress → Fix applied → Resolved**, plus **Duplicate**,
+**False positive** and **Risk accepted**.
 
 Whether a scanner still reports a finding, and whether a re-check still
 reproduces it, are not statuses. They are two fields beside the status (see
@@ -899,11 +899,11 @@ a finding, so the next sighting is an ordinary sighting. A duplicate that a scan
 reports again counts as a sighting of the finding it was folded into, which is
 kept open and reopens if it had been closed.
 
-Pentest findings use the same statuses plus **Draft** and **In Review**:
-**Draft → In Review → Confirmed → In Progress → Fix Applied → Resolved**. A
+Pentest findings use the same statuses plus **Draft** and **In review**:
+**Draft → In review → Confirmed → In progress → Fix applied → Resolved**. A
 pentest finding is closed as fixed only through a retest, and is then
 `resolved` with the resolution method `retest_verified`; a resolved finding goes
-back to In Progress when the fix stops holding. Campaign roles decide who may
+back to In progress when the fix stops holding. Campaign roles decide who may
 make each move (see [Validation](07-validation.md)).
 
 ```mermaid
@@ -921,8 +921,9 @@ stateDiagram-v2
 ```
 
 From any step before Resolved a pentest finding can also be marked
-`false_positive` or `accepted` (with approval), and either can be reopened to
-`draft` or `confirmed`.
+`false_positive`. A published open finding (Confirmed, In progress or Fix
+applied) can be marked `accepted`, through an exception request
+([Findings of a campaign](07-validation.md#findings-of-a-campaign)).
 
 ### Sub-statuses and your own lifecycle
 
@@ -932,7 +933,7 @@ moving between them, under **Organization settings › Findings and assets › F
 an SLA or an export counts: they keep reading the status.
 
 - **Sub-statuses** are labels inside one status, for example "In review" inside
-  In Progress. A sub-status inside a closed status is bound to one closure reason.
+  In progress. A sub-status inside a closed status is bound to one closure reason.
 - **Lifecycles** add moves between sub-statuses and the requirements each needs
   (a note of a minimum length, fields such as a ticket link, a fix reference or a
   due date, or a permission), for the findings their conditions select (finding
@@ -945,9 +946,9 @@ an SLA or an export counts: they keep reading the status.
 
 ### Approval rules
 
-- **False Positive** and **Risk Accepted** need approval by default. Choosing
-  them opens **Request status approval**: pick a reason, enter a justification
-  (up to 2,000 characters) and, for Risk Accepted, the date the acceptance ends,
+- **False positive** and **Risk accepted** always go through a recorded request.
+  Choosing them opens **Request status approval**: pick a reason, enter a justification
+  (up to 2,000 characters) and, for Risk accepted, the date the acceptance ends,
   then **Submit for approval**. When your organization's approval policy lets
   you decide this finding alone (see below), the dialog says so and the change
   applies at once (**Mark as false positive** or **Accept the risk**); the
@@ -1053,8 +1054,8 @@ in [Known false positives](known-false-positives.md).
 **Overview** (`/exposures`) lists attack-surface changes that need a decision:
 resolve, accept or dismiss them.
 
-1. The tabs **All exposures** and **Analytics**; the metrics **Total
-   exposures**, **Needs attention**, **Resolved** and **Mean time to resolve**.
+1. The counts **Needs attention**, **Closed** and **All exposures, any state**,
+   and a switch between **List view** and **Analytics view**.
 2. Search, filter by **Severity** and by state (**Needs attention**, **Closed**,
    **All states**), and **Export** to CSV.
 3. Columns: exposure (with its type), severity, state (Active, In progress,
@@ -1129,7 +1130,7 @@ findings**, which opens the findings list filtered to that kind.
   the CVEs behind them. The **Summary** tab shows totals, a severity
   distribution, the status mix and the finding trend. **CVE catalog** (the
   global catalog, with CVSS, EPSS, public exploit and CISA KEV flags) needs
-  `vulnerabilities:read`. The CVEs affecting your assets are listed in
+  `findings:vulnerabilities:read`. The CVEs affecting your assets are listed in
   [the vulnerabilities list](vulnerabilities.md).
 - **Secrets** (`/exposures/secrets`): secrets committed to code (API keys,
   tokens, passwords): totals, repositories affected, critical secrets ("Rotate

@@ -95,12 +95,14 @@ it. Nothing is guessed.
 ## 3. Keep the Labels field
 
 Every issue OpenCTEM creates carries a marker: a hidden issue property and
-the label `openctem-ref-` followed by its own reference. Before creating an
+the label `openctem-ref-` followed by its own reference (from v0.35.0, a short
+reference line at the end of the description when the create screen has no
+Labels field). Before creating an
 issue, OpenCTEM looks for that marker and reuses the issue it finds, so a
 retry after a timeout never opens a second issue. Campaign epics also carry
 the labels `openctem` and `remediation-campaign`.
 
-Jira refuses a label on a create screen without the Labels field, so keep
+The label is the stronger marker, so keep
 **Labels** on the create screens of Finding, Epic and Remediation Task (in
 "More fields"), and never remove the `openctem-ref-` label from an issue.
 People keep using CTEM Tag for flags.
@@ -235,15 +237,16 @@ publish a mapping.
 ### Check, preview, publish
 
 1. **Check** lists every problem against the space, such as a required field
-   without a row. Go on when it says "No problems found against the Jira
-   project."
+   without a row, a done status without a rule, or every done status counted
+   as a fix. Go on when it says "No problems found against the Jira project."
 2. **Preview** shows the issue a finding would create, field by field.
-3. **Dry run (log only)** tries the mapping on real work: issues are still
-   created, with built-in fields only, and the mapping's output goes to the
-   server log.
+3. **Dry run** (in the **More actions** menu) tries the mapping on real work:
+   issues are still created, with built-in fields only, and the mapping's
+   output goes to the server log.
 4. **Publish** (asks for a recent sign-in).
 5. After any change to fields, options or workflows in Jira, run **Check for
-   Jira changes**, fix the rows and publish again.
+   Jira changes** (in the **More actions** menu), fix the rows and publish
+   again.
 
 ## 7. Remediation task issues
 
@@ -301,8 +304,9 @@ record in Jira too, Security creates the Risk Exception by hand and links it.
 2. In OpenCTEM, open the connection's **Inbound webhook**, copy the **Webhook
    URL** and **Generate a secret** (shown once).
 3. In Jira (site administrator), **System > WebHooks > Create a WebHook**:
-   paste the URL and the secret, select the **Issue updated** and **Issue
-   deleted** events, and limit it with the JQL `project = CTEM`.
+   paste the URL and the secret, select the **Issue updated**, **Issue
+   deleted**, **Comment created** and **Comment updated** events, and limit it
+   with the JQL `project = CTEM`.
 
 Each connection has its own URL and secret. Deliveries without a valid
 signature, replays and deliveries more than an hour old are refused. Your
@@ -376,7 +380,7 @@ OpenCTEM again on the issues OpenCTEM links to.
 - [ ] Connection saved and connected; issue types saved without errors.
 - [ ] Mapping: Check shows no problems, Preview looks right, published.
 - [ ] Status tab: one rule per Jira status; done statuses mean Nothing.
-- [ ] Webhook in Jira with the secret, Issue updated and Issue deleted, `project = CTEM`.
+- [ ] Webhook in Jira with the secret, the four events of step 10, `project = CTEM`.
 - [ ] A test finding: create the ticket, Security triages it in Jira, move it
       to In fixing (the finding goes in progress), Request retest (the
       finding becomes fix claimed), confirm the fix in OpenCTEM (the issue

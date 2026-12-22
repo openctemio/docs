@@ -69,8 +69,8 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
 
    Click **Configure**.
 
-3. An organization owner approves the change in the organization's app under **Settings > Sign-in
-   and oversight > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
+3. An organization owner approves the change in the organization's app under **Organization
+   settings > Sign-in and oversight > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
    yet).
 
 **Scopes.** A provider created in the console asks Okta for `openid email profile`. An older

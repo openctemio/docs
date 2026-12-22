@@ -80,7 +80,7 @@ as any other source.
 ## Discovery roots
 
 Discovery starts from your **permanent domain scope entries with discovery
-on**, for example `*.example.com` (**Scoping > Scope**, **Show: Entries**). Turning
+on**, for example `*.example.com` (**Scoping > Scope**, view **In scope**). Turning
 discovery on needs the scope approval permission and re-authentication, like
 any widening. One-off and non-domain entries never discover. Certificate
 Transparency also watches your domain assets and verified domains.
@@ -373,7 +373,7 @@ one's rows beside it (below 1440 px wide, one at a time). The decisions are:
   - **No decision needed**: CDN, CDN edge range, shared hosting (names of 3
     or more domains point there), another organization's network or a
     provider network, and addresses that already get low-impact checks. A
-    shared address is never part of a bulk add; **Add anyway** adds one on
+    shared address is never part of a bulk add; **Add to scope anyway** adds one on
     its own (you can also put such an address out of scope, see
     [CDN and edge addresses](#cdn-and-edge-addresses)).
 

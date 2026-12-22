@@ -353,7 +353,7 @@ email (SMTP) is not an environment variable: set it in the platform console,
 
 The vulnerability feed settings are passed too (from v0.24.2; empty means the built-in
 default): `VULNFEED_BASE_URL`, `VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR`,
-`VULNFEED_ROOT_KEY_ID`, `OPENCTEM_HTTPSEC_FEED_PROXY`, `OPENCTEM_HTTPSEC_FEED_NO_PROXY` and
+`VULNFEED_ROOT_KEY_ID`, `OPENCTEM_EGRESS_PROXY`, `OPENCTEM_EGRESS_NO_PROXY` (from v0.35.0) and
 `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. Set them in `.env` and run `docker compose up -d`
 ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)). Before v0.24.2 they
 need an extra Compose file, like any other variable below.

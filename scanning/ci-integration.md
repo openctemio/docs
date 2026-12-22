@@ -66,8 +66,8 @@ flowchart LR
   what blocked it. **Details** opens the run in the console. A developer sees
   the runs, pipelines and coverage of the repositories in their data scope.
   The usual way to give a team its runs: assign the repository asset to the
-  team, which makes the team an owner of it (**Organization settings › People and access › Teams › team ›
-  Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
+  team, which makes the team an owner of it (**Organization settings › People and access ›
+  Teams**, open the team, **Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
   Leaving the team takes the runs away. Anyone else sees "This run is not available to you", and an
   administrator can grant access to the repository.
 - **Owners and administrators** (`scans:ci:write`) set up trust, the CI

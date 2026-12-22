@@ -118,7 +118,9 @@ Proposed closes are stored in **Ready to close** only with `enforce` (or
 mitigated) and `INGEST_VEX` (a VEX `not_affected` statement) also default to
 `enforce` from v0.33.1, and a source's mitigated finding now passes the same
 closing mode: **Automatic** closes it, **Review first** proposes it, **Off**
-keeps it. A VEX statement opens a false-positive request that a person with
+keeps it. From v0.35.0 a Tenable.sc finding also needs a check of the same machine
+that proves the fix ([Connectors](../how-it-works/integrations/connectors.md#security)).
+A VEX statement opens a false-positive request that a person with
 `findings:approve` decides. An installation that set a value keeps it; to keep the
 old behaviour set the three variables to `dry_run` (or `off`).
 
@@ -129,7 +131,7 @@ it in **Ready to close**, **Off** keeps it open. A saved `auto_resolve` of `true
 
 ### Proof needed to close
 
-**Settings > Finding lifecycle > Proof needed to close** decides what a person
+**Organization settings > Findings and assets > Finding lifecycle**, **Proof needed to close**, decides what a person
 needs to close a finding by hand: **A note is enough** (the default from v0.33.1),
 **Proof for critical findings**, or **Proof for high and critical findings** (the
 rule before v0.33.1). With the default, a person who holds **Verify findings**

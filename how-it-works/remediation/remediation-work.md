@@ -122,7 +122,7 @@ sequenceDiagram
 ```
 
 1. **Mark fixed** needs Manage Remediation (`findings:remediation:write`) and
-   Mark Fix Applied (`findings:fix_apply`). Only findings you may claim move:
+   Mark Fix applied (`findings:fix_apply`). Only findings you may claim move:
    ones assigned to you or your team, on an asset you own, or in a task you
    own.
 2. **Request exception** asks for one decision about all the task's open

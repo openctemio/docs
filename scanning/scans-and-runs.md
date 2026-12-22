@@ -32,7 +32,7 @@ flowchart LR
 | **Task** | One unit of sensor work of a step: one tool on a slice of the targets, held by one sensor under a lease | `GET /api/v1/scan-runs/{id}/tasks` |
 
 Everything is under **Discovery > Scans**, with the tabs **Scans**, **Runs**,
-**Workflows** and **Approvals**. Reading needs `scans:read`; creating, editing and
+**Workflows**, **Approvals** and **Was this us?**. Reading needs `scans:read`; creating, editing and
 canceling need `scans:write`; running needs `scans:write` and
 `scans:execute`.
 
@@ -509,6 +509,38 @@ never overwrites a newer one. When a claim fails after the tasks were claimed
 (the organization's HTTP policy, program rules or tool settings cannot be
 read), every claimed task is handed back at once, without counting an attempt
 or marking the sensor offline.
+
+### Run log: what a run sent
+
+From v0.35.0 a run has a **Run log** tab. It lists each host the run sent
+requests to (requests, first and last request, responses), each task (the
+sensor and the address its traffic **left from**) and the checks each task ran.
+
+A task has a run log only when it completed on a sensor that reports one. This
+needs a sensor release later than v0.43.2. The tab says how many tasks have no
+full run log, so a run that sent nothing is never mixed up with a run that was
+not recorded. The log holds no request bodies, headers or query strings.
+
+### Was this us?
+
+When the owner of a system asks whether some traffic came from your scans, open
+**Discovery > Scans > Was this us?** (`scans:read`):
+
+1. Enter the **Host or IP address**: the host that got the traffic, or the
+   address it came from.
+2. Choose **From** and **To** (at most 90 days). Times are in your time zone,
+   which the page names.
+3. Click **Look up**.
+
+| Answer | Meaning |
+|---|---|
+| **Yes, our scans match** | The tasks that match are listed. Compare their times with the other log, and open the run for its Run log. |
+| **No, none of our scans match** | Every task in that time is fully recorded, and none matches. |
+| **Not recorded, so we cannot say no** | No task matches, but at least one has no full run log or no known source address. |
+
+If you may not see tasks about findings, the page says that they are left out.
+API: `GET /api/v1/scan-runs/{id}/log` and
+`GET /api/v1/scan-runs/lookup?q=&from=&to=`.
 
 ### Cancel a run
 

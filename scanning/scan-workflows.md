@@ -233,7 +233,7 @@ scope's exclusions; a range that would need more than 4,096 pieces is refused
 and every other target weighs one: a `scan.ports` chunk reaches at most
 1,024 addresses and a `discover.hosts` chunk at most 4,096.
 
-With **Find live hosts first** (the default for a new scan that can run it),
+With **Live hosts first** (the default for a new scan that can run it),
 the ranges go to the Host discovery step only; the port scan and the steps
 after it get the live hosts it found plus the addresses the inventory already
 holds in the ranges. A workflow without a Host discovery step cannot use it

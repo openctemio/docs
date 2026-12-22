@@ -17,6 +17,13 @@ leaves them stale. On the pages in PAGES this fails when:
   - a variable on the release's "Retired and removed names" list (the generated settings reference)
     is named on a line that does not say it is retired, removed, renamed or old.
 
+On every page under WIDE (the guides for the console) this also fails when:
+
+  - a **bold** menu path that starts at a console menu (**Scoping > Scope > Letters**,
+    **Organization settings › Scanning**) has a part that is not a text of the release's web console;
+  - a **bold** label differs from a text of the web console only in upper and lower case
+    (**Create Channel** for "Create channel").
+
 The release's files come from _generated/snippets/ (scripts/snippets.py) and
 _includes/generated/env-reference.md (scripts/env_reference.py), so run both first. Labels that
 come from server data rather than the web console (starter workflow names, for example) are listed
@@ -39,6 +46,13 @@ PAGES = [
     "sensors/deploy-docker.md",
     "sensors/run-the-sensor.md",
 ]
+# Folders whose pages are checked for menu paths and for the case of labels.
+WIDE = ("user-guide", "console", "scanning", "sensors", "pentest", "security", "how-it-works")
+# Pages that quote the menus and labels of another product (Jira) in their own words.
+OTHER_PRODUCT = {"user-guide/connect-jira.md", "how-it-works/remediation/ticket-sync.md"}
+ROOTS = {"Scoping", "Discovery", "Prioritization", "Validation", "Mobilization", "Insights", "Organization settings",
+         "Account settings"}
+SEP = re.compile(r"\s+[>\u203a]\s+")
 HELP = {"install.sh": "install.txt", "setup.sh": "setup.txt", "bootstrap-admin": "bootstrap-admin.txt",
         "sensor": "sensor.txt"}
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -106,7 +120,10 @@ def load_allow(path):
 
 
 def label_ok(label, exact, prefixes, allow):
-    label = label.strip().rstrip(":").strip().replace("...", "\u2026")
+    label = label.strip().rstrip(":").strip()
+    if label in exact:
+        return True
+    label = label.replace("...", "\u2026")
     if not label or label in allow or label in exact:
         return True
     if any(label == p or label.startswith(p + " ") for p in prefixes):
@@ -196,6 +213,47 @@ def check_page(path, rel, strings, helps, removed, allow):
     return errors
 
 
+def check_wide(path, rel, strings, by_lower, allow):
+    """Menu paths, and labels that differ from the console's only in case."""
+    exact, prefixes = strings
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    # Blank the code blocks, keep the line numbers.
+    text = re.sub(r"^(\s*)(```|~~~).*?^\s*\2\s*$", lambda m: "\n" * m.group(0).count("\n"), text,
+                  flags=re.MULTILINE | re.DOTALL)
+    errors = []
+    if rel in OTHER_PRODUCT:
+        return errors
+    for m in BOLD.finditer(text):
+        run = re.sub(r"\s+", " ", m.group(1)).strip()
+        if "`" in run or "](" in run:
+            continue
+        n = text.count("\n", 0, m.start()) + 1
+        parts = SEP.split(run)
+        if len(parts) > 1 and parts[0] in ROOTS:
+            for p in parts[1:]:
+                if not label_ok(p, exact, prefixes, allow):
+                    errors.append(f"{rel}:{n}: menu path **{run}**: '{p}' is not a text of the release's web console")
+            continue
+        if len(parts) > 1 or not run[:1].isupper() or run.isupper():
+            continue
+        label = run.rstrip(":").rstrip(".,;")
+        if label in allow or label in exact or label.replace("...", "\u2026") in exact:
+            continue
+        near = sorted(t for t in by_lower.get(label.lower(), ()) if t[:1] == label[:1])
+        if near:
+            errors.append(f"{rel}:{n}: label **{label}** is written '{near[0]}' in the release's web console")
+    return errors
+
+
+def wide_pages(root):
+    out = []
+    for d in WIDE:
+        for dirpath, _, names in os.walk(os.path.join(root, d)):
+            out += [os.path.relpath(os.path.join(dirpath, x), root) for x in names if x.endswith(".md")]
+    return sorted(out)
+
+
 def flag_errors(rel, n, cmd, helps):
     tool, flags = command_flags(cmd)
     if tool is None or tool not in helps:
@@ -227,6 +285,11 @@ def run(root, release, env_file, pages, allow_file):
         p = os.path.join(root, rel)
         if os.path.isfile(p):
             errors += check_page(p, rel, strings, helps, removed, allow)
+    by_lower = {}
+    for t in strings[0]:
+        by_lower.setdefault(t.lower(), set()).add(t)
+    for rel in wide_pages(root):
+        errors += check_wide(os.path.join(root, rel), rel, strings, by_lower, allow)
     return errors, helps, removed
 
 
@@ -239,11 +302,13 @@ def self_test():
         "page.md:7: label **Pair a sensor that shows a code** is not a text of the release's web console",
         "page.md:10: install.sh has no flag --recovery-kit-out in this release's help",
         "page.md:17: SENSOR_MIN_VERSION is a retired setting in this release",
+        "user-guide/wide.md:3: menu path **Discovery > Decisions**: 'Decisions' is not a text of the release's web console",
+        "user-guide/wide.md:4: label **Add Sensor** is written 'Add sensor' in the release's web console",
     ]
     if errors != want:
         print("release-refs self-test FAILED:\n  got:  " + "\n        ".join(errors) + "\n  want: " + "\n        ".join(want))
         return 1
-    print("release-refs self-test: ok (a removed label, flag and variable are reported, nothing else)")
+    print("release-refs self-test: ok (a removed label, flag, variable and menu, and a wrong case, are reported, nothing else)")
     return 0
 
 

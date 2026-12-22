@@ -37,7 +37,7 @@ scan result, a repository or a model output decides on its own.
 
 | Route | What it creates | Who approves |
 |---|---|---|
-| A person marks one finding **False Positive** or **Risk Accepted** | A [status approval request](05-exposures-and-findings.md#approval-requests) | Someone with `findings:approve` other than the requester |
+| A person marks one finding **False positive** or **Risk accepted** | A [status approval request](05-exposures-and-findings.md#approval-requests) | Someone with `findings:approve` other than the requester |
 | A person writes a [suppression rule](08-mobilization.md#exceptions) | A pending rule for a class of findings (rule id, path, tool) | Someone other than the requester; approval closes the open findings it matches |
 | A repository asks (`.openctem.yml`, an inline ignore comment, an ignore file) | A pending accepted-risk rule for that repository | As for any suppression rule |
 | [AI triage](../api/ai-triage.md#false-positive-proposals) is confident a medium or low finding is a false positive | A pending false-positive request made by `ai_triage` | Any approver; never automatic |

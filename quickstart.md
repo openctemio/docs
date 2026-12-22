@@ -139,16 +139,16 @@ You land on the dashboard of your organization; its lists stay empty until the f
 
 ## 5. Authorize a target: scope
 
-Nothing is actively probed unless an **active scope entry** of your organization covers it.
+A full scan needs an **active scope entry** of your organization that covers the target.
 
-1. Open **Scoping > Scope**, tab **In scope**, choose **Add to scope** and type `example.com` (or an
+1. Open **Scoping > Scope**, choose **Add**, then **Add to scope**, and type `example.com` (or an
    address range of yours). The kind is detected. Under **Covers**, keep the domain and every name
    below it, keep the duration **Permanent**, and give a **Reason**.
 2. Adding scope widens what may be probed, so the console may ask you to confirm your identity.
    Under the default scan approval the entry is active at once.
-3. Optional for a first scan: the **Domain proof** tab proves you control a domain with a TXT
-   record. Intrusive checks need it, and so do scans on shared sensors when the platform
-   administrator requires it.
+3. Optional: prove that you control a domain with a TXT record under
+   **Organization settings > Scanning > Scope policy**, section **Proved domains**. It is needed only when the platform
+   administrator requires proof (off by default).
 
 Details: [Scope and authorization to scan](scanning/scope.md).
 

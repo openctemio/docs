@@ -59,7 +59,7 @@ sequenceDiagram
    event is locked to one worker; an event locked for more than 10 minutes
    (a worker that stopped) is released for another worker.
 3. **Which channels.** On the first pass the event's channels are fixed:
-   the organization's connected channels whose **Severity Filters** and
+   the organization's connected channels whose **Severity filters** and
    event types match. Approval, new asset and sensor events ignore the
    severity filter. An event about an asset that only private bug bounty
    programs list goes only to the channels of those programs, and private

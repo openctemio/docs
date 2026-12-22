@@ -1,2 +1,3 @@
 # Bold labels on the first-day pages that are not web console texts, with the reason (tab-separated).
 # scripts/check_release_refs.py accepts them. Keep this list short: most labels must come from the release.
+Manage Assets	the name of a permission, defined by the API and not by the web console

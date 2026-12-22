@@ -241,7 +241,7 @@ the platform, which can fail the pipeline on a policy gate.
 ## Integrations and access for tools
 
 - **Integrations** are external systems the platform calls: SCM (GitHub,
-  GitLab), ticketing (Jira), notification channels, SIEM, scanners with an API,
+  GitLab), ticketing (Jira), notification channels, Splunk event forwarding, scanners with an API,
   identity providers.
 - **API keys** (`oct_...`) let scripts read an organization's data through the
   REST API and the MCP server. **AI assistants** (MCP clients) normally connect

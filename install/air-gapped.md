@@ -146,9 +146,10 @@ to OpenCTEM to run.
 There is no usage telemetry of any kind: the API sends nothing about the
 installation anywhere, and the web images are built with
 `NEXT_TELEMETRY_DISABLED=1`. The outbound requests below are all feature
-downloads. The API makes them directly and does not read `HTTPS_PROXY`. Where
-the only way out is an HTTPS proxy, set `OPENCTEM_HTTPSEC_FEED_PROXY`: the
-platform's own feeds then use it, and nothing an organization configures does.
+downloads. Where the only way out is a proxy, set it under
+[Outbound connections](../console/settings.md#outbound-connections) in the
+platform console, or with `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY` on the API
+(from v0.35.0).
 Otherwise allow the hosts below at the firewall, or let a platform sensor relay
 the feeds ([Feed relay](../operations/feeds.md#feed-relay-no-outbound-access-from-the-platform)).
 
@@ -1253,7 +1254,7 @@ Allow them on the firewall by name, from the listed source only:
 | A platform sensor (optional) | `crt.sh`, `api.certspotter.com` | Certificate Transparency (`SENSOR_CT_CRTSH_URL`, `SENSOR_CT_CERTSPOTTER_URL` point it at a mirror) |
 | Sensors (optional) | `github.com`, `api.github.com`, `release-assets.githubusercontent.com`, `mirror.gcr.io`, `ghcr.io` | Scanner content ([Network](../sensors/network.md)) |
 
-The API sends these requests directly; `HTTPS_PROXY` is not read. Only the platform's own feeds can use `OPENCTEM_HTTPSEC_FEED_PROXY`. Everything else
+The API sends these requests directly unless a proxy is set ([Outbound connections](../console/settings.md#outbound-connections)). Everything else
 (integrations, SSO, SMTP, AI providers) is only what you configure.
 
 ## Known limitations and planned work

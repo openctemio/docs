@@ -213,7 +213,7 @@ active rule matches it, that rule takes it over; otherwise it reopens as
 closed it is left alone.
 
 Rules made before every rule had to end were given an end 90 days after the
-upgrade and show a **Review** badge. Open one and read **Review this rule**;
+upgrade and show a **Review** badge. Open one and read **Review this exception**;
 if it is still right, an approver clicks **Mark as reviewed** (the rule keeps
 its end).
 

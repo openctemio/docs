@@ -100,8 +100,8 @@ of risk posture, remediation performance and process health.
    attention, with severity, priority class, asset, EPSS and KEV.
 4. **Average time to fix by severity** and **Average time to fix by priority** (P0 to P3). A severity or
    priority class with no fixed finding is left out.
-5. **Process health**: **Average approval time**, **Stale assets**, **Findings
-   without owner** and **Average time to assign** (from finding creation to owner
+5. **Process health**: **Average approval time**, **Stale assets**, **Unassigned
+   open findings** and **Average time to assign** (from finding creation to owner
    assignment).
 
 A figure with nothing to measure shows a dash (**—**), never 0 or 100 %: **Open

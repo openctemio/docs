@@ -45,11 +45,11 @@ flowchart LR
 
 1. **Inbound (not available).** There is no route a SIEM can send runtime
    events to. A forwarder that used the old sensor protocol route gets 404.
-2. **Indicator catalogue.** **Threat intel > Indicators (IOCs)** still
+2. **Indicator catalogue.** **Prioritization > Indicators (IOCs)** still
    stores your indicators (IP, domain, URL, file hash), each optionally tied
    to the finding it came from. Adding and deleting needs the **Manage Threat
    Intel** permission (`threat_intel:write`).
-3. **Detections.** **Threat intel > Detections** lists matches that were
+3. **Detections.** **Prioritization > Detections** lists matches that were
    stored before the route was removed. No new match is made, so no finding
    is reopened by a runtime detection.
 4. **Outbound (works).** **Organization settings > Integrations > Event forwarding** forwards

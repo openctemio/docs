@@ -466,7 +466,7 @@ fresh exposure. It needs the `team:update` permission; without it the page says
   one sensor)**, **Assets with findings marked gone per day**). See
   [Asset liveness](../how-it-works/results/asset-liveness.md).
 
-- **Owner confirmation**: **Ask owners to confirm their key assets** (on by
+- **Owner confirmation**: **Ask owners to confirm** (on by
   default) and **Every N days** (30 to 730, 180 by default). See
   [Confirm that you still own an asset](asset-owners.md#confirm-that-you-still-own-an-asset).
 
@@ -546,7 +546,7 @@ narrow what is sent.
 
 - **Private targets need a sensor-local policy**: jobs that scan private
   addresses go only to sensors whose network owner installed a local policy.
-- **Allow out-of-band callbacks (interactsh)** and **Allow custom templates**:
+- **Out-of-band callbacks** (interactsh) and **Custom templates**:
   callbacks are off by default and turning them on is audited at critical
   severity. Custom templates are on by default from v0.33.2 (an organization
   that turned them off keeps them off); the templates stay signed and bound by the
@@ -557,6 +557,13 @@ narrow what is sent.
 - **Sensor keys and shared sensors**: the key-bound sensor identity and key
   binding requirements and the shared sensors opt-out. Each of these switches
   applies as soon as you change it.
+- **Sensor results**: what happens to a report a sensor sends without a job.
+  **Hold results for review** keeps every such report under
+  [Held results](../sensors/operate.md#review-held-results) until a person
+  decides; turning it off asks first. **Keep advisory evidence** keeps validation
+  evidence sent without a job; it never changes a finding. Each switch saves at
+  once. Until you choose, reports from your own trusted sensors are applied with
+  limits, and reports from other sensors are held.
 
 The scan-job fields are saved with the bar at the bottom of the page; turning
 protection off is listed and confirmed first.
@@ -728,7 +735,7 @@ on takes effect at once; turning it off takes effect 24 hours later.
 Semgrep and Betterleaks templates, uploaded here,
 validated and versioned.
 
-- **Upload template**: choose the **Template Type**, a **Name** and description,
+- **Upload template**: choose the **Template type**, a **Name** and description,
   and the file (Nuclei and Semgrep YAML, Betterleaks TOML) or paste its content.
   It is validated as you go.
 - Filter by type and status (Active, Pending review, Deprecated, Revoked).
@@ -813,8 +820,8 @@ Bitbucket or Azure DevOps so you can import repositories for scanning.
 
 1. Click **Add connection**, pick the **Provider**, name the connection, check
    the **Base URL**, optionally set the organization or group, and paste a
-   **Personal Access Token** with read access to repositories.
-2. **Test Connection**, then **Add Connection**.
+   **Personal access token** with read access to repositories.
+2. **Test connection**, then **Add connection**.
 3. From the row menu, **Sync repositories**, select the repositories and
    **Import** them. Imported repositories appear under the repository assets.
 
@@ -859,8 +866,9 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   administrator checks the last batch and clicks **Resume** (asks for your
   second factor again). Every removal is in the audit log (repository,
   number of addresses, batch). A host's findings never close because it
-  left the rotation repository: they close only when a later batch scans
-  the host and no longer finds the vulnerability.
+  left the rotation repository: they close only when a later check of the
+  same machine proves the vulnerability is gone (from v0.35.0; needs a
+  connector release later than v0.3.0).
 - Connectors are **Beta**: the parts of the Tenable.sc API only its
   documentation describes are confirmed on a first real installation.
 
@@ -899,7 +907,7 @@ connection that has linked issues cannot be deleted, since that would remove
 the issue links from your findings: **Disconnect and keep history** stops it
 for good, removes its saved token and webhook secret, and keeps every link
 read-only ([details](../how-it-works/remediation/ticket-sync.md#stopping-a-tracker-connection)). This is what powers **Create Jira
-ticket** on findings and **Create Jira Epic** on remediation campaigns. Jira is
+ticket** on findings and **Create Jira epic** on remediation campaigns. Jira is
 the only ticketing system the console connects to; for GitHub Issues, use your
 GitHub source-control connection.
 
@@ -940,14 +948,14 @@ notifications are set under
 1. Click **Add channel** and pick the provider: a webhook URL for Slack, Teams
    and custom webhooks; a bot token and chat ID for Telegram; SMTP server
    settings and recipients for email.
-2. Name the channel, choose the **Severity Filters** (Critical and High by
+2. Name the channel, choose the **Severity filters** (Critical and High by
    default) and the event types to send.
-3. Under **Advanced Settings**, choose a message template, whether to **Include
+3. Under **Advanced settings**, choose a message template, whether to **Include
    details in notifications**, and a rate limit (5 to 60 minutes). Details are
    off by default: messages carry only the event type, severity and a link, with
    no finding or asset names. Turn it on to send finding titles and descriptions
    to that channel.
-4. Click **Create Channel**, then **Send test** from the row menu. A toast says
+4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
 
 **View events** shows what each channel sent and whether delivery succeeded;
@@ -963,7 +971,7 @@ SLA breaches to **Splunk** through the HTTP Event Collector (HEC).
 1. Click **Add Splunk event collector**.
 2. Enter a **Name**, the **Collector endpoint URL** (for example
    `https://splunk.example.com:8088`), the **Collector token** (stored encrypted) and,
-   optionally, the **Index** and **Sourcetype**.
+   optionally, the **Index** and **Source type**.
 3. Click **Create integration**, then **Send test event** from the row menu.
 
 Events go out through the same delivery queue and filters as notifications.

@@ -16,8 +16,9 @@ about it.
 The pages are under **Mobilization** in the sidebar:
 
 - **Remediation**: the **Fix plan**, **Suggestions** of findings that one fix
-  closes, **Tasks** that give each fix an owner and a deadline, and
-  **Campaigns** that track many fixes toward one goal.
+  closes, and **Tasks** that give each fix an owner and a deadline. Fix
+  campaigns, which track many fixes toward one goal, are on
+  [Campaigns](campaigns.md) at the top of the sidebar.
 - **SLA compliance**: how open findings stand against their deadlines.
 - **Exceptions**: suppression rules for false positives and accepted risks, with
   an approval step.
@@ -47,8 +48,8 @@ findings in the way, you skip them or move them, a move is recorded on both
 timelines and both owners are told. This holds wherever a task is created from
 (suggestions, the findings list, a vulnerability or an emerging-threat alert).
 
-The Remediation pages have four tabs: **Fix plan**, **Suggestions**, **Tasks**
-and **Campaigns**. Findings that one fix closes are listed under Suggestions;
+The Remediation pages have three tabs: **Fix plan**, **Suggestions** and
+**Tasks**. Findings that one fix closes are listed under Suggestions;
 the API list `GET /api/v1/findings/remediation-groups` and the MCP tool
 `list_remediation_groups` return them for API and MCP clients.
 
@@ -229,7 +230,7 @@ findings, and to **Create Jira epic**.
 
 Each kind of issue the platform creates in Jira can use its own issue type, custom
 types included: for example findings as **Security Finding**, remediation tasks as
-**Remediation Task** and campaigns as **Initiative**.
+**Remediation task** and campaigns as **Initiative**.
 
 1. Open **Organization settings → Integrations → Ticketing**, choose the Jira connection and
    **Configure** (needs `integrations:manage`).
@@ -374,7 +375,7 @@ See [Exceptions](exceptions.md) for the full how-to, troubleshooting and securit
 organization's decision that a class of findings is a false positive or an
 accepted risk, with an approval step.
 
-1. Click **New exception**. **New suppression rule** asks for a **Name** (for
+1. Click **New exception**. The dialog asks for a **Name** (for
    example "Ignore test-fixture secrets"), the **Type** (**False positive**,
    **Accepted risk** or **Won't fix**), a **Description** (why the findings are
    suppressed), and what it matches: a **Rule ID** (exact, or a prefix ending
@@ -420,7 +421,7 @@ rule names the CI identity as its requester. See
 
 The list can show all rules or only those **Pending**, **Approved**,
 **Rejected** or **Expired**. A rule that had no end date was given one; it
-shows **Review this rule** until someone chooses **Mark as reviewed**. When a rule expires or is deleted, the findings it closed reopen
+shows **Review this exception** until someone chooses **Mark as reviewed**. When a rule expires or is deleted, the findings it closed reopen
 as New (unless another active rule covers them). A finding someone changed
 since is left alone.
 

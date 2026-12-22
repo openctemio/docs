@@ -272,7 +272,7 @@ Without internet access, turn these off or replace them one by one: see
 [What the platform contacts](air-gapped.md#what-the-platform-contacts).
 
 The feeds (vulnerability, KEV, EPSS, release feed) have three other ways in when the platform may
-not call out: through an HTTPS proxy (`OPENCTEM_HTTPSEC_FEED_PROXY`), through one to three platform
+not call out directly: through a proxy ([Outbound connections](../console/settings.md#outbound-connections)), through one to three platform
 sensors that relay the signed files (the platform then makes no outbound feed request), or from a
 bundle directory you fill. See [Feeds](../operations/feeds.md).
 

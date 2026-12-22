@@ -134,7 +134,13 @@ check runs again after each change:
 - **Needs you**: a required field that would reach Jira empty. Jira refuses an
   issue without it, so the mapping cannot be published until it has a source.
   **Map** applies the suggested source when one fits, or lets you pick one.
+- **Worth adding**: an optional field with a strong suggestion.
 - **Optional**: not required and not mapped.
+
+Above the list, "N fields need you" names every required field without a
+source and offers its fix. Each suggestion says where the value comes from and
+why; choice fields also say how many values matched. Accept one, change it, or
+accept them all at once.
 
 A required field whose only source is above the mapping's data level (for
 example the full description when the level is "summary") also needs you.
@@ -143,6 +149,18 @@ Nothing is sent silently. Choose one of three fixes:
 allows), **Send more data** (raises the level after a confirmation that lists
 every value Jira will also receive) or **Pick another source**. The data level
 is enforced on the server when an issue is created.
+
+**Map the done statuses.** A new mapping reads each done status on its own.
+Only a status whose name clearly means fixed ("Done", "Fixed", "Resolved")
+claims a fix. "False Positive" and "Risk Accepted" open a request that another
+person decides, and a duplicate only tells a person. A done status with an
+unclear name, such as "Closed", has no rule until you choose one on the
+**Status** tab; until then, moving an issue to it changes nothing in OpenCTEM and
+leaves one note on the issue. A mapping you saved before v0.35.0 keeps its
+rules; **Check** warns when it counts every done status as a fix.
+
+**Check**, **Reload from Jira** and **Publish** are in the toolbar. Export,
+import, dry run, discarding the draft and deleting are in **More actions**.
 
 ## 4. Decide when automations file issues
 

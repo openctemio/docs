@@ -28,17 +28,17 @@ each option step by step.
 
 ## The outbound rule
 
-All outbound calls of the platform go through an SSRF-guarded HTTP client. It
-**ignores `HTTPS_PROXY`** and **refuses private address ranges** unless the
-range is listed in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. A mirror on a private
-address, such as a Nexus raw proxy, therefore needs its range in that setting.
+The platform checks the destination of every outbound call and **refuses private
+address ranges** unless the range is listed in
+`OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. A mirror on a private address, such as a
+Nexus raw proxy, therefore needs its range in that setting.
 
-Where the only way out is a corporate HTTPS proxy, set
-`OPENCTEM_HTTPSEC_FEED_PROXY` (Ansible kit: `openctem_feed_proxy`). Only the
-platform's own feeds use it (vulnerability bundles, KEV, EPSS, the CTEM-ID
-catalog, the program feed and the release feed); anything an organization
-configures does not. `OPENCTEM_HTTPSEC_FEED_NO_PROXY` lists hosts reached
-directly, such as an internal mirror.
+Where the only way out is a corporate proxy, set it in the platform console under
+[Outbound connections](../console/settings.md#outbound-connections), or on the
+server with `OPENCTEM_EGRESS_PROXY` (from v0.35.0 the standard `HTTPS_PROXY` is
+read too when that is unset). `OPENCTEM_EGRESS_NO_PROXY` lists hosts reached
+directly, such as an internal mirror. The Ansible kit's `openctem_feed_proxy`
+still sends only the platform's own feeds through a proxy.
 
 For a platform with no outbound access at all, a platform sensor with internet
 access can relay the signed vulnerability feed and the release feed: see

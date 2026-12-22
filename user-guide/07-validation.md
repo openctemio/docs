@@ -28,9 +28,9 @@ OpenCTEM groups this stage into four kinds of work:
 [Compensating controls](06-prioritization.md#compensating-controls), which lower
 the priority of findings, are under Prioritization.
 
-The pages are under **Validation** in the sidebar: **Overview**, **Pentest
-campaigns**, **Attack simulation**, **Control testing**, **Retest queue** and
-**ATT&CK coverage**. Most need the pentest read permission and their own module.
+The pages are under **Validation** in the sidebar: **Overview**, **Attack
+simulation**, **Control testing**, **Retest queue** and **ATT&CK coverage**.
+Pentest campaigns are on [Campaigns](campaigns.md), at the top of the sidebar. Most need the pentest read permission and their own module.
 
 ## Validation overview
 
@@ -120,14 +120,14 @@ of verifying a fix apply, and the block lists them, one row per method:
 | **Rotation proof** | Leaked secrets: the credential was revoked at the provider and replaced, recorded in the checklist | Yes |
 | **Evidence review** | Any open finding: the verification checklist | Yes |
 
-The first line of the block says what resolving needs for the finding's risk tier,
-and whether the proof is there yet (**Proven**, **Retest running** or **Not proven
-yet**):
+The first line of the block names the finding's risk (critical, high or standard),
+says whether the proof is there yet (**Proven**, **Retest running**, **Not proven
+yet** or **No proof needed**) and what closing it takes. That depends on
+[Proof needed to close](closing-findings.md#proof-needed-to-close):
 
-- **Critical, P0 or KEV:** "needs a passing retest, or the checklist signed off by
-  someone other than the resolver".
-- **High or P1:** "needs a passing retest or the completed checklist".
-- **Everything else:** "a note is enough to resolve it".
+- "A note is enough to close it.": the default for every finding.
+- "To close: a passing retest or the completed checklist."
+- "To close: a passing retest, or a checklist another person signs."
 
 Each row shows the method's name, what it does, and its state in words:
 
@@ -240,10 +240,10 @@ findings downgraded, are shown on
 
 A pentest finding is also a finding of your organization: it appears in
 **Findings** (`/findings`) next to scanner results, with the source **Pentest**.
-Pentest findings use the shared finding statuses plus Draft and In Review
-(Draft → In Review → Confirmed → In Progress → Fix Applied → Resolved, plus
-False Positive, Risk Accepted and Duplicate); a passed retest resolves the finding with the
-resolution method `retest_verified`. Draft and In Review are work in progress:
+Pentest findings use the shared finding statuses plus Draft and In review
+(Draft → In review → Confirmed → In progress → Fix applied → Resolved, plus
+False positive, Risk accepted and Duplicate); a passed retest resolves the finding with the
+resolution method `retest_verified`. Draft and In review are work in progress:
 they are hidden from the findings list unless you filter on them, and a campaign
 client never sees them. A finding is **published** once a reviewer or the lead confirms it, and
 a client keeps seeing it when it moves on (in progress, fixed, retested,
@@ -349,14 +349,14 @@ The other tabs (Findings, Retests and Report are described below):
 - **Overview**: the campaign's numbers, the **Engagement** profile, **Tickets**,
   **Test credentials**, description, timeline, methodology, tags and
   objectives.
-- **Scope**: **Link Assets**, **Link Asset Groups** and **Manual Scope Items**
+- **Scope**: **Link assets**, **Link asset groups** and **Manual scope items**
   (for targets not in the inventory, with **Bulk import**), in scope or out of
   scope.
 - **Team**: add people or user groups, change their role or remove them (the
   lead). See [Groups on a campaign team](#groups-on-a-campaign-team).
 - **Checklist**: the campaign's [methodology checklists](../pentest/checklists.md)
   (OWASP and your organization's own), with a result per item.
-- **Rules**: the **Testing Schedule**, **Allowed** and **Restricted** testing
+- **Rules**: the **Testing schedule**, **Allowed** and **Restricted** testing
   methods, and **Contacts & Procedures** (emergency contact, communication
   channel, escalation procedure, data handling policy).
 If you are not on a campaign's team you have view-only access.
@@ -446,7 +446,7 @@ Jira link must be on your organization's connected Jira site.
 
 On a linked Jira epic, **Create tickets for open findings** creates a Jira
 ticket, as a child of the epic, for each open published finding (Confirmed, In
-Progress, Fix Applied; at most 100 per run) that has no ticket in the epic's
+progress, Fix applied; at most 100 per run) that has no ticket in the epic's
 project yet. The result says how many were created, already had one, or failed.
 Status sync then works as for any finding ticket. Link changes and ticket runs
 are audited.
@@ -470,7 +470,25 @@ delivered, and on canceled or closed campaigns nobody can. When you cannot,
 **New finding** is replaced by a note that says why, with the phase action
 (for example **Start testing** or **Reopen testing**) for those who may take
 it. After delivery, fixing, retesting and closing published findings
-continue. Deleting a campaign deletes its findings too and cannot be undone.
+continue.
+
+A campaign that has findings, whatever their status, cannot be deleted: close
+it instead (from v0.35.0; before, deleting a campaign also deleted its findings).
+
+**Findings outside the scope.** A finding whose asset is not in the campaign's
+assets or asset groups is kept, and its row shows **Outside scope** for the team.
+A client does not see the mark. A campaign without assets or groups marks
+nothing.
+
+**Accept a risk.** The lead or a reviewer sets a published finding that is still
+open (Confirmed, In progress or Fix applied) to **Risk accepted**. The dialog
+asks for a reason, a note and an end date; without a date, the default end
+applies. This is an exception request like any other
+([Approval requests](05-exposures-and-findings.md#approval-requests)): with risk acceptance
+approvals off (the default), a person who holds the approve permission
+decides alone, and otherwise another lead, reviewer or administrator approves it.
+When the end date passes, the finding returns to Confirmed. A draft or a finding
+in review must be confirmed first.
 
 **Drafts from AI applications.** An AI application connected over MCP can save a
 pentest finding as a draft when your organization's AI assistants policy allows
@@ -529,7 +547,7 @@ The save buttons follow your campaign role:
 | Button | Result | Who |
 |---|---|---|
 | **Save draft** (or **Save draft and start another**) | Draft: only the team sees it. | Lead, tester |
-| **Submit for review** | In Review: waits for a reviewer or the lead. | Lead, tester |
+| **Submit for review** | In review: waits for a reviewer or the lead. | Lead, tester |
 | **Confirm** (**Publish** before v0.32.0) | Confirmed: published, visible to the client, the remediation deadline starts. The toast says "Finding confirmed." | On a new finding: the lead (and organization owners and administrators). On a finding in review: the lead or a reviewer. |
 
 #### Confirm with a proof basis
@@ -588,13 +606,13 @@ them with `GET /api/v1/findings/{id}/evidence-items`.
 
 When a fix is in place, anyone who may request a retest (see
 [Campaign roles](#campaign-roles)) uses **Request retest** on the finding, with
-an optional note on what was fixed. The finding moves to **Fix Applied** and
+an optional note on what was fixed. The finding moves to **Fix applied** and
 appears in the campaign's **Retests** view and the
 [Retest queue](#retest-queue). The assignee and the author are notified.
 
 A retest is recorded with **Retest** in either place. Each retest keeps the
 finding's status before and after it, so the retest history and the retest
-report show, for example, "Fix Applied → Resolved".
+report show, for example, "Fix applied → Resolved".
 
 ### Deliver the report
 
@@ -664,8 +682,8 @@ step: after the developers report a fix, a tester checks that the issue is gone.
 1. The cards: **Pending**, **Retested**, **Passed**, **Failed** and **Success
    rate**.
 2. Search, and filter by severity and campaign (or **All campaigns**).
-3. **Pending** lists findings being fixed (In Progress) or fixed and waiting for
-   the retest (Fix Applied); **History** lists closed findings with the retests
+3. **Pending** lists findings being fixed (In progress) or fixed and waiting for
+   the retest (Fix applied); **History** lists closed findings with the retests
    recorded, each with the finding's status before and after it ("Not retested"
    for a closed finding never retested). A pending finding whose latest retest
    passed says **Waits for a lead or reviewer to close it**. From v0.32.0 a
@@ -683,13 +701,13 @@ What happens next:
 
 - **Passed** by a lead or reviewer: the finding becomes **Resolved**, with the
   resolution method `retest_verified`. Passed by a tester: it stays in **Fix
-  Applied** until a reviewer confirms.
+  applied** until a reviewer confirms.
 - **Failed**: the finding goes back to **In progress** for the developers.
 - **Partial**: the partial fix is recorded and the status stays unchanged; the
   lead or a reviewer decides what happens next.
 - **Unable to verify**: the fix could not be checked (for example the
   environment is down or the credentials expired). The notes must say why (at
-  least 10 characters); the finding stays in **Fix Applied** and can be
+  least 10 characters); the finding stays in **Fix applied** and can be
   retested.
 
 Retests continue after the report is delivered; a closed campaign must be
@@ -725,6 +743,8 @@ attack techniques to check that your controls catch them.
   (**Run simulation**: it sends live safe-check traffic that imitates the
   technique to your environment now); the result appears as a toast and in the
   table.
+- Click a simulation to open its **Run history**: when each run was, how long it
+  took, its result, and what detection and prevention did.
 
 Simulations are created through the API (`POST /api/v1/simulations`); the console
 lists and runs them. Until one exists the page shows **No simulations yet**.

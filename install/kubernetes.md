@@ -374,8 +374,10 @@ choose one of these ([Feeds](../operations/feeds.md) explains the modes):
   console. Turn it on only with an API image whose `bootstrap-admin` knows `-feed-relay`
   (v0.19.0 and later). `sensor.feedRelay.enabled: false` stops that sensor from relaying, and
   `sensor.feedRelay.origins` adds your own mirror to the allowed download origins.
-- **An HTTPS proxy.** Set `OPENCTEM_HTTPSEC_FEED_PROXY` on the API (a Secret through
-  `api.extraEnvFrom`, because the URL may hold a password). Only the feed fetchers use it.
+- **A proxy.** Set it in the platform console under
+  [Outbound connections](../console/settings.md#outbound-connections), or set `OPENCTEM_EGRESS_PROXY`
+  on the API (a Secret through `api.extraEnvFrom`, because the URL may hold a password). Every
+  outbound request of the API uses it.
 - **A bundle directory** (`VULNFEED_BUNDLE_DIR`) that you fill yourself.
 
 Step by step for every mode, how to check it and what each error means:

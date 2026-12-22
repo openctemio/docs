@@ -74,7 +74,7 @@ release's.
 
 | Symptom | Cause and fix |
 |---|---|
-| A feed on an internal mirror never imports | The mirror's address range is not in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, or you set `HTTPS_PROXY` (it is ignored) |
+| A feed on an internal mirror never imports | The mirror's address range is not in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, or a proxy is set and the mirror is not in `OPENCTEM_EGRESS_NO_PROXY` |
 | Vulnerability data is stale | See [feeds](feeds.md#keep-the-data-fresh) |
 
 ## Related

@@ -63,13 +63,15 @@ sequenceDiagram
    refused.
 4. The report must be CTIS 2.x and valid, from a tool the sensor declared. A
    report from a sensor with no task goes through the
-   [results quarantine](../../sensors/security.md), except that from v0.33.1 an
+   [results quarantine](../../sensors/operate.md#review-held-results), except that from v0.33.1 an
    organization that never saved its result policy applies the unsolicited reports of
    its own trusted sensors with the unsolicited limits (existing assets and findings a
    person resolved are left alone; audited and counted). New sensors, shared sensors
    and other organizations' sensors stay in quarantine. To hold every unsolicited
-   report for review again, save the policy mode `quarantine`
-   (`PUT /api/v1/sensors/result-policy`).
+   report for review, turn on **Hold results for review** (**Organization settings >
+   Scanning > Sensor job safety**, or `PUT /api/v1/sensors/result-policy` with mode
+   `quarantine`). People review them on
+   [Held results](../../sensors/operate.md#review-held-results).
 5. When your organization already has a lot queued, the sensor is asked to
    try again later; it keeps the report and retries.
 6. The worker applies the report: [assets](asset-identity.md), then
@@ -91,7 +93,7 @@ queue and get the same checks and receipt.
 | The queue is full | The sensor retries later; results arrive late | Nothing; if it persists, the operator adds ingest workers |
 | The task was taken back | The newer run's results are the record. The sensor that held the lost lease may send its results late: they are added as observations, audited as `sensor.late_results_applied`; items outside the task wait in the quarantine (reason `late_run`). Any other sender is refused | Review held items under the sensor's quarantine |
 | Applying keeps failing | The import or run shows the report as failed | Read the receipt errors; contact the operator |
-| A tool reports asset types it should not | The report waits in the results quarantine | Review it under the sensor's quarantine |
+| A tool reports asset types it should not | The report waits in the results quarantine | Review it under **Discovery > Sensors > Held results** |
 
 ## Security
 

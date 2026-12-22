@@ -242,7 +242,7 @@ Other upload endpoints:
 
 | Endpoint | Takes |
 |---|---|
-| `POST /api/v1/components/import` | an SBOM for the components inventory (`components:write`) |
+| `POST /api/v1/components/import` | an SBOM for the components inventory (`assets:components:write`) |
 | `POST /api/v1/assets/import/csv` | assets from CSV (`assets:write` and `assets:import`) |
 | `POST /api/v1/pentest/campaigns/{id}/findings/import` | findings into a pentest campaign |
 | `POST /api/v1/ci/runs/{id}/results` | a CI run's results: the CTIS document itself (the `{"report": ...}` envelope of 1.x is refused with `400`), or a tool's output file in any importer format (or a ZIP), filed on the run's repository; used by `openctem-ci` with the run token. Answers `202` (see below) |

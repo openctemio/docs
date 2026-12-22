@@ -68,7 +68,8 @@ Docs CI also refuses:
   (`scripts/check_sensor_commands.py`); a one-shot command that is not an install may stay with a
   `<!-- docs-check: hand-written sensor command: <reason> -->` line before its block;
 - on the first-day pages, a bold UI label in a step or a menu path that the release's web console
-  does not have, a flag the release's help does not list, and a retired setting
+  does not have, a flag the release's help does not list, and a retired setting; in the console
+  guides, a menu path the web console does not have and a label in another case than the console's
   (`scripts/check_release_refs.py`; labels that come from server data are listed with a reason in
   `scripts/release_refs_allow.txt`).
 

@@ -167,15 +167,15 @@ System roles cannot be edited or deleted.
 
 ### Create a custom role
 
-1. Click **Create Role**. Optionally **Start from a template** (for example
+1. Click **Create role**. Optionally **Start from a template** (for example
    Security analyst, Remediation owner, AppSec engineer or Auditor): it fills in
    the description, permissions and data access, which you can still change.
    The templates are listed in the
    [role and permission matrix](../identity/authorization/roles-matrix.md).
-2. Enter a **Role Name** and an optional description.
+2. Enter a **Role name** and an optional description.
 3. Choose the **Permissions** (search, or use the shortcuts to select all read
    or all write permissions).
-4. Decide on **Full Data Access**: on, the role sees every asset; off, it sees
+4. Decide on **Full data access**: on, the role sees every asset; off, it sees
    only the assets of the member's teams.
 5. Save. The role can now be assigned when you invite or manage members.
 
@@ -208,21 +208,21 @@ that control which assets they can see.
   and the creation date (edit the name and description with **Edit**; **Copy
   ID** is in the menu). The sheet opens on **Members**; the other tabs are
   **Assets**, **Access** and **Scope rules**, and the tabs show their counts:
-  - **Members**: **Add Member** (pick the member and their role in the group) or
+  - **Members**: **Add member** (pick the member and their role in the group) or
     remove one.
-  - **Assets**: **Assign Asset** or **Bulk Add**, choosing an **Ownership Type**:
+  - **Assets**: **Assign asset** or **Bulk add**, choosing an **Ownership type**:
     **Primary** (main owner with full access and responsibility),
     **Secondary** (co-owner), **Stakeholder** (view access, receives critical
     notifications) or **Informed** (no direct access, receives summary
     notifications). Removing an asset removes the team's access to it.
   - **Access**: the presets that give members what they can do and see, then the
     team's **Custom roles**: see [Give a team access](#give-a-team-access).
-  - **Scope rules**: **Add Rule** (from v0.33.1 the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
-    either by **Tag Match** (up to ten tags, **Any (OR)** or **All (AND)**) or by
-    **Asset Group Match** (up to five asset groups), with an ownership type and a
+  - **Scope rules**: **Add rule** (from v0.33.1 the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
+    either by **Tag match** (up to ten tags, **Any (OR)** or **All (AND)**) or by
+    **Asset group match** (up to five asset groups), with an ownership type and a
     priority (0 to 100, higher first). **Preview** shows how many assets a rule
     matches, are already assigned and would be added; **Reconcile** applies it.
-- Each row shows the team's **Members** and **Assets**. **Edit team** and
+- Each row shows the team's **Members** and **Assets**. **Edit** and
   **Delete team** are in the row menu (deleting asks for confirmation).
 
 ### Give a team access
@@ -280,7 +280,7 @@ automatically, so you do not have to assign everything by hand.
 3. Set the **Priority**. Lower numbers have higher priority; rules are evaluated
    in priority order.
 4. Pick the **Target team**.
-5. Add **Conditions** (optional): **Asset Type** and/or **Severity**.
+5. Add **Conditions** (optional): **Asset type** and/or **Severity**.
 6. Save.
 
 From a rule's menu, **Test rule** reports how many findings the rule matches.
@@ -315,11 +315,10 @@ On the **Sign-in** tab:
   it. On for every new organization; an organization created before the setting
   existed keeps it off until an owner turns it on.
 - **Email verification**: **Auto (recommended)** requires verification only when
-  email (SMTP) is configured; **Always require** forces it (SMTP must work);
-  **Never require** skips it. Use **Never require** only on closed internal
-  deployments: it lets anyone register with any address. It governs accounts
-  invited into this organization; under public sign-up the platform verifies
-  every address regardless.
+  email (SMTP) is configured; **Always require** forces it (SMTP must work). An
+  organization that once saved "never" is treated as **Auto**. The setting governs
+  accounts invited into this organization; under public sign-up the platform
+  verifies every address regardless.
 
 Further sections:
 

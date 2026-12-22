@@ -351,6 +351,25 @@ After a change of the **platform's** CA, the sensor refuses the new
 certificate (`platform certificate does not match the pin stored at
 pairing`): re-pair it, or set `SENSOR_CA_FINGERPRINT` to the new CA.
 
+## Review held results
+
+A report that a sensor sends without a job can wait for a person before it
+changes anything. **Discovery > Sensors > Held results** (from v0.35.0; needs
+`sensors:write`) lists these reports, newest first, with the number still
+waiting.
+
+1. Open a report to see its sensor, why it was held and the assets and findings
+   in it.
+2. **Accept** applies it. It may change the assets it names and reopen findings;
+   it never closes one.
+3. **Discard** deletes its data. This cannot be undone.
+
+Which reports are held is set in **Organization settings > Scanning > Sensor job
+safety**, section **Sensor results**
+([Sensor job safety](../user-guide/10-settings-and-integrations.md#sensor-job-safety)).
+A reviewed report is deleted 30 days after the decision; a waiting one stays. Both
+decisions are in the audit log.
+
 ## Remove a sensor
 
 1. In the console, open the sensor and choose **Revoke access** in its **⋯** menu. Its key stops working

@@ -51,7 +51,7 @@ flowchart LR
    ([Docker](../sensors/deploy-docker.md), [Pairing](../sensors/pairing.md)).
    Promote it to **Trusted** so it may run active checks.
 2. **Add a scope entry** for what you want to scan under
-   **Scoping > Scope**, **Show: Entries**, for example `*.example.com` or
+   **Scoping > Scope** (**Add**, then **Add to scope**), for example `*.example.com` or
    `203.0.113.0/24`. Without one, internet-facing targets are refused.
 3. **Create the scan**: **Discovery > Scans > New scan**. The wizard has
    five steps: **What**, **Targets**, **Options**, **Schedule** and
@@ -80,16 +80,16 @@ saved:
   seen). A subdomain discovery tool gets the apex only; an active tool given
   the wildcard itself is refused (`WILDCARD_TARGET`).
 - An address range is scanned in one of three ways, chosen on the
-  **Targets** step under **Address ranges**: **Find live hosts first** (a
+  **Targets** step under **Address ranges**: **Live hosts first** (a
   light probe finds the live addresses, then the deeper steps scan those and
   the addresses the inventory already holds; the default for a new scan
   that can run it, and it needs a Host discovery step in a workflow),
-  **Sweep the whole range**, or **Only the hosts already in the inventory**.
+  **Every address**, or **Known hosts only**.
 - One range target holds at most a /16 (65,536 addresses; IPv6 /112) unless
   your organization raised **Widest range one scan target may name** in
   [Scope policy settings](scope.md#scope-policy-settings), up to a /8
   (16,777,216 addresses; IPv6 /104). A range wider than a /16 is scanned only
-  by **Find live hosts first** in a workflow with a Host discovery step: each
+  by **Live hosts first** in a workflow with a Host discovery step: each
   run cuts it into /16 pieces covering only the addresses your scope entries
   hold, minus exclusions, and only the live hosts go to the deeper steps.
   New scan shows the address count, the number of /16 pieces and a rough
@@ -110,8 +110,8 @@ needs the `scans:write` and `scans:execute` permissions.
 | A wildcard goes only to a tool that can take it | Refused (`WILDCARD_TARGET`) |
 | The scanner can scan at least one of the targets (names, addresses, ranges) | Refused (`NO_COMPATIBLE_TARGETS`) |
 | An address range can be cut into at most 4,096 pieces around its exclusions | Refused (`RANGE_TOO_FRAGMENTED`) |
-| **Find live hosts first** has a Host discovery step to run | Refused (`LIVENESS_NEEDS_HOST_DISCOVERY`) |
-| A range wider than a /16 is within the organization's widest range, runs **Find live hosts first** in a workflow with Host discovery, and was confirmed | Refused (the size reason, `LARGE_RANGE_NEEDS_LIVENESS`, `LIVENESS_NEEDS_HOST_DISCOVERY` or `LARGE_RANGE_UNCONFIRMED`) |
+| **Live hosts first** has a Host discovery step to run | Refused (`LIVENESS_NEEDS_HOST_DISCOVERY`) |
+| A range wider than a /16 is within the organization's widest range, runs **Live hosts first** in a workflow with Host discovery, and was confirmed | Refused (the size reason, `LARGE_RANGE_NEEDS_LIVENESS`, `LIVENESS_NEEDS_HOST_DISCOVERY` or `LARGE_RANGE_UNCONFIRMED`) |
 | A range that holds any private address (for example `172.0.0.0/8`, which holds `172.16.0.0/12`) is scanned only inside a scan zone | Refused |
 | An active scope entry covers the target at the needed tier, or the target is an unclassified inventory asset that the scope policy lets get low-impact checks; no exclusion matches | Refused, or the target is skipped with a run warning ([Scope](scope.md)) |
 | The person (or the scan owner, for scheduled runs) may act on the asset | Refused or skipped |

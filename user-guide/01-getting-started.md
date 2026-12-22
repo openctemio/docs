@@ -134,9 +134,9 @@ arrive from an invitation link. When registration is off, `/register` shows
 When registration is available:
 
 1. Click **Sign up** (or open the link from your invitation).
-2. Fill in **First Name**, **Last Name**, **Email**, **Password** and
-   **Confirm Password** (and the **Security check**, when the platform shows
-   one), and click **Create Account**. The password must meet the platform's
+2. Fill in **First name**, **Last name**, **Email**, **Password** and
+   **Confirm password** (and the **Security check**, when the platform shows
+   one), and click **Create account**. The password must meet the platform's
    password policy (at least 12 characters by default).
 3. Under public sign-up every address is verified: confirm it from the email
    you receive, then sign in. (An invited account follows the organization's
@@ -229,7 +229,8 @@ Nobody becomes an owner without accepting. The invitation lasts seven days.
 
 - The top group holds **Dashboard**, **My work**, **Findings**,
   **Vulnerabilities**, **Approvals** (the false-positive and accepted-risk
-  requests waiting for decisions) and **Ready to close**.
+  requests waiting for decisions), **Ready to close** and **Campaigns** (test
+  and fix campaigns).
 - Below it are the CTEM stage groups (**Scoping**, **Discovery**,
   **Prioritization**, **Validation**, **Mobilization**) and **Insights**.
 - The footer holds **Organization settings** and **Help** (**Documentation**, **Keyboard
@@ -488,7 +489,7 @@ it); receipts written before the upgrade keep their counts on their first tool.
 Findings the platform's own version matcher stores show as their own source
 (the platform, tool `version-match`).
 
-Every intake figure opens **Import and run receipts** (`/findings/imports`): what
+Every intake figure opens **Findings › Imports** (`/findings/imports`): what
 each upload and run did to the organization's findings, with one row per receipt
 (**Source**, **Started**, **Status**, **Received**, **New**, **Still detected**,
 **Reopened**, **Resolved**, **Suppressed**, **Not stored**), filtered by source,

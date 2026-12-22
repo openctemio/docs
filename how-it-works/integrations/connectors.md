@@ -71,7 +71,7 @@ sequenceDiagram
   C->>T: system, licence status, vulnerabilities, mitigated, plugins
   T-->>C: pages of results (5 requests a second by default)
   C->>P: CTIS reports of up to 2,000 findings, bound to the command
-  P->>P: ingest: hosts and findings, mitigated rows may resolve
+  P->>P: ingest: hosts and findings, a host check may resolve
   C->>P: command completed (counts, Tenable.sc version, catalog)
   P->>P: all reports applied? cursor, counts, status connected
 ```
@@ -142,15 +142,19 @@ Its targets pass the same scope and active-probe checks as any scan
   connector takes it, and fails closed.
 - Reports are bound to the command and its tool. A sync never changes
   existing assets' settings and never reopens a finding a person resolved.
-- A mitigated row resolves an open finding only when the same tool reported
-  it on the same asset, it was last seen no later than the mitigation, and
-  no person decided on it. By default it is enforced: the closing mode of the organization decides whether the finding closes or waits in **Ready to close**.
 - A sync never closes a finding because Tenable.sc stopped reporting it.
-- From v0.33.2 a mitigated result in the connector's current format (a
-  `resolved` status with the time Tenable.sc fixed it) is read like the older
-  form: findings Tenable.sc marked fixed resolve at the next sync whose window
-  still covers the fix, and the closing mode decides as before (a full sync
-  reads the last 30 days of mitigations by default).
+- From v0.35.0 a "mitigated" result does not close a finding on its own either.
+  A finding closes only on a **host check** of the same machine, taken after
+  the finding was last seen, that shows all of this: the scan completed, the host
+  answered, the login worked when the check needs one, the check was in the scan
+  policy, the plugin feed was current, the port was open, and the vulnerability
+  was not found. The closing mode of the organization then decides whether the
+  finding closes or waits in **Ready to close**.
+- So license rotation, a failed login or an address now used by another machine
+  closes nothing. Each check is kept with its result and reason, for example
+  "login failed".
+- Host checks need a connector release later than v0.3.0. With an older connector,
+  Tenable.sc findings stay open until a person closes them.
 
 ## Related
 

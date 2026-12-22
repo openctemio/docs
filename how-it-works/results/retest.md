@@ -59,8 +59,10 @@ sequenceDiagram
 5. **Still found** moves the finding back to work. **Not found** stamps it
    not reproducible and resolves it only when the retest setting
    `auto_resolve` is on. **Inconclusive** moves nothing.
-6. Continuous retest picks findings every day by default (6 hours to 7
-   days), up to your organization's daily budget.
+6. Continuous retest is off until an owner or administrator turns it on
+   (**Organization settings > Findings and assets > Finding lifecycle**,
+   **Automatic retests**). It then picks findings every 24 hours by default
+   (6 to 168), up to 200 a day by default (1 to 2,000).
 
 ## When something fails
 
