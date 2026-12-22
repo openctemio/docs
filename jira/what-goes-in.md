@@ -56,7 +56,9 @@ related results and keeps the full history. Only the findings you select go
 to Jira:
 
 - **When to create issues** sets a minimum severity or priority class, always
-  includes known exploited findings, and caps issues per day. See
+  includes known exploited findings, chooses the finding status at which the
+  issue is created (as soon as found, after triage, or when a fix is under
+  way), and caps issues per day. See
   [Connect OpenCTEM](connect-openctem.md#11-decide-when-issues-are-created).
 - A person can still create an issue for any finding.
 - Remediation tasks file one issue for a fix that covers several findings.
