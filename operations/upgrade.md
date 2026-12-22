@@ -31,6 +31,37 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## Releases before v0.35.1
+
+The repository [openctemio/openctem](https://github.com/openctemio/openctem) was created again on
+22 December 2026, at the same address and with a new history. For v0.35.0 and earlier this means:
+
+| What | Now |
+|---|---|
+| Container images | All versions stay on `ghcr.io`. Check the signature, the SBOM and the build provenance with `cosign`, as before ([Verify a release](versioning.md#verify-a-release)). |
+| Files of a release (the install bundle, binaries, offline image files, checksums) | Not offered any more. Keep the copies you have; their signatures still check. |
+| `gh attestation verify` | Finds nothing for these versions. Use `cosign verify-attestation` for images. |
+| List of changes | The table above and [`CHANGELOG.md`](https://github.com/openctemio/openctem/blob/main/server/CHANGELOG.md). The release notes on GitHub are gone. |
+| Security advisories | Published again [with new ids](https://github.com/openctemio/openctem/security/advisories). Old links do not open. |
+| Old links to pull requests, issues and commits | They do not open, or show something else: the numbers start again from 1. |
+
+**Do you run from a git checkout made before that day?** Clone the repository again. Do not pull,
+fetch or merge into the old folder: the two histories have nothing in common.
+
+```bash
+git clone https://github.com/openctemio/openctem.git openctem-new
+OLD=/path/to/old/openctem/{{ site.data.versions.backend_dir }}/deploy
+NEW="$PWD/openctem-new/{{ site.data.versions.backend_dir }}/deploy"
+# your settings and secrets: copy those that exist
+for f in .env ca certs backup-secrets sensor/sensor-policy.yaml docker-compose.override.yml; do
+  if [ -e "$OLD/$f" ]; then cp -a "$OLD/$f" "$(dirname "$NEW/$f")/"; fi
+done
+```
+
+Then follow [Docker Compose](#docker-compose) in the new folder. The data is in Docker volumes and
+stays where it is. Keep the old folder until the new release is healthy. If you changed files of the
+repository itself, carry those changes over by hand.
+
 ## Release-specific guides
 
 | From | To | Guide |
@@ -970,7 +1001,7 @@ Check these points when you reach v0.9.6:
   hours). A longer outage of a sign-in or CI token issuer stops sign-ins or CI
   exchanges through it until it is reachable again.
 
-Read the [release notes](https://github.com/openctemio/openctem/releases) of
+Read [what changed](#every-change-of-a-release) in
 every version between yours and the target. How versions are numbered:
 [Versioning and releases](versioning.md).
 

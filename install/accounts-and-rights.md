@@ -37,8 +37,8 @@ later without installing again.
 | What | Ask | For | When | Smallest rights | You get back |
 |---|---|---|---|---|---|
 | [DNS name and certificate](#dns-name-and-certificate) | Network or DNS team | The address people and sensors use | Day one | One name, better two | The names, the certificate chain and its key |
+| [Account to send mail (SMTP)](#account-to-send-mail-smtp) | Mail team | Invitations, password links, notices | First week | Send as one address, read nothing | Server, port, user, password, sender address |
 | [Outbound network or proxy](#outbound-network-or-proxy) | Firewall or proxy team | Images, vulnerability data, the services below | Day one | HTTPS to the listed names only | Rules in place, or the proxy address |
-| [Platform e-mail](#platform-e-mail-smtp) | Mail team | Invitations, password links, notices | First week | Send as one address | Server, port, user, password |
 | [Backup storage](#backup-storage) | Storage team | Copies off the server | Before production | One bucket or one SFTP folder | Address and key |
 | [Sign-in](#sign-in-entra-id-or-another-provider) | Identity team | People sign in with their work account | Before you invite people | One application, no directory rights | Metadata address, or client ID and secret |
 | [Jira](#jira) | Jira administrator | Tickets | Later | Browse and create in one project | Account, token, project key |
@@ -73,6 +73,44 @@ key as PEM files. Browsers and sensors connect to port 443. The second name is
 for administrators only and must not be reachable from the internet.
 ```
 
+## Account to send mail (SMTP)
+
+OpenCTEM sends its own mail: invitations, password links and notices. Ask for:
+
+- **an account that can only send**, or a mail server that accepts the OpenCTEM
+  server by its address;
+- **the sender address**, for example `openctem@example.com`, which that account
+  may use;
+- **an open connection** from the OpenCTEM server to the mail server, usually
+  **port 587** with STARTTLS. Mail never goes through the web proxy;
+- **the CA certificate**, if the mail server's certificate is from your own
+  authority.
+
+**A Microsoft 365 mailbox with a password does not work.** Ask for an inbound
+connector (port 25) or another mail server:
+[Which mail servers work](../configuration/email.md#which-mail-servers-work).
+
+A mail server on a private address must be
+[allowed first](../configuration/email.md#relays-on-a-private-network).
+
+**Do not give:** a mailbox that people use, the right to read mail, or relaying
+for a whole network.
+
+Steps: [Email](../configuration/email.md), or
+[mail without an online provider](../configuration/mail-without-online-smtp.md).
+
+```text
+Please let our OpenCTEM server <SERVER ADDRESS> send mail to our staff.
+ - Sender address: <openctem@example.com>
+ - A send-only account for it, with no right to read mail. The mail server must
+   offer the sign-in method AUTH PLAIN. If it does not, please accept our server
+   by its address instead, without a user.
+ - Network: from <SERVER ADDRESS> to the mail server, TCP port 587 with STARTTLS
+   (port 25 for a Microsoft 365 connector)
+Please send us: server name, port, user, password, and the CA certificate if the
+server's certificate is from our own authority.
+```
+
 ## Outbound network or proxy
 
 The platform only calls out. Nothing on the internet has to call in, unless you
@@ -95,26 +133,6 @@ Please allow the server <SERVER ADDRESS> to open HTTPS (port 443) connections to
   <only the services we connect: Jira, chat, sign-in, AI>
 If this has to go through a proxy, please send its address, a user for it, and
 the CA certificate if the proxy inspects TLS.
-```
-
-## Platform e-mail (SMTP)
-
-One mail server that lets OpenCTEM send as one address: usually port 587 with
-STARTTLS, a user and a password. A certificate from your own authority is fine
-when you also get the CA certificate. A server on a private address must be
-[allowed first](../configuration/email.md#relays-on-a-private-network).
-
-**Do not give:** a mailbox that people use, the right to read mail, or relaying
-for a whole network.
-
-Steps: [Email](../configuration/email.md), or
-[mail without an online provider](../configuration/mail-without-online-smtp.md).
-
-```text
-Please create a send-only account for our OpenCTEM server, allowed to send as
-<openctem@example.com> to our staff. We need: server name, port, user, password,
-and the CA certificate if the server's certificate is from our own authority.
-The account needs no right to read mail.
 ```
 
 ## Sign-in: Entra ID or another provider

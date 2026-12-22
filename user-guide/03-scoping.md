@@ -625,7 +625,8 @@ optional rules (what the program forbids, a rate limit, a required User-Agent an
 headers, testing windows and notes). In-scope targets become scope entries and
 out-of-scope items program exclusions; they take effect when you accept the
 program's rules, and **Accept and import** records that acceptance with your
-name. The catalog lists public programs you can **Follow**: following creates
+name. The catalog of public programs is empty today, because its
+[feed](../operations/feeds.md#status) has no release yet. Once it has, you can **Follow** a program: following creates
 the entries inactive, so only passive monitoring runs until someone accepts the
 rules and scope on the program page. A private program stays locked until you
 accept its terms and confidentiality, and every view of it is audited. Program

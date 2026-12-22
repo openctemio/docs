@@ -569,8 +569,9 @@ Two older installs need one thing more:
   `./openctem recovery-kit create` afterwards.
 
 **An install from a git checkout**: check out the new release tag and run `./install.sh --upgrade` in
-`{{ site.data.versions.backend_dir }}/deploy`. It does the same checks in place. An install that takes
-its images from your own registry (`API_IMAGE` and the like) is upgraded by hand:
+`{{ site.data.versions.backend_dir }}/deploy`. It does the same checks in place. A checkout made before
+22 December 2026 must be [cloned again](../operations/upgrade.md#releases-before-v0351) first. An
+install that takes its images from your own registry (`API_IMAGE` and the like) is upgraded by hand:
 [Upgrading, Docker Compose](../operations/upgrade.md#docker-compose).
 
 The `db-roles` and `db-grants` jobs re-apply
