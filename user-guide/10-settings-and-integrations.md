@@ -24,7 +24,7 @@ under **Account settings** in the same menu, see
 | People and access | Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
 | Sign-in and oversight | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Approvals | Approvals: who decides false positives and accepted risks |
-| Findings and assets | Finding lifecycle, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
+| Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
 | Tools and sensors | Tools, Tool defaults, Capabilities, Sensor products, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Source credentials, Tool source keys |
 | Integrations | All integrations, Source control, Vulnerability scanners, Ticketing, Ticket field mapping, Import mappings, Notification channels, Event forwarding |
@@ -116,11 +116,13 @@ The owner's **Danger zone** at the bottom of the General tab has two actions:
   and everything works again as before. User accounts survive and keep their
   other organizations. You confirm by typing the organization's name.
 
-Leaving an organization is in **Account settings › Profile**, for every member.
+**Time zone** on the General tab is the organization's clock: alert quiet hours, the
+daily digest and scan approval hours use it.
 
-Each user chooses their own time zone, date format and theme under
-[Preferences](01-getting-started.md#preferences). Organization sign-in rules are
-under [Authentication](02-team-and-access.md#sign-in-policy).
+To leave an organization, see
+[Leave the organization](02-team-and-access.md#leave-the-organization). Each person
+sets their own theme and language under
+[Preferences](01-getting-started.md#preferences).
 
 ### Modules
 
@@ -345,8 +347,10 @@ access and never signs in.
   to it. The API keys of an account (prefixes, scopes, creators) are visible to
   owners and administrators only, and the last-used address of a key is shown to
   administrators only.
-- **Read-only keys.** API keys are read-only, so the key dialog offers read scopes
-  only (`*:read` or `*:view`); a key with a write scope is refused.
+- **Read-only or import-only keys.** **Key can** has two choices: read (with the
+  read scopes you tick) or **Import only** (from v0.35.0), which sends scan reports
+  and does nothing else ([Import with an API key](../scanning/ci-import-key.md)). A
+  key with a write scope is refused.
 - **No full data through a team.** A service account cannot be given full data
   access by joining a team or a team role either; the platform refuses it.
 - **Keys end with the person who made them.** When a member who created keys is
@@ -362,10 +366,10 @@ approvals** under Findings and assets) decides who approves false positives and
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
 below with the other finding settings. An organization that never saved a
-  false positive or risk acceptance level has one person decide (from v0.33.1);
-  the page says so, and **Always** asks for a second person. The switch
-  **High-risk automations and AI knowledge need a second person** sits on this page
-  too; it is off by default and only the owner changes it.
+false positive or risk acceptance level has one person decide (from v0.33.1);
+the page says so, and **Always** asks for a second person. The switch
+**High-risk automations and AI knowledge need a second person** sits on this page
+too; it is off by default and only the owner changes it.
 
 - **Who approves** has one row per approval type: **False positives**,
   **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
@@ -481,7 +485,9 @@ disagree.
 
 ## Scanning
 
-These pages define what runs where and how.
+These pages define what runs where and how. Deploying sensors is covered in
+[Sensors](../sensors/index.md); tools are described in
+[Tools and capabilities](../scanning/tools.md).
 
 - **Scope policy** (`/settings/scope`): see
   [Scoping › Scope policy](03-scoping.md#scope-policy).
@@ -497,10 +503,8 @@ approval too). Only an owner changes the mode, with a reason. Rules can start
 from a preset (**Light**, **Standard**, **Strict**), run in **Monitor** mode to
 record what they would hold, and be tried on existing scans. A platform
 administrator can set the mode for the whole installation or an organization;
-the page then shows it as in force.
- Deploying sensors is covered in
-[Sensors](../sensors/index.md); tools are described in
-[Tools and capabilities](../scanning/tools.md).
+the page then shows it as in force. See
+[Scan profiles, windows and approvals](scan-profiles-windows-approvals.md).
 
 ### Scan windows
 
@@ -869,6 +873,8 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   left the rotation repository: they close only when a later check of the
   same machine proves the vulnerability is gone (from v0.35.0; needs
   connector v0.4.0 or later).
+- **DefectDojo**: when a DefectDojo connection exists, its card has **Sync now**,
+  which pulls the latest findings (`integrations:manage`).
 - Connectors are **Beta**: the parts of the Tenable.sc API only its
   documentation describes are confirmed on a first real installation.
 
@@ -950,11 +956,12 @@ notifications are set under
    settings and recipients for email.
 2. Name the channel, choose the **Severity filters** (Critical and High by
    default) and the event types to send.
-3. Under **Advanced settings**, choose a message template, whether to **Include
-   details in notifications**, and a rate limit (5 to 60 minutes). Details are
-   off by default: messages carry only the event type, severity and a link, with
-   no finding or asset names. Turn it on to send finding titles and descriptions
-   to that channel.
+3. Choose **What this channel receives**: **Minimal** (what happened, its
+   severity and a link; no finding or asset names), **Standard** (the default: adds
+   the asset, what was found and why it matters) or **Full** (adds a short
+   description). Secrets and evidence are never sent. **Group similar alerts**
+   sends alerts of the same kind that arrive close together as one message, after
+   **Wait before sending**; the message layout is there too.
 4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
 

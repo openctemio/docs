@@ -75,7 +75,11 @@ Open the row's menu and choose **Configure**:
    **Remediation tasks** and **Campaigns (epic)**. Saving checks the choices
    with Jira: the type must exist in the project, must not be a sub-task type,
    and every field Jira requires must be filled by OpenCTEM. A type with
-   required custom fields needs a ticket field mapping (step 3).
+   required custom fields needs a ticket field mapping (step 3). **Use ...**
+   applies the suggested type; **Default** keeps Bug, Task or Epic. Each type
+   keeps its own workflow and its own mapping. If Jira refuses a ticket later
+   (a field became required, a type was removed), the row shows the refused
+   fields until the next ticket succeeds.
 3. **Ticket defaults & mapping**: the **Default priority** and the
    **Severity → Jira priority** grid. By default Critical is Highest, High is
    High, Medium is Medium, Low is Low and Info is Lowest.
@@ -191,8 +195,15 @@ an issue, and how many held findings would be created after saving. Click
 
 A finding an automation held shows **Not sent to Jira** with the reason
 (below the create policy, waiting for a status, today's limit reached, or the
-last attempt failed) and a **Create anyway** button. A person can create the
-issue at any status.
+last attempt failed) and a **Create anyway** button, which asks for a
+confirmation and is recorded in the audit log. A person can create the
+issue at any status. A held finding gets its issue by itself when its severity
+or priority rises above the policy, when it is added to KEV, or when you loosen
+the policy.
+
+The policy only reduces noise: tightening it never closes an issue that already
+exists, the sharing limits (TLP) still apply to every issue, and issues for
+campaigns and remediation tasks are always created when someone asks for them.
 
 ## 5. Bring Jira status changes back
 

@@ -12,8 +12,10 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the
 
 | Directory | Section |
 |---|---|
+| `start/` | Reading lists per role |
 | `overview/` | What OpenCTEM is, architecture, concepts, glossary |
 | `install/` | Requirements, Docker Compose, all-in-one image, Kubernetes, TLS |
+| `airgap/` | Air-gapped and private registry installs |
 | `configuration/` | Environment variables reference, email, notifications |
 | `operations/` | Upgrades, versioning, backups, monitoring, scaling, troubleshooting, logs |
 | `console/` | The platform console for platform administrators |
@@ -22,6 +24,9 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the
 | `sensors/` | Deploying and pairing sensors, scan zones, network requirements |
 | `scanning/` | Scope, scan workflows, scans and runs, tools, CI integration |
 | `user-guide/` | Using the web console |
+| `how-it-works/` | How each part works, with diagrams |
+| `jira/` | Running the CTEM workflow in Jira |
+| `pentest/` | Report templates and methodology checklists |
 | `api/` | REST API, authentication, conventions, webhooks, MCP, ingest |
 | `developers/` | Local setup, contributing, testing, migrations, releases, writing a tool |
 | `legal/` | Licenses, privacy policy, terms |

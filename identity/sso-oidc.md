@@ -113,7 +113,8 @@ instead of a password. Any provider that publishes OpenID discovery
    the shipped default is `https://<OPENCTEM_HOSTNAME>:8443`).
 2. In the platform console, **Settings > Sign-in and sign-up > Admin sign-in** (platform owner), turn the provider on and
    enter the **Button label**, **Issuer URL** (https, as published in the discovery document),
-   **Client ID**, **Client secret**, **Redirect URI** and **Scopes**.
+   **Client ID**, **Client secret** and **Permissions requested** (must include `openid`). The page
+   shows the **Redirect URI** to register.
 3. Each administrator is matched by email at the first provider sign-in and bound to the provider's
    subject after that.
 

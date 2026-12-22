@@ -10,8 +10,8 @@ nav_order: 2
 The production Compose stack runs the gateway, the web console, the platform
 console, the API, PostgreSQL and Redis on one host. Only the gateway publishes
 ports: one HTTPS port (443) for browsers, sensors and API clients, and the
-platform console's own site (port 8443 by default, or its own host name), which
-answers only your administrators' networks.
+platform console's own site: port 8443, published on the server itself only, or
+its own host name.
 
 1. TOC
 {:toc}
@@ -45,11 +45,16 @@ The installer checks Docker Engine and the Compose plugin, the host's memory, di
 DNS and clock, and asks at most five questions with defaults: the host name or address, the e-mail
 for a Let's Encrypt certificate (asked only for a DNS name; empty keeps the gateway's own certificate
 authority), the first administrator, a break-glass administrator (a different e-mail) and the bundled
-sensor; from v0.32.0 it then asks the recovery passphrase and the kit's file name. It prints its plan and asks before it changes anything. Then it writes `.env` through
+sensor. It then asks the recovery passphrase and the kit's file name. It prints its plan and asks before it changes anything. Then it writes `.env` through
 `setup.sh`, verifies the keyless signature of every release image, runs the configuration check,
-starts the stack, waits until it is healthy, writes the [recovery kit](#recovery-kit) (from
-v0.32.0), creates the two platform administrators and prints the
-addresses (the app, the platform console) and each administrator's temporary password, once.
+starts the stack, waits until it is healthy, writes the [recovery kit](#recovery-kit), creates the two
+platform administrators and prints the addresses (the app, the platform console) and each
+administrator's temporary password, once.
+
+The platform console opens only on the server itself until you decide otherwise: from your computer,
+use an SSH tunnel (`ssh -L 8443:127.0.0.1:8443 you@<host>`, then `https://localhost:8443/`), or
+install with `--admin-bind <private or VPN address of the server>` or `--admin-host <its own DNS
+name>` ([Platform console](#platform-console)).
 
 It creates no organization unless you pass `--org-name` and `--org-owner-email`: create it in the
 platform console ([Quickstart](../quickstart.md#3-create-the-first-organization)).
@@ -74,7 +79,7 @@ a new file given with `--credentials-file` (mode 0600; read it, then delete it):
   --recovery-passphrase-file /root/recovery-passphrase.txt
 ```
 
-<a id="recovery-kit"></a>**Recovery kit.** From v0.32.0 the installer also writes the recovery kit: one file, encrypted with
+<a id="recovery-kit"></a>**Recovery kit.** The installer also writes the recovery kit: one file, encrypted with
 age, with what a restore needs besides the database (the secrets of `.env`, the job signer's key, the
 internal and sensor certificate authorities and the backup key). At a terminal it asks a recovery
 passphrase twice (at least 12 characters, nothing echoed) and the file name (default
@@ -144,7 +149,7 @@ cd {{ site.data.versions.backend_dir }}/deploy
 freshly generated secrets, including `FINGERPRINT_KEY`; add
 `--acme you@example.com` for a Let's Encrypt certificate. It never overwrites
 an existing `.env`. The platform console's site has its own options
-(`--admin-site port|host|off`, `--admin-host`, `--admin-port`,
+(`--admin-site port|host|off`, `--admin-host`, `--admin-port`, `--admin-bind`,
 `--admin-cidrs`); see [Platform console](#platform-console). Run
 `./setup.sh --help` for the list.
 
@@ -179,13 +184,6 @@ carries no default. The image names default to the current ones
 (`ghcr.io/openctemio/{{ site.data.versions.server_image }}`, `openctem-web`, `openctem-console`,
 `openctem-gateway`, `migrations`). Run the release of the files you checked
 out.
-
-{: .note }
-Only the **v0.9.0** files defaulted to `v0.8.0` and to the old image names
-(`ghcr.io/openctemio/api`, `ghcr.io/openctemio/ui`). If you deploy v0.9.0
-itself, set `OPENCTEM_VERSION={{ site.data.versions.platform }}`,
-`API_IMAGE=ghcr.io/openctemio/{{ site.data.versions.server_image }}` and
-`UI_IMAGE=ghcr.io/openctemio/openctem-web` in `.env`.
 
 {: .warning }
 Back up `.env`. `APP_ENCRYPTION_KEY` encrypts the credentials stored in the
@@ -309,16 +307,23 @@ web console. It is its own app on its own site, set by `OPENCTEM_ADMIN_SITE`:
 
 | Value | Where the console is |
 |---|---|
-| `port` (default) | `https://<OPENCTEM_HOSTNAME>:<OPENCTEM_ADMIN_PORT>/` (8443). Needs no extra DNS name. |
+| `port` (default) | `https://<OPENCTEM_HOSTNAME>:<OPENCTEM_ADMIN_PORT>/` (8443), published on `OPENCTEM_ADMIN_BIND`. Needs no extra DNS name. |
 | `host` | `https://<OPENCTEM_ADMIN_HOST>/`, its own DNS name on port 443 (must differ from `OPENCTEM_HOSTNAME`). Recommended for production: the browser then isolates the console from the main site. |
 | `off` | No console site. |
 
-Only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS` reach it (loopback and
-private networks by default); set `0.0.0.0/0 ::/0` only behind an access
-gateway. In port mode `OPENCTEM_ADMIN_BIND` publishes the console port on one
-interface (a private or VPN address): a published port is not filtered by the
-host firewall, so prefer that, or an SSH tunnel
-(`ssh -L 8443:127.0.0.1:8443 you@<host>`), over a public interface.
+**Port mode: how to reach it.** From v0.34.0 the port is published on `127.0.0.1` only
+(`OPENCTEM_ADMIN_BIND`, the default), so another computer cannot open it directly. Choose one:
+
+- an SSH tunnel: `ssh -L 8443:127.0.0.1:8443 you@<host>`, then open `https://localhost:8443/`;
+- set `OPENCTEM_ADMIN_BIND` in `.env` to one private or VPN IPv4 address of the server
+  (`--admin-bind` in `install.sh` and `setup.sh`), run `docker compose up -d` and open
+  `https://<OPENCTEM_HOSTNAME>:8443/` from that network. Do not use a public address,
+  `0.0.0.0` or IPv6: the host firewall does not filter a published port.
+
+In both modes the site then answers only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS`
+(loopback and private networks by default); set `0.0.0.0/0 ::/0` only behind an access
+gateway. A proxy or load balancer in front must be listed in `OPENCTEM_TRUSTED_PROXIES`,
+or the console refuses what it forwards.
 `setup.sh` prints the address it configured. What the console offers is
 described in [the console guide](../user-guide/11-platform-administration.md). The port is not a security
 control; the controls are the separate origin, the network list, the console's
@@ -351,17 +356,16 @@ email (SMTP) is not an environment variable: set it in the platform console,
 `CORS_ALLOWED_ORIGINS`, `SMTP_BASE_URL` and `OAUTH_FRONTEND_CALLBACK_URL`
 (`<APP_URL>/auth/callback`, where SSO sign-ins land) from it.
 
-The vulnerability feed settings are passed too (from v0.24.2; empty means the built-in
-default): `VULNFEED_BASE_URL`, `VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR`,
-`VULNFEED_ROOT_KEY_ID`, `OPENCTEM_EGRESS_PROXY`, `OPENCTEM_EGRESS_NO_PROXY` (from v0.35.0) and
-`OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. Set them in `.env` and run `docker compose up -d`
-([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)). Before v0.24.2 they
-need an extra Compose file, like any other variable below.
+The outbound and vulnerability feed settings are passed too (empty means the built-in
+default): `OPENCTEM_EGRESS_PROXY` and `OPENCTEM_EGRESS_NO_PROXY` (from v0.35.0, the proxy of all
+the API's outbound requests), `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, `VULNFEED_BASE_URL`,
+`VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR` and `VULNFEED_ROOT_KEY_ID`. Set them in `.env` and run
+`docker compose up -d` ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)).
 
 Any other [API variable](../configuration/environment-variables.md) goes in a
 `docker-compose.override.yml` next to `docker-compose.yml`. Compose reads that file by itself
 only when `COMPOSE_FILE` is not set, and `install.sh` always sets it: add
-`:docker-compose.override.yml` at the end of `COMPOSE_FILE` in `.env` (from v0.24.2, running
+`:docker-compose.override.yml` at the end of `COMPOSE_FILE` in `.env` (running
 `./install.sh` again adds an existing override file for you). For example, to require email
 verification at sign-up:
 
@@ -430,6 +434,13 @@ Redis must accept TLS and a password of at least 32 characters.
 
 ## Overlays
 
+**An install made with `install.sh`** records its files in `COMPOSE_FILE` in `.env`. Add an overlay at
+the end of that line, for example `:docker-compose.clamav.yml`, and run `docker compose up -d`. Do not
+use `-f`: it ignores the recorded list, and the overlays on it are dropped.
+
+**A by-hand install** names the files on the command line. Use the same `-f` list for every later
+`docker compose` command:
+
 ```bash
 # Also publish port 80: http:// redirects to https:// (and ACME HTTP-01)
 docker compose -f docker-compose.yml -f docker-compose.http-redirect.yml up -d
@@ -486,8 +497,6 @@ The sensor container is bounded to 2 GB of memory, 2 CPUs and 512 processes;
 change them with `SENSOR_MEMORY_LIMIT`, `SENSOR_CPUS` and `SENSOR_PIDS_LIMIT` in
 `.env`.
 
-Use the same `-f` list for every later `docker compose` command.
-
 ### Signed jobs
 
 The default Compose file runs the `signer` container, from the API image, with no
@@ -518,7 +527,7 @@ loaded yet". With the bundled sensor, a new install receives the feed through th
 sensor (relay mode): the sensor host needs HTTPS to `github.com` and its download hosts.
 Without the bundled sensor, the API downloads the feed itself and needs that access.
 `install.sh` leaves the bundled sensor out when the host is an IP address, so such an
-install starts in direct mode; `./install.sh --sensor` adds it. From v0.24.2 the
+install starts in direct mode; `./install.sh --sensor` adds it. The
 summary at the end of `install.sh` prints the feed mode and what it needs (the hosts to
 allow, or a relay sensor to designate). A relay sensor on another host: `./openctem
 relay-command` prints one block to paste there. Proxies, mirrors and offline sites: [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
@@ -528,37 +537,46 @@ relay-command` prints one block to paste there. Proxies, mirrors and offline sit
 Read the new release's upgrade notes first ([Upgrading](../operations/upgrade.md)), and back up
 (`./backup.sh`, see [Backup and restore](../operations/backup-restore.md)).
 
-**An install from the bundle** (the one-command install) has no git checkout. The release has no
-upgrade command yet; upgrade by hand:
+**An install from the bundle** (the one-command install) has no git checkout. To upgrade to v0.34.0
+or later:
 
 1. In a new, empty directory, download and check the new release's bundle: the one-command block
-   above with `v=` set to the new release, without the final `cd ... && ./install.sh`. Never run
-   `./install.sh` against your existing `.env` with another release: it stops and points here.
-2. Copy the files your install created from the old bundle directory into the new one: `.env`,
-   `ca/`, and those you have of `certs/`, `sensor/sensor-policy.yaml`, `backup-secrets/` and
-   `docker-compose.override.yml`.
-3. In the new directory set `OPENCTEM_VERSION=` to the new release in `.env`, then run
-   `docker compose pull && docker compose up -d`. The stack's Compose project is always `openctem`
-   (named in `docker-compose.yml`), so the new directory uses the same volumes and data. The one-shot
-   `migrate` service applies the database migrations before the API starts.
-4. Check `docker compose ps` and the sign-in page, then keep the old directory until you no longer
-   need to roll back.
-5. Coming from a release before v0.33.2, the copied `.env` keeps its old `COMPOSE_FILE`, which
-   does not list the platform's own Tenable.sc connector, so **This platform** shows **Not
-   installed**. To add it, run `./install.sh --tenable-connector` once in the new directory
-   ([Tenable.sc connector](../sensors/connector-tenable.md#where-the-connector-runs)).
-6. Coming from a release before v0.32.0, make the first recovery kit in the new directory:
-   `./openctem recovery-kit create` ([Recovery kit](../operations/backup-restore.md#recovery-kit)).
+   above with `v=` set to the new release, without the final `cd ... && ./install.sh`.
+2. In the new bundle's directory, name the directory of your current install:
 
-**An install from a git checkout**: check out the new release tag, set `OPENCTEM_VERSION` in `.env`,
-and run `docker compose pull && docker compose up -d` (from `{{ site.data.versions.backend_dir }}/deploy`; make
-the first recovery kit there as in step 5).
+   ```bash
+   ./install.sh --upgrade-from /path/to/current/install
+   ```
+
+   It copies `.env` and the files the install created (`ca/`, `certs/`, `backup-secrets/`,
+   `sensor/sensor-policy.yaml`, `docker-compose.override.yml`), checks the signature of every
+   release image, starts the new release on the same volumes and waits until it is healthy. The
+   `migrate` service applies the database migrations before the API starts. If a check stops it, fix
+   the cause and run the same command again. It refuses an older release: going back is a
+   [rollback](../operations/upgrade.md#rollback).
+3. Work in the new directory from now on, and point the scheduled `backup.sh` there. Once the new
+   release is healthy the installer deletes the settings and secrets of the old directory (`.env` and
+   its copies, `certs/`, `backup-secrets/`) and leaves a note, `UPGRADED.txt`. Backups in the old
+   `backups/` directory stay where they are.
+
+Two older installs need one thing more:
+
+- **Before v0.33.2:** add `--tenable-connector` to the command to get the platform's own Tenable.sc
+  connector. Without it **This platform** shows **Not installed**
+  ([Tenable.sc connector](../sensors/connector-tenable.md#where-the-connector-runs)).
+- **Before v0.32.0:** the installer asks for a recovery passphrase and writes the first
+  [recovery kit](../operations/backup-restore.md#recovery-kit). Without a terminal, run
+  `./openctem recovery-kit create` afterwards.
+
+**An install from a git checkout**: check out the new release tag and run `./install.sh --upgrade` in
+`{{ site.data.versions.backend_dir }}/deploy`. It does the same checks in place. An install that takes
+its images from your own registry (`API_IMAGE` and the like) is upgraded by hand:
+[Upgrading, Docker Compose](../operations/upgrade.md#docker-compose).
 
 The `db-roles` and `db-grants` jobs re-apply
 `postgres/least-privilege-roles.sql` on every `up` using `DB_SUPERUSER`, so new
 tables get their grants without a manual step (the console's tables too, when
-`DB_ADMIN_USER` is set). From v0.32.0 the script's grant sections run as one
-transaction, so a running API never sees its privileges missing while it runs. If you run
+`DB_ADMIN_USER` is set). If you run
 your own PostgreSQL and the `db-roles` job does not connect as a superuser, run
 the script yourself after every upgrade, with the `admin_user` and
 `admin_password` variables when you use `DB_ADMIN_USER`:

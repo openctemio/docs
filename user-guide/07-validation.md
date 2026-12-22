@@ -100,11 +100,15 @@ allows it. Sensors that have nuclei and accept commands offer this re-run.
 To confirm a fix, use **Retest now** on the finding (nuclei findings; needs the
 verify permission). A retest proves reachability with its own probe and then
 settles the finding: fixed, still vulnerable, regression (reopened) or
-inconclusive. A confirmed fix marks the finding **Not reproducible** and leaves it
-for a person with the verify permission to close, unless the organization's
-retest setting `auto_resolve` is on. It is on when it was never saved, and then the
-closing mode decides: a confirmed fix closes the finding or waits in **Ready to
-close**. Saved as off (`/api/v1/organization/settings/retest`), a person always closes it. See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
+inconclusive. A confirmed fix marks the finding **Not reproducible**. The
+[closing mode](closing-findings.md) then decides: the finding closes, or waits in
+**Ready to close**. When an administrator turned **Close confirmed fixes** off, a
+person with the verify permission always closes it.
+
+**Automatic retests** re-run these checks on a schedule. They are off by default:
+an owner or administrator turns on **Retest automatically** under **Organization
+settings › Findings and assets › Finding lifecycle**, and sets how often (**Every
+(hours)**, 6 to 168) and how many per day (**Most per day**, 1 to 2,000). See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
 
 ### Proof of fix: how a finding can be verified
 
@@ -188,12 +192,13 @@ Open the finding, then **Add check** on the **Retest** row of **Proof of fix**
      relative to the finding's target, headers, a body for POST) and what the
      response shows while the issue is there (status codes, words or regular
      expressions in the body or headers, each optionally negated). No YAML needed.
-   - **Nuclei template**: paste or upload a template, or pick one from the
-     organization's template library.
+   - **Nuclei template**: paste a template, upload a `.yaml` or `.yml` file (up
+     to 256 KB), or pick one from the organization's template library.
 2. **Validate**: shows any problem per field, the check's tier and the template
    that will run.
-3. **Save**. A check you write is stored in the template library, tagged
-   `retest-check`.
+3. **Save** (enabled after a valid **Validate** of exactly what is in the form).
+   A check you write is stored in the template library, tagged `retest-check`.
+   **Remove** detaches the check; its template stays in the library.
 
 What a check may do: send HTTP requests to the finding's own target only. Every
 path is relative to the target, raw requests use `Host: {{Hostname}}`,
@@ -429,7 +434,7 @@ encrypted with the installation's encryption key and never shown in a list.
   seconds. Every reveal is recorded in the audit log at high severity, and the
   credential shows when it was last revealed.
 - **Limits.** At most 50 credentials per campaign, 16 KiB each.
-- **Archive.** Archiving the campaign deletes its credentials; deleting the
+- **Close.** Closing the campaign deletes its credentials; deleting the
   campaign does too.
 
 ### Tickets and Jira
@@ -492,7 +497,7 @@ in review must be confirmed first.
 
 **Drafts from AI applications.** An AI application connected over MCP can save a
 pentest finding as a draft when your organization's AI assistants policy allows
-the `mcp:pentest.draft` scope (off by default; see
+the `mcp:pentest.draft` scope (allowed unless an administrator unticked it; see
 [Connect an AI assistant](12-connect-an-ai-assistant.md)). The draft is saved in the
 name of the person who connected the application, is never visible to the
 campaign client, and shows **Proposed by AI application**. The person who

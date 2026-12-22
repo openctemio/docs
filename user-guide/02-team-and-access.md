@@ -277,8 +277,8 @@ automatically, so you do not have to assign everything by hand.
 
 1. Click **Create assignment rule**.
 2. Enter a **Name** and an optional description.
-3. Set the **Priority**. Lower numbers have higher priority; rules are evaluated
-   in priority order.
+3. Set the **Priority**. The rule with the highest number is applied first; this
+   matters only when several rules match and one of them sets a finding priority.
 4. Pick the **Target team**.
 5. Add **Conditions** (optional): **Asset type** and/or **Severity**.
 6. Save.
@@ -374,7 +374,8 @@ tokens; administrators see them.
    keeps working for 24 hours. **Revoke** a token when you no longer need it.
 
 The list shows each token's status (**Active**, **Expired**, **Revoked**), when it was created, last
-used and when it expires. See [SCIM](../identity/scim.md).
+used and when it expires. Under **Group roles** a group of your identity provider gives its members
+the Admin, Member or Viewer role. See [SCIM](../identity/scim.md).
 
 ## API keys
 
@@ -387,8 +388,10 @@ and tools that call the API.
 1. Click **Generate API key**.
 2. Enter a **Name** and an optional description.
 3. Tick the **Scopes** the key needs (for example `assets:read`,
-   `findings:read`). API keys are read-only, so the dialog offers read scopes
-   only. Scope each key to the minimum it needs.
+   `findings:read`). These keys are read-only, so the dialog offers read scopes
+   only. Scope each key to the minimum it needs. For a job that sends scan
+   reports, use an [import-only key](../scanning/ci-import-key.md) of a service
+   account.
 4. Choose when it **Expires**: 7, 30, 90 (the default), 180 days or 1 year. Every
    key expires, and the dialog offers only lifetimes within the organization's
    maximum (see below).

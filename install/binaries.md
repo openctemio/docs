@@ -69,7 +69,7 @@ gh attestation verify openctem-server-$V-linux-amd64.tar.gz --owner openctemio
 
 Stop if any check fails. On a host without internet access, verify on the
 machine that downloaded the files, or copy a Sigstore `trusted_root.json` there
-and add `--offline --trusted-root trusted_root.json`
+and add `--trusted-root trusted_root.json`
 ([how](../airgap/path-offline.md#verify-without-internet-access)).
 
 Behind a Nexus raw proxy of `https://github.com/openctemio/`, change only
@@ -117,13 +117,20 @@ sudo install -m 0640 -g openctem server/env/migrate.env.example /etc/openctem/mi
 sudo install -m 0640 -g openctem-web web/env/web.env.example /etc/openctem/web.env
 sudo install -m 0640 -g openctem-web console/env/console.env.example /etc/openctem/console.env
 sudo install -m 0640 -g openctem-gateway gateway/env/gateway.env.example /etc/openctem/gateway.env
-sudoedit /etc/openctem/server.env   # database, Redis, APP_URL, secrets (openssl rand -hex 32)
+sudoedit /etc/openctem/server.env   # database, Redis, APP_URL, ADMIN_PUBLIC_URL, secrets (openssl rand -hex 32)
+sudoedit /etc/openctem/migrate.env  # the schema owner's connection
+sudoedit /etc/openctem/gateway.env  # OPENCTEM_HOSTNAME, the TLS mode, the platform console's site
 # Validate without connecting to anything. systemd-run reads the env file
 # itself, so no secret appears on a command line:
 sudo systemd-run --pipe --wait --quiet --uid=openctem --gid=openctem \
   -p EnvironmentFile=/etc/openctem/server.env -p WorkingDirectory=/opt/openctem/server \
   /opt/openctem/server/bin/openctem-server -check-config
 ```
+
+`ADMIN_PUBLIC_URL` is the platform console's exact address (`https://<host>:8443` in port mode).
+Without it administrators cannot register security keys. The console's port listens on every
+interface of the server and answers only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS`: close it in
+the host firewall for everyone else.
 
 The database roles follow the split between the API role (data changes only)
 and the schema owner. The API connects as `DB_USER`. Migrations run as the
@@ -138,11 +145,11 @@ reference.
 sudo systemctl daemon-reload
 sudo systemctl start openctem-migrate          # schema (one shot)
 sudo systemctl enable --now openctem-signer openctem-server openctem-web openctem-console openctem-gateway
-# Create the first administrator (flags: bootstrap-admin -help):
+curl -fsS http://127.0.0.1:8080/health
+# Create the first administrators (run it at a terminal: the passwords are shown once):
 sudo systemd-run --pipe --wait --quiet --uid=openctem --gid=openctem \
   -p EnvironmentFile=/etc/openctem/server.env \
-  /opt/openctem/server/bin/bootstrap-admin -help
-curl -fsS http://127.0.0.1:8080/health
+  /opt/openctem/server/bin/bootstrap-admin -email=admin@example.com -backup-email=breakglass@example.com
 journalctl -u openctem-server -f
 ```
 
@@ -183,9 +190,11 @@ and run `systemctl daemon-reload` after copying changes.
 ## Rollback
 
 Switch the symlinks back to the previous archive and restart. A release that
-applied migrations needs the database restored from the backup taken before
-the upgrade (or its down migrations, if the release notes say they are safe).
-Never run an older server on a schema it does not know.
+applied migrations does not need the database restored: the previous server runs
+on the newer schema. Do not start its `openctem-migrate`, which refuses the newer
+database, and do not run down migrations. Restore the backup taken before the
+upgrade only if the previous release misbehaves
+([Rollback](../operations/upgrade.md#rollback)).
 
 ## Unsupported
 

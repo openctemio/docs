@@ -33,6 +33,55 @@ Two kinds of finding are never closed by absence at all:
   manual findings). A person closes them. **Audit** is a finding of an internal
   or external audit; **Incident** is the follow-up of a security incident.
 
+## Ready to close
+
+**Findings > Ready to close** lists the closes that wait for a person, with
+critical findings first. Each row shows why the finding can close:
+
+- the method, **Scan checked the asset**;
+- the tool, the scan and when it ran;
+- **Held for review**, shown when many findings disappeared in one scan. This
+  is a safety guard against a scanner that is broken or blinded, so a person
+  looks before anything closes.
+
+![The Ready to close list: findings that a scan which checked the asset no longer finds, each with Confirm close and Keep open]({{ site.baseurl }}/assets/images/user-guide/ready-to-close.png)
+*Figure: Findings, Ready to close.*
+
+For each finding you choose one of two actions:
+
+- **Confirm close** closes the finding as fixed. You are recorded as the
+  person who confirmed it.
+- **Keep open** needs a reason: still there (checked by hand), the scan cannot
+  be trusted, wrong asset, or other with a note.
+
+To decide many at once, select several rows. A bulk action covers up to 200
+findings. Confirming asks for a recent sign-in; keeping open does not. Each
+finding's eligibility is checked again when you decide.
+
+A finding that was seen again after the scan, or changed by someone in the
+meantime, is skipped and stays open.
+
+### Who can see and decide
+
+- Anyone with `findings:read` sees the queue for the assets in their data
+  scope.
+- Confirming or keeping open needs the `findings:verify` permission.
+- The sidebar shows a count next to **Ready to close** for people who can
+  decide.
+- API: `GET /api/v1/findings/closure/proposals` and
+  `POST /api/v1/findings/closure/proposals/decide` (confirm or dismiss up to
+  200), `GET /api/v1/findings/closure/auto-closed` (the last 7 days) and
+  `POST /api/v1/findings/{id}/reopen`.
+
+## Recently auto-closed
+
+The second tab, **Recently auto-closed**, lists findings the platform closed by
+itself in the last 7 days, with the scan behind each close.
+
+If a close was wrong, choose **Reopen: not fixed** (needs `findings:status`).
+The finding reopens as confirmed, the platform records that the automatic close
+was wrong, and the reopening does not count as a regression.
+
 ## Closing mode
 
 Owners and administrators choose how the platform handles a close in
@@ -127,8 +176,9 @@ old behaviour set the three variables to `dry_run` (or `off`).
 
 **A confirmed retest** follows the closing mode too when the organization never saved
 its retest settings: **Automatic** resolves the finding, **Review first** proposes
-it in **Ready to close**, **Off** keeps it open. A saved `auto_resolve` of `true` or
-`false` is kept as saved.
+it in **Ready to close**, **Off** keeps it open. The switch **Close
+confirmed fixes** (**Finding lifecycle**, **Automatic retests**) turns this off, and a
+saved value is kept.
 
 ### Proof needed to close
 
@@ -249,59 +299,10 @@ From v0.21.0:
 - **Audit.** Every such close and reopen is audited (`finding.status_changed`) with the exclusion
   that caused it.
 
-## Ready to close
-
-**Findings > Ready to close** lists the closes that wait for a person, with
-critical findings first. Each row shows why the finding can close:
-
-- the method, **Scan checked the asset**;
-- the tool, the scan and when it ran;
-- **Held for review**, shown when many findings disappeared in one scan. This
-  is a safety guard against a scanner that is broken or blinded, so a person
-  looks before anything closes.
-
-![The Ready to close list: findings that a scan which checked the asset no longer finds, each with Confirm close and Keep open]({{ site.baseurl }}/assets/images/user-guide/ready-to-close.png)
-*Figure: Findings, Ready to close.*
-
-For each finding you choose one of two actions:
-
-- **Confirm close** closes the finding as fixed. You are recorded as the
-  person who confirmed it.
-- **Keep open** needs a reason: still there (checked by hand), the scan cannot
-  be trusted, wrong asset, or other with a note.
-
-To decide many at once, select several rows. A bulk action covers up to 200
-findings. Confirming asks for a recent sign-in; keeping open does not. Each
-finding's eligibility is checked again when you decide.
-
-A finding that was seen again after the scan, or changed by someone in the
-meantime, is skipped and stays open.
-
-### Who can see and decide
-
-- Anyone with `findings:read` sees the queue for the assets in their data
-  scope.
-- Confirming or keeping open needs the `findings:verify` permission.
-- The sidebar shows a count next to **Ready to close** for people who can
-  decide.
-- API: `GET /api/v1/findings/closure/proposals` and
-  `POST /api/v1/findings/closure/proposals/decide` (confirm or dismiss up to
-  200), `GET /api/v1/findings/closure/auto-closed` (the last 7 days) and
-  `POST /api/v1/findings/{id}/reopen`.
-
-## Recently auto-closed
-
-The second tab, **Recently auto-closed**, lists findings the platform closed by
-itself in the last 7 days, with the scan behind each close.
-
-If a close was wrong, choose **Reopen: not fixed** (needs `findings:status`).
-The finding reopens as confirmed, the platform records that the automatic close
-was wrong, and the reopening does not count as a regression.
-
 ## On a finding
 
-The **Verify** panel of a finding has a covered-scan row. It says why a scan
-will or will not close this finding, for example:
+The **Proof of fix** block of a finding has a **Covered scan** row. It says why a
+scan will or will not close this finding, for example:
 
 - Critical findings wait for review in auto mode.
 - Your organization reviews every automatic close.

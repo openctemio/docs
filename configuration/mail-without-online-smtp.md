@@ -57,7 +57,8 @@ delivers the message.
    for a "skip verification" switch: there is none, on purpose.
 4. **Let the API reach the server.** A server on a private address is refused
    unless its range is listed in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS` (see
-   [Email](email.md#relays-on-a-private-network)).
+   [Email](email.md#relays-on-a-private-network)). On an Ansible kit install also add the server to
+   `openctem_egress_allow`.
 5. Enter the server, port 587, user, password and sender in the console and use
    **Send a test email**.
 
@@ -142,9 +143,8 @@ spam. Publish all of these before you rely on it:
 Check the result by sending a test e-mail to a mailbox you read and viewing the
 original message headers: `spf=pass`, `dkim=pass`, `dmarc=pass`.
 
-If your network restricts the stack's outbound traffic
-(`openctem_egress_policy: restricted`), the relay's outbound network is under
-the same policy: add your smarthost's address to `openctem_egress_allow`.
+The kit's default outbound policy (`openctem_egress_policy: restricted`) also applies to the relay:
+add a smarthost on a private address to `openctem_egress_allow`.
 
 ## Option C: no e-mail
 

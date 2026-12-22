@@ -41,8 +41,8 @@ deployment above also runs from your own registry, pinned by digest: see
 
 All of them expose the platform on one HTTPS port through the same gateway: see
 [TLS and the gateway](tls-and-gateway.md). The platform console, where platform
-administrators work, is a separate app on its own site (its own port or host
-name, reachable from private networks by default), never part of the public
+administrators work, is a separate app on its own site (its own port, published
+on the server itself by default, or its own host name), never part of the public
 site. After installing, create the [first administrator](first-admin.md).
 
 Sensors, the components that run scans in your networks, are installed
@@ -207,7 +207,7 @@ The sensor image (`ghcr.io/openctemio/sensor`) is versioned separately.
 
 | Component | Version |
 |---|---|
-| PostgreSQL | 17 (the version the Compose stack bundles and CI tests). Extensions `pgcrypto`, `pg_trgm` and `uuid-ossp` must be available. |
+| PostgreSQL | 17 recommended (the version the Compose stack bundles); 16 and 18 are supported. Extensions `pgcrypto`, `pg_trgm` and `uuid-ossp` must be available. |
 | Redis | 7. TLS and a password of at least 32 characters in production. |
 | Docker | Engine with the Compose plugin 2.24 or later, for Compose and the all-in-one image. |
 | Kubernetes | A cluster supported by Helm 3; a default StorageClass for the volumes the chart creates. |
@@ -248,7 +248,7 @@ and the order in which to scale. In short:
 |---|---|---|
 | 443/TCP | Browsers, sensors, API clients, SCIM, identity providers, Jira and GitHub webhooks | The only required port. |
 | 80/TCP | Browsers | Optional: redirects to HTTPS, and Let's Encrypt HTTP-01 in TLS mode `acme`. |
-| 8443/TCP (`OPENCTEM_ADMIN_PORT`) | Platform administrators | The platform console in port mode (the default for Compose and the all-in-one image). It answers only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (private networks by default): reach it over a VPN or an SSH tunnel. In host mode the console has its own DNS name on 443 and needs no extra port. |
+| 8443/TCP (`OPENCTEM_ADMIN_PORT`) | Platform administrators | The platform console in port mode (the default for Compose and the all-in-one image). Compose publishes it on `127.0.0.1` only: reach it through an SSH tunnel, or publish it on a private or VPN address of the host (`OPENCTEM_ADMIN_BIND`). It answers only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (private networks by default). In host mode the console has its own DNS name on 443 and needs no extra port. |
 
 Nothing else is published. Internally the API listens on 8080 (its console
 listener on 8081), the web console and the platform console on 3000,
@@ -262,17 +262,19 @@ mutual-TLS listener on 9443 when the sensor passthrough is on; see
 | Destination | Why | Needed |
 |---|---|---|
 | `acme-v02.api.letsencrypt.org` | Certificates in TLS mode `acme`. | Mode `acme` only. |
-| `epss.empiricalsecurity.com`, `www.cisa.gov`, `raw.githubusercontent.com` | EPSS scores and the CISA KEV catalog for prioritization. | Recommended. |
-| `github.com` (releases of `openctemio/vulnfeed-bundles`) | The signed vulnerability feed, which also carries KEV and EPSS. | Recommended. |
+| `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` (releases of `openctemio/vulnfeed-bundles`) | The signed vulnerability feed, which also carries CISA KEV and EPSS. | Recommended. |
 | Your SMTP server | Invitations, verification and password-reset email (set in the platform console, Settings, E-mail). | Recommended. |
 | `github.com` (the signed release feed) | Once a day the API downloads the feed of releases to show newer and security releases. Nothing about the instance is sent; GitHub sees the server's address. | Optional (`VERSION_CHECK_ENABLED=false` turns it off; import the file in the console, Monitoring, Software updates). |
+| `stat.ripe.net` | Lookups of the networks an organization adds for attack-surface discovery. | Optional. |
 | Integration endpoints | Jira, GitHub or GitLab, Slack, Teams, Telegram, webhook channels, identity providers, AI providers. | Per integration. |
 
-Without internet access, turn these off or replace them one by one: see
+When a proxy is the only way out, set it in the platform console under
+[Outbound connections](../console/settings.md#outbound-connections) or with
+`OPENCTEM_EGRESS_PROXY`; from v0.35.0 it carries every request above except
+e-mail (SMTP). Without internet access, turn these off or replace them one by one: see
 [What the platform contacts](air-gapped.md#what-the-platform-contacts).
 
-The feeds (vulnerability, KEV, EPSS, release feed) have three other ways in when the platform may
-not call out directly: through a proxy ([Outbound connections](../console/settings.md#outbound-connections)), through one to three platform
+The feeds have two more ways in when the platform may not call out: through one to three platform
 sensors that relay the signed files (the platform then makes no outbound feed request), or from a
 bundle directory you fill. See [Feeds](../operations/feeds.md).
 

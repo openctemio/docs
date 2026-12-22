@@ -143,9 +143,9 @@ create one mapping for the site, project `CTEM`, issue type Finding, and
 | Severity | `finding.severity` | value table: critical to Critical, high to High, medium to Medium, low to Low, info to Informational |
 | Priority | `finding.severity` | value table: critical to Highest, high to High, medium to Medium, low to Low, info to Lowest |
 | Due date | `finding.sla_deadline` | the OpenCTEM SLA |
-| Affected system | `finding.asset_name` | value table from asset names to your system codes; default "New system" |
-| Environment | a fixed value | constant, for example Production. OpenCTEM has no environment attribute; when findings span environments, use one mapping per issue type or let Security correct it at triage |
-| Finding Source | `finding.source` | value table: pentest to Pentest, dast to VA scan, sast and sca to CI scan, bug_bounty to Bug bounty or external report, anything else to Other |
+| Affected system | `finding.asset_systems` | value table from the asset's `system:<code>` and `app:<name>` tags to your system codes; default "New system". Without such tags, use `finding.asset_name` |
+| Environment | `finding.environment` | value table: production to Production, staging to Staging, test to UAT. It comes from the asset's environment property or its `env:` tag, so set one on every asset, and choose a default for assets without it |
+| Finding Source | `finding.source` | value table: pentest to Pentest, red_team to Red team, dast to VA scan, sast, sca, secret, iac and container to CI scan, easm to Attack surface review, cspm to Configuration review, bug_bounty to Bug bounty or external report, anything else to Other |
 | Affected assets | `finding.asset_name` | attribute |
 | Location | `finding.location` | attribute |
 | Vulnerability ID | `finding.cve_ids` | join with ", " |
@@ -153,7 +153,7 @@ create one mapping for the site, project `CTEM`, issue type Finding, and
 | OpenCTEM link | `finding.url` | attribute |
 | Managed by | a fixed value | constant: OpenCTEM |
 | CTEM Tag | a fixed value | constant: `openctem` |
-| Labels | a fixed value | constant: `openctem`. The marker label is added only when the issue gets labels, so this row must have a value |
+| Labels | a fixed value | constant: `openctem`, in place of the preset's CVE row. The marker label is added only when the issue gets labels, so this row must always have a value |
 
 Full adds EPSS from `finding.epss_score` and Detected on from
 `finding.first_seen_at`.
@@ -276,7 +276,9 @@ when the campaign completes. In Jira, moving that Epic to a status named Done
 (or Resolved, Closed, Complete, Completed) records a fix claim for every task
 of the campaign; OpenCTEM verifies each finding and never completes the
 campaign because of the Epic. The Epic's **Cancel** transition also ends in
-Done, so cancel such a campaign in OpenCTEM, not in Jira. See
+Done, so cancel such a campaign in OpenCTEM, not in Jira. Press **Start** on
+the Epic when the work begins: from To Do, Cancel is the only way to Done, and
+OpenCTEM would use it. See
 [Epic](epic.md#with-openctem-connected).
 
 ## 9. Risk acceptance
@@ -330,7 +332,8 @@ to assign the fixer; after that the issue moves with the finding.
 |---|---|
 | A new issue for a finding, a remediation task or a campaign epic, with the mapped fields | Status changes, through the webhook, as the Status tab says |
 | Status moves, as the Status tab says | The Jira account that moved the issue and the issue's assignee, recorded on the link as a label (never an OpenCTEM user or permission) |
-| Comments: the note with each move; fix confirmed, fix did not hold, finding came back | |
+| Comments: the note with each move; fix confirmed, fix did not hold, finding came back | From v0.35.0, every status change, and with **Import Jira comments to the timeline** on in the mapping also the public comments, copied read-only into the finding's timeline |
+| | From v0.35.0, a deleted issue: its link is removed from the finding, which keeps its state |
 
 ## What never happens automatically
 
@@ -340,8 +343,8 @@ to assign the fixer; after that the issue moves with the finding.
   prefix, Priority changes and Security's edits in Jira stay. A new severity
   or due date in OpenCTEM is not copied to Jira; change it there if it
   matters.
-- Field edits, comments and attachments in Jira do not come back to
-  OpenCTEM.
+- Field edits and attachments in Jira do not come back to OpenCTEM, and a
+  comment never changes a finding.
 - OpenCTEM never deletes, moves or reassigns a Jira issue, and never creates
   a Risk Exception issue.
 - Only issues in projects configured for ticketing (the default project, a
@@ -366,8 +369,11 @@ OpenCTEM again on the issues OpenCTEM links to.
 
 1. Bulk edit the open issues to Managed by = Jira.
 2. Delete the webhook in Jira.
-3. Delete the connection in OpenCTEM (type the name to confirm). Issues in
-   Jira stay as they are; each finding keeps the issue's address.
+3. In OpenCTEM, choose **Disconnect and keep history** in the connection's
+   menu. It stops the connection for good, removes the stored token and the
+   webhook secret, and keeps every issue link read-only. From v0.35.0 a
+   connection that has issue links cannot be deleted. Issues in Jira stay as
+   they are.
 4. Remove the OpenCTEM account from Security verdicts and revoke its API
    token.
 

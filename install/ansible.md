@@ -9,7 +9,7 @@ has_children: true
 {: .no_toc }
 
 The [openctem-ansible](https://github.com/openctemio/openctem-ansible) kit installs
-and operates OpenCTEM on **one Ubuntu VM**. It hardens the host, deploys the
+and operates OpenCTEM on **one VM** (Ubuntu; Rocky, Alma and RHEL 9 are supported too). It hardens the host, deploys the
 platform from signed release images pinned by digest, and adds encrypted daily
 backups with a tested restore and a host monitor. Every stage is opt-in and can be
 rehearsed with `--check --diff` before it changes anything.
@@ -60,10 +60,10 @@ How the two paths differ:
 ## Prerequisites
 
 **The VM.** 4 vCPU, 8 GB RAM (about 7 GB usable) and 80 GB of disk, running
-**Ubuntu 26.04 LTS**, freshly installed, with SSH key access for a user that has
+**Ubuntu 26.04 LTS** (or Rocky, Alma or RHEL 9), freshly installed, with SSH key access for a user that has
 sudo, and a way to reach the VM's console from your hypervisor or cloud provider (you
 need it if an SSH or firewall change goes wrong). Ubuntu 24.04 works for every stage
-except the pinned Docker packages. The default memory limits are sized for this host:
+except the pinned Docker packages. These pages show the Ubuntu commands. The default memory limits are sized for this host:
 PostgreSQL 2 GB, API 1.5 GB, web console 768 MB, platform console 512 MB, Redis
 512 MB, gateway 256 MB and the tunnel connector 256 MB, about 5.5 GB for containers,
 leaving about 1.5 GB to the system. A bigger host raises the `openctem_mem_*` and
@@ -171,8 +171,9 @@ there.
 | Variable | Default | Meaning |
 |---|---|---|
 | `openctem_app_host` | none, required | The one public host name of the console, the API, sensors and CI. DNS name only. |
-| `openctem_version` | none, required | The release to deploy. Must be a key of `openctem_releases` in `versions.yml` ({{ site.data.versions.platform }} down to v0.9.6; list them with `grep -E "^  v" versions.yml`). |
-| `openctem_ingress` | `cloudflared` | `cloudflared`: Cloudflare Tunnel. `loopback`: the gateway listens on `127.0.0.1:openctem_loopback_port` for a TLS proxy you run on the VM. |
+| `openctem_version` | none, required | The release to deploy. Must be a key of `openctem_releases` in `versions.yml` (list them with `grep -E "^  v" versions.yml`). |
+| `openctem_ingress` | `loopback` | `loopback`: the gateway listens on `127.0.0.1:openctem_loopback_port` for a TLS proxy you run on the VM. `cloudflared`: Cloudflare Tunnel. |
+| `openctem_loopback_proxy_sets_xff` | `false` | Loopback ingress with the console on its own host name: set `true` to confirm that your proxy overwrites `X-Forwarded-For` with the client's address. The checks stop the run until you do. |
 | `openctem_loopback_port` | `8080` | Loopback ingress only: the port the gateway publishes on 127.0.0.1. |
 | `admin_cidrs` | none | IPv4 networks that may reach SSH. The firewall stage refuses to run when your controller is outside them. |
 | `openctem_admin_site` | `port` | Where the platform console is served: `host` (its own host name), `port` (a second port, loopback ingress only) or `off`. |
@@ -181,15 +182,17 @@ there.
 | `openctem_admin_port`, `openctem_admin_bind` | `8443`, empty | Port mode: the console port and the address it is published on (empty is `127.0.0.1`; never a public address). |
 | `openctem_signup_mode` | `disabled` | `disabled`, `domain` or `open` ([Sign-up and invitations](../identity/sign-up-and-invitations.md)). `open` also needs the platform e-mail and, on the internet, Turnstile keys. |
 | `openctem_api_env` | `{}` | Extra non-secret API settings, for example `ASSET_COVERAGE_DAILY_BUDGET`. The role refuses names it manages itself and secret-looking names. |
-| `openctem_feed_proxy`, `openctem_feed_no_proxy` | empty | Send the platform's own feed downloads through an HTTPS proxy, and name hosts reached directly. A proxy that needs a password: leave `openctem_feed_proxy` empty and write the whole URL to `/opt/openctem/secrets/feed_proxy_url` (mode 0400, root). See [Feeds](../operations/feeds.md). |
+| `openctem_feed_proxy`, `openctem_feed_no_proxy` | empty | Send the platform's own feed downloads through an HTTPS proxy, and name hosts reached directly. A proxy that needs a password: leave `openctem_feed_proxy` empty and write the whole URL to `/opt/openctem/secrets/feed_proxy_url` (mode 0400, root). See [Feeds](../operations/feeds.md). For all outbound requests (from v0.35.0), set the proxy in the console under [Outbound connections](../console/settings.md#outbound-connections). |
 | `openctem_feed_relay_sensor` | `false` | Run a feed relay sensor beside the stack ([below](#feed-relay-sensor)). |
 | `openctem_sensor_feed_relay_origins` | `[]` | Extra https origins (a mirror) the feed relay sensor may fetch, added to the job signer's allowlist and to the kit's relay sensor; set the same list on a relay elsewhere as `SENSOR_FEED_RELAY_ORIGINS`. |
-| `openctem_job_signer` | `false` | Sign sensor jobs; the key is created on the VM. |
+| `openctem_job_signer` | `true` | Sign sensor jobs; the key is created on the VM. Keep it on: in production the API does not start without the signer. |
+| `openctem_tenable_connector_enabled` | `true` | Run the platform's own Tenable.sc connector beside the stack. It does nothing until an organization chooses **This platform**. After you create the organization, run the OpenCTEM stage again: that registers the connector. |
+| `openctem_recovery_kit_passphrase` | empty | Passphrase of the [recovery kit](#recovery-kit), from an `ansible-vault` file. |
 | `openctem_captcha_turnstile_site_key` | empty | Public Turnstile site key for `openctem_signup_mode: open`; the secret goes in `/opt/openctem/secrets/captcha_turnstile_secret` on the VM. |
 | `openctem_admin_audit_sink` | empty | Leave it empty. It renders the API's `ADMIN_AUDIT_SINK`, which the release's own images do not support from v0.22.0: the kit's checks stop the run, before the host is touched, while it is set ([below](#hosted-service)). |
 | `openctem_admin_audit_sink_dir` | `/opt/openctem/admin-audit` | The host directory of a file copy written by a release before v0.22.0. Nothing deletes it, and `openctem-backup` archives it while it exists. |
 | `openctem_wal_archive`, `backup_wal_bucket`, `backup_wal_prefix`, `backup_wal_remote_conf`, `backup_wal_retention_days` | `false`, empty, project name, `/opt/openctem/secrets/backup_remote.conf`, `14` | Continuous archiving to an S3-compatible bucket and point-in-time restore ([below](#continuous-archiving-and-point-in-time-restore)). |
-| `openctem_egress_policy`, `openctem_egress_allow` | `restricted` with `open` sign-up, else `open`; empty | Outbound policy of the API container ([below](#outbound-firewall-of-the-stacks-containers)). |
+| `openctem_egress_policy`, `openctem_egress_allow` | `restricted`; empty | Outbound policy of the API container ([below](#outbound-firewall-of-the-stacks-containers)). |
 | `backup_age_recipient` | empty | Your age public key. Empty is local mode: plaintext, on the VM only. |
 | `backup_offsite_command` | empty | A command that copies a finished backup directory (`$1`) off the VM. Needs `backup_age_recipient`. |
 | `backup_keep_days` | `14` | Local retention. |
@@ -218,8 +221,11 @@ skipped and changes nothing.
 | `60-monitoring.yml` | `apply_monitoring` | `openctem-monitor` (timer, every five minutes). |
 | `71-rollback.yml` | `apply_rollback` | Restores the compose file that ran before the last deploy. |
 | `80-audit.yml`, `85-exposure-audit.yml` | none (read-only) | The general audit, and a check that no container publishes a port beyond loopback. |
+| `52-mail-relay.yml` | `apply_mail_relay` | Optional: a send-only mail relay beside the stack ([Mail without an online SMTP provider](../configuration/mail-without-online-smtp.md)). Run it before `50-openctem.yml` the first time. |
+| `70-edge-sensor.yml`, `72-edge-relay.yml` | `apply_edge_sensor`, `apply_edge_relay` | Optional, on other hosts: [external scanning](../sensors/external-scanning/index.md). |
 
-`site.yml` runs them all in this order, each gated by its flag.
+`site.yml` runs the stages from the preflight to `80-audit.yml`, each gated by its flag. Run the rollback,
+the exposure audit and the edge playbooks by themselves.
 
 ## The apply cycle
 
@@ -268,9 +274,9 @@ Optionally create the first organization and its owner in the same call
 (`-org-name="Example Security" -org-owner-email=owner@example.com`). The options are
 those of [First administrator](first-admin.md); the wrapper runs the tool in the `api`
 container of the kit's project. Platform administrators sign in on the console's own
-address, not on `/login` (the tool's closing text says otherwise). Sign in to the platform console with the
-printed temporary password, change it and enroll an authenticator app (the console
-requires one). Store the break-glass credentials offline, and sign in with them once to
+address, not on the main site. Sign in to the platform console with the
+printed temporary password: it asks you to set up an authenticator app, then to change the
+password. Store the break-glass credentials offline, and sign in with them once to
 prove they work. Then configure the platform e-mail (Settings, E-mail) so invitations can
 be sent.
 
@@ -306,28 +312,50 @@ with the remote's credentials in a root-only file.
 ansible-playbook -i $INV playbooks/55-backup.yml -K -e apply_backup=true -e backup_run_now=true
 ```
 
+**Keep the signing key's public half too.** Encrypted backups are signed with a key made on the VM.
+The backup play prints the public key as one `allowed_signers` line: store that line off the VM, in a
+file. Restore and drill refuse a backup whose signature they cannot check with it (or set
+`backup_signing_allowed_signers` to the line, which puts it on the VM for the drill).
+
 **Restore drill, at least monthly.** It restores a backup into a throwaway
 PostgreSQL with no network and compares row counts with the running database. It does
 not touch the stack.
 
 ```bash
 # on the VM; encrypted mode: put the identity on the VM only for the drill
-sudo openctem-restore-drill /var/backups/openctem/<UTC time> /root/drill.key
+sudo openctem-restore-drill /var/backups/openctem/<UTC time> /root/drill.key --allowed-signers=/root/allowed_signers
 sudo rm -f /root/drill.key
 ```
 
 **Full restore** over the running stack stops the tunnel connector, gateway, web console,
-platform console and API, replaces
+platform console and API, saves the current database, replaces
 the database and the files, re-applies the database roles, starts the stack and verifies:
 
 ```bash
-sudo openctem-restore /var/backups/openctem/<UTC time> [/root/drill.key] --yes
+sudo openctem-restore /var/backups/openctem/<UTC time> [/root/drill.key] --yes --allowed-signers=/root/allowed_signers
 ```
+
+It refuses a backup of another release than the one that runs. Backups made before the kit signed
+them need `--allow-unsigned`.
 
 On a **new VM**, deploy the release named in the backup's `VERSION` file first, then add
 `--with-secrets` so the generated secrets (and with them the encryption key) match the
 data, and re-run `playbooks/50-openctem.yml` to reset file owners. The restore
 procedure in general is described in [Backup and restore](../operations/backup-restore.md).
+
+### Recovery kit
+
+A database backup is of no use without the keys that belong to it. The recovery kit is one encrypted
+file with those keys (encryption and fingerprint keys, passwords, the job signer's key, the certificate
+authorities). `50-openctem.yml` writes it to `/root/openctem-recovery-kit-<host>.age` on the VM:
+
+- with `openctem_recovery_kit_passphrase` (12 characters or more, from an `ansible-vault` file) it is
+  encrypted with that passphrase, and every later run checks it and writes a new one when a key changed;
+- without it, it is encrypted to `backup_age_recipient`;
+- with neither, no kit is written and every run warns.
+
+Copy it off the VM (`openctem_recovery_kit_fetch_dir` copies it to a directory on the controller) and
+keep the passphrase or the identity file apart from it.
 
 ## Continuous archiving and point-in-time restore
 
@@ -390,9 +418,9 @@ internet; the other containers sit on internal networks. `openctem_egress_policy
 adds a network-layer second guard for the API: its outbound networks cannot reach the
 private ranges (`10/8`, `172.16/12`, `192.168/16`), link-local and cloud metadata
 (`169.254/16`), loopback, `100.64/10` or the host itself, in case a tenant-supplied webhook
-or identity-provider URL slipped past the application's SSRF guard. The default is
-`restricted` with `openctem_signup_mode: open` and `open` otherwise. Approve an internal
-destination (an SMTP relay, Jira) with one entry per host and port:
+or identity-provider URL slipped past the application's own check. `restricted` is the
+default; `open` turns the rules off. Approve an internal
+destination (an SMTP relay, Jira, a private proxy) with one entry per host and port:
 
 ```yaml
 openctem_egress_allow:
@@ -449,12 +477,10 @@ release:
 1. **Update the kit** on the controller: `git pull` to a version that lists the release,
    then reinstall the collections if `requirements.yml` changed. Read the kit's README
    section for the release and the platform's release notes.
-2. **Check the settings** the release adds or removes. Upgrading to v0.10.x needs one
-   decision from you, covered next. The migrations of v0.11.0
-   only add objects, and the kit's `db-roles` and `db-grants` jobs give the console's new
-   `admin_approvals` table its grants on the same run, so there is no separate role script.
-   Upgrading to v0.22.0 or later: unset `openctem_admin_audit_sink`
-   ([above](#hosted-service)).
+2. **Check the settings** the release adds or removes
+   ([Release-specific guides](../operations/upgrade.md#release-specific-guides)). The kit runs the
+   database role script itself, so skip that step of a guide. Upgrading from below v0.22.0: unset
+   `openctem_admin_audit_sink` ([above](#hosted-service)). From v0.9.x, see the end of this section.
 3. **Rehearse** (`--check --diff`, see [The apply cycle](#the-apply-cycle)) and apply:
 
    ```bash
@@ -500,8 +526,7 @@ This starts the previous release from `compose.prev.yml` **without its migration
 Migrations are not reversed: an older migration job refuses a database a newer release
 already migrated, and an older API runs on the newer schema (the kit tests that). If the
 previous release misbehaves on the migrated database, restore the backup the upgrade took
-(`openctem-restore`) while the previous release runs. Rolling back from v0.10.1 to v0.9.7
-leaves the platform console unavailable for the time being, which is what v0.9.7 had.
+(`openctem-restore`) while the previous release runs.
 
 ## Security checklist
 
@@ -513,7 +538,8 @@ leaves the platform console unavailable for the time being, which is what v0.9.7
 - [ ] `sudo openctem-verify` passes after every deploy.
 - [ ] Secrets exist only on the VM (`/opt/openctem/secrets`, 0400, root), never in the inventory, a chat or a ticket. Only a webhook URL is in an `ansible-vault` file.
 - [ ] `openctem_verify_signatures` is still `true`. If the signature step fails, investigate; do not disable it.
-- [ ] Backups run in encrypted mode with an off-host copy; the age identity is offline in two places; a restore drill passed this month.
+- [ ] Backups run in encrypted mode with an off-host copy; the age identity is offline in two places, with the `allowed_signers` line; a restore drill passed this month.
+- [ ] The recovery kit is copied off the VM.
 - [ ] First platform administrator has TOTP; the break-glass administrator is stored offline and was tested; there are at least two administrators.
 - [ ] `openctem_signup_mode` is `disabled` unless you run a hosted service; the platform e-mail is configured.
 - [ ] The platform console is on its own host name, reachable only by your administrators (see your path).

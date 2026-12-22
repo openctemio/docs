@@ -77,7 +77,7 @@ OPENCTEM_TLS_MODE=internal
   `./ca/openctem-root-ca.crt` (Compose) or `/data/ca/openctem-root-ca.crt`
   (all-in-one), and refreshed if the CA changes. Give it to sensors and, if you
   like, to browsers. The API's sensor install snippets include it when
-  `SENSOR_CA_CERT_FILE` points at it (the Compose stack does this).
+  `PLATFORM_CA_CERT_FILE` points at it (the Compose stack does this).
 - The CA's private key lives in the gateway's data volume (`gateway-data` in
   Compose). Back it up: if it is lost the gateway creates a new CA, and every
   sensor and browser must be given the new root.
@@ -122,7 +122,8 @@ directory) or mount it at `/certs` (all-in-one):
 - `tls.key`: PEM private key.
 
 `TLS_CERT_FILE` and `TLS_KEY_FILE` change the file names. After replacing the
-files, restart the gateway (`docker compose restart gateway`). If the issuing CA
+files, restart the gateway (`docker compose restart gateway`). The gateway runs as uid
+1000 in Compose and 1004 in the all-in-one image, and must be able to read both files. If the issuing CA
 is private, clients must trust it as described for `internal`.
 
 ### `http`: behind your own TLS proxy
@@ -147,8 +148,10 @@ docker compose -f docker-compose.yml -f docker-compose.plain-http.yml up -d
   a warning on every start in this mode.
 - The overlay publishes `127.0.0.1:8081` instead of 443 (`GATEWAY_BIND` and
   `GATEWAY_HTTP_PORT` change it). Bind it only to the interface your proxy uses.
+- The overlay publishes no port for the platform console: give it its own DNS name
+  (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same port.
 - Set `OPENCTEM_TRUSTED_PROXIES` to your proxy's address (space-separated CIDRs)
-  so client addresses survive. A proxy on the same host reaches the port through
+  so client addresses survive; without it the platform console refuses every request. A proxy on the same host reaches the port through
   Docker, so the gateway sees the Docker network's gateway address (`.1` of the
   internal network): check the `remote_ip` in `docker compose logs gateway`.
 - Your proxy must forward everything for the host to the gateway without
@@ -223,7 +226,9 @@ gateway serves on a site of its own, never under the main address.
 
 - `port` (the default in the Compose stack and the all-in-one image):
   `https://<OPENCTEM_HOSTNAME>:<OPENCTEM_ADMIN_PORT>/`, with the same
-  certificate settings as the main site (the port must differ from 443);
+  certificate settings as the main site (the port must differ from 443). Compose
+  publishes the port on `127.0.0.1` (`OPENCTEM_ADMIN_BIND`), so other computers
+  need an SSH tunnel until you set a private or VPN address there;
 - `host`: `https://<OPENCTEM_ADMIN_HOST>/` on port 443, its own DNS name; with
   `acme` it gets its own certificate. Recommended for production, because the
   browser isolates a different host completely;
@@ -232,10 +237,10 @@ gateway serves on a site of its own, never under the main address.
 The site answers only clients in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (loopback and
 private networks by default) and the console's own routes
 (`/login`, `/api/v1/admin/*` through the console app); the main site answers
-404 for `/api/v1/admin/*`. The console site sends HSTS. Behind a proxy or tunnel, make sure the gateway sees
-the real client address (`OPENCTEM_TRUSTED_PROXIES`,
-`OPENCTEM_CLIENT_IP_HEADERS`), or the list matches the proxy instead. See
-[First administrator](first-admin.md#sign-in) for how to reach it.
+404 for `/api/v1/admin/*`. The console site sends HSTS. A request that comes
+through a proxy or tunnel is refused with 403 unless `OPENCTEM_TRUSTED_PROXIES`
+lists that proxy (`OPENCTEM_CLIENT_IP_HEADERS` names the header with the client
+address). See [First administrator](first-admin.md#sign-in) for how to reach the console.
 
 ## Sensors and other clients
 
@@ -285,7 +290,7 @@ The audit log, rate limits and IP allowlists use the client's address.
   saw; a client cannot choose its own. It reads an incoming `X-Forwarded-For`
   only from `OPENCTEM_TRUSTED_PROXIES` (default: none from outside).
 - The API believes these headers only from `SERVER_TRUSTED_PROXIES`. In Compose
-  that is the gateway (`.10`) and the web console (`.11`) on the fixed internal
+  that is the gateway (`.10`), the web console (`.11`) and the platform console (`.13`) on the fixed internal
   network (`OPENCTEM_NET_PREFIX`, default `172.30.80`); in the all-in-one image
   it is `127.0.0.1`.
 - The console runs with `TRUST_PROXY_HEADERS=true` so the browser's address
@@ -319,7 +324,9 @@ it. Set `OPENCTEM_PUBLIC_URL` when the port is not 443.
 | `x509: certificate signed by unknown authority` | Mode `internal` (or a private CA) and the client does not trust the root. | Install the root certificate on the client. |
 | `x509: certificate is valid for X, not Y` | The client uses a name or IP other than `OPENCTEM_HOSTNAME`. | Use the same address everywhere, or change `OPENCTEM_HOSTNAME` and restart the gateway. |
 | The console loads but live updates never connect | `OPENCTEM_PUBLIC_URL` differs from the origin in the browser (often the port). | Set it to the exact origin, then `docker compose up -d`. |
-| `bind: address already in use` on 443 | Another service holds the port. | Stop it, or set `GATEWAY_HTTPS_PORT=8443` and add `:8443` to `OPENCTEM_PUBLIC_URL`. |
+| `bind: address already in use` on 443 | Another service holds the port. | Stop it, or set `GATEWAY_HTTPS_PORT=4443` and add `:4443` to `OPENCTEM_PUBLIC_URL` (not 8443: that is the platform console's port). |
+| The platform console on port 8443 does not open from another computer | The port is published on `127.0.0.1` only. | Use an SSH tunnel, or set `OPENCTEM_ADMIN_BIND` to a private or VPN address ([Docker Compose](docker-compose.md#platform-console)). |
+| The platform console answers 403 | Your network is not in `OPENCTEM_ADMIN_ALLOWED_CIDRS`, or a proxy in front is not in `OPENCTEM_TRUSTED_PROXIES`. The page says which. | Change that setting and run `docker compose up -d`. |
 | The gateway exits with `openctem-gateway: ...` | A setting is missing. | The message names the variable. |
 | `openctem-gateway: OPENCTEM_SENSOR_GATEWAY=alpn needs the gateway image with the layer4 module` | The sensor routing is set on the stock image. | Start with `docker-compose.sensor-passthrough.yml` (the gateway image already has the module; no build), or unset `OPENCTEM_SENSOR_GATEWAY`. |
 | `openctem-gateway: OPENCTEM_SENSOR_GATEWAY=alpn needs a TLS mode` | The sensor routing is set in mode `http`. | Sensors use HTTPS behind your proxy; unset `OPENCTEM_SENSOR_GATEWAY`. |

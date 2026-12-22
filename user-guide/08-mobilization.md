@@ -228,63 +228,20 @@ findings, and to **Create Jira epic**.
 
 ### Jira issue types for findings, tasks and campaigns
 
-Each kind of issue the platform creates in Jira can use its own issue type, custom
-types included: for example findings as **Security Finding**, remediation tasks as
-**Remediation task** and campaigns as **Initiative**.
-
-1. Open **Organization settings → Integrations → Ticketing**, choose the Jira connection and
-   **Configure** (needs `integrations:manage`).
-2. Choose the **Default project**. Under **Issue types**, pick a type for
-   **Findings**, **Remediation tasks** and **Campaigns (epic)** from the project's
-   list. **Use …** applies the suggested type; **Default** keeps Bug, Task or Epic.
-3. If the type has required custom fields (team, CVSS, due date…), follow
-   **Map fields and statuses** to create the field mapping for that type, map the
-   fields and its workflow statuses, preview it and publish it.
-4. **Save.** The platform checks the choice with Jira first: the type must exist in
-   the project, must not be a sub-task type, and every required field must be
-   filled. A choice that would make tickets fail is refused with the fields to map.
-
-Each type keeps its own workflow: a status change in Jira is read with the mapping
-of the issue's own type. If Jira later refuses a ticket (a field became required,
-a type was removed), the mapping shows **Jira changed** or the issue type row shows
-the refused fields until the next ticket succeeds.
+Findings, remediation tasks and campaigns can each use their own Jira issue type,
+custom types included. An administrator chooses them under **Configure** on the
+Jira connection: see [Configure the connection](connect-jira.md#2-configure-the-connection).
 
 ### Which findings become Jira issues automatically
 
-Automations can open a Jira issue for every finding they see. To keep Jira for the
-work that matters, each Jira connection has a create policy.
+Automations can open a Jira issue for every finding they see. The connection's
+create policy (**When to create issues**) keeps Jira for the work that matters, by
+severity, priority class, known exploited findings, finding status and a daily
+limit: see [Decide when automations file issues](connect-jira.md#4-decide-when-automations-file-issues).
 
-1. Open **Organization settings → Integrations → Ticketing**, open the connection's menu and
-   choose **When to create issues**.
-2. Set what is enough for an issue. Any one of these is enough:
-   - **Severity at least** (default Medium). Info lets everything through.
-   - **Or priority class at least** (default P2), from your priority rules. Choose
-     **Not used** to look at severity only.
-   - **Always for known exploited (KEV)** (on by default): a finding in the KEV
-     catalog always gets an issue.
-3. **Create the issue** sets the finding status at which the issue is filed:
-   **As soon as found (New)** (default), **After triage (Confirmed)** or **When a
-   fix is under way (In progress)**. A finding that passes waits for that status
-   and gets its issue right after it is moved there.
-4. **Daily limit** (default 200) is the most issues automations may create per day
-   (UTC). 0 means no limit. Findings over the limit wait for the next day, most
-   severe first.
-5. **Preview** counts how many findings first seen in the last 30 days would get an
-   issue, and how many findings held now would be created after saving.
-6. **Save.** The change applies to the next automatic issue and is recorded in the
-   audit log.
-
-A finding an automation held back shows **Not sent to Jira: below the create
-policy** (or **today's limit is reached**, or **Sent when the finding is
-Confirmed**) next to its tickets. It is created later
-by itself when it rises above the policy (its severity or priority goes up, or it
-is added to KEV) or when you loosen the policy, within the daily limit. People who
-may create tickets can still choose **Create anyway**; the platform asks for a
-confirmation and records it in the audit log.
-
-The policy only reduces noise. Sharing limits (TLP) still apply to every issue, and
-tightening the policy never closes issues that already exist. Campaign tickets and
-remediation task issues are always created when someone asks for them.
+A finding the policy holds back shows **Not sent to Jira** with the reason next to
+its tickets. Its issue is created later by itself, when the finding or the policy
+changes, and people who may create tickets can still choose **Create anyway**.
 
 ### The engineering ticket brief
 
@@ -369,61 +326,15 @@ also appears on the Executive summary and Program health dashboards.
 
 ## Exceptions
 
-See [Exceptions](exceptions.md) for the full how-to, troubleshooting and security notes.
-
 **Mobilization › Exceptions** (`/exceptions`) holds suppression rules: an
-organization's decision that a class of findings is a false positive or an
-accepted risk, with an approval step.
+organization's decision that a class of findings (for example every secret found
+under `tests/**`) is a false positive or an accepted risk. An approved rule closes
+the matching findings, today's and those that arrive later, and the CI gate does not
+count them. Every rule ends, after 90 days by default, and its findings then come
+back.
 
-1. Click **New exception**. The dialog asks for a **Name** (for
-   example "Ignore test-fixture secrets"), the **Type** (**False positive**,
-   **Accepted risk** or **Won't fix**), a **Description** (why the findings are
-   suppressed), and what it matches: a **Rule ID** (exact, or a prefix ending
-   in `*`) and/or a **Path pattern** (`*` and `**` globs, for example
-   `tests/**`), optionally narrowed by **Tool name**. At least a rule ID or a
-   path pattern is required. **Ends**: every rule ends, 90 days ahead by
-   default and at most 365 days; to keep suppressing after that, submit a new
-   rule. Click **Create rule**.
-2. A rule follows your organization's approval levels (**Organization settings > Approvals**). When the level asks for a second person, the rule is **Pending** (**Waiting for approval**) until someone **other than the requester**
-   approves it. When it does not (the default), one person with the approve permission decides, and the rule may apply at once. When the owner is the only person who can
-   approve, the owner may approve their own rule after confirming it is them; that self-approval is
-   recorded as a critical audit event.
-3. Before approving, the dialog says how many open findings the rule matches
-   now. **Approve** closes them in the same step: false positive for a
-   false-positive rule, accepted for an accepted-risk or won't-fix rule. Each
-   closed finding gets an activity naming the approver and the rule. Or
-   **Reject** with a reason.
-4. Rules can be edited or deleted. If a rule changes after you opened it,
-   approving fails; reload and review the current version.
-
-What an approval closes:
-
-- Only open work. A false-positive rule closes new, confirmed, in-progress
-  and fix-applied findings. An accepted-risk rule leaves work in
-  progress alone, because someone decided to fix it.
-- Never findings already decided or resolved, and never findings a person
-  reported (pentest, manual, bug bounty, red team, audit, incident).
-- At most 10,000 findings per approval. Beyond that the dialog says so; the
-  rest stay open, and the rule still applies to them in the CI gate and on
-  new findings.
-
-After approval the rule also applies to new findings as they arrive. A new
-finding a rule closes at ingest raises no alert: no notification, no ticket
-and no SLA deadline. The CI gate does not count a finding an active rule
-covers.
-
-Some requests come from repositories, not from people: an exception in a
-repository's `.openctem.yml`, an inline ignore comment in the code, or a
-scanner ignore file. A CI run on the default branch turns each of these into
-a pending accepted-risk rule for that repository, expiring in 90 days, and the
-rule names the CI identity as its requester. See
-[Known false positives](known-false-positives.md#claims-in-the-repository).
-
-The list can show all rules or only those **Pending**, **Approved**,
-**Rejected** or **Expired**. A rule that had no end date was given one; it
-shows **Review this exception** until someone chooses **Mark as reviewed**. When a rule expires or is deleted, the findings it closed reopen
-as New (unless another active rule covers them). A finding someone changed
-since is left alone.
+[Exceptions](exceptions.md) explains how to ask for a rule, approve it, end it and
+what it does to the findings it matches.
 
 ## Automations
 

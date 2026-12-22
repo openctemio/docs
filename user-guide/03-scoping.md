@@ -341,13 +341,15 @@ kind is detected, repeats are counted once ("N repeated, counted once"), and
 values that are not recognised are listed so you can remove them. The
 **Covers** choice, the duration and the deepest probe apply to the whole
 list. A list holds up to 1,000 values; they are sent in batches of 200 with
-one identity check, and the result shows what was added, what was already in
+at most one identity check, and the result shows what was added, what was already in
 scope and what was refused, with the reason. (API:
 `POST /api/v1/scope/targets/bulk`, with optional `expires_in_days` and
 `max_tier` applied to every item.)
 
 The dialog tells you whether the entry needs approvals (Strict only) or takes
-effect at once; you are asked to confirm your identity first. Under Strict, a
+effect at once. When your organization asks for
+[re-verification](../identity/two-factor.md#re-verification-policy) on sensitive actions (off
+by default), you confirm your identity first. Under Strict, a
 member's request is limited to one name or address (no wildcard or range), is
 always one-off and at most T1. Some targets are always refused, whatever the settings: public suffixes,
 government and military names (unless the organization has verified that domain, below), shared-provider apexes used as wildcard roots,
@@ -564,7 +566,7 @@ Monitoring**, in which case seeds are kept but not looked up.
 ### Scope policy
 
 **Organization settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
-change. Only scope approvers can edit it; saving asks you to confirm your
+change. Only scope approvers can edit it; saving can ask you to confirm your
 identity, is audited and notifies every administrator.
 
 The settings are grouped as **Changes**, **Found assets** and **Limits**. The

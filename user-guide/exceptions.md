@@ -44,7 +44,7 @@ rules bound to assets outside it.
   and copy its rule id and file path.
 - You know why it is safe. The platform asks for a reason code and a
   description (see [Reason codes](#reason-codes)).
-- At least one other person in the organization holds
+- When your organization asks for a second person, somebody else holds
   `findings:suppressions:approve`. If you are the only one, see
   [Approve your own rule](#approve-your-own-rule-sole-owner).
 

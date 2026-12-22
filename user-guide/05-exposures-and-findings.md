@@ -257,8 +257,9 @@ example, a finding that already has a ticket).
 
 Select rows to **Assign to…**, create a **Remediation task**, or change the
 **Status** to Confirmed, In progress or Resolved (Resolved needs the verify
-permission). False positive and accepted risk are never offered in bulk because
-they need approval.
+permission). **Dismiss** marks them as false positive or accepted risk: the ones
+you may decide alone change at once, and the others go to approval as one
+request. The dialog shows both counts before you send.
 
 - A selection belongs to the rows on screen. Changing the page, the page size,
   the sort, the search, a filter, the view or the grouping clears it, so a bulk
@@ -723,40 +724,11 @@ says why and what to do next:
 - **Target unreachable** or **blocked**: the sensor could not connect to the
   target, or its network confinement refused it.
 
-**Retest check** (any finding, for example a pentest, bug bounty, manual or DAST
-finding that has no automatic retest): attach a check so **Retest now** and the
-proof of fix can re-run it on a sensor. **Add check** on the Retest row of
-**Proof of fix** (needs the `findings:retest_checks:write` permission) opens an
-editor with two tabs; an attached check shows under **Details**, with **Edit
-check** and **Remove**:
-
-- **HTTP assertion**: method (GET, HEAD, POST or OPTIONS), a path relative to the
-  finding's target, headers, a body for POST, and matchers (status codes, words or
-  regular expressions in the body or headers, optionally "must not appear"),
-  combined with "All must match" or "Any may match". No code.
-- **Nuclei template**: paste YAML, upload a `.yaml`/`.yml` file (up to 256 KB), or
-  pick a template from the organization's template library.
-
-**Validate** shows errors per field, the tier (T0 passive, T1 active, T2
-intrusive) with its reason and the template that will run; **Save** is enabled
-after a valid validation of exactly what is in the form. **Remove** detaches the
-check; its template stays in the library. Rules:
-
-- The check always runs against the finding's own target, and credentials
-  (Authorization or Cookie headers) are not allowed.
-- A match means the issue is still there. A check proves a fix only after it has
-  matched this finding once (**Calibrated**); until then a no-match reads "not
-  reproduced", not fixed. A check that cannot load or run is inconclusive and
-  never resolves the finding.
-- An intrusive (T2) check runs only after a person with scope approval rights
-  clicks **Approve** (a recent sign-in is asked for). Who that may be follows the
-  organization's scan approval (from v0.33.1): under **Off**, the default, the author
-  approves their own check; under **On**, the scan approval rules decide (a check no
-  rule catches is the author's to approve, one a rule catches needs a second person);
-  under **Strict** a second person approves it, and an author cannot approve their own. Editing a check resets its approval and calibration.
-- While the template awaits approval for your sensors, a note links to the
-  template library. Retest history shows "Checked with custom check &lt;name&gt;
-  (sha256:…)" for retests that ran the check.
+**Retest check.** A finding with no automatic retest (for example a pentest, bug
+bounty, manual or DAST finding) can get a check of its own, so that **Retest now**
+and the proof of fix can re-run it. Use **Add check** on the Retest row of **Proof
+of fix**. The steps and rules are in
+[Retest checks](07-validation.md#retest-checks-retest-findings-that-have-no-template).
 
 **Why it matters.** The priority class and the deadline to fix it, the reason
 sentence, and risk-signal chips grouped into exploitation, exposure and business
@@ -788,14 +760,16 @@ scored** for the transparent priority score (see
 - **Remediation**: progress, recommendation, auto-fix code, remediation steps
   (**Add step**), references, and the **Definition of done & acceptable fixes**
   card (see [Mobilization](08-mobilization.md#the-engineering-ticket-brief)).
-- **Attack path** (when the scanner reported a data flow): the taint trace
+- **Validation**: the ways to prove a fix, the retests and the checklist (see
+  [Proof of fix](07-validation.md#proof-of-fix-how-a-finding-can-be-verified)).
+- **Data flow** (when the scanner reported one): the taint trace
   from the source to the sink, with each step's code, file and line, and a
   link to that line at the scanned commit. See
   [Data-flow traces](../scanning/data-flow-traces.md).
 - **Related**: findings with the same CVE, similar findings, duplicates, links
   and occurrences.
 
-Pentest findings show a **Pentest details** tab instead of Attack path.
+Pentest findings show a **Pentest details** tab instead of **Data flow**.
 
 **Activity.** Open it from the rail ("Activity · N comments"), or press
 <kbd>C</kbd>. It shows the timeline live (creation, status changes, AI triage,

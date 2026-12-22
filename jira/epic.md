@@ -96,7 +96,7 @@ stateDiagram-v2
 |---|---|---|---|---|
 | Summary | Create | Security | The rule adds `[CAMP-n]` | Essentials |
 | Description | Create | Security | Template: kind of campaign, systems in scope, testers (internal or the vendor), link to the report | Essentials |
-| Start date, Due date | no | Security | First and last day of the campaign. The "Running campaigns" quick filter uses them | Essentials |
+| Start date, Due date | no | Security | First and last day of the campaign | Essentials |
 | Attachment | no | Security | The report | Essentials |
 | Security level | no | Security | Confidential for a red team exercise while it runs | Essentials |
 | Labels | no | OpenCTEM | Keep Labels on the Epic create screen if OpenCTEM creates epics (see below) | Essentials |

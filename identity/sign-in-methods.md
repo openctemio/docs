@@ -80,7 +80,7 @@ A member whose account has a password (for example the organization's first owne
 with email and password) is not signed in by the organization's SSO on the strength of a matching
 email: the sign-in is refused with "an account with this email already exists". The member links the
 organization's sign-in from their own account instead (OpenID Connect providers: Microsoft Entra ID,
-Okta, Google Workspace; SAML is not supported yet):
+Okta, Google Workspace; SAML is not supported yet, so with SAML the member keeps using the password):
 
 1. Sign in with your password (and your second factor).
 2. Open **Account > Security**. The **Organization sign-in** card lists every organization you belong

@@ -89,13 +89,11 @@ of risk posture, remediation performance and process health.
 *Figure: The Executive summary.*
 
 1. Choose the **Period**: Last 30 days, Last 90 days or Last year.
-2. The headline cards: **Risk score** (with the change from the previous period),
-   **Findings resolved**, **Open within SLA** (the share of open findings that
-   have an SLA and are not past it, with the number breached), **Highest priority open (P0)**,
-   **High priority open (P1)**, **Crown jewels with open findings**, **Time to fix · critical
-   (median)** and **Time to fix · high (median)**. A time-to-fix card shows the
-   median hours from detection to fix, and below it the mean, the 90th
-   percentile and how many findings were fixed.
+2. The headline figures: **Risk score** (with the change from the previous period),
+   **Open within SLA** (the share of open findings that have an SLA and are not
+   past it, with the number breached), **Highest priority open (P0)** and **High
+   priority open (P1)** (each with how many were resolved in the period) and
+   **Crown jewels with open findings**.
 3. **Top risks**: the highest-priority open findings that need executive
    attention, with severity, priority class, asset, EPSS and KEV.
 4. **Average time to fix by severity** and **Average time to fix by priority** (P0 to P3). A severity or
@@ -106,10 +104,10 @@ of risk posture, remediation performance and process health.
 
 A figure with nothing to measure shows a dash (**—**), never 0 or 100 %: **Open
 within SLA** when no open finding has an SLA, a time to fix when nothing was
-fixed. MTTR and process health are always computed over the last 90 days,
-whatever the period you choose. With too little data you see messages such as
-"No top risks for the selected period" or "MTTR appears once enough findings
-have been resolved".
+fixed. The average times to fix and process health are always computed over the
+last 90 days, whatever the period you choose. With too little data you see messages
+such as "No top risks for the selected period" or "The average time to fix appears
+once enough findings are resolved."
 
 The figures count what you may see, like the dashboard: see
 [Whose data the dashboard shows](01-getting-started.md#scope-and-freshness).
@@ -175,9 +173,8 @@ See [Validation](07-validation.md#reports).
 framework's controls are implemented, so exposure work can be tied back to the
 controls it satisfies.
 
-1. The cards: **Frameworks**, **Controls** (with the number implemented), **Avg
-   compliance** and **Overdue**. Avg compliance is the score of the selected
-   framework (or the first framework when none is selected).
+1. The counts: **Frameworks** and **Controls** (with the number implemented on the
+   Controls tab).
 2. The **Frameworks** tab shows one card per framework with its score and the
    number of controls **Implemented**, **Partial**, **Missing** and **N/A**.
    Click a card to see its controls.

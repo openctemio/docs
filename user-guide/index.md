@@ -131,6 +131,10 @@ That is the most important workflow in the product; it is covered first in
 
 ## Things worth knowing up front
 
+- **Confirming your identity.** This guide says where an action needs a recent
+  sign-in or asks you to confirm your identity. A small core of actions always asks.
+  The others ask only when your organization turned that on: see
+  [Re-verification policy](../identity/two-factor.md#re-verification-policy).
 - **Your organization is isolated.** Everything you see and do is scoped to the
   organization you are working in. You can belong to several and switch between
   them.

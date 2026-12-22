@@ -65,7 +65,7 @@ start-up in every environment, with a message naming the variable.
 | `AUTH_JWT_SECRET` | `openssl rand -hex 64` | At least 64 characters in production. Changing it signs everyone out. |
 | `DB_PASSWORD`, `DB_MIGRATE_PASSWORD`, `DB_SUPERUSER_PASSWORD` (and `DB_ADMIN_PASSWORD` if you set `DB_ADMIN_USER`) | `openssl rand -hex 24` | All different. The API does not check database password strength. |
 | `REDIS_PASSWORD` | `openssl rand -hex 24` | At least 32 characters in production. |
-| `METRICS_TOKEN` | `openssl rand -hex 32` | Only if you scrape `/metrics` (section 9). |
+| `METRICS_TOKEN` | `openssl rand -hex 32` | Only if you scrape `/metrics` (see [Metrics and logs](#metrics-and-logs)). |
 | `OAUTH_STATE_SECRET` | `openssl rand -hex 32` | Optional: derived from the session secret when unset. Set it only to share one value across replicas of an older setup. |
 
 Optional: `APP_TEMPLATE_SIGNING_KEY` and `SENSOR_KEY_PEPPER` are derived from `APP_ENCRYPTION_KEY`
@@ -131,7 +131,7 @@ path on the main site and no redirect from it.
 | Setting | Default | Use |
 |---|---|---|
 | `OPENCTEM_ADMIN_SITE` | `port` in the compose file | `host` serves the console on its own DNS name (`OPENCTEM_ADMIN_HOST`, recommended for production: a separate origin), `port` on `https://<OPENCTEM_HOSTNAME>:<OPENCTEM_ADMIN_PORT>` (default `8443`), `off` not at all. |
-| `OPENCTEM_ADMIN_BIND` | `GATEWAY_BIND` | Publish the console port on one private or VPN address only: a published port is not filtered by the host firewall. |
+| `OPENCTEM_ADMIN_BIND` | `127.0.0.1` | The host address the console port is published on, with `OPENCTEM_ADMIN_SITE=port`. The default answers on the host only: use an SSH tunnel, or set one private or VPN address. A published port is not filtered by the host firewall. See [Reach the console after an install](../console/index.md#reach-the-console-after-an-install). |
 | `OPENCTEM_ADMIN_ALLOWED_CIDRS` | private networks | Client networks that may reach the console site; everyone else gets `403` (the API answers `403 ADMIN_NETWORK_NOT_ALLOWED`). The compose file passes the same list to the API as `ADMIN_ALLOWED_CIDRS`. Open it to the internet only if you must. A sign-in from an address other than the administrator's last one is audited and e-mailed to every administrator. |
 | `ADMIN_LISTEN_ADDR` | `<net>.12:8081` in the compose file | The console API's own internal listener (plain HTTP on the private stack network). |
 | `ADMIN_PUBLIC_URL` | origin of `APP_URL` | The console's own origin. Security keys and passkeys are bound to its host: set it to the console site, and note that changing it later makes registered keys unusable. |
@@ -212,6 +212,7 @@ These actions need a second super admin to approve them when one exists:
 | Change the platform AI destination | Platform AI is saved on with a provider, base URL, private-network switch or API key other than the last one applied while on. |
 | Re-sign an organization's audit chain | Always. |
 | Delete an organization at once ("Delete now") | Always, when approvals are on. |
+| Let an organization scan a government or military name, or turn that block off | Only with `MANAGED_SERVICE=true`. |
 
 The protected route answers `428 SECOND_APPROVAL_REQUIRED`. The requesting super admin gives a
 reason and asks (with a step-up); the other super admins are e-mailed; another super admin
@@ -224,8 +225,9 @@ super admin, the actions run on that administrator's own step-up, recorded as cr
 
 ### Suspending an organization or blocking an account
 
-Under **Customers > Organizations** an `ops_admin` or `super_admin` can suspend an organization
-(and lift the suspension), and under **Customers > Users** block an account platform-wide. Each
+Under **Customers > Organizations** a platform admin, an operator or a platform owner can suspend an
+organization (and lift the suspension). Under **Customers > Users** a platform admin, support or a
+platform owner can block an account platform-wide. Each
 needs a fresh authenticator code and a reason and is a critical audit row; nothing is deleted. A
 suspended organization is refused to every credential from the next request on (sessions, API
 keys, MCP tokens, sensor keys, SCIM tokens, CI tokens and inbound webhooks answer `403
@@ -352,7 +354,7 @@ proxy, do not strip these headers.
   with an address on an organization's verified domain join that organization; `open` lets anyone
   create an organization. No console setting can exceed it. See
   [Sign-up and invitations](../identity/sign-up-and-invitations.md).
-- Require 2FA in each organization (**Organization settings > Sign-in and oversight > Sign-in > Require two-factor authentication**), or SSO
+- Require 2FA in each organization (**Organization settings > Sign-in and oversight > Sign-in**, **Require for everyone**), or SSO
   through the organization's identity provider.
 - Set an IP allowlist for organizations whose users work from known networks.
 - Review API keys, SCIM tokens and sensor keys periodically; revoke what is unused.

@@ -91,13 +91,6 @@ later from **Account > Security > Connected sign-in methods**.
   again to open it), or **Continue without it**. Other members cannot open the
   organization until an owner cancels.
 
-{: .note }
-In the current release the **Cancel deletion** prompt appears only when the
-owner signs in with a password alone. An owner whose sign-in asks for a
-two-factor code (or whose organization requires two-factor setup) sees "This
-organization is suspended. Contact support." instead and cannot cancel from the
-sign-in page; contact your platform operator before the 14 days end.
-
 If your own account is blocked by the platform operator, sign-in is refused and
 your sessions, API keys and AI assistant tokens stop working.
 

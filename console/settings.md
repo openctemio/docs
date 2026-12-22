@@ -346,7 +346,7 @@ both this and the organization mail setting to their pages. See
 
 ## Leaked credentials
 
-**Leaked credentials** (from v0.20.0) is the platform default for whether the
+**Leaked credentials** (**Organizations** section of the rail) is the platform default for whether the
 values of leaked secrets are kept; each organization can choose for itself in its
 own Settings. Changing it needs a super admin with a fresh confirmation and a
 reason. While it is unset, values are kept on a self-managed install and not kept
@@ -355,7 +355,7 @@ form, the type and the fingerprint of new imports; values already kept stay.
 
 ## Announcements
 
-**Announcements** publishes a one-line notice (**Information**, **Maintenance** or
+**Announcements** (in the **Customers** group of the sidebar) publishes a one-line notice (**Information**, **Maintenance** or
 **Warning**, with an optional start and end) that every signed-in user sees as a
 banner while it is active. Publishing or ending one needs an operations admin, a
 confirmation and a reason.
@@ -418,7 +418,7 @@ setting. See [AI triage](../api/ai-triage.md).
 
 ## AI applications
 
-**AI applications** lists every MCP client known to the platform (published
+**AI applications** (in the **Security and audit** group of the sidebar) lists every MCP client known to the platform (published
 metadata, registered by an organization, or self-registered and unverified) with
 its active connections and the number of organizations using it, counts only. An
 application that publishes its own metadata appears only after someone approves

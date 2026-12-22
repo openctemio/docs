@@ -286,8 +286,8 @@ dependencies between steps. Scans run either one scanner or one workflow. See
 
 - The cards: **Active**, **Total runs** and **Success rate**. Filter **All
   workflows**, **My workflows** or **System templates**.
-- **System templates** are built-in, read-only workflows. **Use template** (or
-  **Add to my workflows**) creates your own editable copy.
+- **System templates** are built-in, read-only workflows. **Clone** creates your
+  own editable copy in **My workflows**.
 - **New workflow** opens a three-step form:
   - **Basics**: **Workflow name**, **Description** and **Tags**.
   - **Steps**: **Add step**; for each step choose **What it does** (a
@@ -637,6 +637,8 @@ access to all of the organization's assets (without it the page answers 403
   sensors to stop; your own scans are not touched and automatic coverage keeps
   its schedule. It needs `scans:write` and is audited as
   `easm_discovery.aborted`.
+- **Your networks**, under the stages, lists the AS numbers and organization names
+  discovery looks up ([Networks](03-scoping.md#networks)).
 
 See [Automatic coverage](../scanning/asset-coverage.md).
 
@@ -1004,6 +1006,8 @@ full page `/assets/{id}`):
   kernel, for example) is marked **Vendor build** (from v0.35.0): its version
   number does not tell which fixes it has, so its CVEs come from the scanner's own
   checks and the vendor's advisories.
+- **Services** (on the asset's page): its ports and services. People who may
+  change assets can add one with **Add service**.
 - **Findings**: the asset's findings.
 - **Details**: ownership and scope (with "Is it yours?" when you can decide it),
   **How we found this** (see below), which source decides each attribute, **Data freshness** (when DNS records,
