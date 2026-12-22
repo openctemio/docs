@@ -281,7 +281,8 @@ In the grouped view:
   did ("What did you do to fix this?", an optional reference, and optionally the
   related CVEs of the same component).
 - When grouped by owner, **Assign to asset owners** assigns the unassigned group
-  to each asset's owner.
+  to each asset's owner, or to the owning team when no person owns it. See
+  [Assign findings to asset owners](asset-owners.md#assign-findings-to-asset-owners).
 
 ### Held findings
 
