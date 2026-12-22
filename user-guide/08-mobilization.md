@@ -401,7 +401,7 @@ What an approval closes:
   and fix-applied findings. An accepted-risk rule leaves work in
   progress alone, because someone decided to fix it.
 - Never findings already decided or resolved, and never findings a person
-  reported (pentest, manual, bug bounty, red team).
+  reported (pentest, manual, bug bounty, red team, audit, incident).
 - At most 10,000 findings per approval. Beyond that the dialog says so; the
   rest stay open, and the rule still applies to them in the CI gate and on
   new findings.

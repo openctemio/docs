@@ -64,11 +64,14 @@ sequenceDiagram
 ### Importing a file of reports
 
 The import route reads the generic `bounty_report` file (JSON
-`{"bounty_reports": [...]}`, or CSV with the format chosen). Today those
-records are filed as ordinary imported findings with the source
-**External**: the report object, the (intake, ref) check and the bug bounty
-protections above do not apply to them. File reports one by one as findings
-with the source Bug bounty until this is joined up.
+`{"bounty_reports": [...]}`, or CSV with the format chosen). Each record a
+person uploads becomes a finding with the source **Bug bounty** and its report
+object, with the protections above. A record whose intake and ref another
+finding already holds is refused for that row and listed on the receipt. The
+reward and disclosure are kept only when the person who uploads can triage
+findings (`findings:triage`). Reports from a sensor, a connector or CI never
+become bug bounty findings. Findings imported before v0.35.0 keep the source
+**External**.
 
 ### A program your team tests on
 

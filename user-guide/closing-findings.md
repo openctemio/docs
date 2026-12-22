@@ -29,8 +29,9 @@ Two kinds of finding are never closed by absence at all:
 
 - **Leaked secrets.** A secret that is no longer visible has not been made
   safe. It closes when it is rotated.
-- **Findings from people** (pentest, manual and bug bounty findings). A person
-  closes them.
+- **Findings from people** (pentest, red team, bug bounty, audit, incident and
+  manual findings). A person closes them. **Audit** is a finding of an internal
+  or external audit; **Incident** is the follow-up of a security incident.
 
 ## Closing mode
 

@@ -87,7 +87,8 @@ Folded under **Advanced options**:
 A finding this source reported is **not** archived when:
 
 - another source also reported it (unless that other source was stopped too);
-- a person entered it (a pentest, manual or bug bounty finding);
+- a person entered it (a pentest, red team, bug bounty, audit, incident
+  or manual finding);
 - it is already closed;
 - someone is working on it: it is past New or Confirmed (in progress, fix
   applied);
