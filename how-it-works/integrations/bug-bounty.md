@@ -85,7 +85,7 @@ sequenceDiagram
   R->>P: Scoping > Programs: paste, file or followed public program
   P->>P: parse items: in scope, out of scope, not scannable,<br/>scope guardrails
   P-->>R: preview with the terms hash
-  R->>P: import, accepting that hash (recent sign-in)
+  R->>P: import, accepting that hash
   P->>P: hash equal to the server's? else refused
   P->>S: program scope entries and program exclusions,<br/>program group with you as member
   P->>A: program targets ingested as assets
@@ -93,7 +93,8 @@ sequenceDiagram
 ```
 
 1. Importing or re-importing a program needs the program write permission
-   (`attack_surface:programs:write`) and a recent sign-in. Your acceptance of
+   (`attack_surface:programs:write`), and a recent sign-in when your organization
+   asks for re-verification on sensitive actions. Your acceptance of
    the program's terms (link, rules, scope) takes the place of a second
    approver; changed terms need a new acceptance.
 2. A followed public program comes from a signed feed. Narrowing applies at

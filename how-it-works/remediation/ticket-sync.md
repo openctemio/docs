@@ -213,8 +213,8 @@ status on your findings. The delete answers that the connection still links
 issues, and offers **Disconnect and keep history** instead.
 
 **Disconnect and keep history** (connection menu under
-**Organization settings > Integrations > Ticketing**, needs **Manage integrations** and a recent
-sign-in):
+**Organization settings > Integrations > Ticketing**, needs **Manage integrations**, and a recent
+sign-in when your organization asks for re-verification on sensitive actions):
 
 - stops all sync both ways, for good;
 - removes the saved API token and the inbound webhook secret;
@@ -232,8 +232,9 @@ deleted.
   `X-Hub-Signature-256`: an HMAC-SHA256 of the raw body with the
   connection's own secret, compared in constant time. The secret is stored
   encrypted, shown once, never returned, and changing it needs the
-  Manage integrations permission (`integrations:manage`) and a recent
-  sign-in. Each change is a critical audit event.
+  Manage integrations permission (`integrations:manage`) and, when your
+  organization asks for it, a recent sign-in. Each change is a critical audit
+  event.
 - **Organization isolation.** The URL names one connection, and the
   connection names its organization. There is no platform-wide secret and
   no search across organizations' secrets.

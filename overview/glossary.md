@@ -14,7 +14,7 @@ adds the API, database and code names and the Vietnamese console wording.
 |---|---|
 | **AI agent** | An AI principal that works on an organization's data under its own identity, with people who answer for it and a role: analyst, remediator, reporter, hunter or router. Everything it does carries an AI label and is audited. Always "AI agent": a bare "agent" is never a sensor. |
 | **AI assistant (MCP)** | An AI application that connects to the MCP server with a sign-in flow and works with an organization's data as the person who approved it, within the organization's policy (**Organization settings > People and access > AI assistants (MCP)**). See [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md). |
-| **API key** | A credential for scripts and AI clients, shown once as `oct_...`. Bound to one organization and the user who created it; read-only on the REST API, also used by the MCP server. |
+| **API key** | A credential for scripts and AI clients, shown once as `oct_...`. Bound to one organization and the user who created it; read-only on the REST API, also used by the MCP server. An **import-only** key of a service account can only send scan reports ([Import-only keys](../api/authentication.md#import-only-keys)). |
 | **Asset** | Anything an organization owns that can be attacked: domain, IP address, host, service, web endpoint, certificate, repository, cloud account, container image, identity and more. |
 | **Asset group** | A named set of assets used to organise them and as scan targets. It can fill itself from a rule. See [Groups that update themselves](../user-guide/groups-that-update-themselves.md). |
 | **Attack path** | A chain of exposures from a public entry point to an important asset. |
@@ -50,6 +50,7 @@ adds the API, database and code names and the Vietnamese console wording.
 | **Retest** | A re-check of a finding by a sensor, typically after a fix. |
 | **Rules pack** | The signed OpenCTEM SAST rules for opengrep ([sast-rules](https://github.com/openctemio/sast-rules)), the default rules of platform and CI static analysis. |
 | **Run flow** | The Run map of a scan run: its steps as one flow, each with its state, tool, progress and results. See [The run flow](../scanning/scans-and-runs.md#the-run-flow). |
+| **Run log** | What each task of a scan run sent to each host, when, and from which address. **Was this us?** searches it. See [Run log](../scanning/scans-and-runs.md#run-log-what-a-run-sent). |
 | **Scan** | A scan configuration: targets, scan workflow and schedule. A scan has runs, a run has steps, a step has tasks. |
 | **Scan approval** | How much human approval an organization's scans and scope changes need: **Off** (the default), **On** (approval rules decide) or **Strict** (two approvers and a justification, and a deepest-probe ceiling on every scope entry). An operator can force a mode. |
 | **Scan run** | One execution of a scan. Its kind is shown in the Runs list: scan, quick scan, retest, validation and others. |

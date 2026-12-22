@@ -24,14 +24,14 @@ open.
 flowchart TD
   A["A scan task finished<br/>and its results are applied"] --> CE{"Operator setting<br/>for automatic closing"}
   CE -- off --> K["Nothing closes"]
-  CE -- "enforce (default) or dry run" --> R{"Complete scan? finished cleanly,<br/>nothing quarantined, full coverage<br/>declared, one tool"}
+  CE -- "enforce (default) or dry run" --> R{"Usable scan? finished cleanly,<br/>nothing quarantined, coverage<br/>declared, one tool"}
   R -- no --> K
   R -- yes --> CA["Covered hosts: the task's targets,<br/>minus hosts not fully covered"]
   CA --> CD["Open findings of the same tool and profile<br/>on those hosts, not in this scan,<br/>not from people (pentest, manual, bounty)"]
   CD --> X{"Leaked secret, or the<br/>template changed?"}
   X -- yes --> ST["Marked not seen recently,<br/>stays open"]
   X -- no --> G{"Over 100 findings and over<br/>half of the tool's open ones?"}
-  G -- yes --> RTC["Held: proposed in Ready to close<br/>(dry run: recorded only)"]
+  G -- yes --> RTC["Held: proposed in Ready to close,<br/>unless your closing mode is Off<br/>(dry run: recorded only)"]
   G -- no --> DRY{"Dry run?"}
   DRY -- yes --> LOG["Recorded only"]
   DRY -- no --> M{"Your closing mode"}
@@ -42,13 +42,15 @@ flowchart TD
   RTC --> PER["A person confirms or keeps it open"]
 ```
 
-1. The operator's setting comes first. It defaults to enforce from v0.33.1,
-   so your closing mode decides; an operator who keeps a dry run closes
-   nothing, and the platform records what it would have closed.
-2. The scan must be complete: finished cleanly, nothing quarantined, full
-   coverage declared, one tool. A partial or blocked scan proves nothing.
-3. Only hosts the task really covered count. A host that blocked the scan,
-   rate limited it or did not answer is not covered.
+1. The operator's setting comes first. It defaults to enforce, so your closing
+   mode decides; an operator who keeps a dry run closes nothing, and the
+   platform records what it would have closed.
+2. The scan must have finished cleanly, with one tool and nothing quarantined,
+   and must say what it covered.
+3. Only hosts the task really covered count. When the sensor reports how each
+   target ended, a partial scan still counts for the targets that finished;
+   without that, only a full scan counts. A host that blocked the scan, rate
+   limited it or did not answer is never covered.
 4. Candidates are open findings last seen by the same tool and scan profile
    on those hosts, that this scan did not report. Findings from people and
    leaked secrets never close this way.
@@ -56,17 +58,16 @@ flowchart TD
 6. If a scan would close more than 100 findings and more than half of the
    tool's open findings on those hosts, it is held for review: something may
    have blinded the scanner.
-7. Your closing mode decides: **Automatic** closes (critical, P0 and known
-   exploited findings wait for review unless the owner allows them),
+7. Your closing mode decides: **Automatic**, the default, closes (critical, P0
+   and known exploited findings wait for review unless the owner allows them),
    **Review first** proposes every close, **Off** closes nothing.
 8. A closed finding that a later scan reports again reopens.
 
 {: .note }
-> A held scan proposes its findings in **Ready to close** even when your
-> closing mode is **Off**. From v0.33.1 a passing retest (unless the
-> organization saved `auto_resolve` as off) and a source that reports an issue
-> as mitigated read the closing mode too: **Automatic** closes, **Review first**
-> proposes, **Off** keeps the finding open.
+> A passing [retest](retest.md) and a source that reports an issue as mitigated
+> follow the closing mode too. Tenable.sc findings need more: a
+> [host check of the same machine](../integrations/connectors.md#security) that
+> proves the fix, never only a scan that no longer lists them.
 
 ## When something fails
 
@@ -79,8 +80,9 @@ flowchart TD
 ## Security
 
 - Every step is limited to your organization's findings and hosts.
-- Confirming a proposed close needs the verify permission and a fresh
-  sign-in, and is checked again when it applies.
+- Confirming a proposed close needs the verify permission (and a recent
+  sign-in when your organization asks for re-verification), and is checked
+  again when it applies.
 - Every close and proposal is recorded in the audit log.
 
 ## Related

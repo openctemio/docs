@@ -128,8 +128,8 @@ flowchart LR
 - The live push goes only to the person's own connections, on a channel
   bound to that person and organization. Notices on one finding within 10
   minutes are folded into one.
-- In-app notices are not e-mailed. The e-mail digest setting is stored but
-  no digest is sent yet.
+- In-app notices are not e-mailed. The e-mail digest setting is used by one
+  digest today: the [emerging threats digest](../vulnerability-intel/emerging-threat-alerts.md#score-and-who-is-told).
 
 ## When something fails
 
@@ -149,9 +149,9 @@ flowchart LR
   encrypted with the install's encryption key and used only for the send.
   Moving an e-mail or Splunk channel to another host needs new credentials.
 - **Outbound address checks.** Every channel URL is checked when it is
-  saved and on every connection: loopback, private, link-local and cloud
-  metadata addresses are refused, also after a DNS change. Redirects are
-  never followed.
+  saved and on every connection: loopback, link-local and cloud metadata
+  addresses are refused, also after a DNS change, and private addresses too
+  unless the platform operator opened their range. Redirects are never followed.
 - **Bounded by the detail level.** A channel sends no description below
   **Full** and no asset or finding facts at **Minimal**; secrets, evidence
   and internal IDs never leave at any level.

@@ -90,7 +90,8 @@ stateDiagram-v2
    carry the current lease. A sensor that lost the task cannot finish it.
 5. A task has 3 attempts in all. A task that fails because of the sensor
    (the tool crashed, out of memory, its own network) moves to another
-   sensor.
+   sensor. A task whose sensor went offline waits for a sensor again without
+   using an attempt, up to 8 times.
 
 ## When something fails
 
@@ -109,8 +110,9 @@ stateDiagram-v2
   answered as not found.
 - The platform picks the tasks; a sensor that asks for a task by its id gets
   the same checks.
-- Leases and lease numbers stop a sensor that lost a task from finishing it
-  or sending results for it.
+- Leases and lease numbers stop a sensor that lost a task from finishing it.
+  Results it still sends are kept only as observations of the lost run
+  ([From sensor result to findings](../results/result-ingest.md)).
 
 ## Related
 

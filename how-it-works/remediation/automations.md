@@ -67,9 +67,9 @@ flowchart TD
   NEW["New automation: Simulate"] --> ED["Edit the draft, Preview, Validate"]
   ED --> PUB{"Publish: highest risk of its steps"}
   PUB -->|"low: tags"| LIVE["Live: runs the published version"]
-  PUB -->|"elevated: status, assignment,<br/>tickets, notifications, AI triage"| SU["Sign in again"]
+  PUB -->|"elevated: status, assignment,<br/>tickets, notifications, AI triage"| SU["Recent sign-in, when your<br/>organization asks for it"]
   SU --> LIVE
-  PUB -->|"high: scans, requests,<br/>allow automation-caused events"| AP["Sign in again, then a second<br/>publisher approves"]
+  PUB -->|"high: scans, requests,<br/>allow automation-caused events"| AP["The same, and a second publisher<br/>when your organization asks for one"]
   AP --> LIVE
   LIVE -->|"edit the draft"| ED
   LIVE -->|"switch to simulate"| NEW
@@ -81,11 +81,12 @@ flowchart TD
    **Validate** lists what blocks publishing.
 3. **Publish** stores the draft as a version and makes it **Live**. Publishing
    needs Publish Automations (`automations:publish`) and the permission of
-   every step. The riskier the steps, the more it needs: signing in again,
-   and, for high risk, a second person with the publish permission who approves
-   that exact version when the organization turned on **High-risk automations and
-   AI knowledge need a second person** (off by default from v0.33.1; off, the
-   publisher who signed in again publishes it, audited with its risk class).
+   every step. The riskier the steps, the more your organization can ask for:
+   a recent sign-in for elevated and high risk (re-verification of sensitive
+   actions, off by default), and for high risk also a second person with the
+   publish permission who approves that exact version (**High-risk automations and
+   AI knowledge need a second person**, off by default). Every publish is audited
+   with its risk class.
 4. A live automation runs its published version. Editing the draft changes
    nothing until it is published again; a run in progress keeps the version
    it started with.

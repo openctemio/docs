@@ -27,7 +27,7 @@ syncs it on a schedule or when someone clicks **Sync now**.
 | Mode | Direction | Where the credentials live | Examples |
 |---|---|---|---|
 | Sensor-run pull | From a product inside your network | On the connector's host only | Tenable.sc connector, [asset collector](asset-collector.md) |
-| Platform request | From the platform to a tracker or channel | On the platform, encrypted | Jira, GitHub Issues, notification channels |
+| Platform request | From the platform to a service it can reach | On the platform, encrypted | Jira, GitHub Issues, code hosts, DefectDojo, notification channels |
 | Push in | Into the platform | The caller's own token | CTIS uploads, imports, [CI runs](ci-runner.md) |
 
 A connector that pulls from your network runs on your own host. The one exception is

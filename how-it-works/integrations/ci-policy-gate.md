@@ -177,9 +177,10 @@ See [Understand a blocked pull request](../../scanning/ci-blocked-pr.md#a-decisi
   App installation or GitLab connection, never by the job. It takes the
   strictest latest verdict of every pipeline on the commit, so a second
   workflow cannot turn it green.
-- Loosening a policy needs `scans:ci:policy` and a recent sign-in, and is
-  announced to every administrator. A break-glass needs
-  `scans:ci:override`, a recent sign-in and a repository in your data scope.
+- Loosening a policy needs `scans:ci:policy` and is announced to every
+  administrator. A break-glass needs `scans:ci:override` and a repository in
+  your data scope. Both ask for a recent sign-in when your organization asks for
+  re-verification on sensitive actions.
 - The verdict names no person, because CI logs may be public. The console
   and the audit log show who created a break-glass.
 - Every verdict, break-glass creation, revocation and use is audited.

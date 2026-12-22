@@ -12,8 +12,9 @@ description: How a retest is requested or scheduled, how a sensor re-runs the ch
 A retest runs the check that found an issue again, against the same target,
 to see whether it is still there. You can request one on a finding, the
 platform queues one when a fix is claimed, and continuous retest re-checks
-findings on a schedule. A passing retest records the finding as not
-reproducible; it closes the finding only when your retest settings allow it.
+findings on a schedule. A passing retest closes the finding by default; your
+closing mode and your retest settings can make a person confirm it, or keep the
+finding open.
 
 1. TOC
 {:toc}
@@ -36,8 +37,8 @@ sequenceDiagram
   alt still found
     F->>F: reproducible: resolved goes back to confirmed,<br/>fix applied goes back to in progress
   else not found
-    F->>F: not reproducible: resolved only with auto_resolve on
-  else unreachable, changed template or no answer
+    F->>F: not reproducible: closing mode Automatic resolves,<br/>Review first proposes, Off keeps it open
+  else unreachable, blocked at the edge, changed template or no answer
     F->>F: inconclusive: nothing moves
   end
 ```
@@ -57,8 +58,11 @@ sequenceDiagram
 4. A retest that does not settle within 30 minutes (2 hours for a version
    check) is inconclusive.
 5. **Still found** moves the finding back to work. **Not found** stamps it
-   not reproducible and resolves it only when the retest setting
-   `auto_resolve` is on. **Inconclusive** moves nothing.
+   not reproducible, and your [closing mode](../../user-guide/closing-findings.md#closing-mode)
+   decides: **Automatic** (the default) resolves it, **Review first** puts it in
+   **Ready to close**, **Off** keeps it open. With **Close confirmed fixes**
+   turned off (under **Automatic retests**), it always stays open for a person.
+   **Inconclusive** moves nothing.
 6. Continuous retest is off until an owner or administrator turns it on
    (**Organization settings > Findings and assets > Finding lifecycle**,
    **Automatic retests**). It then picks findings every 24 hours by default
@@ -70,6 +74,7 @@ sequenceDiagram
 |---|---|---|
 | The retest cannot be sent | Retest inconclusive at once | Check that a sensor with the tool is online |
 | The target does not answer | Inconclusive: unreachable | Check the target and the sensor's network |
+| A CDN, a WAF or a sign-in page answers in place of the service | Inconclusive, with the reason | Allow the scanner addresses there, or check by hand |
 | The template changed since the finding | Inconclusive: template changed | Wait for the next scan to re-baseline |
 | A scan saw the finding after the check | Inconclusive | Nothing; the newer sighting wins |
 
@@ -79,8 +84,7 @@ sequenceDiagram
   target passes the scope gate when queued and again when a sensor takes it.
 - A custom retest check that probes intrusively needs another person's
   approval before it can run.
-- Retest moves are on the finding's timeline. They do not write an audit log
-  entry today.
+- Every status a retest moves is on the finding's timeline and in the audit log.
 
 ## Related
 

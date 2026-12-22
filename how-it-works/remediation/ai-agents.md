@@ -14,8 +14,9 @@ person, with people or teams who are accountable for it. Asked to analyze a
 finding, it calls the model and turns each part of the answer into an action
 under its own name: a comment, a change its preset allows, or an approval
 request that a person decides. Today an analysis starts through the API
-(`POST /api/v1/findings/{id}/ai/analyze`); the console lists and manages AI
-agents in **Organization settings > Organization > AI**.
+(`POST /api/v1/findings/{id}/ai/analyze`). The console manages AI agents in
+**Organization settings > Organization > AI** and shows each run on the finding
+under **AI review**.
 
 1. TOC
 {:toc}
@@ -81,6 +82,10 @@ flowchart TD
 7. Before each change the agent reads the finding again. If someone changed
    it since, the agent writes a comment instead and never overwrites a later
    decision.
+8. Changes an AI agent makes without a person (confirming a new finding) are
+   limited per organization: 100 an hour and 500 a day by default. An
+   administrator can change the limits or pause such changes at once; a held
+   change becomes a comment.
 
 ## When something fails
 
@@ -102,7 +107,8 @@ flowchart TD
   only through the platform, which works out its rights at each run.
 - What was sent and withheld, the provider, the model, the prompt template
   and the tokens are stored with the run. Creating, deleting, resuming and
-  changing an agent's owners or preset need a recent sign-in and are audited.
+  changing an agent's owners or preset are audited, and need a recent sign-in
+  when your organization asks for re-verification on sensitive actions.
 - Every action shows on the finding's timeline with the AI agent as the
   actor.
 

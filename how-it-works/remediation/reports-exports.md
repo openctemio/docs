@@ -58,7 +58,7 @@ sequenceDiagram
    more than 2,000 findings is refused: narrow it by severity or status.
 3. Images are embedded only when they are evidence of that campaign's
    findings, retests or the campaign itself. A report never fetches a URL.
-   From v0.32.0 a PDF prints Arabic text as written (joined letters, right to
+   A PDF prints Arabic text as written (joined letters, right to
    left; Hebrew and Arabic lines are ordered after wrapping), writes an emoji or
    symbol the font cannot draw as its name in square brackets ("[rocket]"),
    still prints letters of a script the font lacks (Han or Thai, for example) as
@@ -127,7 +127,7 @@ flowchart LR
    person runs at a time. Each row carries a fixed set of columns: no
    evidence, code snippets, stack traces or secret details. Cells a
    spreadsheet would run as a formula are neutralized. Every export is in the
-   audit log with the filter's field names, never its values. From v0.32.0
+   audit log with the filter's field names, never its values.
    **Export as CSV** writes the header row in words, in the console's language
    (Title, Priority, Known exploited); **Export as CSV (raw column names)**
    keeps the API's column names (`display_title`, `priority_class`,

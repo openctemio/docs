@@ -117,7 +117,7 @@ It runs by itself in the migrate step.
 
 - **Outbound calls never reach the platform's own services.** A private range you opened for
   webhooks and integrations (the environment variable `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, or
-  **System > Private networks**) applies to every organization. The platform's own services inside
+  **Settings > Private networks**) applies to every organization. The platform's own services inside
   such a range (database, cache, web, gateway, admin console and the API itself) are now refused
   like loopback and cloud metadata: the server looks up their hosts when it starts and every
   minute, and no opened range unlocks them. Add more hosts to refuse in
@@ -186,7 +186,7 @@ column or row is removed or rewritten), so you can still roll back to v0.24.1.
 - **Vulnerability feed.** The default stale limit for KEV is now 12 hours (it was 6). Feed
   variables you set in `.env` (`VULNFEED_BASE_URL`, `VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR`,
   `VULNFEED_ROOT_KEY_ID` and the feed proxy settings) now reach the API with Docker Compose, so
-  check them on **System > Threat intelligence** after the upgrade
+  check them on **Sensors and scanning > Threat intelligence** after the upgrade
   ([Set up the vulnerability feed](vulnerability-feed-setup.md)).
 
 ### From v0.23 to v0.24
@@ -198,7 +198,7 @@ release pages in the table above.
   `www.cisa.gov`, `raw.githubusercontent.com` or `epss.empiricalsecurity.com`, and the console
   setting "Where KEV and EPSS come from" is gone. An installation that does not receive the
   vulnerability feed **no longer gets KEV or EPSS**. Before you upgrade, check
-  **System > Threat intelligence**: the vulnerability bundle card must show **Up to date**. If it
+  **Sensors and scanning > Threat intelligence**: the vulnerability bundle card must show **Up to date**. If it
   does not, set the feed up first ([Set up the vulnerability feed](vulnerability-feed-setup.md)).
 - **A banner for every user.** While any of the three feeds (catalog, KEV, EPSS) was never loaded
   or is older than its limit (12 hours, 6 hours, 36 hours), every signed-in user sees a banner

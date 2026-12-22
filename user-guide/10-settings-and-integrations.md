@@ -782,8 +782,8 @@ form, the credential type and the fingerprint, and nothing can be revealed; valu
 already kept stay. The fingerprint of a leaked secret is keyed per organization
 from v0.20.0, so the same password leaked for two organizations no longer has the
 same fingerprint; stored fingerprints are re-keyed on the first start after the
-upgrade, with nothing to do. While the platform default (System > Leaked
-credentials in the console) is unset, values are kept on a self-managed install
+upgrade, with nothing to do. While the platform default (**Settings > Leaked
+credentials** in the platform console) is unset, values are kept on a self-managed install
 and not kept on a managed service.
 
 ### Scanner content

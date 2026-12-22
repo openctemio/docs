@@ -80,7 +80,8 @@ stateDiagram-v2
 
 - `POST /api/v1/integrations/{id}/signing-secret/rotate` creates or rotates
   the secret. It needs the Manage integrations permission
-  (`integrations:manage`) and a recent sign-in, is audited, and answers the
+  (`integrations:manage`), and a recent sign-in when your organization asks for
+  re-verification on sensitive actions, is audited, and answers the
   new secret once. It is stored encrypted and never returned again:
   `GET /api/v1/integrations/{id}/signing-secret` says only whether one is
   set and when it was rotated.
@@ -126,7 +127,7 @@ sequenceDiagram
 | The receiver's clock is off | Valid deliveries refused as too old | Set the receiver's clock right: each attempt carries a fresh timestamp |
 | The receiver was down for longer than the retries | The event shows as failed | Send it again with the redelivery API |
 | The stored secret cannot be decrypted | Each attempt fails; nothing is sent unsigned | Rotate the secret |
-| The URL is private, internal or redirects | Refused when saved, or a failed attempt | Use the public final URL |
+| The URL is private, internal or redirects | Refused when saved, or a failed attempt | Use the final URL, on a public address or a private range the platform operator opened |
 | A redelivery names another channel's or organization's event | 404 | Use an event from this channel's history |
 
 ## Security
@@ -141,8 +142,9 @@ sequenceDiagram
   back. A secret that does not decrypt fails the delivery instead of
   sending it unsigned.
 - **Outbound address checks.** The URL is checked when saved and on every
-  connection: loopback, private, link-local and cloud metadata addresses
-  are refused, also after a DNS change, and redirects are never followed.
+  connection: loopback, link-local and cloud metadata addresses are refused,
+  also after a DNS change, and private addresses too unless the platform
+  operator opened their range. Redirects are never followed.
 - **Organization isolation.** A channel receives only its own
   organization's events, and redelivery finds an event only in the caller's
   organization and only for a channel it went to.

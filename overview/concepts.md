@@ -133,11 +133,11 @@ diagram, including regression reopen, is in
 [Exposures and findings](../user-guide/05-exposures-and-findings.md#status-workflow).
 
 A decision such as false positive or accepted risk stays with the finding
-when it is reported again, also by another scanner engine. On a finding,
-such a decision is a request that a second person approves where the organization asks for one (from v0.33.1 an organization that never chose has one person decide; each level is set under
-**Organization settings > Approvals**; on an exposure event, when it is high or
-critical), and repository ignore comments become requests for the security
-team. See
+when it is reported again, also by another scanner engine. On a finding
+one person decides by default; an organization can ask for a second person per
+level under **Organization settings > Approvals**. The same levels cover high and
+critical exposure events. Repository ignore comments become requests for the
+security team. See
 [Known false positives](../user-guide/known-false-positives.md). A SAST
 finding can carry its **data-flow trace**, the path from untrusted input to
 the vulnerable call ([Data-flow traces](../scanning/data-flow-traces.md)).
@@ -232,7 +232,8 @@ the platform, which can fail the pipeline on a policy gate.
 - **SLAs** set a remediation deadline per priority or severity and warn before
   it is missed.
 - **Remediation campaigns** group findings with an owner and a deadline and
-  track progress; **tickets** link findings to Jira issues in both directions.
+  track progress; **tickets** link findings to Jira or GitHub issues and keep
+  the two in step.
 - **Validation and retest** ask a sensor to re-check a finding safely, before
   triage or after a fix, and record the evidence.
 - **CTEM cycles** frame a period of work with objectives, scope and attacker
@@ -244,7 +245,9 @@ the platform, which can fail the pipeline on a policy gate.
   GitLab), ticketing (Jira), notification channels, Splunk event forwarding, scanners with an API,
   identity providers.
 - **API keys** (`oct_...`) let scripts read an organization's data through the
-  REST API and the MCP server. **AI assistants** (MCP clients) normally connect
+  REST API and the MCP server. An
+  [import-only key](../api/authentication.md#import-only-keys) of a service account
+  sends scan reports and does nothing else. **AI assistants** (MCP clients) normally connect
   with a sign-in flow instead, as the person who approves them, within an
   organization policy (**Organization settings > People and access > AI assistants (MCP)**). See
   [API](../api/index.md) and [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).

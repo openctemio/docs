@@ -62,16 +62,14 @@ sequenceDiagram
    anything of the run that replaced it. Any other sensor's late report is
    refused.
 4. The report must be CTIS 2.x and valid, from a tool the sensor declared. A
-   report from a sensor with no task goes through the
-   [results quarantine](../../sensors/operate.md#review-held-results), except that from v0.33.1 an
-   organization that never saved its result policy applies the unsolicited reports of
-   its own trusted sensors with the unsolicited limits (existing assets and findings a
-   person resolved are left alone; audited and counted). New sensors, shared sensors
-   and other organizations' sensors stay in quarantine. To hold every unsolicited
-   report for review, turn on **Hold results for review** (**Organization settings >
-   Scanning > Sensor job safety**, or `PUT /api/v1/sensors/result-policy` with mode
-   `quarantine`). People review them on
-   [Held results](../../sensors/operate.md#review-held-results).
+   report from a sensor with no task is **unsolicited**. By default, the
+   unsolicited reports of your own trusted sensors are applied with limits
+   (existing assets and findings a person resolved are left alone; audited and
+   counted), and those of new and shared sensors wait in the
+   [results quarantine](../../sensors/operate.md#review-held-results) for a person.
+   To hold every unsolicited report, turn on **Hold results for review**
+   (**Organization settings > Scanning > Sensor job safety**, or
+   `PUT /api/v1/sensors/result-policy` with mode `quarantine`).
 5. When your organization already has a lot queued, the sensor is asked to
    try again later; it keeps the report and retries.
 6. The worker applies the report: [assets](asset-identity.md), then

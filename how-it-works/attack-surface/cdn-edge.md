@@ -52,10 +52,6 @@ flowchart TD
    scanned through the edge. An exclusion of any other address (a dedicated
    or unknown one) also stops every name that resolves to it.
 
-{: .note }
-> From v0.20.0: the built-in classifier holds the published edge ranges of
-> more providers, so more CDN edge addresses are labeled and kept off the
-> addresses card.
 
 ## When something fails
 

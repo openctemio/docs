@@ -56,14 +56,12 @@ flowchart TD
    that are refused are left out; if none is left, the run is refused.
 5. [Scan windows](scan-windows.md) can move a scheduled run to the next
    opening, or refuse a target whose windows never open.
-6. A refused trigger leaves a `blocked` run with the code, so you see why on
+6. A workflow step whose tool is not installed, is turned off or has no
+   sensor does not refuse the run: the step is skipped with its reason. Only a
+   trigger in which no step can run is refused (`NO_RUNNABLE_STEPS`). See
+   [Skipped steps and coverage gaps](partial-runs.md).
+7. A refused trigger leaves a `blocked` run with the code, so you see why on
    the Runs tab. **Run now** shows the reason and a fix.
-
-{: .note }
-> From v0.20.0: a workflow step whose tool is not installed, is turned off or
-> has no sensor no longer refuses the run. The step is skipped with its
-> reason, and only a trigger in which no step can run is refused
-> (`NO_RUNNABLE_STEPS`). See [Skipped steps and coverage gaps](partial-runs.md).
 
 ### The run
 
@@ -99,6 +97,9 @@ sequenceDiagram
    step can start on the first finished task.
 6. The run ends `completed` when every step completed, `failed` when steps
    failed and none produced results, and `partial` otherwise.
+7. The run's **Run log** tab shows what each task sent to which host, when and
+   from which address (sensor v0.44.0 or later). See
+   [Run log](../../scanning/scans-and-runs.md#run-log-what-a-run-sent).
 
 ## When something fails
 

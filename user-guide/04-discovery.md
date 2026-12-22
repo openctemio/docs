@@ -578,8 +578,8 @@ API: `GET /api/v1/attack-surface/exposures`, `/stats` and `/assets`. See also
 ### Lookalikes
 
 **Lookalikes** (`/attack-surface/lookalikes`) finds domains that others
-registered to imitate yours, without contacting them: DNS lookups and Certificate
-Transparency only, daily for registered lookalikes and weekly for the rest.
+registered to imitate yours, without contacting them: DNS lookups only, daily for
+registered lookalikes and weekly for the rest.
 
 - Under **Watched domains**, **Watch a domain** takes one of your root domains
   (a permanent domain scope entry or a verified domain). Each watch has **Monitor**
@@ -588,15 +588,13 @@ Transparency only, daily for registered lookalikes and weekly for the rest.
   hyphen, look-alike characters, bit flips, another ending; none selected means
   all). **Stop watching** resolves its open lookalike exposures.
 - **Registered lookalikes** lists the names that exist, with whether they have
-  addresses, receive mail or hold certificates (mail servers or a certificate make
-  phishing more likely). Decide each: **Ours or benign**, **Not a threat** or
+  addresses or receive mail (mail servers make phishing more likely). Decide each: **Ours or benign**, **Not a threat** or
   **Taken down**; the states are **To review**, **Ours or benign**, **Not a
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
-- Certificate lookups of lookalikes go to crt.sh through a platform sensor (from
-  v0.21.0; without one they stay off); **Certificate checks of
-  lookalike domains** in the Monitoring settings turns them off, and lookalikes
-  are then checked through DNS only.
+- Lookalikes are checked through DNS only today: their certificates are not looked
+  up, whatever **Certificate checks of lookalike domains** in the Monitoring
+  settings says.
 
 ### Changes
 

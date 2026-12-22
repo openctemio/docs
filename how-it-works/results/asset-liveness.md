@@ -67,8 +67,8 @@ Under **Organization settings > Findings and assets > Asset lifecycle**:
 | Gone after (hours, one sensor) | 168 | 72 |
 | Assets with findings marked gone per day | 50 | 1 |
 
-Turning closing on or lowering a value needs a recent sign-in, is audited
-and the owners are told. Run the **dry run** first: it shows how many
+Turning closing on or lowering a value is audited and the owners are told, and
+needs a recent sign-in when your organization asks for re-verification. Run the **dry run** first: it shows how many
 assets are in each state and how many findings would close and reopen,
 and writes nothing.
 

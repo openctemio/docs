@@ -28,7 +28,7 @@ flowchart LR
   end
   subgraph Platform["Platform"]
     R["runtime event route"]
-    C["indicator catalogue<br/>(Threat intel > Indicators)"]
+    C["indicator catalogue<br/>(Prioritization > Indicators)"]
     X["correlation and auto-reopen"]
     D["Detections page"]
     O["notification delivery"]
@@ -69,8 +69,8 @@ flowchart LR
 ## Security
 
 - Outbound, the Splunk endpoint is your organization's setting: it is
-  checked against private and internal addresses when saved and again at
-  every connection, and the HEC token is stored encrypted.
+  checked when saved and again at every connection (private addresses only when
+  the platform operator opened them), and the HEC token is stored encrypted.
 - Indicators and stored detections are your organization's only and need the
   threat intel permissions to read or change.
 - With no inbound route there is no SIEM credential to issue or protect.
