@@ -9,7 +9,7 @@ nav_order: 31
 
 # Sign-in and own account: permissions
 
-Authentication, the caller's own account, notifications, platform announcements, bootstrap data and the real-time socket.
+Authentication, the caller's own account, notifications, assistant conversations, platform announcements, bootstrap data and the real-time socket.
 
 
 ## Who can do it
@@ -22,6 +22,9 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | Method | Path | Requires | Data scope | Step-up | Roles that pass |
 |---|---|---|---|---|---|
 | GET | `/api/v1/announcements` | no permission: any signed-in user (authMiddleware): the platform operator's active notices for the banner; plain text, no tenant data | system: platform operator notices (plain text); no tenant data |  | see Requires |
+| DELETE | `/api/v1/assistant/conversations` | no permission: self-scoped: the caller's own assistant conversations, tenant+user from the session in every query; API keys and MCP connections refused | separate: the caller's own assistant conversations (titles and dates), tenant+user from the session; no other person's rows, administrators included |  | see Requires |
+| GET | `/api/v1/assistant/conversations` | no permission: self-scoped: the caller's own assistant conversations, tenant+user from the session in every query; API keys and MCP connections refused | separate: the caller's own assistant conversations (titles and dates), tenant+user from the session; no other person's rows, administrators included |  | see Requires |
+| DELETE | `/api/v1/assistant/conversations/{id}` | no permission: self-scoped: the caller's own assistant conversations, tenant+user from the session in every query; API keys and MCP connections refused | separate: the caller's own assistant conversations (titles and dates), tenant+user from the session; no other person's rows, administrators included |  | see Requires |
 | POST | `/api/v1/auth/access-requests` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | POST | `/api/v1/auth/access-requests/confirm` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | POST | `/api/v1/auth/account-token` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
@@ -51,6 +54,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/auth/saml/{connection}/acs` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | GET | `/api/v1/auth/saml/{connection}/login` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | GET | `/api/v1/auth/saml/{connection}/metadata` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
+| POST | `/api/v1/auth/saml/{connection}/test` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | GET | `/api/v1/auth/sso/providers` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | GET | `/api/v1/auth/sso/{provider}/authorize` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | POST | `/api/v1/auth/sso/{provider}/callback` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
@@ -62,9 +66,12 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/me/2fa/replacement/start` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | DELETE | `/api/v1/me/account` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets | yes | see Requires |
 | GET | `/api/v1/me/account/deletion` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
+| GET | `/api/v1/me/admin-promotion` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
+| POST | `/api/v1/me/admin-promotion/accept` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
+| POST | `/api/v1/me/admin-promotion/decline` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | GET | `/api/v1/me/bootstrap` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | GET | `/api/v1/me/event-types` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
-| POST | `/api/v1/me/memberships/{id}/leave` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets | yes | see Requires |
+| POST | `/api/v1/me/memberships/{id}/leave` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | GET | `/api/v1/me/modules` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | GET | `/api/v1/me/ownership-invitations` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | POST | `/api/v1/me/ownership-invitations/{id}/accept` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets | yes | see Requires |
