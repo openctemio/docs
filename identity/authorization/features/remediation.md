@@ -9,11 +9,11 @@ nav_order: 18
 
 # Remediation and automation: permissions
 
-Remediation campaigns, suppression and exception rules, assignment rules and automation workflows.
+Campaigns of every kind, remediation campaigns, suppression and exception rules, assignment rules and automation workflows.
 
 - **CTEM stages:** mobilization
 - **Modules:** `remediation`, `workflows` (the routes answer `403 MODULE_NOT_ENABLED` when the module is off)
-- **Permissions:** `automations:publish`, `automations:read`, `automations:write`, `findings:assign`, `findings:fix_apply`, `findings:read`, `findings:remediation:read`, `findings:remediation:write`, `findings:suppressions:approve`, `findings:suppressions:delete`, `findings:suppressions:read`, `findings:suppressions:write`, `findings:write`, `team:assignment_rules:delete`, `team:assignment_rules:read`, `team:assignment_rules:write`
+- **Permissions:** `automations:publish`, `automations:read`, `automations:write`, `findings:assign`, `findings:fix_apply`, `findings:read`, `findings:remediation:read`, `findings:remediation:write`, `findings:suppressions:approve`, `findings:suppressions:delete`, `findings:suppressions:read`, `findings:suppressions:write`, `findings:write`, `pentest:campaigns:read`, `team:assignment_rules:delete`, `team:assignment_rules:read`, `team:assignment_rules:write`
 
 ## Who can do it
 
@@ -34,6 +34,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | `findings:suppressions:read` | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, AppSec engineer, Bug-bounty triager, Risk approver, Auditor |
 | `findings:suppressions:write` | Owner, Administrator, Security analyst, Vulnerability manager, AppSec engineer |
 | `findings:write` | Owner, Administrator, Member, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, Validation engineer, Validation lead, Researcher, Bug-bounty triager, Threat intelligence analyst |
+| `pentest:campaigns:read` | Owner, Administrator, Member, Viewer, CTEM program lead, Remediation owner, Remediation lead, Validation engineer, Validation lead, Detection engineer, External tester, Auditor |
 | `team:assignment_rules:delete` | Owner, Administrator |
 | `team:assignment_rules:read` | Owner, Administrator, Vulnerability manager |
 | `team:assignment_rules:write` | Owner, Administrator, Vulnerability manager |
@@ -48,6 +49,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/assignment-rules/{id}` | `team:assignment_rules:read` | config: finding assignment rules |  | Owner, Administrator, Vulnerability manager |
 | PUT | `/api/v1/assignment-rules/{id}` | `team:assignment_rules:write` | config: finding assignment rules |  | Owner, Administrator, Vulnerability manager |
 | POST | `/api/v1/assignment-rules/{id}/test` | `team:assignment_rules:read` | config: finding assignment rules |  | Owner, Administrator, Vulnerability manager |
+| GET | `/api/v1/campaigns` | one of `findings:remediation:read`, `pentest:campaigns:read` | separate: campaigns of every kind: Test rows by campaign membership (as /api/v1/pentest), Fix rows and their counts by the reader's scope (as /api/v1/remediation) |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, Scan operator, Validation engineer, Validation lead, Detection engineer, External tester, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | GET | `/api/v1/findings/{id}/participants` | `findings:read` | scoped: route guard on /findings/{id}/**, lists and bulk paths scoped |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | PUT | `/api/v1/findings/{id}/subscription` | `findings:read` | scoped: route guard on /findings/{id}/**, lists and bulk paths scoped |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | POST | `/api/v1/findings/{id}/watchers` | `findings:assign` | scoped: route guard on /findings/{id}/**, lists and bulk paths scoped |  | Owner, Administrator, Member, Security analyst, Vulnerability manager, Remediation lead, AppSec engineer, Bug-bounty triager |

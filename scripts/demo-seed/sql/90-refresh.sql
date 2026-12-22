@@ -16,6 +16,16 @@ UPDATE integrations i SET status = 'connected', status_message = NULL, sync_erro
 FROM tenants t
 WHERE t.slug = 'example-corp' AND i.tenant_id = t.id AND i.category = 'notification';
 
+UPDATE integrations i SET status = 'connected', status_message = NULL, status_code = '', sync_error = NULL,
+  last_sync_at = now() - interval '12 minutes'
+FROM tenants t
+WHERE t.slug = 'example-corp' AND i.tenant_id = t.id AND i.category = 'ticketing';
+
 UPDATE scan_runs r SET deadline_at = now() + interval '1 day'
 FROM tenants t
 WHERE t.slug = 'example-corp' AND r.tenant_id = t.id AND r.status = 'running';
+
+UPDATE sensors SET health = 'online', last_seen_at = now() - interval '20 seconds', heartbeat_due_at = now() + interval '30 days'
+WHERE tenant_id IS NULL AND name LIKE 'platform-%';
+
+UPDATE users SET locked_until = now() + interval '20 minutes' WHERE email = 'lee.locked@example.net';

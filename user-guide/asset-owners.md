@@ -123,6 +123,9 @@ anything and never removes an owner.
 answer. Select assets and use **Yes, mine** or **Not mine** in the bulk bar (up
 to 200 at a time), with an optional note.
 
+![The Owner not confirmed reason of Needs attention: the key assets whose owners were asked and did not confirm yet]({{ site.baseurl }}/assets/images/user-guide/owner-not-confirmed.png)
+*Figure: Assets, Needs attention, Owner not confirmed.*
+
 - **Yes, mine** records the confirmation and the asset leaves the list until
   the next interval.
 - **Not mine** keeps the owners as they are, marks the asset as disputed and

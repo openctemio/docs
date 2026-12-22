@@ -459,7 +459,7 @@ findings: without the permission the page shows **Access denied**, and with a
 restricted data scope it shows **Full data access required**; ask an
 administrator to widen your data access.
 
-![The Audit log page listing recent actions with their actor, resource and result]({{ site.baseurl }}/assets/images/security/audit-log.png)
+![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
 *Figure: Organization settings, Audit log.*
 
 - Cards for the last seven days: **Events (7 days)**, **Successful**, **Failed**

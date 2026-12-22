@@ -181,7 +181,7 @@ applies today:
 | naabu | `ports`, `top_ports`, `exclude_ports`, `rate`, `retries`. Port lists only (`80,443,8000-8100`, `top-100`, `top-1000`, `full`); `rate` can only lower the sensor's rate. A port scan that names no ports scans the top 1,000; the whole range runs only when a step sets `full` |
 | nuclei | `tags`, `exclude_tags`, `severity`, and `rate_limit`, `concurrency`, `bulk_size` up to the sensor's ceilings. `dos`, `fuzz`, `fuzzing` and `intrusive` are refused as tags; `exclude_tags` only adds to the sensor's exclusions |
 
-![The workflow builder: the chained steps on the canvas and the scanner tools palette]({{ site.baseurl }}/assets/images/scanning/workflow-builder.png)
+![The workflow builder: the first steps of a chain on the canvas, each with its key, tool and timeout, and the scanner tools palette]({{ site.baseurl }}/assets/images/scanning/workflow-builder.png)
 *Figure: The workflow builder.*
 
 A value the tool's settings schema refuses fails the step at save time

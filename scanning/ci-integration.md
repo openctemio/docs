@@ -372,7 +372,7 @@ the platform post the **OpenCTEM gate** check and the comment on the pull or
 merge request. Open **Discovery › CI/CD › Pull request feedback**.
 
 ![The Pull request feedback tab: the GitHub App with the example-corp installation and the GitLab group connection]({{ site.baseurl }}/assets/images/scanning/ci/ci-pr-feedback.png)
-*Figure: Pull request feedback, with the GitHub App installed on example-org and one GitLab group.*
+*Figure: Pull request feedback, with the GitHub App installed on example-corp and one GitLab group.*
 
 ```mermaid
 flowchart TD

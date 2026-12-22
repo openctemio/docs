@@ -640,7 +640,7 @@ release and **unsupported** below the minimum. Without a recorded release, such
 a sensor shows only whether its SDK is current. Products your sensors report
 but that are not recorded yet are suggested above the list.
 
-![The Sensor products page with Add product, before any product is recorded]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
+![The Sensor products page with Add product and one product with its latest and minimum release]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
 *Figure: Organization settings, Tools and sensors, Sensor products.*
 
 Every member who can read sensors sees the list; adding, changing or removing a
@@ -677,7 +677,7 @@ creating a break-glass ask for a recent sign-in. See
 [CI/CD quickstart](../scanning/ci-quickstart.md) and
 [CI integration](../scanning/ci-integration.md).
 
-![The Connections tab of CI/CD: the GitHub Actions and GitLab CI trusts with their last accepted job, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci-trust.png)
+![The Connections tab of CI/CD: the GitHub Actions and GitLab CI trusts with their last accepted job, the tokens refused before verification, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci-trust.png)
 *Figure: Discovery, CI/CD.*
 
 - **Connect a CI provider** (button in the page header on every tab, for owners

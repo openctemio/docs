@@ -142,7 +142,7 @@ organization requires two-step verification for its owner and administrators: sc
 your authenticator app (a second entry, for this account), type the code and save the recovery codes.
 You land on the dashboard of your organization; its lists stay empty until the first scan.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 
 *Figure: the dashboard, here for an organization that already has scan results.*
 
@@ -236,7 +236,7 @@ see which steps did not finish and why. Details: [Scans and scan runs](scanning/
 - **Discovery > Exposures**: attack-surface changes such as new subdomains, open ports or expiring
   certificates.
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, Practice and State, and one finding with its priority, location, signals and status]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title, location, status and due date]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 
 *Figure: the findings list after the first scans.*
 

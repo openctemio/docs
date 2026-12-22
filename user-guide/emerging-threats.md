@@ -39,6 +39,9 @@ and, among them, the fixed ones.
 
 ## The list
 
+![The Emerging threats page with every state shown: the summary cards, and open and resolved alerts with their priority, score, exploit facts, affected hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
+*Figure: Prioritization, Emerging threats.*
+
 - **Summary cards** count the open alerts that are **Act now**, **Untriaged**
   (nobody acknowledged them yet), **This week**, **Known exploited** and
   **Internet-facing**. Each opens the list filtered to it.

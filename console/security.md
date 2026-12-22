@@ -163,7 +163,7 @@ administrator's confirmation alone, recorded as critical (`approval.single_admin
 and announced to every administrator. The page says so and explains how to add a
 second super admin. Plan for at least two named super admins in production.
 
-![The Approvals page: what needs a second platform owner, and the list of requests]({{ site.baseurl }}/assets/images/console/approvals-approver.png)
+![The Approvals page: the acts that need a second platform owner, and a request waiting with Approve and Reject]({{ site.baseurl }}/assets/images/console/approvals-approver.png)
 *Figure: Security, Approvals.*
 
 ## Admin sign-in

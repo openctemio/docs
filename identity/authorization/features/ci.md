@@ -63,21 +63,21 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/ci/runs/{id}/results/{report_id}` | no permission: CI run token (AuthenticateRun): the state of one of the run's own uploads; another run's upload is 404 | system: CI run token: the state of the run's own upload; another run's upload is 404 |  | see Requires |
 | GET | `/api/v1/ci/scm-apps` | `scans:ci:read` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
 | POST | `/api/v1/ci/scm-apps/github/install-url` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator |
-| POST | `/api/v1/ci/scm-apps/github/installations` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration | yes | Owner, Administrator |
-| POST | `/api/v1/ci/scm-apps/gitlab-connections` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration | yes | Owner, Administrator |
+| POST | `/api/v1/ci/scm-apps/github/installations` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator |
+| POST | `/api/v1/ci/scm-apps/gitlab-connections` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator |
 | DELETE | `/api/v1/ci/scm-apps/gitlab-connections/{id}` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator |
 | DELETE | `/api/v1/ci/scm-apps/installations/{id}` | `scans:ci:write` | config: code-host app installations the organization bound for CI checks and comments: tenant configuration |  | Owner, Administrator |
 | GET | `/api/v1/ci/settings` | `scans:ci:read` | config: CI settings: tenant configuration |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
-| PUT | `/api/v1/ci/settings` | `scans:ci:write` | config: CI settings: tenant configuration | yes | Owner, Administrator |
+| PUT | `/api/v1/ci/settings` | `scans:ci:write` | config: CI settings: tenant configuration |  | Owner, Administrator |
 | GET | `/api/v1/ci/trust-configs` | `scans:ci:read` | config: CI trust configurations: tenant configuration |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
-| POST | `/api/v1/ci/trust-configs` | `scans:ci:write` | config: CI trust configurations: tenant configuration | yes | Owner, Administrator |
+| POST | `/api/v1/ci/trust-configs` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
 | POST | `/api/v1/ci/trust-configs/preview` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
 | DELETE | `/api/v1/ci/trust-configs/{id}` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
 | GET | `/api/v1/ci/trust-configs/{id}` | `scans:ci:read` | config: CI trust configurations: tenant configuration |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
-| PUT | `/api/v1/ci/trust-configs/{id}` | `scans:ci:write` | config: CI trust configurations: tenant configuration | yes | Owner, Administrator |
-| POST | `/api/v1/ci/trust-configs/{id}/allow` | `scans:ci:write` | config: CI trust configurations: tenant configuration | yes | Owner, Administrator |
+| PUT | `/api/v1/ci/trust-configs/{id}` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
+| POST | `/api/v1/ci/trust-configs/{id}/allow` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
 | GET | `/api/v1/ci/trust-configs/{id}/new-repositories` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
-| POST | `/api/v1/ci/trust-configs/{id}/new-repositories/decisions` | `scans:ci:write` | config: CI trust configurations: tenant configuration | yes | Owner, Administrator |
+| POST | `/api/v1/ci/trust-configs/{id}/new-repositories/decisions` | `scans:ci:write` | config: CI trust configurations: tenant configuration |  | Owner, Administrator |
 | GET | `/api/v1/ci/trust-refusals` | `scans:ci:write` | config: refused CI token exchanges from the audit log: CI trust administration (scans:ci:write) |  | Owner, Administrator |
 | GET | `/api/v1/ci/trust-refusals/unverified` | `scans:ci:write` | config: CI tokens refused before verification, per issuer: CI trust administration (scans:ci:write) |  | Owner, Administrator |
 | POST | `/api/v1/hooks/github-app` | no permission: public: the GitHub App webhook secret (HMAC-SHA256 over the raw body) is the credential, verified before anything is read; per-IP limit; only installation status events change anything | system: GitHub App webhook: HMAC-verified installation status events |  | see Requires |

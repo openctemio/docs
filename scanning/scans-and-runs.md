@@ -68,7 +68,7 @@ A scan has:
 - **Status**: `active`, `paused` or `disabled`. Only active scans run on
   their schedule.
 
-![The Scans page with its Scans, Runs, Workflows and Approvals tabs, Quick scan and New scan, and the list of scan configurations]({{ site.baseurl }}/assets/images/scanning/scans-list.png)
+![The Scans page with its Scans, Runs, Workflows, Approvals and Was this us? tabs, Quick scan and New scan, and the list of scan configurations]({{ site.baseurl }}/assets/images/scanning/scans-list.png)
 *Figure: Scans.*
 
 Creating or editing a scan runs the [scope gate](scope.md) on its direct
@@ -387,8 +387,8 @@ it saw (expired, name mismatch, not yet valid, self-signed). A reset from a
 host that has already answered only slows the scan; the sensor stops sending
 only after 20 resets in a row with no answer between them (sensor v0.37.0).
 
-![A completed scan run in its side sheet: the tasks with their tool, sensor and duration, and the run map of its steps]({{ site.baseurl }}/assets/images/scanning/scan-run-completed.png)
-*Figure: A completed run: each stage with its tool, inputs and planned targets, and the timeline of its tasks.*
+![A completed scan run in its side sheet: the Overview and Run log tabs, the tasks with their tool, sensor and duration, and the run map of its steps]({{ site.baseurl }}/assets/images/scanning/scan-run-completed.png)
+*Figure: A completed run: its tasks with their tool, sensor and duration, and the run map.*
 
 When a sensor claims a task, the platform runs the scope gate again on the
 task's targets, with the same inputs the run was dispatched with (tier, act
@@ -521,6 +521,9 @@ When the owner of a system asks whether some traffic came from your scans, open
 2. Choose **From** and **To** (at most 90 days). Times are in your time zone,
    which the page names.
 3. Click **Look up**.
+
+![The Was this us? tab: a host and a time span, the answer Yes, our scans match, and the matching tasks with their times, requests, source address, tool and sensor]({{ site.baseurl }}/assets/images/scanning/was-this-us.png)
+*Figure: Scans, Was this us?*
 
 | Answer | Meaning |
 |---|---|
