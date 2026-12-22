@@ -216,7 +216,7 @@ jobs.
 | dnsx (DNS) | 0.5 | 128 MiB | 2 s |
 | trivy (containers, SCA) | 1.0 | 1 GiB | 60 s |
 | semgrep (SAST) | 1.0 | 1.5 GiB | 120 s |
-| codeql (SAST) | 2.0 | 4 GiB | 600 s |
+| codeql (SAST; not in the official sensor) | 2.0 | 4 GiB | 600 s |
 | betterleaks (secrets) | 0.5 | 256 MiB | 30 s |
 
 These are **estimates** (the sensor's admission priors). The sensor process
@@ -228,7 +228,7 @@ itself uses about 280 MB idle (measured).
 |---|---|---|---|
 | Discovery and EASM, 4 concurrent jobs (subfinder, httpx, naabu, dnsx, nuclei) | 2-4 vCPU | 2-4 GB | 20 GB |
 | Vulnerability scanning, 8 concurrent nuclei jobs | 8 vCPU | 6 GB | 20 GB |
-| Code and container scanning (semgrep, trivy, codeql) | 4-8 vCPU | 8-16 GB | 50 GB+ (checkouts and images) |
+| Code and container scanning (semgrep, trivy) | 4-8 vCPU | 8-16 GB | 50 GB+ (checkouts and images) |
 
 - **Disk.**
   - The content cache (templates, rule packs, databases) is bounded at 8 GiB by

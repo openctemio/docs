@@ -24,10 +24,22 @@ import sys
 import tempfile
 
 REPO = "https://github.com/openctemio/openctem.git"
+# Tags that were never published as a release (no images): their changes are in the next one.
+NEVER_PUBLISHED = {"v0.33.0"}
 ORDER = ["Security", "Behaviour change", "Removed", "Deprecated", "Added", "Changed", "Fixed"]
 HEADING = re.compile(r"^### (" + "|".join(ORDER) + r"): (.+)$")
 UPGRADE = re.compile(r"\*\*Upgrade notes?:?\*\*:?|\bUpgrade notes?:", re.I)
 DIRS = ("server/changelog.d", "api/changelog.d")
+
+
+def release_tags(newest):
+    """The release tags up to newest, newest first. The tags name every release; the GitHub
+    releases only name those since the repository was created again (v0.35.1)."""
+    out = subprocess.run(["git", "ls-remote", "--tags", "--refs", REPO], check=True, capture_output=True, text=True).stdout
+    key = lambda t: tuple(int(x) for x in t[1:].split("."))
+    tags = {l.rsplit("/", 1)[1] for l in out.splitlines()}
+    tags = {t for t in tags if re.fullmatch(r"v\d+\.\d+\.\d+", t)} - NEVER_PUBLISHED
+    return sorted((t for t in tags if key(t) <= key(newest)), key=key, reverse=True)
 
 
 def fragments(tag, work):
@@ -130,7 +142,7 @@ def main(argv):
     root = args[0] if args else "."
     with open(os.path.join(root, "_data", "manifest.json"), encoding="utf-8") as f:
         m = json.load(f)
-    tags = [m["platform"]["version"]] + [r["version"] for r in m["platform"]["previous"]]
+    tags = release_tags(m["platform"]["version"])
     outdir = os.path.join(root, "operations", "releases")
     os.makedirs(outdir, exist_ok=True)
     listed = []
@@ -154,7 +166,7 @@ def main(argv):
         f.write("---\ntitle: Release changes\nparent: Operations\nhas_children: true\nnav_order: 2\n---\n\n"
                 "# Release changes\n\nWhat changed in each recent platform release, generated from the"
                 " release's changelog entries when this site was built. Older releases: the"
-                " [releases page](https://github.com/openctemio/openctem/releases).\n")
+                " [changelog](https://github.com/openctemio/openctem/blob/main/server/CHANGELOG.md).\n")
     with open(os.path.join(root, "_data", "releases.json"), "w", encoding="utf-8") as f:
         json.dump(listed, f, indent=2)
         f.write("\n")

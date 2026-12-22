@@ -152,7 +152,10 @@ widen it.
 
 The official sensor ships subfinder, dnsx, naabu, httpx, katana, nuclei,
 opengrep, semgrep, trivy and betterleaks (see [Tools](tools.md)). A step whose
-capability has no tool on any of your sensors is skipped. Further
+capability has no tool on any of your sensors is skipped. The other tools in the
+table (zap, trufflehog, gitleaks, codeql, osv-scanner, grype, checkov and kics) need
+a sensor of your own that ships them, so `dast.web` does not run on the official
+sensor. Further
 capabilities (for example `detect.services`, `check.tls`, `cloud.posture`) are
 defined but **planned**: they are listed as unavailable and cannot be
 used in a step you add.

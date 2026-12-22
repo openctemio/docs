@@ -15,6 +15,10 @@ that takes part. **Scan zones** group an organization's network ranges with
 the sensors that may scan them. This page draws how a shared sensor joins, and
 how a target is matched to a zone before any sensor sees it.
 
+{: .note }
+Shared sensors do not scan for organizations yet:
+[the current release does not enable it](../../sensors/shared-sensors.md). Scan zones work today.
+
 1. TOC
 {:toc}
 

@@ -166,7 +166,7 @@ A **sensor** is software you run where the targets are. It connects out to the
 platform with its own key, sends heartbeats, claims tasks it has the tools for,
 runs the scanners, and reports results. A sensor's **role** says what it does:
 **scanner** (assesses other hosts it can reach), **collector** (pushes data from
-systems inside your network), **AI worker** (runs AI agents) or, planned,
+systems inside your network) or, planned, **AI worker** (runs AI agents) and
 **endpoint** (reports about the host it runs on).
 
 ```mermaid
@@ -241,8 +241,8 @@ the platform, which can fail the pipeline on a policy gate.
 
 ## Integrations and access for tools
 
-- **Integrations** are external systems the platform calls: SCM (GitHub,
-  GitLab), ticketing (Jira), notification channels, Splunk event forwarding, scanners with an API,
+- **Integrations** are external systems the platform calls: code hosts (GitHub,
+  GitLab, Bitbucket, Azure DevOps), ticketing (Jira, GitHub Issues), notification channels, Splunk event forwarding, scanners with an API,
   identity providers.
 - **API keys** (`oct_...`) let scripts read an organization's data through the
   REST API and the MCP server. An
