@@ -186,7 +186,7 @@ When a rule is approved:
   confirmed findings; work in progress is left alone because someone chose to
   fix it.
 - Never changed: findings already closed or decided, findings a person
-  reported (pentest, manual, bug bounty, red team), findings on other assets
+  reported (pentest, manual, bug bounty, red team, audit, incident), findings on other assets
   when the rule is bound to an asset, and findings without a file path when
   the rule has a path pattern.
 - One approval closes at most 10,000 findings. If more match, the dialog says
