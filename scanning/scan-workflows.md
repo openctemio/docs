@@ -42,11 +42,17 @@ steps, so they run on whichever implementation your sensors have:
 ![The Workflows tab listing the organization's workflows]({{ site.baseurl }}/assets/images/scanning/workflows.png)
 *Figure: Scan workflows.*
 
-System workflows cannot be edited; clone one to change it. Steps whose
-capability no connected sensor runs are optional: a run skips them with "available when a tool that runs a
-capability is installed" and never fails because of them. Screenshots need a sensor of the `browser` image
-(the `webshot` tool, sensor v0.40.0 and later) and the organization's web screenshots switch; service
-detection needs sensor v0.39.0 or later (`svcdetect`).
+System workflows cannot be edited; clone one to change it. Some also have
+optional steps, which a run skips with the reason when they cannot run, and
+which never make it fail:
+
+- **Path discovery** in Standard recon, Web and Deep recon, from Standard
+  depth ([Automatic coverage](asset-coverage.md#what-each-asset-gets) explains
+  what it sends).
+- **Screenshots** in the same workflows. They need a sensor of the `browser`
+  image (the `webshot` tool) and **Screenshots of web assets** turned on.
+- **Service detection** in Standard recon and Deep recon. The platform has no
+  built-in tool for this capability yet, so the step is skipped.
 
 **Retired workflows.** The earlier starters **Discover**, **Discover + Vuln**
 and **Web app**, and the older presets, are retired. They are no longer
@@ -131,7 +137,11 @@ widen it.
 | `scan.ports` | names, addresses → open ports | T1 | naabu |
 | `probe.http` | names, addresses, ports → HTTP services, certificates | T1 | httpx |
 | `crawl.web` | HTTP services, URLs → discovered URLs | T1 | katana |
+| `enumerate.web_paths` | HTTP services → paths that answer differently from the site's not-found page (GET and HEAD only) | T1 | webguess |
+| `capture.screenshot` | HTTP services → a picture kept on the web service | T1 | webshot |
+| `monitor.web_content` | web pages → their content, compared for [Page changes](easm.md#page-changes) | T1 | httpx |
 | `vuln.templates` | web and network services → findings | T1 | nuclei |
+| `check.takeover` | names → findings (takeover templates only) | T1 | nuclei |
 | `dast.web` | web applications → findings | T2 | zap |
 | `secrets.code` | repository → findings | T0 | betterleaks, trufflehog, gitleaks |
 | `sast.code` | repository → findings | T0 | semgrep, opengrep, codeql |
@@ -142,20 +152,10 @@ widen it.
 
 The official sensor ships subfinder, dnsx, naabu, httpx, katana, nuclei,
 opengrep, semgrep, trivy and betterleaks (see [Tools](tools.md)). A step whose
-capability has no tool on any of your sensors cannot run. Further
-capabilities (for example `check.tls`, `cloud.posture`) are defined but
-**planned**: they are listed as unavailable and cannot be
-used in a step.
-
-Two capabilities became routed in the capability contract after platform
-v0.20.2 was built on contract v1.1.1, so the platform's catalogue above does not
-list them and a step cannot name them yet: `enumerate.web_paths` (contract
-v1.3.0: request platform-supplied candidate paths on a web origin with GET or
-HEAD only and report the ones that answer differently from the origin's
-not-found answer; the sensor tool is `webguess`, from sensor v0.38.3) and
-`detect.services` (contract v1.4.0: credential-free handshakes on known open
-ports, never a login or a range; no official sensor tool implements it yet).
-`enumerate.web_params` is reserved and not runnable.
+capability has no tool on any of your sensors is skipped. Further
+capabilities (for example `detect.services`, `check.tls`, `cloud.posture`) are
+defined but **planned**: they are listed as unavailable and cannot be
+used in a step you add.
 
 ## Choosing the tool of a step
 
@@ -219,10 +219,12 @@ each, that any eligible sensor of the zone may claim:
 | `resolve.dns`, `probe.http` | 200 |
 | `lookup.rdap` | 100 |
 | `discover.hosts` | 64 |
+| `check.takeover` | 100 |
 | `discover.subdomains`, `scan.ports` | 50 |
 | `enumerate.subdomains` | 1 (one root domain per task) |
-| `vuln.templates` | 25 |
-| `crawl.web`, `dast.web` | 10 |
+| `vuln.templates`, `monitor.web_content` | 25 |
+| `crawl.web`, `dast.web`, `capture.screenshot` | 10 |
+| `enumerate.web_paths` | 1 (one web service per task) |
 
 Code, image and connector steps are not cut.
 
@@ -247,16 +249,10 @@ host discovery job that has none. The sensor sends no ICMP echo (its tool
 sandbox grants no raw sockets), so a host that is up but listens on none of
 the probe ports is not found: add the ports your hosts use to the step.
 
-**Politeness.** Within an organization, a task is claimed only while no
-other running task of the organization holds one of its hosts, so one host is
-probed by one task at a time. A name or address is one host; an address and a
-range scan of the same /24 conflict, two addresses of one /24 do not. Passive
-workflow steps (subdomain discovery, DNS, lookups) hold no host. A running
-task frees each host as soon as its targets on it settle (sensor v0.21.1 or
-later). nuclei reports no end per host, so from sensor v0.23.0 it runs a task
-over several hosts in up to 4 waves and frees each wave's hosts when that
-wave ends. A waiting task says so on the run page: see
-[Why a task waits](why-waiting.md).
+**Politeness.** Within an organization, one host is probed by one task at a
+time; a task waits while another holds one of its hosts. What counts as one
+host, and when a host is freed, is in
+[Waiting for its hosts](why-waiting.md#waiting-for-its-hosts).
 
 ## Validation and versions
 
@@ -276,13 +272,9 @@ The new-scan wizard ends with a preview (`POST /api/v1/scans/workflow-preview`):
 for each step the capability, tier, the tool that would run and whether a
 sensor in the scan's zone can run it; the zone routing of a sample of the
 targets, with the targets left out by exclusions; and which targets would
-wait for a scan window. A step no sensor can run blocks the
-scan with the same `NO_SENSOR_FOR_TOOL` reason the trigger would give.
-
-{: .note }
-From v0.20.0, a step no sensor can run, or that no tool implements, no longer
-blocks the scan. The preview marks it as skipped with the reason, and so do
-its dependent steps. See [Scans and scan runs](scans-and-runs.md#starting-a-run).
+wait for a scan window. A step no sensor can run is marked as skipped with the
+reason, and so are the steps that depend on it
+([Starting a run](scans-and-runs.md#starting-a-run)).
 
 ## Automations are different
 

@@ -16,8 +16,9 @@ P0?", "draft the executive summary for this pentest campaign".
 It reuses the same tenant-scoped read services as the REST API. Three tools write, and none of them
 decides anything alone: adding a comment (the person confirms the exact comment in OpenCTEM),
 proposing a false positive or accepted risk (another person decides it) and saving a pentest finding
-as a draft (another campaign member confirms it). Each is off unless the organization allows its
-scope, and runs only for a person's OAuth connection; API keys cannot change anything.
+as a draft (another campaign member confirms it). Each runs only for a person's OAuth connection that
+was given its write scope; API keys cannot change anything. By default the organization's policy lets
+members give write scopes; an administrator unticks them on the **Policy** tab.
 
 ## Endpoint
 
@@ -33,87 +34,11 @@ Content-Type: application/json
   `notifications/*` are acknowledged with `202` and no body.
 - Authentication: either an OAuth access token, issued after a person signs in and approves the
   assistant (see [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md)), or a
-  tenant [API key](authentication.md#tenant-api-keys). A browser session or JWT is refused. Any
+  tenant [API key](authentication.md#tenant-api-keys). A browser session, a JWT or an import-only key is refused. Any
   authentication failure is a plain `401` with a `WWW-Authenticate` header that points to the
   protected-resource metadata, so a client can start the sign-in. The organization's policy can
   turn either method off, or turn the whole MCP server off.
 - A request from a browser page on a foreign origin is refused before authentication.
-
-## OAuth connection
-
-OpenCTEM is the OAuth 2.1 authorization server of its own MCP endpoint, so a client needs only the
-endpoint URL. The platform serves these paths on the API origin (a custom reverse proxy must route
-them to the API):
-
-| Path | Purpose |
-|---|---|
-| `GET /.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/api/v1/mcp` | Protected-resource metadata (RFC 9728) naming the authorization server |
-| `GET /.well-known/oauth-authorization-server` | Authorization-server metadata |
-| `GET /oauth/authorize` | Starts the authorization-code flow with PKCE `S256` and the `resource` indicator; sends the person to the consent page |
-| `POST /oauth/device_authorization` | Starts a terminal sign-in with a code (OAuth device authorization grant, RFC 8628): answers a `device_code`, a `user_code` (`XXXX-XXXX`), `verification_uri` `<APP_URL>/oauth/device`, `expires_in` 600 and `interval` 5. There is no `verification_uri_complete`: the person always types the code. Limited per address like the token endpoint |
-| `POST /oauth/token` | Exchanges the code, and refreshes tokens. With `grant_type=urn:ietf:params:oauth:grant-type:device_code` it polls a terminal sign-in: `authorization_pending`, `slow_down` (the interval grows by 5 seconds, up to 60), `access_denied`, `expired_token`, then the usual token response |
-| `POST /oauth/revoke` | Revokes a token |
-| `POST /oauth/register` | Dynamic client registration (RFC 7591); answers only when the operator set `MCP_OAUTH_DCR_ENABLED=true`. Such clients are always shown as unverified |
-
-- **Client identity.** A client identifies by a client ID metadata document (an `https` URL it
-  publishes, fetched without redirects, public addresses only) or by a client ID an administrator
-  registered for the organization. Every client is a public client: PKCE, never a secret. A
-  metadata-document client is stored only when a signed-in person approves the consent (the fetched
-  document travels with the authorization request until then), so unauthenticated requests cannot
-  add applications; a client blocked after the request started is refused at approval. Approving a
-  consent needs a recent sign-in (step-up).
-- **Terminal sign-in with a code.** Only the platform's terminal client `octc_terminal` and
-  clients an administrator registered for the organization may use the device grant (an
-  organization client works in its own organization only); metadata-document and dynamic clients get
-  `unauthorized_client`. The person enters the code at `/oauth/device` in a signed-in browser
-  (`POST /api/v1/oauth/device`, limited per address and per person); the first person who enters a
-  code owns the request, and every unusable code gets the same `404`. The consent page shows the
-  address and user agent the terminal asked from next to the person's own address; approving needs a
-  recent sign-in, never grants full organization data, and the connection is listed with
-  `flow: device` (**Terminal sign-in**). A device code works only for its client, once; a replayed
-  one revokes the connection it created. The organization policy field `device_flow_allowed` (on by
-  default) refuses new codes and stops existing terminal connections when off. Both the device
-  endpoint and the grant type are advertised in the authorization-server metadata.
-- **Tokens.** Authorization codes last 60 seconds. Access tokens (`octm_at_...`) last 10 minutes and
-  are bound to one person, one organization, one application and the MCP endpoint. Refresh tokens
-  (`octm_rt_...`) rotate on every use; presenting a used one again revokes the connection. An unused
-  refresh token lasts 14 days, and a connection ends at the policy's **Connections last (days)**
-  limit (1 to 90, default 90).
-- **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
-  `mcp:pentest.read`, `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
-  and, from v0.24.2, `mcp:paths.read` (permission `attack_surface:paths:read`, for
-  `get_exposure_chains`, which `mcp:assets.read` no longer covers),
-  offered up front and shown on the consent page. Write: `mcp:findings.comment`
-  (`findings:comment`), `mcp:findings.propose` (`findings:write`) and `mcp:pentest.draft`
-  (`pentest:findings:write`), never offered up front: granted only through an `insufficient_scope`
-  challenge and only when the organization's policy allows them (from v0.33.1 an organization that never narrowed its policy allows them; one that saved a narrower list keeps it). On every request a
-  token can do at most what its scopes allow and the person still holds; suspending, blocking or
-  removing the person, or the membership passing its end date, ends it at once. A password reset, a
-  password change and "sign out all others" revoke the person's connections in every organization
-  (the next refresh answers `invalid_grant`).
-- **Data scope.** A connection reads only the assets the person's groups and scope rules allow, as `oct_`
-  keys do, even for an owner or administrator. When that scope covers no assets, the empty results
-  of the asset, finding, finding statistics and active CVE tools carry a `scope_notice` saying so
-  and telling the person to ask an owner for access. One opt-in exception: a person whose role has full
-  organization data access can choose **Allow access to all organization data** on the consent screen
-  (off by default; needs a fresh sign-in confirmation). The connection then reads all organization data
-  while the person still holds that role, checked on every request, and lives shorter: 7 days in total,
-  refresh token 24 hours unused, access token 5 minutes. Private program assets and pentest campaign
-  membership apply as for the person in the console. The person or an organization administrator can set
-  it back to scoped (`POST /api/v1/mcp-access/my-connections/{id}/scoped`,
-  `POST /api/v1/mcp-access/connections/{id}/scoped`) or revoke it; the audit log records
-  `mcp_grant.full_data_allowed` and `mcp_grant.full_data_removed`. API keys never get this.
-- **DPoP.** A client that supports DPoP (RFC 9449) gets tokens bound to its own key: every refresh
-  and every MCP request carries a single-use proof (ES256 or EdDSA, at most 60 seconds old). An
-  organization can require DPoP in its policy; bearer-only connections then stop working.
-- **Policy.** The organization policy (MCP on or off, approved publishers, whether unverified
-  applications are allowed, the scopes members may grant, API keys on the MCP server, DPoP, how long
-  connections last, the TLP limit) is checked at consent, at every token issue and refresh, and on
-  every request, so a change applies to existing connections at once. The platform operator can add
-  hosts that every organization treats as verified with `MCP_OAUTH_TRUSTED_CLIENT_HOSTS`.
-
-The person-facing steps and the administrator screens are in
-[Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).
 
 ## Connect a client
 
@@ -165,6 +90,82 @@ curl -s https://openctem.example.com/api/v1/mcp \
 `tools/list` returns only the tools the key's scopes allow, so a narrow key never sees tools it
 cannot call.
 
+## OAuth connection
+
+OpenCTEM is the OAuth 2.1 authorization server of its own MCP endpoint, so a client needs only the
+endpoint URL. The platform serves these paths on the API origin (a custom reverse proxy must route
+them to the API):
+
+| Path | Purpose |
+|---|---|
+| `GET /.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/api/v1/mcp` | Protected-resource metadata (RFC 9728) naming the authorization server |
+| `GET /.well-known/oauth-authorization-server` | Authorization-server metadata |
+| `GET /oauth/authorize` | Starts the authorization-code flow with PKCE `S256` and the `resource` indicator; sends the person to the consent page |
+| `POST /oauth/device_authorization` | Starts a terminal sign-in with a code (OAuth device authorization grant, RFC 8628): answers a `device_code`, a `user_code` (`XXXX-XXXX`), `verification_uri` `<APP_URL>/oauth/device`, `expires_in` 600 and `interval` 5. There is no `verification_uri_complete`: the person always types the code. Limited per address like the token endpoint |
+| `POST /oauth/token` | Exchanges the code, and refreshes tokens. With `grant_type=urn:ietf:params:oauth:grant-type:device_code` it polls a terminal sign-in: `authorization_pending`, `slow_down` (the interval grows by 5 seconds, up to 60), `access_denied`, `expired_token`, then the usual token response |
+| `POST /oauth/revoke` | Revokes a token |
+| `POST /oauth/register` | Dynamic client registration (RFC 7591); answers only when the operator set `MCP_OAUTH_DCR_ENABLED=true`. Such clients are always shown as unverified |
+
+- **Client identity.** A client identifies by a client ID metadata document (an `https` URL it
+  publishes, fetched without redirects, public addresses only) or by a client ID an administrator
+  registered for the organization. Every client is a public client: PKCE, never a secret. A
+  metadata-document client is stored only when a signed-in person approves the consent (the fetched
+  document travels with the authorization request until then), so unauthenticated requests cannot
+  add applications; a client blocked after the request started is refused at approval. Approving a
+  consent is a [sensitive action](authentication.md#step-up-for-sensitive-actions).
+- **Terminal sign-in with a code.** Only the platform's terminal client `octc_terminal` and
+  clients an administrator registered for the organization may use the device grant (an
+  organization client works in its own organization only); metadata-document and dynamic clients get
+  `unauthorized_client`. The person enters the code at `/oauth/device` in a signed-in browser
+  (`POST /api/v1/oauth/device`, limited per address and per person); the first person who enters a
+  code owns the request, and every unusable code gets the same `404`. The consent page shows the
+  address and user agent the terminal asked from next to the person's own address; approving never
+  grants full organization data, and the connection is listed with
+  `flow: device` (**Terminal sign-in**). A device code works only for its client, once; a replayed
+  one revokes the connection it created. The organization policy field `device_flow_allowed` (on by
+  default) refuses new codes and stops existing terminal connections when off. Both the device
+  endpoint and the grant type are advertised in the authorization-server metadata.
+- **Tokens.** Authorization codes last 60 seconds. Access tokens (`octm_at_...`) last 10 minutes and
+  are bound to one person, one organization, one application and the MCP endpoint. Refresh tokens
+  (`octm_rt_...`) rotate on every use; presenting a used one again revokes the connection. An unused
+  refresh token lasts 14 days, and a connection ends at the policy's **Connections last (days)**
+  limit (1 to 90, default 90).
+- **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
+  `mcp:pentest.read`, `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
+  and `mcp:paths.read` (permission `attack_surface:paths:read`, for `get_exposure_chains`),
+  offered up front and shown on the consent page. Write: `mcp:findings.comment`
+  (`findings:comment`), `mcp:findings.propose` (`findings:write`) and `mcp:pentest.draft`
+  (`pentest:findings:write`), never offered up front: granted only through an `insufficient_scope`
+  challenge and only when the organization's policy allows them (allowed by default from v0.33.1; an
+  organization that saved a narrower list keeps it). On every request a
+  token can do at most what its scopes allow and the person still holds; suspending, blocking or
+  removing the person, or the membership passing its end date, ends it at once. A password reset, a
+  password change and "sign out all others" revoke the person's connections in every organization
+  (the next refresh answers `invalid_grant`).
+- **Data scope.** A connection reads only the assets the person's groups and scope rules allow, as `oct_`
+  keys do, even for an owner or administrator. When that scope covers no assets, the empty results
+  of the asset, finding, finding statistics and active CVE tools carry a `scope_notice` saying so
+  and telling the person to ask an owner for access. One opt-in exception: a person whose role has full
+  organization data access can choose **Allow access to all organization data** on the consent screen
+  (off by default; needs a fresh sign-in confirmation). The connection then reads all organization data
+  while the person still holds that role, checked on every request, and lives shorter: 7 days in total,
+  refresh token 24 hours unused, access token 5 minutes. Private program assets and pentest campaign
+  membership apply as for the person in the console. The person or an organization administrator can set
+  it back to scoped (`POST /api/v1/mcp-access/my-connections/{id}/scoped`,
+  `POST /api/v1/mcp-access/connections/{id}/scoped`) or revoke it; the audit log records
+  `mcp_grant.full_data_allowed` and `mcp_grant.full_data_removed`. API keys never get this.
+- **DPoP.** A client that supports DPoP (RFC 9449) gets tokens bound to its own key: every refresh
+  and every MCP request carries a single-use proof (ES256 or EdDSA, at most 60 seconds old). An
+  organization can require DPoP in its policy; bearer-only connections then stop working.
+- **Policy.** The organization policy (MCP on or off, approved publishers, whether unverified
+  applications are allowed, the scopes members may grant, API keys on the MCP server, DPoP, how long
+  connections last, the TLP limit) is checked at consent, at every token issue and refresh, and on
+  every request, so a change applies to existing connections at once. The platform operator can add
+  hosts that every organization treats as verified with `MCP_OAUTH_TRUSTED_CLIENT_HOSTS`.
+
+The person-facing steps and the administrator screens are in
+[Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).
+
 ## Tools
 
 Every tool is confined to the connection's organization; none takes an organization argument.
@@ -175,7 +176,7 @@ is listed only for an OAuth connection that holds its write scope.
 
 | Tool | Arguments | Returns | Needs |
 |---|---|---|---|
-| `list_findings` | the Findings page's filters: `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
+| `list_findings` | the Findings page's filters: `filter` (the list's search box syntax, for example `severity>=high kev=true`), `practice`, `exclude_practice`, `compliance_result`, `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
 | `get_finding` | `finding_id` | one finding | `findings:read` |
 | `finding_stats` | none | totals by severity and status, KEV, EPSS and SLA roll-ups; `kev_open` counts the same findings as the `open_kev_findings` of `list_active_cves` | `findings:read` |
 | `list_active_cves` | `kev_only`, `min_epss` (0 to 1), `severity`, `page`, `limit` | the CVEs of open findings you can see, one row per CVE, riskiest first (priority, KEV, emerging threat, EPSS, CVSS, assets), read through the vulnerabilities list; each row has `open_kev_findings` and `catalog_status` (`in catalog`, or `not in catalog` when title, CVSS and EPSS come from the findings) | `findings:read` |
@@ -184,7 +185,7 @@ is listed only for an OAuth connection that holds its write scope.
 | `get_exposure_chains` | none | shortest attack paths from public entry points to KEV or crown-jewel assets; a chain of length 0 is an asset exposed directly, `summary.multi_hop_chains` counts the others, and `relationship_note` says when no asset relationships exist to build longer paths; steps outside the key owner's data scope come back as hidden steps without name or type | `attack_surface:paths:read` |
 | `list_remediation_groups` | `page`, `limit` | remediation groups (findings fixed by the same solution), most findings first | `findings:read` |
 | `list_assets` | `exposure` (`public`, `private`, `unknown`), `criticality`, `search`, `page`, `limit` | assets, riskiest first, with `risk_score` (0 to 100) and `risk_scored_at` | `assets:read` |
-| `search_assets` | `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read` |
+| `search_assets` | `filter` (the inventory's search box syntax, for every other field), `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read` |
 | `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read` |
 | `compliance_posture` | none | framework and control totals, overdue controls | `compliance:frameworks:read` |
 | `list_campaigns` | `phase`, `role`, `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
@@ -223,8 +224,7 @@ again with the same arguments plus `confirmation_id`. A confirmation is bound to
 tool and the arguments, lasts five minutes and is used once. The comment is internal and never sent
 to integrations; on a pentest finding it is visible to the campaign team only, unless `visibility`
 is `client`, which only the campaign lead or a reviewer may set. Text with hidden characters is
-refused. The organization's policy must allow the write scope (it does when the organization never narrowed it, from v0.33.1). Requests,
-confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
+refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
 `mcp_action.refused`).
 
 ### Checking scope
@@ -328,7 +328,8 @@ provider. Decide which scopes to grant with that in mind.
 
 The console's **Organization settings > People and access > AI assistants (MCP)** page (tabs **Connect**, **Applications**,
 **Connections**, **Policy**) uses these endpoints. They need a signed-in session; API keys and MCP
-tokens are refused. Changes that loosen the policy also need a recent sign-in.
+tokens are refused. Changing the policy, the registered applications or an access request is a
+[sensitive action](authentication.md#step-up-for-sensitive-actions).
 
 ![The Policy tab of AI assistants (MCP): the switch for AI assistants, what they may read or change, and the connection and TLP limits]({{ site.baseurl }}/assets/images/api/mcp-policy.png)
 

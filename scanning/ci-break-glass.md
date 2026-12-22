@@ -21,9 +21,10 @@ those, use an exception or a suppression
 
 ## Rules
 
-- You need `scans:ci:override` and a recent sign-in (step-up). Owners and
-  administrators have it, and so does the **AppSec engineer** role template;
-  it can be put on any custom role.
+- You need `scans:ci:override`. Owners and administrators have it, and so does
+  the **AppSec engineer** role template; it can be put on any custom role. You
+  confirm your identity when your organization re-verifies
+  [sensitive actions](ci-integration.md#who-sees-what).
 - It names the **full** commit id (40 or 64 characters) and covers exactly that
   commit. Abbreviated ids are refused.
 - It needs a reason of at least 10 characters, and lasts 1 to 168 hours
@@ -48,9 +49,11 @@ sequenceDiagram
   Dev->>Sec: Urgent: PR blocked, needs to ship
   Sec->>UI: Open the failed run › Break-glass this commit
   UI->>API: POST /ci/gate-overrides {repository, full SHA, reason, hours}
-  API-->>UI: Step-up required
-  Sec->>UI: Confirm with second factor
-  UI->>API: Retry
+  opt the organization re-verifies sensitive actions
+    API-->>UI: Step-up required
+    Sec->>UI: Confirm with second factor
+    UI->>API: Retry
+  end
   API->>API: Store, audit, notify every administrator
   Sec->>Dev: Done, re-run the pipeline
   Dev->>CI: Re-run the pipeline on the same commit
@@ -69,7 +72,7 @@ each pipeline's latest verdict, the check turns green.
    request check).
 2. **Break-glass this commit** fills in the repository and the full commit.
 3. Enter the reason and the hours, then **Override the gate**, and confirm
-   with your second factor.
+   with your second factor if asked.
 
 ![The Break-glass dialog opened from a blocked run: the repository, the full commit id and the reason]({{ site.baseurl }}/assets/images/scanning/ci/ci-break-glass-dialog.png)
 

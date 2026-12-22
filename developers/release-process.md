@@ -72,14 +72,14 @@ only then pushes it and merges the architectures into one manifest list per tag.
 | `ghcr.io/openctemio/openctem-web` | `web/Dockerfile` | the tenant web app, port 3000 |
 | `ghcr.io/openctemio/openctem-console` | `web/Dockerfile` (target `console`) | the platform console app (its own site), port 3000 |
 | `ghcr.io/openctemio/openctem-gateway` | `server/deploy/gateway/Dockerfile` | the Caddy gateway with the layer-4 module that routes sensor mTLS on port 443 |
-| `ghcr.io/openctemio/openctem` | `deploy/allinone/` | all-in-one: API, web and the Caddy gateway (PostgreSQL and Redis external) |
+| `ghcr.io/openctemio/openctem` | `deploy/allinone/` | all-in-one: API, web, platform console and the Caddy gateway (PostgreSQL and Redis external) |
 | `ghcr.io/openctemio/migrations` | `server/Dockerfile.migrations` | one-shot migration runner (`openctem-migrate`) |
 | `ghcr.io/openctemio/seed` | `server/Dockerfile.seed` | seeding utility |
 
 Tags: `vX.Y.Z` and `latest`. A `vX.Y.Z-staging` tag (or a manual run with
-`environment: staging`) publishes `vX.Y.Z-staging` and `staging-latest` instead. During a
-transition window the pre-monorepo names `ghcr.io/openctemio/api` and `ghcr.io/openctemio/ui`
-receive identical copies of `{{ site.data.versions.server_image }}` and `openctem-web`.
+`environment: staging`) publishes `vX.Y.Z-staging` and `staging-latest` instead. The old name
+`ghcr.io/openctemio/ui` still receives identical copies of `openctem-web`; the old server names
+(`api`, `openctem-api`) receive no new tags.
 
 **Supply chain:**
 

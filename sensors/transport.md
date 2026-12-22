@@ -59,7 +59,7 @@ Two cases never fall back:
   about every minute. See [Troubleshooting](troubleshooting.md#platform-certificate-refused).
 
 Protocol v3 needs a paired (key-bound) sensor. A sensor that still uses an API
-key (from sensor v0.13.0) makes its own key and binds it once when the
+key makes its own key and binds it once when the
 platform offers it: the platform retires the API key, the sensor keeps its id,
 grant and history, and moves to protocol v3. Its state directory then holds
 its only credential. `SENSOR_KEY_BIND=off` keeps the API key. If the
@@ -120,7 +120,7 @@ the override switches the routing on and publishes the API's mTLS listener
 on the Compose network only (`api:9443`, never on the host):
 
 ```bash
-cd openctem/api/deploy
+cd openctem/server/deploy
 docker compose -f docker-compose.yml -f docker-compose.sensor-passthrough.yml up -d
 ```
 
@@ -140,14 +140,13 @@ docker compose -f docker-compose.yml -f docker-compose.sensor-passthrough.yml up
 - Applying the override recreates the gateway: a few seconds without console
   or API.
 
-Keep the override in every later `docker compose` command (or in
-`COMPOSE_FILE`), otherwise the next `up` returns to the stock gateway and
-sensors move back to HTTPS.
+Keep the override in every later `docker compose` command, otherwise the next
+`up` returns to the stock gateway and sensors move back to HTTPS. If
+`install.sh` wrote a `COMPOSE_FILE` line in `.env`, do not use `-f` (it drops
+the overlays you leave out): add `:docker-compose.sensor-passthrough.yml` to
+that line and run `docker compose up -d`.
 
-Sensors v0.15.0 and later offer the routing id and
-move to gRPC at their next negotiation. Older sensors stay on HTTPS with
-`platform_without_grpc`, because the platform names this endpoint only to
-sensors that can use it; give them a [dedicated host name](#a-dedicated-sensor-host-name).
+Sensors move to gRPC at their next negotiation.
 
 The gateway refuses to start, with a message starting `openctem-gateway:`,
 when the sensor routing is asked for in TLS mode `http` (it must see the TLS
@@ -158,8 +157,8 @@ the gateway says so in its log; use `passthrough` to route that name too.
 ### A dedicated sensor host name
 
 A second DNS name that points at the same gateway, routed by its server name
-(SNI) as well as by the routing id, so sensors v0.12.0 to v0.14.0 reach gRPC
-too:
+(SNI) as well as by the routing id. Use it when sensors should have a name of
+their own:
 
 ```bash
 OPENCTEM_SENSOR_GATEWAY=passthrough \

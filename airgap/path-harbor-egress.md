@@ -31,49 +31,6 @@ opened and must be defended), operations effort medium.
   workstation.
 - An administrator account for the one-time setup. Keep it out of CI.
 
-## Trust boundaries
-
-```mermaid
-flowchart LR
-    subgraph NET["Internet"]
-        GHCR["ghcr.io<br/>pkg-containers.githubusercontent.com"]
-    end
-    subgraph DMZ["Proxy zone"]
-        SQ["Squid<br/>SNI allowlist, splice only,<br/>access log to SIEM"]
-    end
-    subgraph REG["Internal registry zone"]
-        HC["Harbor core and jobservice<br/>nftables: proxy only"]
-        STG["Project openctem-staging<br/>scan on push"]
-        PRO["Promotion step<br/>mirror-images.sh<br/>VERIFY, then SCAN"]
-        TRU["Project openctem-trusted<br/>cosign content trust, immutable tags"]
-    end
-    subgraph CL["Cluster or hosts"]
-        ADM["Admission policy<br/>VERIFY identity"]
-        PODS["Workloads"]
-    end
-    HC -->|"HTTP CONNECT 3128: only the allowed names"| SQ
-    SQ -->|"HTTPS 443: image layers, no signature translation"| GHCR
-    HC -->|"replication or proxy cache"| STG
-    STG -->|"HTTPS 443: read"| PRO
-    PRO -->|"HTTPS 443: oras cp -r with signatures"| TRU
-    TRU -->|"HTTPS 443: pull by digest"| PODS
-    ADM -.->|"checks the signature"| PODS
-```
-
-## Threats of the egress exception
-
-Opening Harbor to the internet adds risk. These are the threats we considered
-and what reduces each of them.
-
-| Threat | Mitigation |
-|---|---|
-| Malicious or compromised upstream image | Identity-pinned cosign verification before promotion; Trivy gate; admission policy in the cluster; exact repository names in the replication filter |
-| Harbor used as an exfiltration path | Egress only through the SNI-allowlist proxy, firewall drop by default, proxy access log sent to the SIEM |
-| Information leakage (what you run) | Anonymous pulls of public images; nothing about your inventory leaves |
-| Upstream outage | Staging keeps the last good release; releases are pinned by digest |
-| Vulnerability in Harbor itself | Harbor on its own host and patched; no cluster credentials on it; robot accounts scoped and expiring |
-| MITM or DNS spoofing | TLS to `ghcr.io`; signatures and digests are verified independently of the transport |
-
 ## Harbor projects and policies
 
 The checklist is in
@@ -253,6 +210,49 @@ table inet openctem_egress {
 Edit the proxy address, the client address and the internal ranges. Test the
 firewall from the Harbor host: a direct `curl https://ghcr.io` must fail, and
 the same request through the proxy must succeed.
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+    subgraph NET["Internet"]
+        GHCR["ghcr.io<br/>pkg-containers.githubusercontent.com"]
+    end
+    subgraph DMZ["Proxy zone"]
+        SQ["Squid<br/>SNI allowlist, splice only,<br/>access log to SIEM"]
+    end
+    subgraph REG["Internal registry zone"]
+        HC["Harbor core and jobservice<br/>nftables: proxy only"]
+        STG["Project openctem-staging<br/>scan on push"]
+        PRO["Promotion step<br/>mirror-images.sh<br/>VERIFY, then SCAN"]
+        TRU["Project openctem-trusted<br/>cosign content trust, immutable tags"]
+    end
+    subgraph CL["Cluster or hosts"]
+        ADM["Admission policy<br/>VERIFY identity"]
+        PODS["Workloads"]
+    end
+    HC -->|"HTTP CONNECT 3128: only the allowed names"| SQ
+    SQ -->|"HTTPS 443: image layers, no signature translation"| GHCR
+    HC -->|"replication or proxy cache"| STG
+    STG -->|"HTTPS 443: read"| PRO
+    PRO -->|"HTTPS 443: oras cp -r with signatures"| TRU
+    TRU -->|"HTTPS 443: pull by digest"| PODS
+    ADM -.->|"checks the signature"| PODS
+```
+
+## Threats of the egress exception
+
+Opening Harbor to the internet adds risk. These are the threats we considered
+and what reduces each of them.
+
+| Threat | Mitigation |
+|---|---|
+| Malicious or compromised upstream image | Identity-pinned cosign verification before promotion; Trivy gate; admission policy in the cluster; exact repository names in the replication filter |
+| Harbor used as an exfiltration path | Egress only through the SNI-allowlist proxy, firewall drop by default, proxy access log sent to the SIEM |
+| Information leakage (what you run) | Anonymous pulls of public images; nothing about your inventory leaves |
+| Upstream outage | Staging keeps the last good release; releases are pinned by digest |
+| Vulnerability in Harbor itself | Harbor on its own host and patched; no cluster credentials on it; robot accounts scoped and expiring |
+| MITM or DNS spoofing | TLS to `ghcr.io`; signatures and digests are verified independently of the transport |
 
 ## Rollback
 

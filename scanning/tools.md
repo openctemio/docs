@@ -21,7 +21,7 @@ to a sensor that reports it.
 |---|---|---|---|
 | subfinder | `discover.subdomains` | T0 | default |
 | dnsx | `resolve.dns` | T0 | default |
-| dnsx-enum (sensor v0.27.0 or later) | `enumerate.subdomains` (brute force with the label list the platform names in the signed job; the sensor has no list of its own) | T1 | default |
+| dnsx-enum | `enumerate.subdomains` (brute force with the label list the platform names in the signed job; the sensor has no list of its own) | T1 | default |
 | naabu | `scan.ports`, `discover.hosts` (live hosts first) | T1 | default |
 | httpx | `probe.http`; `monitor.web_content` for a step or job that names it | T1 | default |
 | katana | `crawl.web` | T1 | default |
@@ -31,7 +31,8 @@ to a sensor that reports it.
 | trivy | `sca.deps`, `iac.misconfig`, `container.image` | T0 | `-trivy` |
 | betterleaks | `secrets.code` | T0 | `-betterleaks` |
 | rdap, asn (built in) | `lookup.rdap`, `lookup.asn` | T0 | every daemon |
-| webguess (built in; in images from sensor v0.38.4) | `enumerate.web_paths` (candidate paths from the signed job, GET and HEAD only, never a body kept; the platform does not plan this capability yet) | T1 | default, `-standard`, `-full` (not `-passive`) |
+| webguess (built in) | `enumerate.web_paths` (candidate paths from the signed job, GET and HEAD only, never a body kept; needs a confined sensor) | T1 | default, `-standard`, `-full`, `-browser` (not `-passive`) |
+| webshot | `capture.screenshot` (only while the organization keeps screenshots) | T1 | `-browser` |
 | reach-probe (built in) | `reach.probe` (one TCP connect per address and port, on the platform's request, to test reachability) | — | every daemon that takes platform commands |
 
 `monitor.web_content` (page monitoring) is run by httpx only when a step or a
@@ -57,7 +58,7 @@ sensor that ships them. For code scanning in CI, use
 
 A sensor can run tools its operator installed, written to the tool contract
 ([Writing a tool](../developers/tool-authoring.md)). Such a tool joins your
-organization's catalog by itself (v0.9.6) when one of your active sensors reports it
+organization's catalog by itself when one of your active sensors reports it
 with a valid contract: its name, description, capabilities, target types,
 settings schema and version come from the tool's descriptor, and a newer
 version refreshes them. Nothing in the platform has to change.
@@ -67,7 +68,7 @@ version refreshes them. Nothing in the platform has to change.
 - It never takes the name of a platform tool or replaces a tool a member
   added. An organization holds at most 128 of them, and they are never
   visible to another organization. Platform-operated sensors declare nothing.
-- A step pinned to it runs it; on platform releases after v0.14.0 a step
+- A step pinned to it runs it; a step
   that names one of its capabilities offers it too, after the built-in
   implementations (or first when the step prefers it).
 - It grants nothing. Such a tool is **unverified** and runs as T2
@@ -100,13 +101,10 @@ tools at least one sensor reports; **Show full catalog** adds the rest. The
 scan builder and the workflow builder grey out tools no online sensor may
 run, with the same reason.
 
-A trigger is refused with `NO_SENSOR_FOR_TOOL` when a tool it needs has no
-online sensor that may run it, instead of queuing work nobody claims.
-
-{: .note }
-From v0.20.0, a step whose tool has no sensor is skipped with that reason and
-the run ends `partial`; only a trigger in which no step can run is refused.
-See [Scans and scan runs](scans-and-runs.md#starting-a-run).
+A single-tool scan whose tool has no online sensor that may run it is refused
+with `NO_SENSOR_FOR_TOOL`, instead of queuing work nobody claims. In a
+workflow only that step is skipped and the run ends `partial`
+([Starting a run](scans-and-runs.md#starting-a-run)).
 
 The same data is available as `GET /api/v1/tools?include=availability`
 (optionally `&zone_id=<scan zone>`).
@@ -135,7 +133,7 @@ Rate, concurrency, timeouts, retries and tool-specific options are set in two
 layers, and a scan may only lower them:
 
 1. **Organization defaults**: **Organization settings > Tools and sensors > Tool defaults**
-   (`GET /api/v1/tool-defaults`, `PUT` and `DELETE /api/v1/tool-defaults/{tool}`)
+   (`GET /api/v1/sensors/tool-defaults`, `PUT` and `DELETE /api/v1/sensors/tool-defaults/{tool}`)
    holds the options every sensor of your organization runs each tool with.
    Anyone with `sensors:read` sees them; owners and administrators
    (`sensors:write`) change them. The page lists the sensors whose tool
@@ -165,8 +163,8 @@ local policy can always narrow further. See
   `SENSOR_NUCLEI_MAX_BULK_SIZE`; default 150 requests per second, 25 and 25),
   whatever the sensor's [tool settings](../sensors/tool-settings.md) say.
 - Every run also excludes the templates `email-extractor`,
-  `secrets-patterns-pii`, `rdap-whois` and `credit-card-number-detect` (sensor
-  v0.38.2 or later). They report no weakness: their result is the e-mail
+  `secrets-patterns-pii`, `rdap-whois` and `credit-card-number-detect`. They
+  report no weakness: their result is the e-mail
   addresses, phone numbers, registrant details or card numbers of the target.
 - Out-of-band callbacks (interactsh) are off unless the organization allows
   them (**Organization settings > Scanning > Sensor job safety**, **Out-of-band callbacks**), the sensor's local policy allows them, and
@@ -197,16 +195,14 @@ snapshot. A new snapshot is a candidate; it is promoted automatically when every
 check passes, and one that raises the tool tier always needs review by someone
 with `scans:sources:approve` other than the person who changed the source.
 Creating or changing a source, its credential and its webhook, and approving a
-snapshot, need a recent sign-in. The older template sources (Git over SSH, S3
-and HTTP, synced when a scan starts) and `/api/v1/template-sources` were
-removed in platform v0.15.0.
+snapshot, are sensitive actions
+([re-verification policy](../identity/two-factor.md#re-verification-policy)).
 
 Custom nuclei templates reach a sensor only when all of these hold:
 
 1. The organization allows them: **Organization settings > Scanning > Sensor job safety**,
-   "Custom templates". On by default from v0.33.2: an organization that never
-   turned it off now runs scans with its own templates, and one that turned it
-   off keeps it off. Turn it off there to refuse custom templates.
+   "Custom templates". On by default; turn it off there to refuse custom
+   templates.
 2. The template passed upload checks: the `code`, `javascript`, `headless` and
    `file` protocols and self-contained templates are refused.
 3. The sensor's local policy sets `allow_custom_templates: true`.
@@ -261,18 +257,16 @@ takes it from, in this order:
 opengrep never fetches rules itself: it runs only local rules and has no
 network access during a scan.
 
-From platform v0.9.6, scans on platform-operated sensors never use registry
+Scans on platform-operated sensors never use registry
 rules. A platform scan whose tool is semgrep is refused when it is created,
 because platform scans run static analysis only with opengrep and the rules
-pack. Sensor v0.24.0 and later never run semgrep with `--config auto`: it
+pack. A sensor never runs semgrep with `--config auto`: it
 refuses a registry name, a URL or a flag as its rules and runs with
 `--metrics off`. The content policy a
 platform-operated sensor receives never carries registry rule sets; your own
 sensors still get the rule sets your organization chose.
 
 ### How SAST runs
-
-With platform v0.9.6 and sensor v0.22.1 or later:
 
 - **Inline ignore comments do not hide results.** The sensor runs opengrep
   and semgrep with `--disable-nosem` and without reading `.semgrepignore`. A

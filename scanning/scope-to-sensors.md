@@ -53,7 +53,9 @@ validation and retests, and connector scans.
   addresses and the rest is sent as pieces. For example, `198.51.100.0/29`
   minus `198.51.100.5` becomes `198.51.100.0/30`, `198.51.100.4` and
   `198.51.100.6/31`. A range is also cut into pieces of at most a /24 (IPv6
-  /120). A range target may hold at most 65,536 addresses. A range that
+  /120). A range target may hold at most 65,536 addresses, unless your
+  organization raised the **Widest range one scan target may name**
+  ([Scope policy settings](scope.md#scope-policy-settings)). A range that
   would need more than 4,096 pieces is refused with `RANGE_TOO_FRAGMENTED`.
 - **Web jobs get their web scope at creation.** A job for a web tool carries
   the path exclusions of its hosts (`web_scope`). A web job that cannot carry
@@ -96,8 +98,6 @@ or acknowledges it, the platform runs the gate again on its targets:
   and leaves out the job's `exclusions`, then its local policy's
   `targets.deny`, then its built-in deny list. An address target the job
   excludes is removed. An exclusion the sensor cannot read refuses the job.
-  This needs sensor v0.20.0 or later; older sensors ignore `exclusions`, and
-  the platform's cut pieces still protect them.
 - **The port scanner skips them too.** naabu gets the exclusions as
   `-exclude-hosts`.
 - **Web requests go through the task's forwarder.** On a sensor that confines
@@ -111,34 +111,36 @@ or acknowledges it, the platform runs the gate again on its targets:
   - traffic the forwarder cannot read as HTTP is refused.
 
   nuclei, validation and retest jobs with a web scope run **only** on a
-  confined sensor (sensor v0.19.0 or later, started with its seccomp
-  profile). They wait for one, and the run says why
+  confined sensor (one started with its seccomp profile). They wait for one,
+  and the run says why
   ([Why a task waits](why-waiting.md)). When the organization has no
   confined sensor at all, the job is refused with `NO_CONFINED_SENSOR`.
 - **A target the forwarder kept out is not "done".** When the forwarder
   refused every connection a tool made toward a target, the sensor reports
   that target failed with the class `egress_refused`, and the run says the
-  step "could not reach N targets" (sensor v0.22.0 or later; see
+  step "could not reach N targets" (see
   [The run flow](scans-and-runs.md#the-run-flow)). A port scanner on a
   confined sensor reaches the addresses its target names resolved to when
-  the task was admitted, and only those (sensor v0.22.0 or later; older
-  confined sensors found no open ports).
+  the task was admitted, and only those.
 - **The target guard.** Before a tool runs, the sensor checks each target
   against its built-in rules (addresses that may never be scanned, private
   addresses without `SENSOR_ALLOW_PRIVATE_TARGETS=1`, names that do not
   resolve; see [What targets need](../sensors/network.md#what-targets-need)).
-  Sensor v0.22.2 and later leave a refused target out and runs the
-  rest; the run counts the refused targets. Up to v0.22.1 the first refused
-  target fails the whole task.
+  It leaves a refused target out and runs the rest; the run counts the
+  refused targets.
 - **The local policy and the kill switch.** The sensor refuses every job
   outside its [local policy](../sensors/network.md#sensor-local-policy), and
   runs nothing while its kill-switch file exists.
 
 ## 5. After the run
 
-When results come back, a result for an address outside the addresses a
-range job was given (an excluded address included) is dropped with its
-findings and never stored.
+When results come back, the platform compares each asset with the targets
+the job was given. An asset outside them (an excluded address included) is
+kept as a discovery, not dropped, but it grants nothing: it does not count
+as covered by the run, its findings start no automation, and the scope gate
+decides again before anything may scan it. The report is audited
+(`sensor.results_outside_job`). One report may record at most 1,000 such
+assets; the rest are refused with their findings.
 
 ## How a path exclusion becomes web scope
 

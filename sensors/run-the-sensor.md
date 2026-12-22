@@ -22,7 +22,7 @@ prerequisite to troubleshooting. For the settings behind it see
 
 | Need | Detail |
 |---|---|
-| Docker | Docker Engine 24 or later on Linux (amd64 or arm64). Docker Compose v2.20 or later for the Compose file (`docker compose version`). Linux 5.13 or later lets the tool sandbox use Landlock; older kernels work with a warning. |
+| Docker | Docker Engine 24 or later on Linux (amd64 or arm64). Docker Compose v2.20 or later for the Compose file (`docker compose version`). Linux 5.13 or later: on an older kernel (no Landlock) the sensor refuses every tool that contacts its targets. |
 | Size | 2 CPUs and 2 GiB of RAM for a small sensor; 4 CPUs and 4 GiB if several scans run at once. Disk: 10 GiB free for the data volume (scanner content is about 1 GiB, the workspace budget 4 GiB, the outbox up to 1 GiB by default). The sensor stops claiming work when the volume is nearly full, see [Troubleshooting](#low-disk-the-sensor-stops-claiming-work). |
 | Network | Outbound HTTPS (443, or the port of your platform URL) to the platform API. A platform with sensor mTLS also needs outbound TCP to its mTLS port (9443 by default; the platform's install snippet shows it). No inbound port. The host also needs to reach the targets it scans. |
 | Proxy | Optional. If the host reaches the platform through an HTTP proxy, set `HTTPS_PROXY` (and `NO_PROXY`). A TLS-inspecting proxy needs `SENSOR_TRANSPORT=https`. |
@@ -152,6 +152,7 @@ container.
 | `state/` | The sensor's identity: its private key, client certificate and pinned CAs, and the renewed API key | **Yes.** It is the sensor's only credential. Back it up encrypted, never share it, never run two sensors from one copy. Without it the sensor must be paired again. |
 | `store/` | The encrypted local store: keys of the sealed outbox items, the job journal, `master.key` | **Yes**, with the outbox. `SENSOR_STORE_KEY_FILE` can point at a mounted secret to keep the key off the volume. |
 | `outbox/` | Results not yet accepted by the platform (encrypted) | **Yes.** Without it, results queued during an outage or an upgrade are lost. One sensor per outbox. |
+| `requests/` | The [request log](settings.md#SENSOR_REQUEST_LOG): what each job sent to its targets, 30 days, at most 1 GiB, encrypted (sensor v0.44.0 and later) | Your choice. It stays on this host. |
 | `workspaces/` | Per-job scratch directories, removed when a job ends | No. Swept at start. |
 | `content/` | Scanner content (nuclei templates; trivy database and semgrep rules on the per-tool images) | No. A cache, downloaded again when missing. |
 
@@ -192,7 +193,7 @@ The common ones. Every setting is in the
 | Limits | `SENSOR_MAX_JOBS` | from CPU, memory and tool cost | Cap on jobs at once, 1 to 100. |
 | Limits | `SENSOR_OUTBOX_MAX_BYTES`, `SENSOR_OUTBOX_MAX_AGE` | `1GiB`, `168h` | Outbox disk cap and age. |
 | Limits | `SENSOR_NUCLEI_MAX_RATE_LIMIT`, `SENSOR_NUCLEI_MAX_CONCURRENCY`, `SENSOR_NUCLEI_MAX_BULK_SIZE` | 150, 25, 25 | The operator's ceilings for nuclei. |
-| Safety | `SENSOR_SANDBOX_NETWORK` | `auto` | `required` refuses to start without network confinement. |
+| Safety | `SENSOR_SANDBOX_NETWORK` | `auto` | `required` refuses every tool that contacts its targets without network confinement. |
 | Shutdown | `SENSOR_DRAIN_GRACE` | `30s` | How long running jobs may finish on stop. Keep `--stop-timeout` above it. |
 
 Container limits (`--memory`, `--cpus`) work as usual; the sensor sizes its
@@ -230,7 +231,7 @@ does not pair again. Read the release notes first.
 When one host scans for several organizations or platforms, run one sensor
 for each from one directory with
 [`deploy/multi`](https://github.com/openctemio/sensor/blob/main/deploy/multi/README.md)
-of the sensor repository (sensor v0.30.0 and later): one Compose file, one
+of the sensor repository: one Compose file, one
 service per sensor. Each sensor has its own env file (platform URL and
 pairing code, mode 0600), its **own data volume**, its own network and its
 own policy directory with its own kill switch. The release (`SENSOR_VERSION`
@@ -475,8 +476,9 @@ the platform URL (not the web UI behind a proxy that strips `Authorization`).
 
 ### Low disk, the sensor stops claiming work
 
-The sensor cleans up harder when less than 15% of the volume is free, and stops
-claiming new jobs below 5% free (or 256 MiB, whichever is more). It reports
+The sensor stops claiming new jobs when the free space on the volume is below
+15% and also below 16 GiB, or when its outbox is full of results the platform
+has not accepted. It starts again by itself when there is room, and reports
 this on its heartbeat. Free space on the volume (`docker system df -v`, remove
 unused images and volumes), or move `content/` and `workspaces/` to larger
 storage with `SENSOR_CONTENT_DIR` and `SENSOR_WORKSPACE_DIR`.

@@ -61,7 +61,7 @@ There are two kinds of packs:
 
 | Pack | Managed by | Where |
 |---|---|---|
-| **Organization pack** | People with `scans:content:write` (owners and administrators by default), with a recent sign-in | API: `/api/v1/content-packs` (upload, list, download, revoke). Signed with the organization's content key. |
+| **Organization pack** | People with `scans:content:write` (owners and administrators by default); a [sensitive action](../identity/two-factor.md#re-verification-policy) | API: `/api/v1/content-packs` (upload, list, download, revoke). Signed with the organization's content key. |
 | **Platform pack** | Platform super administrators, each change with a reason and a fresh authenticator code | Admin console, **Sensors and scanning > Content packs**: **Add pack** uploads an archive or imports a release by `https` URL with its expected digest. Each pack name has a `stable` and a `canary` channel. Signed with the platform content key. |
 
 Organizations read the platform packs and channels with `scans:content:read`
@@ -191,8 +191,8 @@ default role):
 | **Settings** | **Require approval**: every install, update, rollback and uninstall becomes a request that another member with `content:install` approves or rejects. Turning it on is immediate; turning it off takes effect 24 hours later, and owners and administrators are notified meanwhile. |
 
 Installing, updating, rolling back, uninstalling and deciding requests need
-**Install content** (`content:install`: owners and administrators) and a recent
-sign-in. A version whose license does not allow use as a service needs an
+**Install content** (`content:install`: owners and administrators) and are
+[sensitive actions](../identity/two-factor.md#re-verification-policy). A version whose license does not allow use as a service needs an
 explicit acknowledgement, which is audited. An unpinned installation follows
 the newest compatible, non-revoked version that asks for no more than the
 installed one. A revoked version cannot be installed, and its installations

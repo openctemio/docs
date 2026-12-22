@@ -16,6 +16,10 @@ The platform never knows which adapter produced a record. It receives sealed pag
 [CTIS](https://github.com/openctemio/ctis) reports, each page labelled with the adapter's id.
 You write no platform code and no console code.
 
+{: .note }
+The published sensor runs only its built-in adapter, and there is no setting that adds another. To
+run your adapter today, build your own edge program with the SDK.
+
 ## What an adapter is
 
 An adapter is a Go type that implements `edgesync.Source` from
@@ -38,9 +42,8 @@ type Source interface {
     `certificate`) and `finding`;
   - `Capabilities`: what your adapter does, one kind of act each, at major version 1 (for example
     `discover.subdomains@1`);
-  - `ConfigSchema`: a JSON Schema of your settings. The console renders it as a form. Mark
-    secrets `"writeOnly": true`; their values are read on the host that runs the adapter, never
-    sent to the platform;
+  - `ConfigSchema`: a JSON Schema of your settings. Mark secrets `"writeOnly": true`; their values
+    are read on the host that runs the adapter, never sent to the platform;
   - `RateLimit`: how fast you call the systems you read;
   - `Label`: the provenance label shown on every record ("Acme ASM").
 - `Pull` gets a `Run` and your last cursor:
@@ -132,7 +135,8 @@ recorded answers from those, never real customer data.
 ## Ship it
 
 Ship an adapter as its own container image or binary, signed with cosign, the same way the
-[Tenable.sc connector](../sensors/connector-tenable.md) ships. The kit verifies the signature
-before it runs anything. An organization enables an adapter per link in the console.
+[Tenable.sc connector](../sensors/connector-tenable.md) ships. The console has no page for external
+scanning yet: the organization creates and approves the edge's link through the API
+([Create the link](../sensors/external-scanning/index.md#create-the-link)).
 
 {% endraw %}

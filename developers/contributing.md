@@ -25,7 +25,7 @@ develop   integration branch; every pull request targets develop
 ```
 
 1. Fork the repository and branch from `develop`.
-2. Open the pull request against `develop`. One pull request may change both `api/` and `web/`;
+2. Open the pull request against `develop`. One pull request may change both `server/` and `web/`;
    an API contract change and the web code that uses it belong in the same pull request.
 3. When the required checks are green and the change is approved, it goes through the GitHub
    merge queue, which tests it again on top of the current `develop`.
@@ -97,18 +97,18 @@ section. At release the fragments are folded into `CHANGELOG.md`.
 
 ## What review and CI look for
 
-Seven checks are required on `main` and `develop`: **API CI OK**, **Web CI OK**, **CodeQL OK**,
-**All-in-one OK**, **Secret Scanning**, **Workflow Lint** and **security-gate**. Beyond tests, CI
-enforces:
+Eight checks are required on `main` and `develop`: **API CI OK**, **Web CI OK**, **E2E OK**,
+**CodeQL OK**, **All-in-one OK**, **Secret Scanning**, **Workflow Lint** and **security-gate**. Beyond
+tests, CI enforces:
 
 - **Every new route is documented** (`// @Router` annotation; the OpenAPI contract check fails
   otherwise) and **has an authorization gate** or an allowlist entry with a reason.
 - **Route style** (`tools/lint/routestyle`): lowercase kebab-case paths, plural collections,
   `{snake_case}` parameters, the closed verb list for actions, no tenant in the path, no secrets in
   the URL. See [api-conventions.md](https://github.com/openctemio/openctem/blob/develop/server/docs/architecture/api-conventions.md).
-- **Migrations are safe**: unique, increasing versions and expand-contract only (see
+- **Migrations are safe**: unique versions and expand-contract only (see
   [Database migrations](migrations.md)).
-- **Lint on new code**: `go vet`, staticcheck and golangci-lint (v1.64.8, pinned) on the lines your
+- **Lint on new code**: `go vet`, staticcheck and golangci-lint (pinned in `server/Makefile`) on the lines your
   branch adds (`make -C server lint-ci` locally); ESLint, Prettier and `tsc` for the web.
 - **Security gate**: a pull request that touches authentication or authorization, tenant
   isolation, cryptography, the sensor protocol, the scope gate, upload and download handlers,

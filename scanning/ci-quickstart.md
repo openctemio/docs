@@ -28,8 +28,7 @@ flowchart LR
 
 ## What you need
 
-- An OpenCTEM account with `scans:ci:write` (owners and administrators). Saving
-  the trust asks for a recent sign-in (step-up).
+- An OpenCTEM account with `scans:ci:write` (owners and administrators).
 - A repository on github.com, or on GitLab (gitlab.com or self-managed), where
   you can add a workflow file. For GitHub Enterprise Server, or an enterprise
   with its own token issuer, choose **Fill in every rule yourself** on the
@@ -62,11 +61,12 @@ address of a self-managed GitLab exactly as its tokens carry it (https, no
 trailing slash). Then choose **Which projects may send results** (**Every project
 in these groups, subgroups included**, **Projects directly in these groups** or
 **Only these projects**) and **Which branches** (**Every branch, merge requests
-included** by default for GitLab from v0.33.1, **Only the default branch**, or
+included** by default for GitLab, **Only the default branch**, or
 **Only protected branches and tags (safest)**).
 
-**Connect** saves the trust configuration and asks for your second
-factor. If a trust configuration already admits these organizations, the
+**Connect** saves the trust configuration (it asks for your second factor when
+your organization re-verifies
+[sensitive actions](ci-integration.md#who-sees-what)). If a trust configuration already admits these organizations, the
 wizard reuses it and shows its snippet: running the wizard again never creates
 a duplicate.
 
@@ -154,9 +154,9 @@ there is one (for example **Allow branch** or **Add this pipeline file**). Every
 
 ## Next
 
-- The gate starts in **Warn** mode (the default from v0.33.1); switch it to **Enforce** when teams are used to it:
-  [Gate policies](ci-policies.md). From v0.34.0 a repository you switch blocks
-  alone; the others keep warning.
+- The gate starts in **Warn** mode; switch it to **Enforce** when teams are used to it:
+  [Gate policies](ci-policies.md). A repository you switch blocks alone; the
+  others keep warning.
 - Admit only your central workflow, and leave fork pull requests off:
   [Organization rollout](ci-rollout.md).
 - Show developers how to read a blocked pull request:

@@ -117,8 +117,8 @@ of every pipeline on a commit, so a second workflow cannot turn it green.
 ## 8. Enforce
 
 The gate warns until you decide: with no saved policy it reports what would fail
-and lets the pipeline pass. Switch the policy to **Enforce** to fail pipelines. A change that loosens it later asks for
-step-up and notifies every administrator.
+and lets the pipeline pass. Switch the policy to **Enforce** to fail pipelines. A change that loosens it later
+notifies every administrator.
 
 ## Who does what
 

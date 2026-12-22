@@ -60,26 +60,30 @@ are stricter apply ([A repository's own file](#a-repositorys-own-file)).
 
 ## Settings
 
-From v0.33.1 the built-in policy, used when no policy of yours is saved, **warns**:
+The built-in policy, used when no policy of yours is saved, **warns**:
 the run reports what would fail (new findings of high severity and above, KEV,
 live secrets) and passes. Every reason is still shown in the verdict, the job log
 and the pull request feedback, and the Gate tab says that pipelines are not
-failed yet and how to fail them. From v0.34.0, turning blocking on for one
+failed yet and how to fail them. Turning blocking on for one
 repository or business unit blocks only that scope; other repositories keep
 warning. Only organizations whose pipelines the built-in policy already failed
-before the change keep enforce, and that set never grows. A saved mode
+before v0.33.1 keep enforce. A saved mode
 (organization, business unit or repository) always wins, and blocking stays off
 unless your organization turns it on. To fail pipelines, choose **Set policy**
 and mode **Enforce**.
 
 | Setting | Values | Default |
 |---|---|---|
-| Mode | **Enforce** (fail the run) or **Warn** (report what would fail and pass) | Warn (see below) |
+| Mode | **Enforce** (fail the run) or **Warn** (report what would fail and pass) | Warn (see above) |
 | Fail on severity | critical, high, medium, low, or none (only secrets, KEV and EPSS fail) | high and above |
 | New findings only | Only findings the change introduced count, compared with the target branch | On |
 | Known exploited (KEV) fails | A vulnerability on the CISA KEV list fails, whatever its severity | On |
 | EPSS threshold | 0 to 1; a vulnerability at or above it fails | Off |
 | Block only when a fix exists | A dependency or image vulnerability without a fixed version is listed as "no fixed version yet" and does not block. KEV still fails; code, secret and IaC findings are not affected | Off |
+
+The dialog also holds the [gate baseline](ci-integration.md#the-gate-baseline)
+settings (record it on the first run, grace days, secrets in the baseline) and
+the locks.
 
 The API also takes per-capability and per-rule modes (block, comment,
 monitor), `allow_repo_policy` and `enabled`
@@ -108,7 +112,7 @@ flowchart TD
   enf --> save
   save --> loosen{Does the change loosen the gate?}
   loosen -->|no| ok[Saved and audited]
-  loosen -->|yes| step[Step-up: confirm with your second factor]
+  loosen -->|yes| step[Reason, and your second factor<br/>if the organization asks for it]
   step --> alert[Saved, audited, and every administrator is notified]
 ```
 

@@ -45,11 +45,9 @@ example **5 queued: their hosts are being scanned by another task** and
 **4 queued: refused by a sensor's local policy, waiting for another
 sensor**. A running step lists the same counts for its queued tasks.
 
-{: .note }
-The step-level reasons on the run map, their counts on a running step and the
-`hosts_busy` and `refused` counts and `waiting_for_hosts` and
-`waiting_after_refusal` reasons of `GET /api/v1/scan-runs/{id}/map` are new in
-v0.20.0. Before, a waiting step always read **Waiting for a sensor**.
+`GET /api/v1/scan-runs/{id}/map` returns the same as the `hosts_busy` and
+`refused` counts and the reasons `waiting_for_hosts` and
+`waiting_after_refusal`.
 
 **Why waiting?** on the task row opens the placement panel. It needs
 `scans:read`; the per-sensor verdicts in it need `sensors:read` as well. The
@@ -150,12 +148,9 @@ sequenceDiagram
   hold none, and a code scan of a local path holds none.
 - **When hosts are freed**: a running task frees each host as soon as its
   targets on that host settle, so, for example, the template scan of hosts
-  httpx has already probed starts while httpx still works on the rest. This
-  needs **sensor v0.21.1 or later** (sdk-go v0.31.0 or later); an older
-  sensor holds all of a task's hosts until the task ends.
-  nuclei reports no end per host: from sensor v0.23.0 a nuclei task over
-  several hosts runs in up to 4 waves of whole hosts and frees each wave's
-  hosts when the wave ends; before, it held them all until the task ended.
+  httpx has already probed starts while httpx still works on the rest.
+  nuclei reports no end per host: a nuclei task over several hosts runs in up
+  to 4 waves of whole hosts and frees each wave's hosts when the wave ends.
 - **On your own sensors, only your organization counts**: another
   organization's scans never hold your tasks back, and you never see them.
   On the shared sensors, a job starts only while fewer than two shared jobs
@@ -182,8 +177,11 @@ A few things delay a task without being listed as a reason. They show as
 "It should start shortly":
 
 - **Queue fairness.** Queued tasks are handed out by priority, and a task
-  that waits gains priority over time (one class every 30 minutes). Within a
-  priority, tasks of different runs take turns.
+  that waits gains priority over time (one class every 30 minutes). Short
+  tasks (up to about 5 minutes on that sensor) go before long ones, up to half
+  of the sensor's time. Within a priority, tasks of different runs take turns.
+- **Another sensor is freer.** A task queued less than 10 seconds ago is left
+  to the least busy sensor that can take it.
 - **Sensor backoff.** A sensor that found nothing to take waits a little
   before it asks again. An idle sensor is told on its next heartbeat when
   a task waiting for its hosts can start part of its targets on free hosts.
@@ -192,27 +190,19 @@ A few things delay a task without being listed as a reason. They show as
 
 ## Automatic coverage stops runs that cannot succeed
 
-Automatic coverage (the scans the platform starts on its own to keep every
-asset covered) learns from its runs instead of repeating them:
+[Automatic coverage](asset-coverage.md) (the scans the platform starts on its
+own) learns from its runs instead of repeating them:
 
-- **No sensor takes its runs.** When three coverage runs of one capability
-  in a row end with no sensor taking the work, the capability is paused for
-  your organization. The asset's **Coverage** section shows it as *Paused:
-  no sensor took its last runs*, and administrators get a "Coverage paused"
-  alert. It resumes by itself when your sensors, their grants or local
-  policies, their zones or the shared-sensor setting change, or else with
-  one trial run after 2 hours. Each further trial no sensor takes doubles
-  the wait, up to 48 hours. Open **Why waiting?** on a task of a recent run
-  to see the reason, often the sensor's grant.
-- **A target does not answer.** A target that times out or cannot be
-  reached is not run again every few hours. It is checked again after 1 day,
-  3 days, then weekly, as long as the same sensor or scan zone still cannot
-  reach it. A different sensor or zone gets a fresh try at once. The asset's
-  **Coverage** section says *unreachable from your sensors* (or from the
-  named sensor or zone of your organization), and administrators get an
-  alert with the number of unreachable assets per capability. Check that a
-  sensor in the target's network can reach it, or retire assets that are
-  gone.
+- **No sensor takes its runs.** After three such runs in a row the check is
+  paused for your organization and administrators get a "Coverage paused"
+  alert. Open **Why waiting?** on a task of a recent run to see the reason,
+  often the sensor's grant. When it resumes is in
+  [When a check is paused](asset-coverage.md#when-a-check-is-paused).
+- **A target does not answer.** It is checked again after 1 day, 3 days, then
+  weekly, and administrators get an alert with the number of unreachable
+  assets. Check that a sensor in the target's network can reach it, or retire
+  assets that are gone
+  ([the Coverage section](asset-coverage.md#the-coverage-section-of-an-asset)).
 
 ## Related
 

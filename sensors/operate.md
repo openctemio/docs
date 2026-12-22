@@ -42,8 +42,9 @@ Notes that stop a sensor if missed:
 
 | From | To | What to change first |
 |---|---|---|
-| any | v0.41.1 or later | **Upgrade the platform to v0.22.0 or later first.** With `ports.allow` set in the local policy, a port scan that names no ports is refused (rule `ports.allow`); platform v0.22.0 is the first to fill a port scan's ports from that list. A sensor that bound its own key (started with `SENSOR_API_KEY`, `SENSOR_KEY_BIND=auto`, the default) pins the platform's job signer at its first start over https, logs `Job signer pinned on first use`, and from then on refuses every unsigned command with `job_signature`; set `SENSOR_REQUIRE_SIGNED_JOBS=false` before upgrading only if your platform does not sign every command. With an `http://` `SENSOR_API_URL` nothing is pinned and jobs that need secrets (proxy pool logins, authenticated scans) are refused with `secrets_unverified`: use an https URL or set `SENSOR_JOB_SIGNING_ROOT`. Redirects are refused: set `SENSOR_API_URL` to the platform's final address. If jobs are later refused with `job_signature` after the platform moved to a new signer, set `SENSOR_JOB_SIGNING_ROOT` to the job-signing root shown in the console. |
-| any | v0.40.0 or later | **New pairings need platform v0.21.0 or later**, which signs its pairing answers; against an older platform `pair` and auto-pairing stop with `pairing_answer_unsigned` and save nothing. Sensors already paired keep working. The example Compose files and `deploy/multi` set `SENSOR_SANDBOX=required`: on a host that cannot run the sandbox the sensor refuses to start ([Host requirements](host-requirements.md)). Write the seccomp profile again: it now allows `chroot` (the browser tool needs it). |
+| any | v0.41.1 or later | **Upgrade the platform to v0.22.0 or later first.** With `ports.allow` set in the local policy, a port scan that names no ports is refused (rule `ports.allow`); platform v0.22.0 is the first to fill a port scan's ports from that list. A sensor that bound its own key (started with `SENSOR_API_KEY`, `SENSOR_KEY_BIND=auto`, the default) pins the platform's job signer at its first start over https, logs `Job signer pinned on first use`, and from then on refuses every unsigned command with `job_signature`. With an `http://` `SENSOR_API_URL` nothing is pinned and jobs that need secrets (proxy pool logins, authenticated scans) are refused with `secrets_unverified`: use an https URL or set `SENSOR_JOB_SIGNING_ROOT`. Redirects are refused: set `SENSOR_API_URL` to the platform's final address. If jobs are later refused with `job_signature` after the platform moved to a new signer, set `SENSOR_JOB_SIGNING_ROOT` to the job-signing root shown in the console. |
+| a sensor with `SENSOR_REQUIRE_SIGNED_JOBS=false` | v0.43.2 or later | With a job-signing key or root set (`SENSOR_JOB_SIGNING_KEYS`, `SENSOR_JOB_SIGNING_ROOT` or their `_FILE` forms) the sensor refuses to start. Remove the `false`: a configured key or root now always requires signed jobs. |
+| any | v0.40.0 or later | **New pairings need platform v0.21.0 or later**, which signs its pairing answers; against an older platform `pair` and auto-pairing stop with `pairing_answer_unsigned` and save nothing. Sensors already paired keep working. The example Compose files and `deploy/multi` set `SENSOR_SANDBOX=required`: on a host that cannot run the sandbox the sensor refuses every tool that contacts its targets (v0.40.0 refuses to start) ([Host requirements](host-requirements.md)). Write the seccomp profile again: it now allows `chroot` (the browser tool needs it). |
 | any | v0.38.0 or later | Task credentials (tool source keys, proxy pool logins) arrive only as sealed task secrets, which **platform v0.21.0 is the first release to serve**. Upgrade the platform first; on an older platform such a sensor gets no platform keys and refuses a job whose pool needs credentials. A sensor paired with a bearer key gets no task secrets: pair it again. |
 | a config-file daemon with `enable_commands` unset | v0.21.0 or later | The daemon takes platform commands by default: such a sensor now polls the platform (and pairs on first start when it has no key). Set `sensor.enable_commands: false` to keep it scheduled-only. `-daemon`, `-enable-commands` and `SENSOR_TOOLS` / `-tools` still work with a warning; the `-enable-recon` family of flags is ignored. |
 | any | v0.36.0 or later | Every result is a CTIS 2.0 document, with no compatibility mode. **Upgrade the platform to v0.19.0 or later first**: an older platform refuses every result of such a sensor, and a platform from v0.19.0 refuses the results of an older sensor (the console shows "version unsupported" or "SDK unsupported", and the sensor stays connected). A secret finding carries a fingerprint only when the sensor has its per-installation key; keep the data volume. |
@@ -171,9 +172,10 @@ v0.40.0 must use `--self-update`.
 
 ### The bundled sensor of the Compose install
 
-The overlay runs the sensor release the platform release pins (platform
-v0.28.0 pins v0.42.0, v0.29.0 to v0.31.2 pin v0.42.1, v0.32.0 to v0.33.2 pin v0.43.0, v0.33.3 and v0.33.4 pin v0.43.1). To run a newer sensor release before the next platform
-release, set it in the install directory's `.env` and recreate the sensor:
+The overlay runs the sensor release the platform release pins (the default of
+`SENSOR_VERSION` in `docker-compose.sensor.yml`). To run a newer sensor release
+before the next platform release, set it in the install directory's `.env` and
+recreate the sensor:
 
 ```bash
 echo 'SENSOR_VERSION={{ site.data.versions.sensor }}' >> .env    # or edit the existing line
@@ -195,8 +197,8 @@ Remove the line again to go back to the release the platform pins. See
 
 ### Kubernetes
 
-The `openctem` chart (Option A in [Deploy on Kubernetes](deploy-kubernetes.md)):
-chart 0.44.0 pins sensor v0.42.0. Set the tag you want:
+The `openctem` chart (Option A in [Deploy on Kubernetes](deploy-kubernetes.md))
+pins a sensor release in `sensor.image.tag`. Set the tag you want:
 
 ```bash
 helm upgrade openctem openctem/openctem -n openctem --reuse-values \

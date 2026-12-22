@@ -65,7 +65,7 @@ what the upload did once it is imported.
 | Cannot | read assets, findings or anything else; change settings, users or keys; close findings (`coverage=full` is refused) |
 | Organization | always the key's, never taken from the file |
 | Scope | every host in a report is checked against your scope; hosts outside it are recorded for review and never scanned |
-| Expiry | required: your organization's maximum (90 days by default), at most a year |
+| Expiry | required: at most your organization's maximum (365 days by default) |
 | Rate | 300 requests an hour by default, plus 6 uploads a minute per organization |
 | Audit | every import is recorded with the key's name and id |
 

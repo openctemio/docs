@@ -115,26 +115,12 @@ needs the `scans:write` and `scans:execute` permissions.
 | A range that holds any private address (for example `172.0.0.0/8`, which holds `172.16.0.0/12`) is scanned only inside a scan zone | Refused |
 | An active scope entry covers the target at the needed tier, or the target is an unclassified inventory asset that the scope policy lets get low-impact checks; no exclusion matches | Refused, or the target is skipped with a run warning ([Scope](scope.md)) |
 | The person (or the scan owner, for scheduled runs) may act on the asset | Refused or skipped |
-| A sensor that may run the tool is online | Refused (`NO_SENSOR_FOR_TOOL`) |
+| The tool is switched on and an online sensor may run it | A single-tool scan is refused (`NO_SENSOR_FOR_TOOL` or `TOOL_DISABLED`). A workflow skips the steps that cannot run and ends `partial`; it is refused only when no step can run (`NO_RUNNABLE_STEPS`). See [Starting a run](scans-and-runs.md#starting-a-run) |
 | A scan sent to shared sensors is within the organization's **shared sensor scans a day** limit, and the platform's proof rule is met ([Shared sensors](../sensors/shared-sensors.md)) | Refused (`PLATFORM_SENSOR_REFUSED`); an organization at its **shared sensor jobs at a time** limit has its extra jobs wait |
 | The scan and the organization are under their limits of runs at once | Refused (`MAX_CONCURRENT_RUNS`) |
 | A scan window opens for the targets | Refused when it never opens (`SCAN_WINDOW_NEVER_OPENS`); otherwise the work waits for the window |
 | The target is routed to a zone with sensors | Uncovered targets are skipped and listed |
 | Enough time is left before the run's deadline for the step's tool | The step is not started (`DEADLINE_TOO_CLOSE`) |
-
-{: .note }
-From v0.20.0, the sensor and tool rows above no longer refuse the whole scan: a scan runs as far as your tools and sensors support. A step whose
-tool is not installed, is switched off, has no sensor, or whose capability no
-tool implements is no longer a reason to refuse the scan or the run. At run
-time the step is skipped with its reason and a code (`NO_MATCHING_TOOL`,
-`TOOL_NOT_INSTALLED`, `TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`, required or
-optional), the steps that need its results are skipped as `DEPENDENCY_SKIPPED`,
-the other steps run, and the run ends `partial`. Saving or activating a scan or
-workflow is no longer refused for these reasons (`WORKFLOW_NOT_RUNNABLE` is
-removed). Only a trigger in which no step can run is refused, as a blocked run
-with `NO_RUNNABLE_STEPS` that names the missing steps and why. Scope, intensity
-and approval checks still refuse a run. The run API lists each step's
-`skip_reason`.
 
 Then, when a sensor claims the work, the scope is checked again, and on the
 sensor its grant, its sensor-local policy and its target guard apply. A

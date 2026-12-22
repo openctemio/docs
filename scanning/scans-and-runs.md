@@ -130,23 +130,19 @@ When a run starts, the targets are resolved (direct targets and group
 members), checked against scope, exclusions and the actor's access, routed to
 zones and cut into tasks. If nothing can run, the trigger is refused before a
 run exists, for example `NO_TARGETS`, `ALL_TARGETS_EXCLUDED`,
-`NO_ZONE_COVERAGE`, `ZONE_SPLIT_REQUIRED`, `NO_SENSOR_FOR_TOOL`,
-`TOOL_DISABLED`, `WILDCARD_TARGET`, `MAX_CONCURRENT_RUNS` or
-`SCAN_WINDOW_NEVER_OPENS`. **Run now** shows the reason with a fix.
+`NO_ZONE_COVERAGE`, `ZONE_SPLIT_REQUIRED`, `NO_SENSOR_FOR_TOOL` or
+`TOOL_DISABLED` (a single-tool scan), `NO_RUNNABLE_STEPS` (a workflow),
+`WILDCARD_TARGET`, `MAX_CONCURRENT_RUNS` or `SCAN_WINDOW_NEVER_OPENS`.
+**Run now** shows the reason with a fix.
 
-{: .note }
-From v0.20.0, a scan runs as far as your tools and sensors support. A step whose
-tool is not installed, is switched off, has no sensor, or whose capability no
-tool implements is no longer a reason to refuse the scan or the run. At run
-time the step is skipped with its reason and a code (`NO_MATCHING_TOOL`,
-`TOOL_NOT_INSTALLED`, `TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`, required or
-optional), the steps that need its results are skipped as `DEPENDENCY_SKIPPED`,
-the other steps run, and the run ends `partial`. Saving or activating a scan or
-workflow is no longer refused for these reasons (`WORKFLOW_NOT_RUNNABLE` is
-removed). Only a trigger in which no step can run is refused, as a blocked run
-with `NO_RUNNABLE_STEPS` that names the missing steps and why. Scope, intensity
-and approval checks still refuse a run. The run API lists each step's
-`skip_reason`.
+**A workflow runs as far as your tools and sensors support.** You can save and
+start one with steps that cannot run. At run time such a step is skipped with
+its reason and a code (`NO_MATCHING_TOOL`, `TOOL_NOT_INSTALLED`,
+`TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`), the steps that need its results are
+skipped as `DEPENDENCY_SKIPPED`, the other steps run, and the run ends
+`partial`. Only when no step can run is the trigger refused, with
+`NO_RUNNABLE_STEPS` and the missing steps by name. The run API lists each
+step's `skip_reason`.
 
 The whole path of a run, from the trigger to its final status:
 
@@ -159,7 +155,7 @@ sequenceDiagram
     participant S as Sensors of the zone
     participant W as Ingest worker
     U->>API: trigger the scan
-    API->>API: scan active? tools enabled? a sensor online for each tool?
+    API->>API: scan active? can at least one step run (tool enabled, sensor online)?
     API->>API: resolve targets (direct targets, asset group members)
     API->>API: scope gate: exclusions, attribution, scope entries,<br/>tier, the actor's data scope
     API->>API: route targets to scan zones, check scan windows
@@ -206,8 +202,7 @@ sequenceDiagram
   A target whose windows never open refuses the trigger
   (`SCAN_WINDOW_NEVER_OPENS`).
 - **Concurrency limits.** A trigger is refused with `MAX_CONCURRENT_RUNS`
-  when the scan, or the organization, already has as many active runs as
-  allowed.
+  when the scan already has 3 active runs, or the organization 50.
 - **Rollover.** When a run reaches its deadline, its unfinished targets are
   recorded and the next scheduled run plans them first.
 
@@ -286,7 +281,7 @@ count as the run's unfinished targets.
 
 Each step of a run shows its state (pending, waiting for a sensor, running,
 succeeded, partial, failed, skipped, canceled), the tool the planner chose,
-its tasks by state, and the findings it produced. The run page offers:
+its tasks by state, and the findings it produced. The run page has these parts:
 
 - **Tasks**: each task, its state and the sensor that took it, with its
   **Logs** (what the tool and the sensor logged, kept 14 days). The Logs
@@ -307,7 +302,7 @@ its tasks by state, and the findings it produced. The run page offers:
   target is such a name completes, and the run shows "N names no longer
   resolve" with a **No longer resolve** skip group.
 - **Run map**: the run's steps as one flow, drawn on the workflow version the
-  run executes (v0.9.6). See [The run flow](#the-run-flow).
+  run executes. See [The run flow](#the-run-flow).
 - **Stages**: per step, how many targets came from the seeds or from earlier
   steps, and how many were skipped and why. A run that ran its scan's tool
   directly (a quick scan, every coverage run) records no stage plan, and
@@ -322,7 +317,7 @@ its tasks by state, and the findings it produced. The run page offers:
 
 ### The run flow
 
-The **Run map** section of a run draws its steps as one flow (v0.9.6):
+The **Run map** section of a run draws its steps as one flow:
 
 - Each step is a card with its state (colour, icon and label), its tool, a
   progress bar of its chunks, its outputs and findings, its duration, and
@@ -350,10 +345,7 @@ why:
 
 The counts come from the sensor and are never more than the task's own
 targets. The API returns them per task as `egress_refused_targets` and
-`guard_refused_targets` (`GET /api/v1/scan-runs/{id}/tasks`). The first
-needs sensor v0.22.0 or later. The per-target guard count needs sensor
-v0.22.2 or later: up to v0.22.1 the guard refuses the whole task on
-its first refused target, and the task fails.
+`guard_refused_targets` (`GET /api/v1/scan-runs/{id}/tasks`).
 
 ### Hosts not fully covered
 
@@ -404,8 +396,8 @@ scope of the person who triggered it, scan zone). A task can wait in the queue
 while scope changes: an exclusion is added, an entry is removed or lowered, an
 asset is marked "Not ours", a zone shrinks, or the person loses access. Targets
 that are now refused are removed from the task before the sensor receives it,
-and the run's timeline says so ("2 of 5 targets left out: the scope changed
-while the task was queued").
+and the run's timeline says so ("2 targets of 5 left out before the task
+started: the scope changed while it was queued.").
 A task left with no target is not handed out: it fails with `SCOPE_CHANGED`,
 naming each removed target and its refusal code, and its step fails with the
 same code (not retried). If the check itself cannot run, the task stays queued
@@ -443,10 +435,7 @@ whether the tool is still producing records, output or CPU time.
 - **Overrun**: a task still running past the deadline its sensor enforces,
   plus 5 minutes, is taken back at once, whatever the signals say. That
   deadline is the step's timeout when the task carries one (at most 24
-  hours), else twice the task's budget. Before v0.9.6 the platform used
-  twice the budget even when the step allowed more, so a slow but healthy
-  task could be restarted until it failed with "Max dispatch attempts
-  exceeded".
+  hours), else twice the task's budget.
 - **Hand-backs are free**: a sensor that hands a task back because its hosts
   are busy there or it has no free slot, and a task that waits for its
   hosts, never count a dispatch attempt.
@@ -457,9 +446,6 @@ whether the tool is still producing records, output or CPU time.
 
 Stopping and handing back is something the platform does on a stall; there
 is no console action that stops a run and keeps its partial results.
-Stopping on request and per-target outcomes need sensor v0.21.0 or later
-(sdk-go v0.28.0 or later); with an older sensor a stalled task is queued
-again whole.
 
 ### Failures and retries
 
@@ -501,11 +487,16 @@ built-in deny list fails at once. The platform offers no scan to a sensor
 whose policy allows no target; a trigger only such sensors could run is
 refused with the sensor's name and the file to edit.
 
-**Late results are fenced.** Results are bound to the lease the task was
-claimed under. A result stated for an older lease epoch is refused
-(`command-not-found`), and a queued report is dropped when its task was taken
-back and handed out again after the report was accepted, so an older run
-never overwrites a newer one. When a claim fails after the tasks were claimed
+**Late results never change the newer run.** Results are bound to the lease
+the task was claimed under. When a task was taken back and handed out again,
+the newer run's results are the record. The sensor that held the lost lease
+may still send its results late (from v0.35.0): they are added as
+observations inside that task's targets and tool, audited as
+`sensor.late_results_applied`, and anything outside waits in
+[Held results](../sensors/operate.md#review-held-results). They never finish
+the newer run, close a finding, change an existing asset or reopen a finding
+a person resolved. A late report from any other sensor is refused. When a
+claim fails after the tasks were claimed
 (the organization's HTTP policy, program rules or tool settings cannot be
 read), every claimed task is handed back at once, without counting an attempt
 or marking the sensor offline.

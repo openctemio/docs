@@ -18,7 +18,9 @@ kept out of intrusive scans.
 
 Each tool run (a scan task) gets its own user, network and mount namespace. The task has only loopback, and its only way out is a forwarder in the sensor that admits the job's targets and nothing else. A tool that ignores the proxy, opens a raw socket or tries DNS exfiltration reaches nothing.
 
-Which jobs need it: jobs with a web scope (an organization excluded a path on a host, or limited a target to some ports or paths). The platform sends them only to a sensor that advertises `net.confined@1`. Without one they wait in the queue or go to other sensors; a tool that contacts its targets runs on an unconfined sensor only when the operator acknowledged it with `SENSOR_SANDBOX=off`. Plain internal port scans and infrastructure scans still run on a sensor that is not confined.
+Which jobs need it: jobs with a web scope (an organization excluded a path on a host, or limited a target to some ports or paths). The platform sends them only to a sensor that advertises `net.confined@1`. Without one they wait in the queue or go to other sensors. Other scans still run on a sensor whose network is not confined, as long as `SENSOR_SANDBOX_NETWORK` is `auto` (the default).
+
+Two cases refuse every tool that contacts its targets (passive lookups still run): `SENSOR_SANDBOX_NETWORK=required` or `SENSOR_SANDBOX=required` on a host that cannot give the control, and a host without the tool sandbox itself (a kernel before Linux 5.13, macOS, Windows). `SENSOR_SANDBOX=off` runs every tool unconfined.
 
 ## Why a container setting cannot fix it
 
@@ -85,7 +87,7 @@ sudo sysctl --system
 
 Cost: unprivileged user namespaces become available to local processes on the host (Ubuntu enables them by default), limited by the AppArmor restriction for unconfined processes. If confinement still fails with the restriction on and `docker-default` applied, give the sensor container an AppArmor profile that grants `userns`; do not disable the restriction host-wide.
 
-**B. Leave it.** The sensor still scans. Jobs that need confinement go to other sensors. If this sensor's scope has no web-scope jobs (for example internal infrastructure and port scanning only), B loses nothing.
+**B. Leave it.** With `SENSOR_SANDBOX_NETWORK=auto` the sensor still scans. Jobs that need confinement go to other sensors. If this sensor's scope has no web-scope jobs (for example internal infrastructure and port scanning only), B loses nothing.
 
 **C. A dedicated VM or host for the sensor, with option A there (recommended on shared machines).** The sysctl then affects only a machine that runs the sensor and nothing else.
 
