@@ -32,7 +32,7 @@ sequenceDiagram
   end
   P->>F: create ticket for this finding
   F->>F: permission and data scope (out of scope is not found)
-  F->>F: Jira create policy: below it, a person confirms,<br/>an automation holds the finding
+  F->>F: create policy: below it, a person confirms,<br/>an automation holds the finding
   F->>F: one create per finding at a time
   F->>F: connection: the one named, else the default,<br/>credentials decrypted for this call only
   F->>F: outbound check: pentest, TLP, secret and data exposure rules
@@ -51,13 +51,14 @@ sequenceDiagram
 1. **Who may create.** Creating a ticket needs the `findings:write`
    permission, and the finding must be in your data scope (out of scope
    answers as not found). An automation runs as the member it runs for.
-2. **Create policy (Jira).** Each Jira connection has a policy under
+2. **Create policy.** Each Jira connection and each GitHub connection has a policy under
    **When to create issues**: a minimum severity, a minimum priority class,
    findings in the KEV catalog always pass, and a daily limit. A finding
    passes when any one of these signals passes. A person's create below the
    policy asks for confirmation, and the confirmed create is audited. An
    automation's create below the policy, or over today's limit, holds the
-   finding instead of filing it. GitHub issues have no create policy yet.
+   finding instead of filing it. On GitHub an automation's held finding is
+   not kept on a list: the workflow's next run decides again.
 3. **One at a time.** Every create of the same finding on the same
    connection waits for the one before it, so a workflow and the hold
    release job never file two issues.

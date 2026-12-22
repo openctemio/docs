@@ -249,10 +249,14 @@ the refused fields until the next ticket succeeds.
 ### Which findings become Jira issues automatically
 
 Automations can open a Jira issue for every finding they see. To keep Jira for the
-work that matters, each Jira connection has a create policy.
+work that matters, each Jira connection has a create policy. GitHub connections
+have one too, for the issues automations open on GitHub.
+Until you change it, a GitHub connection uses the defaults below, so workflows
+that opened an issue for every finding now skip findings below Medium and P2
+unless they are known exploited.
 
-1. Open **Organization settings → Integrations → Ticketing**, open the connection's menu and
-   choose **When to create issues**.
+1. Open **Organization settings → Integrations → Ticketing** (for GitHub,
+   **Source control**), open the connection's menu and choose **When to create issues**.
 2. Set what is enough for an issue. Any one of these is enough:
    - **Severity at least** (default Medium). Info lets everything through.
    - **Or priority class at least** (default P2), from your priority rules. Choose
@@ -436,9 +440,12 @@ assign it to a senior engineer, alert Slack and open a Jira ticket".
    optional description. The new automation starts with a manual trigger; then
    open the builder.
 
-An automation's **Create ticket** step follows the Jira connection's create policy
+An automation's **Create ticket** step follows the create policy of the Jira or
+GitHub connection it files through
 (see [Which findings become Jira issues automatically](#which-findings-become-jira-issues-automatically)):
-a finding below it is held instead of filed, and the run shows the step as held.
+a finding below it is held instead of filed, and the run shows the step as **Held**
+with the reason. A held GitHub issue is not created later by itself: the next run
+of the workflow decides again.
 To decide by severity, prefer the connection's policy to a severity filter on the
 trigger: a held finding is created later if it becomes more severe, while a finding
 the trigger skipped is not looked at again.

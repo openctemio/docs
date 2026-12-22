@@ -158,7 +158,9 @@ or active it caps the deadline of each of its tasks.
 - The new owner of a task (the person, and the owner team) gets an in-app
   notice when a task is created for them or given to them.
 - The owners of both tasks are told when findings move from one task to
-  another.
+  another. When a task has a Jira issue, a comment on that issue records the
+  move (counts and task titles only). Nothing is posted when any finding of
+  either task, or one taken out, may not leave for a tracker.
 - Notices name the task and counts only, never a finding title, and show
   only to members who can see at least one finding of the task.
 
