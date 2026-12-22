@@ -11,7 +11,7 @@ See how it works: [Notification delivery](../how-it-works/remediation/notificati
 
 Notification channels send an organization's events (new findings, SLA
 breaches, approvals, offline sensors and more) to Slack, Microsoft Teams,
-Telegram, email or any HTTPS endpoint. Channels are configured per organization
+Telegram, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
 in the web console; the operator needs no environment variables for them beyond
 a working [encryption key](environment-variables.md#encryption-keys).
 
@@ -38,7 +38,7 @@ shown again; to change one, enter a new value.
 | Provider | Settings | Message format |
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
-| Microsoft Teams | Incoming webhook URL | Adaptive card. |
+| Microsoft Teams | Incoming webhook URL. With v0.35.0, use an **Email** channel to the Teams channel's e-mail address instead ([why](../install/accounts-and-rights.md#teams-slack-and-telegram)) | Adaptive card. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |
@@ -57,8 +57,8 @@ platform allows it.
 
 ### Detail levels
 
-From v0.21.0 each channel has a **detail level** that decides what leaves the platform (API field
-`detail_level`, which replaces `include_details`):
+Each channel has a **detail level** that decides what leaves the platform (API field
+`detail_level`):
 
 | Content | Minimal | Standard | Full |
 |---|---|---|---|
@@ -67,9 +67,8 @@ From v0.21.0 each channel has a **detail level** that decides what leaves the pl
 | Description (at most 600 characters) | | | yes |
 | Secrets, evidence, requests and responses, credentials, owner e-mail, internal IDs | never | never | never |
 
-New channels are **Standard**. Channels created before v0.21.0 keep what they sent: those with
-details on became **Full**, those with details off became **Minimal**; switch a channel to
-**Standard** to add the asset, the reason and the next step. The level is applied before the
+New channels are **Standard**. Channels created before v0.21.0 became **Full** or **Minimal**;
+switch them to **Standard** if that fits better. The level is applied before the
 channel's message template, so a template can only use what the channel may send.
 
 Every channel (Slack, Teams, Telegram, e-mail, webhook, Splunk HEC) builds its message from the
@@ -128,6 +127,8 @@ depends on the modules enabled for the organization.
 | Event | Category |
 |---|---|
 | `new_finding`, `finding_fixed`, `finding_reopened`, `finding_priority_escalated`, `finding_assigned` | Findings |
+| `finding_held_critical` | Findings (a critical finding is held until it is checked) |
+| `emerging_threat`, `emerging_threat_digest` | Findings (a newly urgent vulnerability affects your assets: at most five messages an hour, and one daily summary) |
 | `sla_warning`, `sla_breach` | Findings (SLA) |
 | `approval_requested`, `approval_approved`, `approval_rejected` | Approvals of finding status changes |
 | `scoring_change_applied` | Findings (one summary when scoring or SLA settings changed open findings) |
@@ -137,11 +138,17 @@ depends on the modules enabled for the organization.
 | `coverage_gap` | Assets (a capability an asset type needs is missing or failing) |
 | `remediation_suggestions_digest` | Remediation (daily summary of suggestions to review) |
 | `sensor.offline` | Sensors (not enabled by default) |
-| `ci.schedule_missed`, `ci.coverage_regression`, `ci.gate_failing`, `ci.runner_outdated`, `ci.break_glass`, `ci.token_refusals`, `ci.ungated_merge` | CI scanning |
+| `scan.schedule_missed` | Scans (a scheduled run was skipped because the platform was unavailable) |
+| `ci.schedule_missed`, `ci.coverage_regression`, `ci.gate_failing` (not enabled by default), `ci.gate_reopened`, `ci.runner_outdated`, `ci.break_glass`, `ci.token_refusals`, `ci.new_repository_group`, `ci.ungated_merge` | CI scanning |
 | `workflow_notification` | Automations that send a notification without a specific channel |
 
-A channel can also set a minimum interval between messages (5 to 60 minutes) and
-a custom message template. Events about assets that only private bug-bounty
+**Similar alerts are grouped.** Alerts of the same kind about findings that arrive close together go
+out as one message with the count and a link to the list (**Group similar alerts**, on by default,
+with a wait of 2 minutes that you can set from 1 to 60). With **Send urgent alerts at once** (on by
+default) a critical or known exploited finding does not wait, up to 5 per wait. Every alert is still
+kept in the history.
+
+Events about assets that only private bug-bounty
 programs list go only to the channels attached to those programs.
 
 ## Delivery
@@ -157,7 +164,9 @@ result per channel.
 
 ## Network requirements
 
-The API sends notifications itself, so it needs outbound HTTPS to
+The API sends notifications itself (from v0.35.0 through the proxy of
+[Outbound connections](../console/settings.md#outbound-connections), if one is set; e-mail never uses
+it), so it needs outbound HTTPS to
 `hooks.slack.com`, your Teams webhook host, `api.telegram.org`, your webhook
 receivers and SMTP to your relay. URLs and SMTP hosts that resolve to private
 addresses are refused unless the operator lists their private range in

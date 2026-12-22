@@ -10,7 +10,7 @@ The web console has a new look from v0.25.0. Earlier releases (v0.24.2 and befor
 stages in the sidebar are the same, and old links keep working. This page lists
 what moved and what now works differently, so you can find your way at once.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 *Figure: The dashboard in the new interface.*
 
 ## In short
@@ -33,7 +33,7 @@ what moved and what now works differently, so you can find your way at once.
 **The sidebar** keeps the CTEM stages (**Scoping**, **Discovery**,
 **Prioritization**, **Validation**, **Mobilization**) and **Insights**. Its top
 group holds **Dashboard**, **My work**, **Findings**, **Vulnerabilities**,
-**Approvals** and **Ready to close**. The footer link to the settings is now
+**Approvals**, **Ready to close** and **Campaigns** (from v0.35.0). The footer link to the settings is now
 called **Organization settings**.
 
 **The header** shows where you are (each step is a link), then:
@@ -171,9 +171,10 @@ second switch under them: **Overview**, **Technologies**, **Certificates**,
 **Discovery › Decisions**). **Posture** opens from the Overview. See
 [Attack surface](04-discovery.md#attack-surface).
 
-**Scoping › Scope** keeps its tabs (**Scope**, **Domain proof**, **Networks**,
-**Programs**, **Letters**). Entries, exclusions and the changes waiting for
-approval are one list on **Scope**: **Show** in its toolbar picks which. See
+**Scoping › Scope** has the tabs **Scope**, **Programs** and **Letters**. On
+**Scope**, the counts at the top switch between **In scope**, **Out of scope**,
+**Not decided** and **Waiting**. Domain proof is now in **Organization settings
+› Scanning › Scope policy**, and Networks in **Attack surface › Discovery**. See
 [Scope](03-scoping.md#scope).
 
 ## Forms and dialogs
@@ -186,6 +187,9 @@ changes asks first. In the dark theme (from v0.26.1) the filled button is a tone
 block.
 
 ## On a phone
+
+![The findings list on a phone: one toolbar row and a card for each finding with its priority, asset, due date, severity and status]({{ site.baseurl }}/assets/images/user-guide/phone-findings.png)
+*Figure: Findings on a phone.*
 
 - Lists show cards, and **Show 25 more** under the last card instead of page
   numbers. To select cards, choose **Select** in the toolbar's **More** menu.

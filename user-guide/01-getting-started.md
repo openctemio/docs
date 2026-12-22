@@ -91,13 +91,6 @@ later from **Account > Security > Connected sign-in methods**.
   again to open it), or **Continue without it**. Other members cannot open the
   organization until an owner cancels.
 
-{: .note }
-In the current release the **Cancel deletion** prompt appears only when the
-owner signs in with a password alone. An owner whose sign-in asks for a
-two-factor code (or whose organization requires two-factor setup) sees "This
-organization is suspended. Contact support." instead and cannot cancel from the
-sign-in page; contact your platform operator before the 14 days end.
-
 If your own account is blocked by the platform operator, sign-in is refused and
 your sessions, API keys and AI assistant tokens stop working.
 
@@ -134,9 +127,9 @@ arrive from an invitation link. When registration is off, `/register` shows
 When registration is available:
 
 1. Click **Sign up** (or open the link from your invitation).
-2. Fill in **First Name**, **Last Name**, **Email**, **Password** and
-   **Confirm Password** (and the **Security check**, when the platform shows
-   one), and click **Create Account**. The password must meet the platform's
+2. Fill in **First name**, **Last name**, **Email**, **Password** and
+   **Confirm password** (and the **Security check**, when the platform shows
+   one), and click **Create account**. The password must meet the platform's
    password policy (at least 12 characters by default).
 3. Under public sign-up every address is verified: confirm it from the email
    you receive, then sign in. (An invited account follows the organization's
@@ -229,7 +222,8 @@ Nobody becomes an owner without accepting. The invitation lasts seven days.
 
 - The top group holds **Dashboard**, **My work**, **Findings**,
   **Vulnerabilities**, **Approvals** (the false-positive and accepted-risk
-  requests waiting for decisions) and **Ready to close**.
+  requests waiting for decisions), **Ready to close** and **Campaigns** (test
+  and fix campaigns).
 - Below it are the CTEM stage groups (**Scoping**, **Discovery**,
   **Prioritization**, **Validation**, **Mobilization**) and **Insights**.
 - The footer holds **Organization settings** and **Help** (**Documentation**, **Keyboard
@@ -336,7 +330,7 @@ whether it is getting better, and what to fix next. Every widget is drawn from
 the dashboard's stored figures, and each one has its own error state, so one
 widget that fails never blanks the page.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 *Figure: The CTEM dashboard.*
 
 ### Which dashboard opens
@@ -488,7 +482,7 @@ it); receipts written before the upgrade keep their counts on their first tool.
 Findings the platform's own version matcher stores show as their own source
 (the platform, tool `version-match`).
 
-Every intake figure opens **Import and run receipts** (`/findings/imports`): what
+Every intake figure opens **Findings › Imports** (`/findings/imports`): what
 each upload and run did to the organization's findings, with one row per receipt
 (**Source**, **Started**, **Status**, **Received**, **New**, **Still detected**,
 **Reopened**, **Resolved**, **Suppressed**, **Not stored**), filtered by source,
@@ -575,7 +569,7 @@ only on request).
 | **Remediation** | For remediation owners and engineering leads: what is past SLA, what breaches next, what to fix first, the fix rate, time to fix by priority, campaign progress and accepted risks ending |
 | **Code security** | For AppSec: open code, dependency, secret, infrastructure-as-code and container findings, exposed secrets, known exploited dependencies, SLA, their age and mix |
 | **Threat intel** | For threat intel: known exploited vulnerabilities and which are reachable, exposed crown jewels, attack paths, what to fix first and the emerging threats that affect you |
-| **Platform operations** | For platform operators: key figures, what each source sent and what became of it, sensor health, noisy tools, findings by source and new assets |
+| **Platform operations** | For platform operators: key figures, what each source sent and what became of it, sensor health, noisy tools, findings by source and new assets, then ticket noise (below) |
 | **Compliance and audit** | For compliance and audit: SLA adherence, findings past SLA, time to fix, a year of new against fixed, findings about to breach, accepted risks and how closes held |
 
 Every template opens on its headline figures, then the widgets that say what
@@ -592,6 +586,28 @@ one to four columns; widgets keep their share of the row), **Set as my
 default** and **Delete**, which asks first. An earlier personal copy of a
 template is offered the newer widgets or layout (see above); nothing changes
 until you choose.
+
+### Ticket noise
+
+Four widgets show whether the tracker issues the platform makes help the teams
+or swamp them. They are on the **Platform operations** template and in the
+gallery under **Remediation and SLA**, and they work on organization dashboards
+only: an issue can carry findings a member may not see, so on a personal
+dashboard they say they cannot be measured.
+
+| Widget | What it counts |
+|---|---|
+| **Tickets per team per week** | Issues made in the period, per week, for each owning team: the task's team, else the finding's team, else the team that owns its asset. Busiest teams first, at most 10. Above about three a week per developer, tickets turn into noise. |
+| **Findings per ticket** | Issues made in the period by how many findings each carries: 1, 2 to 4, 5 or more. A task issue counts the task's current findings. Many single-finding issues for scanner findings mean findings are not grouped into tasks. |
+| **Tickets out of step** | Now: open issues whose finding is already closed, and done issues whose finding is still open. Both should be zero. An issue whose state the platform never received is not counted. |
+| **Ticket outcomes** | Of the findings behind an issue that were closed or came back in the period: the share that came back, the share that were false positives and the share that were duplicates. Shown from 10 closes. High shares mean issues are made too early. |
+
+![The four ticket noise widgets: tickets per team per week, findings per ticket, tickets out of step and ticket outcomes]({{ site.baseurl }}/assets/images/user-guide/ticket-noise.png)
+*Figure: The ticket noise widgets.*
+
+They count only findings that every finding widget counts: none on a branch
+only, on a deleted asset or on a private program's asset. An issue with no
+such finding is left out.
 
 ### More widgets
 

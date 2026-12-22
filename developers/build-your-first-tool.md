@@ -34,7 +34,6 @@ go install github.com/openctemio/sdk-go/cmd/openctem@v$V
 openctem version
 ```
 
-Release binaries come with SDK v0.38.0 and later; for older releases, use `go install`.
 How to verify the checksum signature is in
 [docs/tools/cli.md](https://github.com/openctemio/sdk-go/blob/main/docs/tools/cli.md).
 
@@ -203,8 +202,8 @@ binary, needs none of this: mount its directory read-only into the published ima
 ### Check that it loaded
 
 The sensor's start-up log prints `Adapter tool: acme-headers 0.1.0 (...)` for each tool it
-loaded and a warning with the reason for each one it refused. Sensor releases that include it
-also list operator-installed tools, and why any was refused, without connecting to a platform:
+loaded and a warning with the reason for each one it refused. This command lists the same without
+connecting to a platform:
 
 ```bash
 SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
@@ -220,9 +219,8 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
    (intrusive), whatever tier it asks for. The sensor must be **Trusted** and its grant must
    allow T2 (**Widen sensor grants**), and the targets need scope that allows T2 probes
    ([Grants and trust](../sensors/pairing.md#grants-and-trust), [Scope](../scanning/scope.md)).
-3. **Use it in a workflow.** Add a step pinned to `acme-headers`. On platform releases that route
-   declared tools by capability, a step that names the capability (`vuln.templates`) also offers
-   it: after the built-in implementations, or first when the step's preferred tools list it. The
+3. **Use it in a workflow.** Add a step pinned to `acme-headers`. A step that names the
+   capability (`vuln.templates`) also offers it: after the built-in implementations, or first when the step's preferred tools list it. The
    step's standard params reach the tool under its own config keys.
 4. **Read the results.** Findings land like any scanner's, with the tool and descriptor digest in
    their provenance.

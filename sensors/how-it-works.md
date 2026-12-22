@@ -38,7 +38,7 @@ identity; see [CI integration](../scanning/ci-integration.md).
   The instance administrator enrolls and operates them in the platform admin
   console, they never appear on an organization's Sensors page as nodes, and
   their output never names them. They run public-target scans for the
-  organizations the administrator allows, in shared mode (every job sandboxed,
+  organizations the administrator allows (not enabled in the current release), in shared mode (every job sandboxed,
   nothing shared between jobs). They are off until a super administrator turns
   them on, and an organization can opt out. Where an operator requires it,
   every target must be at or under a verified domain (see
@@ -144,8 +144,8 @@ A **command** is the sensor-side name of a [scan run's task](../scanning/scans-a
      the sensor's free slots, even when two claims of one sensor race. The
      task's placement panel says when a sensor left a fresh task to a
      less-loaded one.
-   - **Host pressure.** A sensor that reports its host's pressure (sensor
-     v0.29.0 or later) is given less while the report is fresh: an
+   - **Host pressure.** A sensor that reports its host's pressure is given less
+     while the report is fresh: an
      **overloaded** host gets no new scan while it already runs one (one when
      idle), an **elevated** host at most one, and selection prefers less
      pressured sensors. A task waiting for this reason says `sensor_overloaded`.
@@ -156,12 +156,8 @@ A **command** is the sensor-side name of a [scan run's task](../scanning/scans-a
      memory free on its host (and `SENSOR_MAX_JOBS`, when set), so its
      capacity can fall below the jobs it already runs when the host gets
      busier. It then runs the jobs it has and takes no new one until they
-     finish. From sensor v0.37.0 (sdk-go v0.46.3) it also no longer claims
-     slots it cannot fill.
-
-     {: .note }
-     From platform v0.20.0 the console shows such a sensor as **Over capacity
-     by N, no new jobs** instead of a bare "2 / 1". The free slots it shows are
+     finish. The console shows such a sensor as **Over capacity
+     by N, no new jobs**. The free slots it shows are
      the figure the platform dispatches by (`available_slots`: capacity minus
      the jobs held, the sensor's last load report and host pressure), and
      **host busy** appears when pressure is what narrows them.
@@ -218,17 +214,19 @@ Images are published as `ghcr.io/openctemio/sensor:<version>` (and
 
 | Image | Tools | Default command |
 |---|---|---|
-| `sensor:<version>` (also `-default`) | nuclei, subfinder, dnsx, naabu, httpx, katana, with a pinned nuclei-templates release; the compiled-in rdap, asn and (from v0.38.4) webguess path discovery | `-verbose` (the daemon, taking platform commands) |
+| `sensor:<version>` (also `-default`, `-standard`) | nuclei, subfinder, dnsx, naabu, httpx, katana, with a pinned nuclei-templates release; the compiled-in rdap, asn, webguess path discovery and svcdetect service detection | `-verbose` (the daemon, taking platform commands) |
+| `sensor:<version>-passive` | subfinder; rdap and asn | the daemon |
+| `sensor:<version>-full` | the default tools plus semgrep, betterleaks and trivy | the daemon |
+| `sensor:<version>-browser` | the default tools plus webshot (screenshots) | the daemon |
+| `sensor:<version>-relay` | none: it only relays the platform's signed feeds | the daemon |
 | `sensor:<version>-nuclei` | nuclei | `-tool nuclei --help` |
 | `sensor:<version>-semgrep` | semgrep | `-tool semgrep --help` |
-| `sensor:<version>-opengrep` (v0.22.0 and later) | opengrep | `-tool opengrep --help` |
+| `sensor:<version>-opengrep` | opengrep | `-tool opengrep --help` |
 | `sensor:<version>-trivy` | trivy | `-tool trivy --help` |
 | `sensor:<version>-betterleaks` | betterleaks | `-tool betterleaks --help` |
 
-{: .note }
-From sensor v0.11.0 the default image carries nuclei and the recon tools only.
-Code scanning in CI moved to [`openctemio/ci`](../scanning/ci-integration.md).
-A daemon that must run opengrep, semgrep, betterleaks or trivy uses the per-tool image.
+Code scanning in CI pipelines uses [`openctemio/ci`](../scanning/ci-integration.md), not a sensor.
+A daemon that must run semgrep, betterleaks or trivy uses the `-full` image or the per-tool image; opengrep has its own image.
 The per-tool images set `CI=true`, so they run one scan and exit unless you
 pass `-daemon` or set `CI=false`.
 
@@ -245,8 +243,9 @@ file, or use `-standalone`. How each tool's options are set is in
 
 Every tool run is confined: a private throwaway directory, resource limits,
 no privilege escalation, Landlock file access rules (Linux 5.13 or later) and
-a seccomp filter. `SENSOR_SANDBOX=required` makes the sensor refuse to start
-when the host cannot enforce all of it. The sensor never uses a Docker socket
+a seccomp filter. When the host cannot enforce it, the sensor stays online and
+refuses the tools that contact their targets
+([Host requirements](host-requirements.md)). The sensor never uses a Docker socket
 and never accepts inbound connections.
 
 ## Progress, stalls and per-target outcomes
@@ -266,14 +265,14 @@ per-task deadline beyond the run's own limit.
 - **On a cancel** the sensor stops the task and delivers nothing from it.
 - **Each target has its own outcome**: done, failed, skipped or unfinished.
   A failed target names its class (`unreachable`, `timeout`, `tool_error`,
-  `refused`, `excluded`, and from v0.22.0 `egress_refused`: the task's
+  `refused`, `excluded` and `egress_refused`: the task's
   network confinement refused every connection the tool made toward it).
   One target that times out or cannot be reached never fails a recon task;
   the task fails only when the tool failed on every target.
 - **httpx and naabu** scan a task's whole target list in one process, so a
   host that does not answer costs only its own timeout, and each target
   settles as soon as its first result arrives.
-- **Hosts are freed per target** (sensor v0.21.1 and later): as each target
+- **Hosts are freed per target**: as each target
   settles, the sensor releases its hosts on the heartbeat, so the platform
   can start the next task for those hosts without waiting for the whole task.
   See [Why is a task waiting?](../scanning/why-waiting.md).
@@ -289,7 +288,7 @@ per-task deadline beyond the run's own limit.
 | A sensor's clock is off by more than 2 minutes | Its signed requests are refused with the measured offset | The sensor's log says how far off it is; sync the host clock |
 | The sensor's disk fills up | It keeps room for the results it owes and stops taking new work | The task's **Why waiting?** says the sensor stopped claiming |
 | The sensor's local policy refuses a task | The task goes to another sensor that accepts it, up to three times | The task names each refusal |
-| No sensor can take a task | The task waits and records why; a run nobody picks up ends after 1 hour (interactive) or 4 hours (scheduled) with the reason; from v0.26.0 the reason names a sensor that stopped taking new work, and points at the sensor host's free space | **Why waiting?** and the run's reason |
+| No sensor can take a task | The task waits and records why; a run nobody picks up ends after 1 hour (interactive) or 4 hours (scheduled) with the reason; the reason names a sensor that stopped taking new work, and points at the sensor host's free space | **Why waiting?** and the run's reason |
 | A target blocks or challenges the scan (WAF, edge protection) | The target is recorded as not covered, with the reason; no finding is closed because of it | The run and the asset's coverage name the block |
 | A tool crashes or the sensor runs out of memory | The task moves to another sensor; when the same tool fails on two sensors the task stops | The task names the cause |
 | Two hosts use one sensor identity | No new work for that sensor until it is re-paired | The sensor is on hold; waiting tasks say why |
@@ -349,5 +348,5 @@ activity.
   update (for example `dnsx-enum`) is used on sensors that reported it before,
   without a sensor restart.
 
-![The Organization sensors page with its Sensors, Scan zones and Enrollment tokens tabs, fleet health, and the sensor list]({{ site.baseurl }}/assets/images/sensors/sensors-list.png)
+![The Organization sensors page with its Sensors, Scan zones, Enrollment tokens and Held results tabs, fleet health, and the sensor list]({{ site.baseurl }}/assets/images/sensors/sensors-list.png)
 *Figure: The Sensors page.*

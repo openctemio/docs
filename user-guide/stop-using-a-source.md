@@ -87,7 +87,8 @@ Folded under **Advanced options**:
 A finding this source reported is **not** archived when:
 
 - another source also reported it (unless that other source was stopped too);
-- a person entered it (a pentest, manual or bug bounty finding);
+- a person entered it (a pentest, red team, bug bounty, audit, incident
+  or manual finding);
 - it is already closed;
 - someone is working on it: it is past New or Confirmed (in progress, fix
   applied);
@@ -115,7 +116,7 @@ From the moment you confirm, reports from the source are refused before
 anything is written: no asset, finding or sighting is created or changed. The
 refusal is not silent. The receipt of each refused import or run counts every
 finding the report sent as **Refused, the source was stopped**, so the receipt
-still adds up. See **Import and run receipts** (`/findings/imports`).
+still adds up. See **Findings › Imports** (`/findings/imports`).
 
 ## Scans of a stopped sensor tool are not dispatched
 
@@ -140,7 +141,7 @@ its results are refused when they arrive.
 
 ## Sources you stopped using
 
-**Import and run receipts** (`/findings/imports`) has a **Sources you stopped
+**Findings › Imports** (`/findings/imports`) has a **Sources you stopped
 using** list. Each source shows its state:
 
 | State | Meaning |

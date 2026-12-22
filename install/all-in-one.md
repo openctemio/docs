@@ -24,21 +24,22 @@ use [Docker Compose](docker-compose.md).
 |---|---|---|
 | Gateway (Caddy) | `443` (`80` in TLS mode `http`), `8443` for the platform console's site | Same configuration as the Compose gateway: [TLS and the gateway](tls-and-gateway.md). |
 | API | `127.0.0.1:8080`, its console listener on `127.0.0.1:8081` | `0.0.0.0:8080` with `GATEWAY=off`. |
+| Job signer | a Unix socket only | Signs every job before a sensor gets it. It creates its key in `/data/signer` on the first start. |
 | Web console | `127.0.0.1:3000` | `0.0.0.0:3000` with `GATEWAY=off`. |
 | Platform console | `127.0.0.1:3001` | Reached only through the gateway's console site (`OPENCTEM_ADMIN_SITE`, default `port`). Not started with `GATEWAY=off`. |
 
 On start the container applies the database migrations (`MIGRATE_ON_START=true`)
 under a PostgreSQL advisory lock, so several replicas never migrate at once, and
 then starts the processes. Each output line is prefixed `[api]`, `[web]`,
-`[console]`, `[gateway]`, `[migrate]` or `[supervise]`. If any process exits, the container
+`[console]`, `[gateway]`, `[signer]`, `[migrate]` or `[supervise]`. If any process exits, the container
 stops with that process's exit code, so your restart policy restarts it. The
 image's health check passes only when every process answers.
 
-The image is published from v0.9.0, for `linux/amd64` and `linux/arm64`.
+The image is published for `linux/amd64` and `linux/arm64`.
 
 ## Requirements
 
-- PostgreSQL 17 with the extensions `pgcrypto`, `pg_trgm` and `uuid-ossp`
+- PostgreSQL 17 (recommended; 16 and 18 are supported) with the extensions `pgcrypto`, `pg_trgm` and `uuid-ossp`
   available, reachable over TLS.
 - Redis 7 with TLS and a password of at least 32 characters.
 - A volume for `/data`.
@@ -92,9 +93,7 @@ upgrade, so tables a release adds get their grants (the all-in-one image runs
 the migrations but does not run this script). To give the platform console's
 identity tables their own role, add `-v admin_user=openctem_console -v
 admin_password="$(openssl rand -hex 24)"` and set `DB_ADMIN_USER` and
-`DB_ADMIN_PASSWORD` in `openctem.env`; with that role in use, upgrading to
-v0.11.0 needs the script re-run first, because the console's new
-`admin_approvals` table gets its grants from it. `bootstrap-admin` and the
+`DB_ADMIN_PASSWORD` in `openctem.env`. `bootstrap-admin` and the
 migrations connect as `DB_MIGRATE_USER`.
 
 ## 2. Write the environment file
@@ -109,11 +108,9 @@ umask 077
 cat > openctem.env <<EOF
 OPENCTEM_HOSTNAME=ctem.example.com
 OPENCTEM_TLS_MODE=internal
-CORS_ALLOWED_ORIGINS=https://ctem.example.com
 APP_URL=https://ctem.example.com
-SMTP_BASE_URL=https://ctem.example.com
-OAUTH_FRONTEND_CALLBACK_URL=https://ctem.example.com/auth/callback
-SENSOR_CA_CERT_FILE=/data/ca/openctem-root-ca.crt
+PLATFORM_CA_CERT_FILE=/data/ca/openctem-root-ca.crt
+OPENCTEM_ADMIN_BIND=127.0.0.1
 
 APP_ENV=production
 AUTH_PROVIDER=local
@@ -138,6 +135,10 @@ EOF
 
 `APP_ENV=production` and `AUTH_PROVIDER=local` are also what the API uses when
 the variables are unset; the file sets them so the intent is visible.
+`OPENCTEM_ADMIN_BIND` tells the gateway that the console port is published on
+the server itself only, as in [step 4](#4-run-the-container). Without it the
+console refuses a connection that comes through an SSH tunnel.
+Leave `PLATFORM_CA_CERT_FILE` out in TLS mode `acme`.
 
 If the Redis certificate is not publicly trusted, mount its CA certificate
 (`-v /etc/openctem/redis-ca.crt:/etc/openctem/redis-ca.crt:ro`) and add
@@ -180,41 +181,32 @@ docker volume create openctem-data
 docker run -d --name openctem --restart unless-stopped \
   -p 443:443 -p 127.0.0.1:8443:8443 \
   -v openctem-data:/data \
+  --memory 3g --log-opt max-size=50m --log-opt max-file=5 \
   --env-file openctem.env \
   ghcr.io/openctemio/openctem:{{ site.data.versions.platform }}
 docker logs -f openctem
 ```
 
-To run it locked down, add a read-only root filesystem, drop every capability
-except the one that lets the gateway bind port 443, and forbid privilege
-escalation:
+Keep Docker's default capabilities. The container starts as root only to prepare
+`/data` and to start each process as its own user, without capabilities; with
+`--cap-drop ALL` it stops at start (exit code 64), because it cannot switch users.
+`--user 1001` also works, but then all processes share one user: use that for an
+evaluation only.
 
-```bash
-docker run -d --name openctem --restart unless-stopped \
-  -p 443:443 -p 127.0.0.1:8443:8443 \
-  -v openctem-data:/data \
-  --read-only --tmpfs /tmp \
-  --cap-drop ALL --cap-add NET_BIND_SERVICE \
-  --security-opt no-new-privileges:true \
-  --memory 3g --log-opt max-size=50m --log-opt max-file=5 \
-  --env-file openctem.env \
-  ghcr.io/openctemio/openctem:{{ site.data.versions.platform }}
-```
+`8443` is the platform console's site. Three ways to reach it:
 
-Keep `NET_BIND_SERVICE`: with `--cap-drop ALL` alone the gateway cannot start
-(`caddy: Operation not permitted`).
+- **SSH tunnel** (the command above): `ssh -L 8443:127.0.0.1:8443 you@<host>`,
+  then `https://localhost:8443/`.
+- **A private or VPN address of the server:** publish it there
+  (`-p 10.0.0.5:8443:8443`) and remove `OPENCTEM_ADMIN_BIND` from
+  `openctem.env`. Never use a public address: Docker publishes a port past the
+  host firewall.
+- **Its own DNS name on port 443:** `OPENCTEM_ADMIN_SITE=host` and
+  `OPENCTEM_ADMIN_HOST`.
 
-`8443` is the platform console's site. It answers only the networks in
-`OPENCTEM_ADMIN_ALLOWED_CIDRS` (private networks by default). The API checks
-the same list as `ADMIN_ALLOWED_CIDRS`, comma-separated: the image does not
-copy one into the other, so when you widen the list, set both. Docker
-publishes a port past the host firewall, so do not rely on the list alone:
-publish it on a loopback or private address, as above (`127.0.0.1`, then an
-SSH tunnel: `ssh -L 8443:127.0.0.1:8443 you@<host>`), or give the console its
-own DNS name with `OPENCTEM_ADMIN_SITE=host` and `OPENCTEM_ADMIN_HOST` and
-reach it on 443. With rootless Docker or the userland proxy a client can appear
-as the bridge address, which the default list admits. `OPENCTEM_ADMIN_SITE=off`
-removes the console.
+The console answers only the networks in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (private
+networks by default); the image gives the API the same list.
+`OPENCTEM_ADMIN_SITE=off` removes the console.
 
 Wait for the API's `application started` line, then check:
 
@@ -241,11 +233,14 @@ console host name), as described in [First administrator](first-admin.md#sign-in
 | Path | Holds |
 |---|---|
 | `/data/attachments` | Uploaded attachments and finding evidence (`STORAGE_LOCAL_PATH`). |
-| `/data/caddy` | Gateway certificates, the ACME account and the internal CA's private key. |
+| `/data/gateway` | Gateway certificates, the ACME account and the internal CA's private key. |
+| `/data/signer` | The job signer's key and its state. Sensors trust this key. |
+| `/data/sensor-ca` | The CA that signs sensor certificates. |
 | `/data/ca/openctem-root-ca.crt` | The internal CA's root certificate, for sensors and browsers (TLS mode `internal`). |
 
-Without a volume every restart loses attachments and creates a new CA, and
-sensors stop trusting the gateway. Back the volume up with the database.
+Without a volume a new container loses the attachments and creates a new CA and a
+new signing key, and sensors stop trusting the platform. Back the volume up with
+the database.
 
 ## TLS modes
 
@@ -257,7 +252,8 @@ sensors stop trusting the gateway. Back the volume up with the database.
 - `acme`: Let's Encrypt; also set `ACME_EMAIL`. Port 443 must be reachable from
   the internet.
 - `files`: your certificate. Mount the directory holding `tls.crt` (full chain)
-  and `tls.key` at `/certs`: `-v /etc/openctem/tls:/certs:ro`.
+  and `tls.key` at `/certs`: `-v /etc/openctem/tls:/certs:ro`. The gateway's user
+  (uid 1004) must be able to read both files.
 - `http`: plain HTTP on port 80 behind your own TLS proxy. Also set
   `OPENCTEM_ALLOW_PLAIN_HTTP=true` and `OPENCTEM_TRUSTED_PROXIES` (your proxy's
   address), and publish the port only to the proxy:
@@ -276,8 +272,12 @@ TLS mode `http` behind your proxy: the routing then stays in the image.
 
 ## Upgrading
 
-Pull the new tag and recreate the container with the same volume and env file.
-Migrations run on start. See [Upgrading](../operations/upgrade.md).
+Read the release's row in [Upgrading](../operations/upgrade.md) and back up. Then pull
+the new tag and recreate the container with the same volume and env file, and the same
+options as in [step 4](#4-run-the-container). Migrations run on start. An env file
+written before v0.34.0 needs the line `OPENCTEM_ADMIN_BIND=127.0.0.1` when the console
+port is published on `127.0.0.1`. Re-run the role script afterwards
+([step 1](#1-prepare-the-database-roles)).
 
 ```bash
 NEW_VERSION={{ site.data.versions.platform }}   # the release you upgrade to

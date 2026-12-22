@@ -41,13 +41,14 @@ flowchart LR
         WEB["Web console<br/>(Next.js)"]
         PCON["Platform console<br/>(Next.js)"]
         API["API (Go)<br/>one process: HTTP and<br/>background work"]
+        SIG["Job signer<br/>(own process, no network)"]
         PG[("PostgreSQL")]
         RD[("Redis")]
     end
     subgraph ext["Internet: services the platform uses"]
         IDP["Identity providers<br/>Entra ID, Google, Okta, SAML"]
         TIX["Jira, GitHub, GitLab"]
-        FEEDS["Vulnerability feed, EPSS, CISA KEV"]
+        FEEDS["Signed feeds: vulnerabilities<br/>with KEV and EPSS, releases"]
         NOTIF["Slack, Teams, Telegram,<br/>email, webhooks, Splunk HEC"]
         AI["AI providers<br/>(optional)"]
     end
@@ -65,6 +66,7 @@ flowchart LR
     GW -->|"sensors, CI, SCIM, MCP,<br/>webhooks, WebSocket"| API
     API --> PG
     API --> RD
+    API -->|"local socket"| SIG
     API <-->|"SSO"| IDP
     API <-->|"issues, webhooks,<br/>repositories"| TIX
     API --> FEEDS
@@ -88,7 +90,8 @@ connection to a sensor or a CI job, and never sends probes to targets itself.
 | Gateway | The public entry point. Terminates TLS (four modes) and routes each request to the API or the web console by path and credential. On the main HTTPS port it also hands sensor connections that offer the sensor protocol's ALPN id to the API's mutual-TLS listener (`api:9443`), and it serves the platform console's own site. | [`server/deploy/gateway`](https://github.com/openctemio/openctem/tree/develop/server/deploy/gateway) |
 | Web console | The organizations' user interface. Serves pages and proxies the browser's API calls (authenticated by the session cookie) to the API on the server side. The browser's WebSocket goes from the gateway straight to the API. Holds no state of its own and contains no platform-administration page. | [`web/`](https://github.com/openctemio/openctem/tree/develop/web) |
 | Platform console | The operators' user interface (organizations, users, system settings, shared sensors, health): a separate application and image (`ghcr.io/openctemio/openctem-console`) on its own site, with its own sign-in and second factor. It talks to the API's console listener (`api:8081`). Holds no state of its own. See [Platform administration](../user-guide/11-platform-administration.md). | [`web/console`](https://github.com/openctemio/openctem/tree/develop/web/console) |
-| API | All business logic: the REST API, the sensor protocol, ingest of scan results, the WebSocket for live updates, the console API, and the background work (see [Background work](#background-work)). One long-running process with three listeners: the main one (`:8080`), the console API (`:8081`) and the sensor mutual-TLS listener (`:9443`); none is published, the gateway reaches them. `bootstrap-admin` and the maintenance commands are separate one-shot binaries. | [`api/`](https://github.com/openctemio/openctem/tree/develop/server) |
+| API | All business logic: the REST API, the sensor protocol, ingest of scan results, the WebSocket for live updates, the console API, and the background work (see [Background work](#background-work)). One long-running process with three listeners: the main one (`:8080`), the console API (`:8081`) and the sensor mutual-TLS listener (`:9443`); none is published, the gateway reaches them. `bootstrap-admin` and the maintenance commands are separate one-shot binaries. | [`server/`](https://github.com/openctemio/openctem/tree/develop/server) |
+| Job signer | Holds the key that signs every sensor job, and its own list of the approved scan scope. The API reaches it only through a local socket and never sees the key. See [Job signer service](../how-it-works/operations/job-signer.md). | [`server/cmd/signer`](https://github.com/openctemio/openctem/tree/develop/server/cmd/signer) |
 | PostgreSQL | The system of record for every organization's data, the audit logs and the job queues that must survive a restart. | |
 | Redis | Caches, permission versions, rate-limit state, the background job queue and the WebSocket fan-out. Not a system of record. | |
 | Sensors | Run scans close to the targets. Connect outbound to the gateway, claim tasks, run the scanners, report results. Released separately. | [openctemio/sensor](https://github.com/openctemio/sensor), [openctemio/sdk-go](https://github.com/openctemio/sdk-go) |
@@ -147,22 +150,23 @@ Details: [scan-lifecycle.md](https://github.com/openctemio/openctem/blob/develop
 |---|---|
 | CI pipelines | `openctem-ci` exchanges the job's OIDC token for a short-lived run token and uploads CTIS or SARIF. |
 | Imports | Files from other scanners (Nessus, Qualys, SARIF, trivy, nuclei, ZAP and others) uploaded in the console or the API. |
-| Connectors and integrations | SCM repositories (GitHub, GitLab), Tenable.sc, DefectDojo, Entra ID identity exposures, SIEM. |
-| Discovery jobs | Certificate Transparency logs and DNS checks of each organization's own domains, and the automatic coverage loop that plans the checks each asset type needs, run by the API. |
+| Connectors and integrations | SCM repositories (GitHub, GitLab), Tenable.sc, DefectDojo, Entra ID identity exposures, Splunk (outgoing events only). |
+| Discovery jobs | DNS checks of each organization's own domains and the automatic coverage loop that plans the checks each asset type needs, run by the API; Certificate Transparency lookups, which the API plans and a platform sensor answers. |
 | Edge sensors | An [edge sensor](../sensors/external-scanning/index.md) checks the public scope from outside your network and writes signed, encrypted pages to a mailbox (a bucket, an outbox on the edge host, or a carried folder). A sensor of the organization inside the network carries them to the platform in signed jobs; the platform checks the edge's signature, opens the pages and ingests them as evidence that never widens scope or closes another source's finding. Only the public scope goes the other way. |
-| Threat intelligence | Vulnerability bundles, EPSS scores and the CISA KEV catalog, refreshed on a schedule (bundles every 20 minutes, KEV hourly, EPSS daily) and used in prioritization. The platform fetches them directly, through an HTTPS proxy, from a bundle directory, or, in relay mode, receives them from one to three platform sensors, so that it makes no outbound request for feeds ([Feeds](../operations/feeds.md)). In every mode it verifies each file against a pinned root key before it imports it. |
+| Threat intelligence | One signed vulnerability feed that also carries the CISA KEV catalog and EPSS scores, checked every 20 minutes and used in prioritization. The platform fetches them directly, through an HTTPS proxy, from a bundle directory, or, in relay mode, receives them from one to three platform sensors, so that it makes no outbound request for feeds ([Feeds](../operations/feeds.md)). In every mode it verifies each file against a pinned root key before it imports it. |
 
 ### Outputs
 
-Notifications are written to an outbox in the same transaction as the change
-that caused them and delivered by a background worker to Slack, Teams,
-Telegram, email, webhooks or Splunk HTTP Event Collector. Jira and GitHub
+Notifications go through an outbox in the database (a new finding and its
+notification are saved together) and a background worker delivers them to Slack,
+Teams, Telegram, email, webhooks or Splunk HTTP Event Collector. Jira and GitHub
 issues are created and synchronised both ways.
 Reports are rendered and emailed on schedules. The read-only REST API and the MCP
 server serve the data to other tools; the MCP server reads with the permissions of
-the person who connected the assistant (or the scopes of an API key), and its
-one write tool (a finding comment) runs only after that person confirms it in
-the web console.
+the person who connected the assistant (or the scopes of an API key). Its three
+write tools work only for a connected person: a finding comment runs after that
+person confirms it in the web console, and a proposed finding status or a pentest
+draft waits for another person.
 
 ## Background work
 
@@ -199,9 +203,9 @@ instance (see [Scaling](../operations/scaling.md)). The main jobs:
 | Command expiration | Expires tasks no sensor claimed in time | 1 minute |
 | Sensor health | Marks sensors whose heartbeats stopped as offline and notifies | 30 seconds |
 | Ingest worker | Applies queued results (sensor reports, and API ingest with `INGEST_MODE=async`) | 2 seconds |
-| Notification outbox | Delivers notifications written in the same transaction as their cause | 5 seconds |
+| Notification outbox | Delivers queued notifications to the channels | 5 seconds |
 | Job worker (Redis queue) | Email, AI triage, Jira and GitHub status sync | on demand |
-| Threat intelligence | Vulnerability bundles, CISA KEV and EPSS refresh, then escalates findings on known-exploited CVEs (and clears the KEV flag of a CVE that left the catalog) | 20 minutes for vulnerability bundles, hourly for KEV, daily for EPSS |
+| Threat intelligence | Imports a new release of the vulnerability feed with its KEV and EPSS data, then escalates findings on known-exploited CVEs (and clears the KEV flag of a CVE that left the catalog) | 20 minutes |
 | Certificate Transparency and DNS checks | Attack surface monitoring of each organization's domains | per organization, 24 hours by default |
 | SLA escalation | Warns before and on SLA breaches | 15 minutes |
 | Asset coverage | Plans the checks every asset in scope needs and records when each last succeeded (see [Scoping](../user-guide/03-scoping.md#scope-policy)) | 1 minute |
@@ -267,11 +271,11 @@ flowchart LR
 | Internet to platform | One TLS port for users, sensors and API clients, plus the console's own port or host name, open only to the operator's allowed networks; internal endpoints (`/metrics`, `/ready`, `/debug`) blocked at the gateway; client addresses believed only from configured proxies; rate limits; production start-up checks for TLS to the datastores and strong secrets. |
 | Platform console to API | A separate origin and process from the web console; its own sign-in, second factor and short sessions; the API serves the console API on its own listener, and the main listener answers 404 for it. |
 | Browser to API | Session cookies (`Secure`, `SameSite`), CSRF protection, step-up re-authentication for sensitive actions, permission checks on every route with data scope inside the organization. |
-| Automation to API | `oct_` API keys are bound to one organization and are read-only on the REST API; SCIM and CI use their own credentials. AI assistants connect to the MCP server with OAuth, as the person who approved them, within the organization's AI policy. |
+| Automation to API | `oct_` API keys are bound to one organization and are read-only on the REST API, except an import-only key, which can only send scan reports; SCIM and CI use their own credentials. AI assistants connect to the MCP server with OAuth, as the person who approved them, within the organization's AI policy. |
 | Sensor to platform | Each sensor has its own key, bound to one organization (a shared sensor to the instance); results are treated as hostile input (validated, size-capped, bound to the key's organization, quarantined when they do not match the task). |
 | Platform to sensor | A sensor runs only the tools it has, can enforce a local policy set by the network owner (allowed targets, ports, tools, kill switch) whatever the platform sends, and accepts custom scanner templates only when signed. |
 | Edge host to platform | No connection: the edge sensor's pages go through a mailbox that sees only ciphertext, signed with the edge key pinned at pairing (a person compares a 12-digit check) and encrypted to the platform. The relay sensor holds no key that opens them. A compromised edge exposes only the public scope and public results it already had. |
-| Platform to outside services | Outbound URLs and SMTP hosts are checked against private, loopback and metadata addresses before connecting. |
+| Platform to outside services | Every outbound address is checked before connecting, also when the request goes through the operator's [outbound proxy](../console/settings.md#outbound-connections): loopback, link-local and metadata addresses are never reached, private ranges only when the operator [opened them](../console/settings.md#private-networks). |
 
 Security model and hardening: [Security](../security/index.md). Engineering
 detail:

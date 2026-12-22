@@ -53,8 +53,10 @@ sequenceDiagram
    answers as not found). An automation runs as the member it runs for.
 2. **Create policy.** Each Jira connection and each GitHub connection has a policy under
    **When to create issues**: a minimum severity, a minimum priority class,
-   findings in the KEV catalog always pass, and a daily limit. A finding
-   passes when any one of these signals passes. A person's create below the
+   findings in the KEV catalog always pass, the finding status from which the
+   issue is created (New by default, or Confirmed, or In progress), and a
+   daily limit. A finding passes when any one of the severity, priority class
+   and KEV signals passes and it has reached that status. A person's create below the
    policy asks for confirmation, and the confirmed create is audited. An
    automation's create below the policy, or over today's limit, holds the
    finding instead of filing it. On GitHub an automation's held finding is
@@ -78,15 +80,16 @@ sequenceDiagram
 6. **Where it goes (Jira).** The project named in the request, else the
    first routing rule that matches the finding (severity, tag, asset scope,
    asset criticality, asset group), else the connection's default project. With
-   none of these, the create is refused: the platform never guesses. From
-   v0.32.0 an asset group condition matches a group of the finding's asset by
-   its id or its name (before, such a rule never matched). From v0.32.0 an
-   organization can also save one [route table](#one-route-table-across-jira-sites)
+   none of these, the create is refused: the platform never guesses. An asset
+   group condition matches a group of the finding's asset by its id or its name.
+   An organization can also save one [route table](#one-route-table-across-jira-sites)
    that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
    (or that GitHub repository) returns the existing issue. Each issue the
    platform files carries a marker: a Jira issue property and the label
-   `openctem-ref-<id>`, or a hidden last line in a GitHub issue body. Before
+   `openctem-ref-<id>` (from v0.35.0 also a short reference line in the
+   description, for projects without a Labels field), or a hidden last line in a
+   GitHub issue body. Before
    creating, the platform looks for that marker and adopts the issue it
    finds, so a create whose answer was lost is not filed twice.
 8. **What is sent.** A published ticket field mapping for the project and
@@ -99,7 +102,7 @@ sequenceDiagram
 
 ### One route table across Jira sites
 
-From v0.32.0 an organization can keep one ordered table of routes across all of
+An organization can keep one ordered table of routes across all of
 its Jira connections, through the API (`GET` and `PUT /api/v1/integrations/ticket-routes`;
 the console editor is not there yet). Until the table is saved, the
 per-connection routing rules apply as before, and the table starts from them.
@@ -130,11 +133,16 @@ per-connection routing rules apply as before, and the table starts from them.
 flowchart TD
   A["automation creates a ticket"] --> B{"passes the policy?"}
   B -- no --> H1["held: below the policy"]
-  B -- yes --> C{"today's limit left?"}
+  B -- yes --> S{"reached the status?"}
+  S -- no --> H3["held: waiting for the status"]
+  S -- yes --> C{"today's limit left?"}
   C -- no --> H2["held: daily limit"]
   C -- yes --> D["issue created"]
   H1 --> R["release job every 2 minutes"]
   H2 --> R
+  H3 --> M["moved to the status"]
+  M --> B
+  H3 --> R
   R --> E{"finding or policy changed,<br/>or a new day?"}
   E -- yes --> B
   R --> X{"finding closed or<br/>already ticketed?"}
@@ -145,6 +153,9 @@ flowchart TD
 
 - A held finding shows **Not sent to Jira** with the reason next to its
   tickets, and people who may create tickets can choose **Create anyway**.
+- A finding waiting for a status is re-checked as soon as a person moves it,
+  so its issue is created then, once, within the daily limit. Moves made
+  elsewhere (a Jira webhook, a retest) are picked up by the release job.
 - The release job re-checks at most 200 holds per run, most severe first,
   and never creates more than the daily limit. Loosening the policy
   therefore files the backlog over the following days; the policy preview
@@ -171,8 +182,11 @@ flowchart TD
   another host needs the credentials again, so a stored token never follows
   a new destination.
 - **Outbound address checks.** The tracker URL is checked when saved, and
-  every connection refuses loopback, private, link-local and cloud metadata
-  addresses, also after a DNS change. Calls time out after 30 seconds.
+  every connection refuses loopback, link-local and cloud metadata addresses,
+  also after a DNS change. A private address, for example of a self-managed
+  Jira, works only when the platform operator opened its range
+  ([Private networks](../../console/settings.md#private-networks)). Calls time
+  out after 30 seconds.
 - **Untrusted text.** Finding text often comes from the scanned system.
   Secrets are redacted first, then the text is encoded for the tracker's
   format: Jira descriptions go into a block the text cannot close, GitHub

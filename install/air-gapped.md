@@ -20,7 +20,7 @@ For the tested supply paths, the scripts and templates of the release's image
 kit, and a decision guide, see the section
 [Air-gapped and private registry](/airgap/).
 
-Replace the example versions below with the release you take in. For the current
+For the current
 feed behaviour (relay, bundle directory, feed proxy) the pages of the
 [Air-gapped and private registry](/airgap/) section and
 [Vulnerability and program feeds](../operations/feeds.md) are the reference.
@@ -131,11 +131,11 @@ Other artifacts:
 
 | Artifact | Where | Signed |
 |---|---|---|
-| Sensor images `ghcr.io/openctemio/sensor:vX.Y.Z` and per-tool variants `vX.Y.Z-<tool>` (`opengrep`, `semgrep`, `trivy`, `nuclei`, `betterleaks`) | Released separately from `openctemio/sensor` | Keyless, identity `https://github.com/openctemio/sensor/.github/workflows/docker-publish.yml@refs/tags/vX.Y.Z`; SBOM and provenance are BuildKit attestations inside the image index (unsigned) |
+| Sensor images `ghcr.io/openctemio/sensor:vX.Y.Z` and variants `vX.Y.Z-<name>` (one tool: `opengrep`, `semgrep`, `trivy`, `nuclei`, `betterleaks`; profiles: `passive`, `relay`, `outbox`, `full`, `browser`) | Released separately from `openctemio/sensor` | Keyless, identity `https://github.com/openctemio/sensor/.github/workflows/docker-publish.yml@refs/tags/vX.Y.Z`; SBOM and provenance are BuildKit attestations inside the image index (unsigned) |
 | Sensor binaries | `openctemio/sensor` releases: archives and `checksums.txt` | `checksums.txt.sigstore.json`, identity `https://github.com/openctemio/sensor/.github/workflows/release.yml@refs/tags/vX.Y.Z` |
-| `bootstrap-admin` binaries | `openctemio/openctem` releases, with `checksums-sha256.txt` | Checksums only, not signed: prefer the signed `{{ site.data.versions.server_image }}` image, which contains it (`/app/bootstrap-admin`) |
+| Release archives (server, gateway, web, console, `bootstrap-admin`) | `openctemio/openctem` releases, with `checksums-sha256.txt` | `checksums-sha256.txt.sigstore.json`, identity `https://github.com/openctemio/openctem/.github/workflows/release.yml@refs/tags/vX.Y.Z` ([Install from binaries](binaries.md#1-verify-the-download)) |
 | Helm chart | `openctemio/helm-charts` releases (`openctem-<chart version>.tgz`) | Not signed: record its SHA-256 and review the rendered manifests ([Helm](#helm)) |
-| Compose files | `{{ site.data.versions.backend_dir }}/deploy/` of the repository at the release commit | Take them from the commit named in the signed provenance ([Deployment files](#deployment-files-from-the-signed-commit)) |
+| Compose files | The release's bundle `openctem-compose-vX.Y.Z.tar.gz`, or `{{ site.data.versions.backend_dir }}/deploy/` of the repository at the release commit | The bundle: in the signed `checksums-sha256.txt`, as above. The repository: take the commit named in the signed provenance ([Deployment files](#deployment-files-from-the-signed-commit)) |
 | Ansible kit | `openctemio/openctem-ansible`; `versions.yml` pins every image by digest | Images verified by the kit; the kit itself is a repository you review |
 
 OpenCTEM needs no activation: a self-managed installation needs no connection
@@ -146,9 +146,10 @@ to OpenCTEM to run.
 There is no usage telemetry of any kind: the API sends nothing about the
 installation anywhere, and the web images are built with
 `NEXT_TELEMETRY_DISABLED=1`. The outbound requests below are all feature
-downloads. The API makes them directly and does not read `HTTPS_PROXY`. Where
-the only way out is an HTTPS proxy, set `OPENCTEM_HTTPSEC_FEED_PROXY`: the
-platform's own feeds then use it, and nothing an organization configures does.
+downloads. Where the only way out is a proxy, set it under
+[Outbound connections](../console/settings.md#outbound-connections) in the
+platform console, or with `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY` on the API
+(from v0.35.0).
 Otherwise allow the hosts below at the firewall, or let a platform sensor relay
 the feeds ([Feed relay](../operations/feeds.md#feed-relay-no-outbound-access-from-the-platform)).
 
@@ -206,7 +207,7 @@ Resolve each tag to its digest once, at the start, and use only digests from
 then on:
 
 ```bash
-RELEASE=v0.11.0
+RELEASE={{ site.data.versions.platform }}
 SRC=ghcr.io/openctemio
 DST=registry.example.com/openctem
 IMAGES="{{ site.data.versions.server_image }} openctem-web openctem-console openctem-gateway migrations"
@@ -347,25 +348,30 @@ override file to pin: it names the full reference of every service, including
 the bundled PostgreSQL and Redis.
 
 ```yaml
-# {{ site.data.versions.backend_dir }}/deploy/docker-compose.digests.yml: v0.11.0 from the internal registry
+# {{ site.data.versions.backend_dir }}/deploy/docker-compose.digests.yml: one release, from the internal registry.
+# Replace each <...> with the digest you approved (digests.txt).
 services:
-  gateway-init:  { image: registry.example.com/openctem/openctem-gateway@sha256:e3ba3279b85f81894c15ccc3164588f435e37b39b8a578ee5c9408bb010c2873 }
-  gateway:       { image: registry.example.com/openctem/openctem-gateway@sha256:e3ba3279b85f81894c15ccc3164588f435e37b39b8a578ee5c9408bb010c2873 }
-  web:           { image: registry.example.com/openctem/openctem-web@sha256:7c083015129f9606973905cdf96f2ccbf3cda8aa9eeedeb9b43b262ef14504e4 }
-  console:       { image: registry.example.com/openctem/openctem-console@sha256:ea69de54b36900d9947482d37e86ef488c06e9f0c6802a4838ad7191e9ee12b3 }
-  migrate:       { image: registry.example.com/openctem/migrations@sha256:5ebf7a763dfcdacc3677b0956b58eb97a7625ad1ee8e82068b9997b1efeb75ec }
-  api:           { image: registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:71315cf69e763ad19bdc7417c495408809a1c26c69df50004cc416741906c344 }
+  gateway-init:    { image: "registry.example.com/openctem/openctem-gateway@sha256:<gateway>" }
+  gateway:         { image: "registry.example.com/openctem/openctem-gateway@sha256:<gateway>" }
+  web:             { image: "registry.example.com/openctem/openctem-web@sha256:<web>" }
+  console:         { image: "registry.example.com/openctem/openctem-console@sha256:<console>" }
+  migrate:         { image: "registry.example.com/openctem/migrations@sha256:<migrations>" }
+  api:             { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
+  signer:          { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
+  bootstrap-admin: { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
+  recovery-kit:    { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
   # Third-party images you mirrored and approved the same way
-  db-roles:      { image: registry.example.com/mirror/postgres@sha256:dbb9623d5121b5d2c2c9e2fba56e40193cbb3510d4af7f035b1ab1823aff3205 }
-  db-grants:     { image: registry.example.com/mirror/postgres@sha256:dbb9623d5121b5d2c2c9e2fba56e40193cbb3510d4af7f035b1ab1823aff3205 }
-  datastore-tls: { image: registry.example.com/mirror/postgres@sha256:dbb9623d5121b5d2c2c9e2fba56e40193cbb3510d4af7f035b1ab1823aff3205 }
-  postgres:      { image: registry.example.com/mirror/postgres@sha256:dbb9623d5121b5d2c2c9e2fba56e40193cbb3510d4af7f035b1ab1823aff3205 }
-  redis:         { image: registry.example.com/mirror/redis@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499 }
+  db-roles:        { image: "registry.example.com/mirror/postgres@sha256:<postgres>" }
+  db-grants:       { image: "registry.example.com/mirror/postgres@sha256:<postgres>" }
+  datastore-tls:   { image: "registry.example.com/mirror/postgres@sha256:<postgres>" }
+  postgres:        { image: "registry.example.com/mirror/postgres@sha256:<postgres>" }
+  redis:           { image: "registry.example.com/mirror/redis@sha256:<redis>" }
 ```
 
-The PostgreSQL and Redis digests above are `postgres:17.12` and
-`redis:7.4.11-alpine`, the versions the Ansible kit pins. With the sensor
-overlay, add `sensor-enrollment` (the API digest) and `sensor`.
+The Ansible kit's `versions.yml` names the PostgreSQL and Redis versions and digests the
+project tests with. Each overlay adds services that need a line too: the sensor overlay
+`sensor-enrollment` (the server digest) and `sensor`; the Tenable.sc connector overlay
+`tenable-connector-enrollment` (the server digest) and `tenable-connector`.
 
 ```bash
 cd {{ site.data.versions.backend_dir }}/deploy
@@ -390,121 +396,83 @@ Verify the `openctem` image with the same identity as the others.
 
 #### Helm
 
-The chart builds `repository:tag`, so put the digest in the tag
-(`v0.10.1@sha256:...`); the container runtime then pulls by digest. Chart 0.29.0
-deploys v0.10.1:
+Every OpenCTEM image of the chart has a `digest` key, and `global.imageRegistry` replaces
+`ghcr.io/openctemio` for all of them:
 
 ```yaml
-# values-airgap.yaml (chart 0.29.0, OpenCTEM v0.10.1)
+# values-airgap.yaml: replace each <...> with the digest you approved
+global:
+  imageRegistry: registry.example.com/openctem
 imagePullSecrets:
   - name: internal-registry
 api:
-  image:
-    repository: registry.example.com/openctem/{{ site.data.versions.server_image }}
-    tag: "v0.10.1@sha256:547f5a5cef7057438f490ba88808e5502c61ea4a7674b2845a701897a06328d3"
+  image: { tag: {{ site.data.versions.platform }}, digest: "sha256:<server>" }
   migrations:
-    image:
-      repository: registry.example.com/openctem/migrations
-      tag: "v0.10.1@sha256:febae591a18002730726d90a92e484b0314b023258a4d5138720c12e888abc56"
+    image: { tag: {{ site.data.versions.platform }}, digest: "sha256:<migrations>" }
+  signer:
+    keyInstaller:
+      image: { repository: registry.example.com/mirror/busybox }
 ui:
-  image:
-    repository: registry.example.com/openctem/openctem-web
-    tag: "v0.10.1@sha256:0c0d9bd817232e41a8c557cfc5b97b434f6c404acb37c8f349485b047e87b71f"
+  image: { tag: {{ site.data.versions.platform }}, digest: "sha256:<web>" }
 console:
-  image:
-    repository: registry.example.com/openctem/openctem-console
-    tag: "v0.10.1@sha256:7a64c8abf1f2d1acbcd1b27cc834a412abf3447084cedb04b1745b5d791b2ee0"
+  image: { tag: {{ site.data.versions.platform }}, digest: "sha256:<console>" }
 gateway:
   caddy:
-    image:
-      repository: registry.example.com/openctem/openctem-gateway
-      tag: "v0.10.1@sha256:6e073b0480df602a71155f03b0e20954b45257ba0df404ff8b01d9a659f886eb"
-sensor:
-  image:
-    repository: registry.example.com/openctem/sensor
-    tag: "v0.23.2@sha256:5a06fc53017c6bc5e46cd8f0e5573fc12275718b9c1ac8bc5417ee932de783e9"
-  sandbox:
-    installerImage: "registry.example.com/mirror/busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+    image: { tag: {{ site.data.versions.platform }}, digest: "sha256:<gateway>" }
 tests:
-  image:
-    repository: registry.example.com/mirror/busybox
-    tag: "1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+  image: { repository: registry.example.com/mirror/busybox }
 ```
+
+With the bundled sensor, also set `sensor.image.digest`, `sensor.sandbox.installerImage` and
+`sensor.jobSigning.exporter.image`. The chart README, "Private registry / air-gapped", lists the
+key of every third-party image.
 
 Use external PostgreSQL and Redis in production; if you keep the bundled
 evaluation subcharts, mirror `postgresql.image` and `redis.image` too. The chart
 itself is not signed: mirror the `.tgz` (for example
-`helm push openctem-0.29.0.tgz oci://registry.example.com/openctem/charts`),
+`helm push openctem-{{ site.data.versions.chart }}.tgz oci://registry.example.com/openctem/charts`),
 record its SHA-256, and review `helm template` output in the approval. Check
 the rendered manifests contain no image outside your registry:
 
 ```bash
-helm template openctem openctem-0.29.0.tgz -f values.yaml -f values-airgap.yaml \
+helm template openctem openctem-{{ site.data.versions.chart }}.tgz -f values.yaml -f values-airgap.yaml \
   | grep -E '^\s+image:' | sort -u
 ```
 
 #### Ansible kit
 
-The kit pins every image by digest in `versions.yml` and verifies the OpenCTEM
-images with cosign before pulling them. It has no registry setting yet (planned),
-so point it at your registry by overriding the pins with an extra-vars file,
-which takes precedence over `versions.yml`:
+The kit pins every image by digest in `versions.yml` and verifies the OpenCTEM images with cosign
+before it pulls them. Two settings in `group_vars/all.yml` point it at your registry; the digests stay
+those of `versions.yml`:
 
 ```yaml
-# airgap-vars.yml: replaces openctem_releases as a whole, keep the previous release for rollback
-openctem_releases:
-  v0.11.0:
-    admin_plane: true
-    console_db_role: true
-    console_service: true
-    admin_audit_sink_required: true
-    api: registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:71315cf69e763ad19bdc7417c495408809a1c26c69df50004cc416741906c344
-    web: registry.example.com/openctem/openctem-web@sha256:7c083015129f9606973905cdf96f2ccbf3cda8aa9eeedeb9b43b262ef14504e4
-    gateway: registry.example.com/openctem/openctem-gateway@sha256:e3ba3279b85f81894c15ccc3164588f435e37b39b8a578ee5c9408bb010c2873
-    migrations: registry.example.com/openctem/migrations@sha256:5ebf7a763dfcdacc3677b0956b58eb97a7625ad1ee8e82068b9997b1efeb75ec
-    console: registry.example.com/openctem/openctem-console@sha256:ea69de54b36900d9947482d37e86ef488c06e9f0c6802a4838ad7191e9ee12b3
-  v0.10.1:
-    admin_plane: true
-    console_db_role: true
-    console_service: true
-    api: registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:547f5a5cef7057438f490ba88808e5502c61ea4a7674b2845a701897a06328d3
-    web: registry.example.com/openctem/openctem-web@sha256:0c0d9bd817232e41a8c557cfc5b97b434f6c404acb37c8f349485b047e87b71f
-    gateway: registry.example.com/openctem/openctem-gateway@sha256:6e073b0480df602a71155f03b0e20954b45257ba0df404ff8b01d9a659f886eb
-    migrations: registry.example.com/openctem/migrations@sha256:febae591a18002730726d90a92e484b0314b023258a4d5138720c12e888abc56
-    console: registry.example.com/openctem/openctem-console@sha256:7a64c8abf1f2d1acbcd1b27cc834a412abf3447084cedb04b1745b5d791b2ee0
-openctem_cosign_image: registry.example.com/mirror/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8
-openctem_postgres_image: registry.example.com/mirror/postgres:17.12@sha256:dbb9623d5121b5d2c2c9e2fba56e40193cbb3510d4af7f035b1ab1823aff3205
-openctem_redis_image: registry.example.com/mirror/redis:7.4.11-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
-openctem_rclone_image: registry.example.com/mirror/rclone:1.75.2@sha256:2687085f718d3c628f7fdfb77c52a1d344332aed543110bb88088f2c70d43eb5
-# Docker Engine from your apt mirror (the key's SHA-256 and fingerprint stay pinned in versions.yml)
-docker_apt_url: https://apt.example.com/docker/linux/ubuntu
-docker_apt_key_url: https://apt.example.com/docker/linux/ubuntu/gpg
+openctem_registry_mirror: registry.example.com/openctem             # replaces ghcr.io/openctemio
+openctem_third_party_registry_mirror: registry.example.com/mirror   # replaces the host, keeps the path (mirror/library/postgres)
+openctem_registry_docker_config_dir: /root/.docker                  # the VM's docker login, for the signature check
+# openctem_registry_ca_file: /etc/ssl/certs/registry-ca.pem         # a registry certificate from a private CA
 ```
 
-```bash
-ansible-playbook site.yml -e @airgap-vars.yml -e openctem_version=v0.11.0
-```
+For Docker Engine from your apt mirror, also set
+`docker_apt_url: https://apt.example.com/docker/linux/ubuntu` and
+`docker_apt_key_url: https://apt.example.com/docker/linux/ubuntu/gpg`.
 
-Copy each release's flags (`admin_plane`, `admin_audit_sink_required` and the others) from the
-kit's `versions.yml` unchanged: they describe the release, and the kit's checks refuse an entry
-whose flags do not match it. Only the image references change. The entries above are those of
-v0.11.0 and v0.10.1; a release from v0.22.0 carries `admin_audit_sink_removed` instead of
-`admin_audit_sink_required`, and its server refuses to start while an `ADMIN_AUDIT_SINK*`
-variable is set ([upgrade step](../operations/upgrade.md#from-v021-to-v022)).
+`scripts/mirror-to-registry.sh vX.Y.Z registry.example.com` in the kit copies a release and reads
+every image back by its digest. The kit's
+[registry guide](https://github.com/openctemio/openctem-ansible/blob/main/docs/CORPORATE-REGISTRY.md)
+has the details.
 
 Things to know:
 
 - The VM pulls from your registry with the Docker credentials of its root
   user: run `docker login registry.example.com` on the VM once, with pull-only
   credentials, or allow anonymous pulls from the VM's network.
-- The kit's signature check runs cosign on the VM. Keyless verification needs
-  the Sigstore trusted root, which cosign downloads from
-  `tuf-repo-cdn.sigstore.dev`; the kit cannot pass a local trusted root yet
-  (planned). Either allow that one host from the VM, or set
-  `openctem_verify_signatures: false` and run the
+- The kit's signature check runs cosign on the VM, against your registry, so copy the signatures
+  too. Keyless verification needs the Sigstore trusted root, which cosign downloads from
+  `tuf-repo-cdn.sigstore.dev`; the kit cannot pass a local trusted root yet. Either allow that one
+  host from the VM, or set `openctem_verify_signatures: false` and run the
   [pre-flight check](#compose-and-ansible-check-both-signatures-before-deploying)
   on the controller before every play. Do not simply turn the check off.
-- Keep `airgap-vars.yml` under review like `versions.yml`: it decides what runs.
+- Keep the kit's `versions.yml` under review: it decides what runs.
 
 ### Deployment files from the signed commit
 
@@ -544,7 +512,7 @@ verify them inside.
 ### Outside: export
 
 ```bash
-RELEASE=v0.11.0
+RELEASE={{ site.data.versions.platform }}
 OUT="openctem-$RELEASE"
 mkdir -p "$OUT"
 
@@ -579,9 +547,8 @@ comparison, `skopeo copy --all docker://... oci-archive:file.tar` and
 `docker save` keep the image only, and `docker save` also loses the index
 digest; neither is enough on its own.
 
-The five v0.11.0 platform images take about 430 MB (compressed, both
-architectures); the all-in-one image about 310 MB and the default sensor image
-about 290 MB more.
+Plan for about 0.5 GB for the five platform images (compressed, both architectures), and
+about 300 MB more for each of the all-in-one image and the default sensor image.
 
 {: .note }
 Every release also ships the images as OCI archives
@@ -601,15 +568,16 @@ procedure on this page does the same by hand.
 ### Inside: verify and load
 
 ```bash
-sha256sum -c openctem-v0.11.0.tar.sha256
-tar -xf openctem-v0.11.0.tar && cd openctem-v0.11.0
+RELEASE={{ site.data.versions.platform }}
+sha256sum -c "openctem-$RELEASE.tar.sha256"
+tar -xf "openctem-$RELEASE.tar" && cd "openctem-$RELEASE"
 
 DST=registry.example.com/openctem
 while read -r img digest; do
-  oras cp -r --from-oci-layout "oci:$img-v0.11.0" "$DST/$img:v0.11.0"
+  oras cp -r --from-oci-layout "oci:$img-$RELEASE" "$DST/$img:$RELEASE"
 done < digests.txt
 
-ID="https://github.com/openctemio/openctem/.github/workflows/docker-publish.yml@refs/tags/v0.11.0"
+ID="https://github.com/openctemio/openctem/.github/workflows/docker-publish.yml@refs/tags/$RELEASE"
 while read -r img digest; do
   cosign verify "$DST/$img@$digest" --trusted-root trusted_root.json \
     --certificate-identity "$ID" --certificate-oidc-issuer https://token.actions.githubusercontent.com
@@ -818,7 +786,7 @@ spec:
   sources:
     - repoURL: registry.example.com/openctem/charts      # OCI Helm repository
       chart: openctem
-      targetRevision: 0.29.0
+      targetRevision: {{ site.data.versions.chart }}
       helm:
         valueFiles:
           - $deploy/envs/production/values.yaml
@@ -885,7 +853,7 @@ cosign public-key --key hashivault://openctem-release-approval > release-approva
 while read -r img digest; do
   cosign sign --yes --key hashivault://openctem-release-approval \
     --new-bundle-format=false --use-signing-config=false --tlog-upload=false \
-    -a release=v0.11.0 -a stage=production -a change=CHG-1234 \
+    -a release={{ site.data.versions.platform }} -a stage=production -a change=CHG-1234 \
     "registry.example.com/openctem/$img@$digest"
 done < digests.txt
 ```
@@ -1126,10 +1094,10 @@ released separately from the platform:
    its own digest.
 2. **Run them from your registry**, pinned by digest: `SENSOR_IMAGE` and
    `SENSOR_VERSION=vX.Y.Z@sha256:...` for the bundled Compose sensor,
-   `sensor.image` in the chart, your own `docker run` or manifests elsewhere. The
-   install commands the Sensors page shows name `ghcr.io/openctemio/sensor`; replace
-   the image with your mirror when you copy them (a registry setting for these
-   commands is planned).
+   `sensor.image` in the chart, your own `docker run` or manifests elsewhere. Set
+   `SENSOR_IMAGE` on the API to your mirror's repository and the install commands of the
+   Sensors page name it. The images of other sensor products (the Tenable.sc connector
+   and the like) you still replace by hand.
 3. **Binaries**: verify `checksums.txt` with its bundle, then the archive:
 
    ```bash
@@ -1191,7 +1159,8 @@ content is too old reports `stale` instead of scanning silently with old data.
 6. **Verify**: `https://<host>/health`, the running version in the platform
    console, the API log for start-up warnings, a test scan through a sensor.
 7. **Rollback**: deploy the previous release's digests again (keep the previous
-   lock file, override file or `openctem_releases` entry for this). Migrations
+   lock file, override file or kit version for this), without the migration job
+   ([Rollback](../operations/upgrade.md#rollback)). Migrations
    are backward compatible by design, so the previous release runs on the newer
    schema; never run down migrations. When a release guide says a migration
    cannot be undone, the way back is the backup from step 4.
@@ -1248,12 +1217,11 @@ Allow them on the firewall by name, from the listed source only:
 | Hosts that pull images (or only the intake host) | `ghcr.io` (and `pkg-containers.githubusercontent.com`, which GHCR may redirect downloads to) | Images, signatures and attestations |
 | The host running cosign | `tuf-repo-cdn.sigstore.dev` | The Sigstore trusted root for keyless verification (not needed with `--trusted-root`) |
 | The API (or the relay sensor) | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Release information and the vulnerability feed, which carries KEV and EPSS |
-| The API | `ctem.org` | CTEM-ID catalog |
 | The API (optional) | `stat.ripe.net` | Network lookups |
 | A platform sensor (optional) | `crt.sh`, `api.certspotter.com` | Certificate Transparency (`SENSOR_CT_CRTSH_URL`, `SENSOR_CT_CERTSPOTTER_URL` point it at a mirror) |
 | Sensors (optional) | `github.com`, `api.github.com`, `release-assets.githubusercontent.com`, `mirror.gcr.io`, `ghcr.io` | Scanner content ([Network](../sensors/network.md)) |
 
-The API sends these requests directly; `HTTPS_PROXY` is not read. Only the platform's own feeds can use `OPENCTEM_HTTPSEC_FEED_PROXY`. Everything else
+The API sends these requests directly unless a proxy is set ([Outbound connections](../console/settings.md#outbound-connections)). Everything else
 (integrations, SSO, SMTP, AI providers) is only what you configure.
 
 ## Known limitations and planned work
@@ -1261,6 +1229,5 @@ The API sends these requests directly; `HTTPS_PROXY` is not read. Only the platf
 | Today | Planned | Interim |
 |---|---|---|
 | Compose: the image variables take a tag, not a digest, and migrations share `API_VERSION` | Digest variables per image | The override file in [Docker Compose](#docker-compose) |
-| Ansible kit: the keyless check needs the Sigstore TUF host, no customer-key check | A local trusted root, an optional organization key | Set `openctem_registry_mirror` in the extra-vars file, and run the [pre-flight check](#compose-and-ansible-check-both-signatures-before-deploying) |
+| Ansible kit: the keyless check needs the Sigstore TUF host, no customer-key check | A local trusted root, an optional organization key | Run the [pre-flight check](#compose-and-ansible-check-both-signatures-before-deploying) |
 | Helm chart not signed | Signed chart releases | SHA-256, review of the rendered manifests, your own signature on the mirrored chart |
-| Sensors page install commands name `ghcr.io` | A registry setting for the commands | Replace the image when copying the command |

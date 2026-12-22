@@ -21,8 +21,8 @@ stored in the database, see [Audit log](../security/audit-log.md).
 
 | Deployment | Command |
 |---|---|
-| Docker Compose | `docker compose logs -f api` (or `web`, `console`, `gateway`, `migrate`, `db-roles`, `postgres`, `redis`) |
-| All-in-one | `docker logs -f openctem`. Each line is prefixed `[api]`, `[web]`, `[gateway]`, `[migrate]` or `[supervise]`. |
+| Docker Compose | `docker compose logs -f api` (or `web`, `console`, `gateway`, `signer`, `migrate`, `db-roles`, `postgres`, `redis`) |
+| All-in-one | `docker logs -f openctem`. Each line is prefixed `[api]`, `[web]`, `[console]`, `[gateway]`, `[signer]`, `[migrate]` or `[supervise]`. |
 | Kubernetes | `kubectl -n openctem logs deploy/openctem-api` (or `deploy/openctem-ui`, `deploy/openctem-gateway`, `job/openctem-api-migrations`) |
 
 The Compose stack rotates container logs with Docker's `json-file` driver: 50 MB

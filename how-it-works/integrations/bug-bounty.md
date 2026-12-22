@@ -64,11 +64,14 @@ sequenceDiagram
 ### Importing a file of reports
 
 The import route reads the generic `bounty_report` file (JSON
-`{"bounty_reports": [...]}`, or CSV with the format chosen). Today those
-records are filed as ordinary imported findings with the source
-**External**: the report object, the (intake, ref) check and the bug bounty
-protections above do not apply to them. File reports one by one as findings
-with the source Bug bounty until this is joined up.
+`{"bounty_reports": [...]}`, or CSV with the format chosen). Each record a
+person uploads becomes a finding with the source **Bug bounty** and its report
+object, with the protections above. A record whose intake and ref another
+finding already holds is refused for that row and listed on the receipt. The
+reward and disclosure are kept only when the person who uploads can triage
+findings (`findings:triage`). Reports from a sensor, a connector or CI never
+become bug bounty findings. Findings imported before v0.35.0 keep the source
+**External**.
 
 ### A program your team tests on
 
@@ -82,7 +85,7 @@ sequenceDiagram
   R->>P: Scoping > Programs: paste, file or followed public program
   P->>P: parse items: in scope, out of scope, not scannable,<br/>scope guardrails
   P-->>R: preview with the terms hash
-  R->>P: import, accepting that hash (recent sign-in)
+  R->>P: import, accepting that hash
   P->>P: hash equal to the server's? else refused
   P->>S: program scope entries and program exclusions,<br/>program group with you as member
   P->>A: program targets ingested as assets
@@ -90,7 +93,8 @@ sequenceDiagram
 ```
 
 1. Importing or re-importing a program needs the program write permission
-   (`attack_surface:programs:write`) and a recent sign-in. Your acceptance of
+   (`attack_surface:programs:write`), and a recent sign-in when your organization
+   asks for re-verification on sensitive actions. Your acceptance of
    the program's terms (link, rules, scope) takes the place of a second
    approver; changed terms need a new acceptance.
 2. A followed public program comes from a signed feed. Narrowing applies at

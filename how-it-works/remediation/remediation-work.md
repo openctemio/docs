@@ -122,13 +122,13 @@ sequenceDiagram
 ```
 
 1. **Mark fixed** needs Manage Remediation (`findings:remediation:write`) and
-   Mark Fix Applied (`findings:fix_apply`). Only findings you may claim move:
+   Mark Fix applied (`findings:fix_apply`). Only findings you may claim move:
    ones assigned to you or your team, on an asset you own, or in a task you
    own.
 2. **Request exception** asks for one decision about all the task's open
    findings, for example "no maintenance window until 1 December". It takes
    the strictest approval tier of any finding, and only approvers who may
-   approve every finding. From v0.33.1, when the approval levels let you decide
+   approve every finding. When the approval levels let you decide
    every member alone (you may approve findings, no member is on an asset you own,
    and the request is not made by automation or an AI agent), the exception applies
    at once (**Apply exception**) and each finding is recorded as decided by one person. Each finding's acceptance ends at the requested date

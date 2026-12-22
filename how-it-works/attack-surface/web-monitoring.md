@@ -94,7 +94,7 @@ flowchart LR
    answer that says the path does not exist, and a static file add nothing.
    Such an endpoint never changes one the crawl already listed and raises no
    change of its own: the finding is the change.
-2. The web service's page has a **Paths** tab: its endpoints as a tree of
+2. The web service's page has a **Web** tab: its endpoints as a tree of
    path segments, like folders. Each path shows how many endpoints and open
    findings lie under it, with a mark for a critical or high finding and one
    for paths under a scope exclusion (recorded, never requested, and always
@@ -102,7 +102,8 @@ flowchart LR
    entries. Filters hide static files (on by default), 4xx answers and gone
    endpoints, or keep paths with findings, in or out of scope, or one method;
    the line under the filters says how many endpoints they hide, with
-   **Show all**. Opening an endpoint lists its parameter names and the open
+   **Show all**. Opening an endpoint shows it beside the tree (on a narrow
+   screen, in a sheet): its parameter names and the open
    findings at its path (matched by path: a finding does not record the HTTP
    method). On a phone each level is a list with a breadcrumb. A site no
    crawl has visited says so, with **Crawl this site** for people who may

@@ -32,7 +32,7 @@ flowchart LR
     S["<b>Scoping</b><br/>what is in scope,<br/>what matters<br/><br/>Overview, Cycles,<br/>Business context,<br/>Scope, Threat model"]
     D["<b>Discovery</b><br/>assets, exposures,<br/>findings<br/><br/>Scans, Sensors, CI/CD,<br/>Attack surface, Assets,<br/>Exposures, Credential leaks,<br/>Components"]
     P["<b>Prioritization</b><br/>rank by real risk<br/><br/>Exposure chains,<br/>Attack paths, Threat intel,<br/>Emerging threats, Indicators, Detections,<br/>Business impact,<br/>Compensating controls,<br/>Priority rules"]
-    V["<b>Validation</b><br/>is it really<br/>exploitable?<br/><br/>Overview, Pentest campaigns,<br/>Attack simulation,<br/>Control testing,<br/>Retest queue, ATT&CK coverage"]
+    V["<b>Validation</b><br/>is it really<br/>exploitable?<br/><br/>Overview,<br/>Attack simulation,<br/>Control testing,<br/>Retest queue, ATT&CK coverage"]
     M["<b>Mobilization</b><br/>fix it, track it,<br/>enforce SLAs<br/><br/>Remediation,<br/>SLA compliance,<br/>Exceptions, Automations"]
     S --> D --> P --> V --> M
     M -->|"lessons and<br/>scope refinement"| S
@@ -41,8 +41,9 @@ flowchart LR
 ```
 
 Each box lists the sidebar entries of that stage. **Findings**,
-**Vulnerabilities**, **Approvals** and **Ready to close** sit at the top of the
-sidebar, next to the dashboard and **My work**, because every stage uses them.
+**Vulnerabilities**, **Approvals**, **Ready to close** and
+[**Campaigns**](campaigns.md) sit at the top of the sidebar, next to the
+dashboard and **My work**, because every stage uses them.
 
 | Stage | Goal | Chapter |
 |---|---|---|
@@ -130,6 +131,10 @@ That is the most important workflow in the product; it is covered first in
 
 ## Things worth knowing up front
 
+- **Confirming your identity.** This guide says where an action needs a recent
+  sign-in or asks you to confirm your identity. A small core of actions always asks.
+  The others ask only when your organization turned that on: see
+  [Re-verification policy](../identity/two-factor.md#re-verification-policy).
 - **Your organization is isolated.** Everything you see and do is scoped to the
   organization you are working in. You can belong to several and switch between
   them.

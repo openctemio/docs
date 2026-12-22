@@ -79,8 +79,7 @@ to type it back. Copy the kit off the server and keep the passphrase apart from 
 ([Recovery kit](operations/backup-restore.md#recovery-kit)).
 
 It ends with a summary: the app address (`App:`, here `https://ctem.example.com`), the platform
-console address (`Console:`, here `https://ctem.example.com:8443`, reachable from private networks
-only), the path of the platform's CA certificate (`ca/openctem-root-ca.crt`) when it uses its own,
+console address (`Console:`, here `https://ctem.example.com:8443`), the path of the platform's CA certificate (`ca/openctem-root-ca.crt`) when it uses its own,
 and a temporary password for each of the two administrators. Copy the passwords now: they are shown once. The
 recovery kit holds `.env` (`APP_ENCRYPTION_KEY` cannot be recovered, and `FINGERPRINT_KEY` must be kept with it);
 without a kit, back up `.env` yourself.
@@ -94,8 +93,18 @@ step 3. The full installer reference (unattended installs, options, reruns) is i
 The platform console is a separate site for the people who run the installation. A platform
 administrator cannot see organization data.
 
-1. Open the console address the installer printed (`Console:`) and sign in with the first administrator's e-mail and temporary password.
-   With the gateway's own CA the browser warns until you import `ca/openctem-root-ca.crt`.
+From v0.34.0 the console listens on the platform host itself only (`127.0.0.1`). From your computer, open
+an SSH tunnel first and keep it open:
+
+```bash
+ssh -L 8443:127.0.0.1:8443 you@ctem.example.com
+```
+
+To open the console without a tunnel, publish it on a private or VPN address of the host
+([Reach the console after an install](console/index.md#reach-the-console-after-an-install)).
+
+1. Open `https://localhost:8443/` and sign in with the first administrator's e-mail and temporary password.
+   The browser warns about the certificate, because the name is `localhost`.
 2. **Set up two-step verification. It is required for every administrator.** Add the setup key to
    your authenticator app and type the code. This comes before the password change, so a stolen
    temporary password alone never sets the account's secrets.
@@ -133,22 +142,22 @@ organization requires two-step verification for its owner and administrators: sc
 your authenticator app (a second entry, for this account), type the code and save the recovery codes.
 You land on the dashboard of your organization; its lists stay empty until the first scan.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 
 *Figure: the dashboard, here for an organization that already has scan results.*
 
 ## 5. Authorize a target: scope
 
-Nothing is actively probed unless an **active scope entry** of your organization covers it.
+A full scan needs an **active scope entry** of your organization that covers the target.
 
-1. Open **Scoping > Scope**, tab **In scope**, choose **Add to scope** and type `example.com` (or an
+1. Open **Scoping > Scope**, choose **Add**, then **Add to scope**, and type `example.com` (or an
    address range of yours). The kind is detected. Under **Covers**, keep the domain and every name
    below it, keep the duration **Permanent**, and give a **Reason**.
 2. Adding scope widens what may be probed, so the console may ask you to confirm your identity.
    Under the default scan approval the entry is active at once.
-3. Optional for a first scan: the **Domain proof** tab proves you control a domain with a TXT
-   record. Intrusive checks need it, and so do scans on shared sensors when the platform
-   administrator requires it.
+3. Optional: prove that you control a domain with a TXT record under
+   **Organization settings > Scanning > Scope policy**, section **Proved domains**. It is needed only
+   when the platform administrator requires proof (off by default).
 
 Details: [Scope and authorization to scan](scanning/scope.md).
 
@@ -222,12 +231,12 @@ see which steps did not finish and why. Details: [Scans and scan runs](scanning/
 - **Assets**: the subdomains, addresses, services and certificates the scan found, merged into one
   inventory.
 - **Findings**: each weakness on an asset, with its severity, priority and evidence. Open one to
-  triage it, assign it or ask for a retest; a finding closes only when a retest or a later scan
-  confirms the fix.
+  triage it, assign it or ask for a retest. A finding closes when a retest or a later scan confirms
+  the fix, or when a person who may verify fixes closes it with a note.
 - **Discovery > Exposures**: attack-surface changes such as new subdomains, open ports or expiring
   certificates.
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, Practice and State, and one finding with its priority, location, signals and status]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title, location, status and due date]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 
 *Figure: the findings list after the first scans.*
 
@@ -242,6 +251,7 @@ Details: [Exposures and findings](user-guide/05-exposures-and-findings.md),
 - Schedule the scan, and scan code in CI with
   [CI integration](scanning/ci-integration.md).
 - Add business context and run the loop as CTEM cycles: [User guide](user-guide/index.md).
-- Before production: [going live](install/production-go-live.md), [email](configuration/email.md),
+- Before production: [accounts and rights to request](install/accounts-and-rights.md),
+  [going live](install/production-go-live.md), [email](configuration/email.md),
   [backups](operations/backup-restore.md),
   [monitoring](operations/monitoring.md) and [hardening](security/hardening.md).

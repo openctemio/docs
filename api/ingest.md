@@ -9,13 +9,14 @@ nav_order: 5
 See how it works: [Finding import](../how-it-works/integrations/finding-import.md).
 
 Assets, findings and dependencies enter OpenCTEM in one format, **CTIS** (the CTEM Interchange
-Schema, version 2.0). There are four ways to get results in:
+Schema, version 2.0). There are five ways to get results in:
 
 | Way | Who sends | Credential | Use it when |
 |---|---|---|---|
 | A sensor runs the scan | the sensor | sensor key | you scan with OpenCTEM (built-in or [custom tools](../developers/tool-authoring.md)) |
 | A CI job | `openctem-ci` | the CI system's OIDC identity | you scan in pipelines; see [CI integration](../scanning/ci-integration.md) |
 | Upload a report another tool exported | a person in the console, or a session | session | you already have Nessus, Qualys, SARIF, trivy, ... output |
+| A scheduled job or scanner uploads its report | `openctem import`, or `curl` | an [import-only API key](../scanning/ci-import-key.md) (v0.35.0 and later) | your job has no CI identity and no sensor |
 | Send CTIS directly over the sensor protocol | your own program | sensor key | you write a custom collector or connector |
 
 All of them end in the same ingest pipeline: CTIS validation, asset identity resolution,
@@ -25,7 +26,7 @@ fingerprinting and deduplication, then priority classification.
 flowchart LR
     S1["Sensor<br/>(sensor key)"] --> V
     S2["CI job<br/>(OIDC identity)"] --> V
-    S3["Report upload<br/>(session)"] --> V
+    S3["Report upload<br/>(session or import-only key)"] --> V
     S4["Your program<br/>(sensor key)"] --> V
     V["CTIS validation"] --> I["Asset identity<br/>resolution"]
     I --> D["Fingerprinting and<br/>deduplication"]
@@ -116,10 +117,11 @@ Formats (detected from the content, not from the file name):
 | Family | Formats |
 |---|---|
 | Vulnerability scanners | Nessus v2 XML (`.nessus`), Qualys host detection XML (with an optional KnowledgeBase file), vuls, nuclei JSON, ZAP (JSON and XML) |
+| Discovery and web tools | nmap, testssl, ffuf, arjun, s3scanner, reconFTW |
 | Code and dependencies | SARIF 2.1.0, semgrep, opengrep, trivy, grype, osv-scanner |
 | Secrets | gitleaks, betterleaks |
 | SBOM and advisories | CycloneDX (SBOM, VDR, VEX), SPDX, CSAF 2.0, OpenVEX |
-| Other platforms | DefectDojo Generic Findings JSON |
+| Other platforms | CTIS 2.x, DefectDojo Generic Findings JSON, bug-bounty reports (`bounty_report`, JSON or CSV; from v0.35.0 they become `bug_bounty` findings) |
 
 The mapping of each format is documented in
 [ctis docs/importers](https://github.com/openctemio/ctis/tree/main/docs/importers) and
@@ -137,7 +139,7 @@ Request (`multipart/form-data`):
 | `?dry_run=true` | parse and count only; nothing is written |
 | `?format=` | force the format of a single file, or `mapping:<name>[@<version>]` (or `mapping:<id>`) to read the file through a saved import mapping; always partial coverage, unknown mapping answers `400 unknown_mapping` (see [Import with a mapping](../user-guide/import-mappings.md)) |
 | `?min_severity=` | drop findings below `info`, `low`, `medium`, `high` or `critical` |
-| `?coverage=full&asset_id=…` | the file is a complete scan of these assets (1 to 100) by its tool: their open findings of that tool that the file does not report are closed (needs `findings:status`, see below) |
+| `?coverage=full&asset_id=…` | the file is a complete scan of these assets (1 to 100) by its tool: their open findings of that tool that the file does not report are closed (needs `findings:status`, a [sensitive action](authentication.md#step-up-for-sensitive-actions), see below) |
 | `Idempotency-Key` header | 1 to 128 printable ASCII characters: a retry of the same upload returns the first answer instead of importing again |
 
 ```bash
@@ -147,8 +149,9 @@ curl -X POST "https://openctem.example.com/api/v1/findings/imports?dry_run=true"
   -F "file=@scan-results.nessus"
 ```
 
-The call writes data, so an API key cannot make it (keys are read-only): use the console, or a
-session access token as above. It needs `findings:write`, `assets:write` and `assets:import`.
+The call needs `findings:write`, `assets:write` and `assets:import`. Use the console, a session access
+token as above, or, for unattended jobs, an [import-only key](../scanning/ci-import-key.md). Ordinary
+API keys are read-only and are refused.
 
 What to expect:
 
@@ -189,7 +192,7 @@ What to expect:
   import refused (`failed`).
 - A member with a restricted data scope only adds findings to assets in their scope and creates
   no new assets.
-- VEX `not_affected` statements never set a status on their own. `INGEST_VEX` (default `enforce` from v0.33.1, `dry_run` before)
+- VEX `not_affected` statements never set a status on their own. `INGEST_VEX` (default `enforce`)
   decides: `off` stores them, `dry_run` also counts what would happen, and `enforce` files a pending
   false-positive request (actor `vex`, with the statement's justification) that a person with
   `findings:approve` decides, like any other false positive. Findings from pentests and other human
@@ -242,7 +245,7 @@ Other upload endpoints:
 
 | Endpoint | Takes |
 |---|---|
-| `POST /api/v1/components/import` | an SBOM for the components inventory (`components:write`) |
+| `POST /api/v1/components/import` | an SBOM for the components inventory (`assets:components:write`) |
 | `POST /api/v1/assets/import/csv` | assets from CSV (`assets:write` and `assets:import`) |
 | `POST /api/v1/pentest/campaigns/{id}/findings/import` | findings into a pentest campaign |
 | `POST /api/v1/ci/runs/{id}/results` | a CI run's results: the CTIS document itself (the `{"report": ...}` envelope of 1.x is refused with `400`), or a tool's output file in any importer format (or a ZIP), filed on the run's repository; used by `openctem-ci` with the run token. Answers `202` (see below) |

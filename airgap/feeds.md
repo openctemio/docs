@@ -28,17 +28,17 @@ each option step by step.
 
 ## The outbound rule
 
-All outbound calls of the platform go through an SSRF-guarded HTTP client. It
-**ignores `HTTPS_PROXY`** and **refuses private address ranges** unless the
-range is listed in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. A mirror on a private
-address, such as a Nexus raw proxy, therefore needs its range in that setting.
+The platform checks the destination of every outbound call and **refuses private
+address ranges** unless the range is listed in
+`OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. A mirror on a private address, such as a
+Nexus raw proxy, therefore needs its range in that setting.
 
-Where the only way out is a corporate HTTPS proxy, set
-`OPENCTEM_HTTPSEC_FEED_PROXY` (Ansible kit: `openctem_feed_proxy`). Only the
-platform's own feeds use it (vulnerability bundles, KEV, EPSS, the CTEM-ID
-catalog, the program feed and the release feed); anything an organization
-configures does not. `OPENCTEM_HTTPSEC_FEED_NO_PROXY` lists hosts reached
-directly, such as an internal mirror.
+Where the only way out is a corporate proxy, set it in the platform console under
+[Outbound connections](../console/settings.md#outbound-connections), or on the
+server with `OPENCTEM_EGRESS_PROXY` (from v0.35.0 the standard `HTTPS_PROXY` is
+read too when that is unset). `OPENCTEM_EGRESS_NO_PROXY` lists hosts reached
+directly, such as an internal mirror. The Ansible kit's `openctem_feed_proxy`
+still sends only the platform's own feeds through a proxy.
 
 For a platform with no outbound access at all, a platform sensor with internet
 access can relay the signed vulnerability feed and the release feed: see
@@ -49,14 +49,14 @@ access can relay the signed vulnerability feed and the release feed: see
 | Feed | What it needs | Offline path today | Cadence | What degrades without it |
 |---|---|---|---|---|
 | Vulnerability catalog (vulnfeed) | Nothing to configure: the root key is built in (`VULNFEED_ROOT_KEY_ID` only for a feed you sign yourself) | Signed bundles from `VULNFEED_BASE_URL` or `VULNFEED_MIRRORS` (a Nexus raw proxy of `github.com/openctemio/vulnfeed-bundles/releases`), files in `VULNFEED_BUNDLE_DIR`, or the relay | Import every 20 minutes; out of date after 12 hours (every user sees a banner) | CVE catalog and inventory matching go stale |
-| Public program feed (programfeed) | `PROGRAMFEED_ROOT_KEY_ID` for signed sources | `PROGRAMFEED_URL` or `PROGRAMFEED_MIRRORS`, or a signed bundle in `PROGRAMFEED_DIR`, or an **unsigned** bundle in `PROGRAMFEED_LOCAL_BUNDLE_DIR` | not stated | No public program catalog |
-| Content catalog | `CONTENT_TRUST_ROOT_KEY_IDS` (optional `CONTENT_SIGSTORE_TRUSTED_ROOT`) | Admin import: `POST /api/v1/admin/content-catalog/import` | On import | The catalog is not updated |
+| Public program feed (programfeed) | `PROGRAMFEED_ROOT_KEY_ID` for signed sources | `PROGRAMFEED_URL` or `PROGRAMFEED_MIRRORS`, or a signed bundle in `PROGRAMFEED_DIR`, or an **unsigned** bundle in `PROGRAMFEED_LOCAL_BUNDLE_DIR` | Every hour | No public program catalog |
+| Content catalog | Nothing to configure: the official root key is built in (`CONTENT_TRUST_ROOT_KEY_IDS` only for a catalog you sign yourself) | Admin import: `POST /api/v1/admin/content-catalog/import` | On import | The catalog is not updated |
 | Platform content packs | Platform admin | Admin upload | On upload | Packs not updated |
-| Scanner templates | Tenant sources | Internal git or S3 source (the private-range allowlist is needed) | not stated | Templates not updated |
+| Scanner templates | Tenant sources | Internal git or S3 source (the private-range allowlist is needed) | Every hour by default, set per source | Templates not updated |
 | Sensor scanner content (nuclei, Trivy, opengrep) | A local mirror reachable by the sensor | Sensor-side local mirror or directory | not stated | Sensor health shows stale content |
 | Release feed and version check | `VERSION_CHECK_URL`, `VERSION_CHECK_ENABLED` | Admin import: `POST /api/v1/admin/version-check/import`, or the feed relay | On import | Newer versions are not learned |
-| CISA KEV and EPSS | The vulnerability feed (the platform never calls CISA or FIRST from v0.24.0) | Carried as signed side files of each vulnerability release: they arrive with the bundles from `VULNFEED_BUNDLE_DIR`, a mirror or the relay | With each vulnerability release; out of date after 12 hours (KEV) and 36 hours (EPSS); KEV 6 hours before v0.24.2 | No KEV flags and no EPSS scores |
-| AI triage | Provider URLs are fixed | **None** | | AI triage unavailable |
+| CISA KEV and EPSS | The vulnerability feed (the platform never calls CISA or FIRST) | Carried as signed side files of each vulnerability release: they arrive with the bundles from `VULNFEED_BUNDLE_DIR`, a mirror or the relay | With each vulnerability release; out of date after 12 hours (KEV) and 36 hours (EPSS) | No KEV flags and no EPSS scores |
+| AI triage | An AI provider | A model on your own network: an **OpenAI-compatible server** as the [platform AI provider](../console/settings.md#ai-provider), with **Allow private addresses** on | | AI triage unavailable |
 | Certificate transparency and RIPEstat (EASM) | Internet | **None**: internet-facing by nature | | Those EASM checks stop |
 | SMTP, Jira, chat, webhooks | Internal targets | Internal targets work (private-range allowlist) | | |
 | API reference page | Loads its script from a CDN | **None** | | The API reference page does not load |
@@ -91,8 +91,8 @@ them. See [Vulnerability and program feeds](../operations/feeds.md).
 - **programfeed.** Put a signed bundle into `PROGRAMFEED_DIR`, or an unsigned
   one into `PROGRAMFEED_LOCAL_BUNDLE_DIR`. An unsigned bundle is not verified:
   carry it only from a source you verified yourself.
-- **Content catalog.** Use the admin import endpoint with a bundle you verified
-  and set `CONTENT_TRUST_ROOT_KEY_IDS`.
+- **Content catalog.** Use the admin import endpoint with the official bundle. Set
+  `CONTENT_TRUST_ROOT_KEY_IDS` only for a catalog you sign yourself.
 - **Release information.** Use `POST /api/v1/admin/version-check/import`. The
   release feed is signed keyless (Sigstore); the platform verifies it offline
   with the trusted root built into its release and accepts only the release
@@ -109,21 +109,19 @@ the proxy, or replace them with a mirror, a relay or a local directory:
 | Host | Used for | Replaced by |
 |---|---|---|
 | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Vulnerability bundles (the download redirects to the asset hosts), release feed | `VULNFEED_BASE_URL`, `VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR`, `VERSION_CHECK_URL`, the relay |
-| `ctem.org` | CTEM-ID catalog | None yet; the catalog stays at the shipped version |
 | Your `PROGRAMFEED_URL` host | Public program feed | `PROGRAMFEED_DIR` |
 
-CISA KEV and EPSS are not on this list: from v0.24.0 they arrive only inside the signed
-vulnerability release. Rules for `www.cisa.gov`, `raw.githubusercontent.com` and
+The CTEM-ID catalog is part of the release; the platform does not download it. CISA KEV and EPSS are
+not on this list either: they arrive only inside the signed vulnerability release. Rules for `www.cisa.gov`, `raw.githubusercontent.com` and
 `epss.empiricalsecurity.com` can be removed once the vulnerability feed works.
 
 ## Keep the data fresh
 
-- Data older than its limit (catalog and KEV 12 hours, EPSS 36 hours; KEV 6 hours before v0.24.2) shows
-  as out of date and every user sees a banner; a release older than 7 days is
+- Data older than its limit (catalog and KEV 12 hours, EPSS 36 hours) shows as out
+  of date and every user sees a banner; a release older than 7 days is
   refused as expired. With `VULNFEED_BUNDLE_DIR`, copy a newer release every few
   hours ([how](../operations/vulnerability-feed-setup.md#offline-no-network-path));
-  with a mirror, check that it keeps updating. From v0.24.2 the default KEV limit
-  moves to 12 hours, and a Platform owner can raise the catalog limit (6 to 168 hours,
+  with a mirror, check that it keeps updating. A Platform owner can raise the catalog limit (6 to 168 hours,
   with a reason; recorded and announced) in **Threat intelligence > How old the data may be**, so a daily
   or twice-weekly copy shows no banner. A higher limit also
   accepts older KEV and EPSS copies as current.
@@ -134,9 +132,7 @@ vulnerability release. Rules for `www.cisa.gov`, `raw.githubusercontent.com` and
 
 These are follow-ups, not built:
 
-- A configurable base URL for an AI provider (an on-premises model).
 - Serving the API reference page's script locally.
-- Content-root keys pinned in the release.
 - An upload endpoint for the programfeed.
 
 ## Related

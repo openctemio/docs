@@ -71,7 +71,7 @@ flowchart LR
 3. An edge is stored once, in one direction, and refreshed when seen again.
 
 {: .note }
-> From v0.20.0: the derived port and name-to-address edges also need the
+> The derived port and name-to-address edges also need the
 > report to be allowed to change the source asset.
 
 ## When something fails

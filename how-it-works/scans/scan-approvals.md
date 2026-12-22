@@ -30,7 +30,7 @@ sequenceDiagram
   P->>P: older pending request replaced
   P-->>A: approvers notified (named people or roles)
   alt approver approves
-    A->>P: Approve (sign in again first)
+    A->>P: Approve
     P->>P: approved once enough approvers agreed
   else approver rejects
     A->>P: Reject, with an optional note
@@ -46,12 +46,14 @@ sequenceDiagram
 ```
 
 1. On the scan page, **Submit for approval** creates a request that records a
-   fingerprint of the scan's settings.
+   fingerprint of the scan's settings. For a target asset group that fills itself
+   from a rule, the rule is part of it: changing the rule needs a new approval.
 2. The approvers the matching rule names (people or roles) are notified. You
    can never approve your own request as an ordinary approver.
-3. **Approve** asks you to sign in again. When enough approvers agreed, the
-   request is approved; with **run when approved**, the run starts and passes
-   every check again.
+3. When enough approvers agreed, the request is approved; with **run when
+   approved**, the run starts and passes every check again. **Approve** asks for
+   a recent sign-in only when your organization turned on re-verification for
+   sensitive actions (off by default).
 4. When nobody else can approve, the organization owner can approve their
    own request with a reason and a code from their authenticator app. This is
    audited and the administrators are told.
@@ -71,17 +73,15 @@ sequenceDiagram
 ## Scan commands
 
 While the organization's scan approval mode is On or Strict,
-`POST /api/v1/commands` with type `scan` answers 409 `SCAN_APPROVAL_REQUIRED`
-(from v0.30.0). Run the scan from **Scans** and submit it for approval, or
+`POST /api/v1/commands` with type `scan` answers 409 `SCAN_APPROVAL_REQUIRED`. Run the scan from **Scans** and submit it for approval, or
 start an emergency run. With approval Off nothing changes.
 
 ## Security
 
 - Requests and approvals are read and written only within your organization.
-- Approving needs `scans:approve`. It also needs a fresh sign-in when the
-  organization asks for re-verification on sensitive actions (off by default
-  since v0.31.2). Self-approval needs a fresh authenticator code and is only
-  possible for the owner when nobody else can approve.
+- Approving needs `scans:approve`. Self-approval always needs a fresh
+  authenticator code and is only possible for the owner when nobody else can
+  approve.
 - Approving a run is separate from approving scope: approved scope entries
   are also recorded by the job signer, which refuses to sign a job outside
   them. See [Signed jobs](signed-jobs.md).

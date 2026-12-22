@@ -119,16 +119,14 @@ network in an IP address exclusion, or a URL in a domain exclusion.
   scans capped to the web ports. An address labeled an edge only by its
   network holder or its CDN record counts as dedicated here.
 
-The platform labels such addresses and never refuses them by itself; you
-decide with one click (**Add to out of scope** on the label). See
+The platform labels such addresses and you decide. A scope entry on one is on
+hold until you answer it ([scope policy](#scope-policy-settings)); an address
+without an entry is excluded with one click (**Add to out of scope** on the label). See
 [CDN and edge addresses](easm.md#cdn-and-edge-addresses).
 
-{: .note }
-From v0.20.0, the built-in list of published edge ranges also covers more
-CDN and edge providers, so their addresses are labeled as edge and are no
-longer offered for scope. On the **Review** tab, the one-click add takes
-only addresses with strong ownership evidence; every other address is added
-from its own row after you read it.
+Addresses in a published edge range are not offered for scope. On the
+**Review** tab, the one-click add takes only addresses with strong ownership
+evidence; every other address is added from its own row after you read it.
 
 The bulk exclusion preview (`POST /api/v1/scope/exclusions/bulk/preview`)
 says what an exclusion would stop before you save it: `resolving_names` and
@@ -164,10 +162,10 @@ Each entry has a status and a tier ceiling:
 | T1 | Non-intrusive active checks | port scans, HTTP probes, crawling, nuclei templates (intrusive, DoS, fuzzing and brute-force templates are always excluded) |
 | T2 | Intrusive | DAST. Derived targets are never fed to it. Needs a verified domain when the platform requires proof, and a T2 entry under Strict |
 
-![The Scope page with its tabs and the list of scope entries]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
+![The Scope page: the Scope, Programs and Letters tabs, the counts In scope, Out of scope, Not decided and Waiting, and the list of scope entries with their kind, status and intensity]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
 An exclusion that is in effect and gets a **later end date** stays in effect in
-every scan approval mode, with no new approval (v0.28.0 and later). The change
+every scan approval mode, with no new approval. The change
 is audited with the old and the new end date, and the exclusion approvers and
 administrators get an in-app notice, "Scope exclusion extended". An earlier end
 date keeps its rules (under Strict, another exclusion approver with a recent
@@ -189,7 +187,8 @@ and pick an action in the bar: **Activate**, **Deactivate**, and under
   approval a widening entry waits for approval, and an entry a CI trust
   manages changes only through the trust (its checkbox is disabled).
 - A change that widens testing (activating, a higher intensity, a later or
-  no end date) asks you to confirm your identity once for the whole batch.
+  no end date) may ask you to confirm your identity
+  ([below](#widening-scope)), once for the whole batch.
 - Entries that did not change are listed with the reason. Each changed entry
   is audited on its own, with an id shared by the batch.
 - **Move out of scope** adds an exclusion for what each entry names, then
@@ -210,10 +209,12 @@ serve the provider filter.
 
 Creating, activating, extending or raising the tier of an entry, and removing
 or shortening an exclusion, **widen** scope. Every widening needs the scope
-write permission (`attack_surface:scope:write`) and a fresh identity check
-(re-authentication), takes effect only through the scope service, is audited
-and notifies every owner and administrator. Narrowing (deactivating, deleting,
-an earlier expiry, a lower tier) is always one step.
+write permission (`attack_surface:scope:write`), is audited and notifies every
+owner and administrator. It is a sensitive action: you are asked to confirm
+your identity only when your organization turned that on (off by default, see
+[Re-verification policy](../identity/two-factor.md#re-verification-policy)).
+Narrowing (deactivating, deleting, an earlier expiry, a lower tier) is always
+one step.
 
 Whether a second person must agree follows the organization's **scan
 approval** setting (**Organization settings > Scanning > Scan approval**, owner only), or
@@ -235,7 +236,7 @@ entry themselves with a reason and a code from their authenticator app.
 This is recorded in the audit log and every administrator is told; nothing
 is ever approved automatically.
 
-![The Scope page showing approvals: a cloud account, an out-of-scope rule and repositories waiting for a second administrator]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Under Strict scan approval: a cloud account and an exclusion waiting for approval.*
 
 When an organization leaves Strict, entries and exclusions still pending are
@@ -266,12 +267,13 @@ The page has three sections, plus the proved domains list:
 | Section | Setting | Values | Default |
 |---|---|---|---|
 | Changes | Approvals for widening (Strict only) | default, 0, 1, 2 | default: `min(1, administrators - 1)` |
-| Changes | Who adds one-off entries (requests: Strict only) | administrators; administrators and requests; nobody | administrators and requests |
-| Changes | Maximum days for a one-off entry | 1-30 | 7 |
-| Changes | Default tier of new entries | `t0`, `t1` | `t1` |
+| Changes | One-off entries (requests: Strict only) | approvers only; approvers, and members request; off | approvers, and members request |
+| Changes | Longest one-off entry | 1-30 days | 7 |
+| Changes | Default deepest probe (of new entries) | `t0`, `t1` | `t1` |
 | Changes | Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
 | Changes | Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
 | Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
+| Found assets | Addresses your names resolve to | Add automatically, Ask for each, Never suggest | Add automatically (nothing is added under Strict) |
 | Found assets | Add discovered names automatically | on, off | on |
 | Found assets | Confirming an asset adds it to scope | on, off | on |
 | Found assets | Review discovered assets first | on, off | off |
@@ -284,23 +286,31 @@ Settings search finds each section by name.
   safety floor, not an approval step: until someone answers them in the
   **Not decided** view of the Scope page, scans skip the scope entries on a
   provider's shared addresses. Names that point at them are still scanned.
+- **Addresses your names resolve to**: with **Add automatically**, an address
+  joins scope as its own entry only when a network you declared holds it (your
+  AS number or a range it announces) and more evidence agrees. Two or more
+  such addresses in one of your ranges add that range. Without a declared
+  network nothing is added, and shared, CDN and hosting addresses never are.
+  Each entry follows your approval rules and is audited, and administrators
+  are told. An entry you remove is not added again. The other addresses wait
+  on **Attack surface > Review**.
 - **Add discovered names automatically**: a name discovery finds under a
   permanent scope entry is confirmed as yours. Off: such names stay
   *discovered* until a person confirms them (a scope entry still lets scans
   reach them).
 - **Widest range one scan target may name**: a /16 by default. Choose a
   wider range (down to a /8) only to scan whole internal networks. Raising it
-  needs a recent sign-in, is recorded in the audit log at high severity and
-  every administrator is told; lowering it needs nothing more. Saved scans
+  is recorded in the audit log at high severity and every administrator is
+  told. Saved scans
   with a range wider than the new limit are refused at their next run.
 - **Review discovered assets first**: off (the default), what discovery
   finds joins the inventory at once. On, names outside every permanent entry
   wait in **Attack surface > Review** before they join the inventory.
-  From v0.33.1 this also applies to names pasted into an asset group and hosts of an
+  This also applies to names pasted into an asset group and hosts of an
   imported recon directory. It never changes what may be scanned.
 - **Confirming an asset adds it to scope**: a person who confirms a domain,
   subdomain or public address as yours also adds the scope entry for exactly
-  that name, with the same re-authentication, notice and audit. Addresses
+  that name, with the same checks, notice and audit. Addresses
   behind your names are never added this way. Under Strict scan approval
   confirming records ownership only.
 
@@ -392,7 +402,7 @@ Platform scanning**; off by default). Then:
 The **In effect now** section of the scope policy shows whether the platform
 requires proof.
 
-![The field to prove a domain]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
+![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
 *Figure: Proved domains.*
 
 To verify a domain, open **Organization settings > Scanning > Scope policy**,
@@ -405,7 +415,7 @@ shown:
 | `_openctem-verify.example.com` | `openctem-domain-verification=<token>` |
 
 Then choose **Check now** (up to 10 checks per organization per hour). The
-platform re-checks every verified domain every 12 hours; a domain whose
+platform checks every verified domain again about once a day; a domain whose
 record is gone becomes **failed** and stops counting as proof. Verifying a
 domain here never enables sign-in for it: SSO domains are set up by the
 platform administrator. Public suffixes and shared consumer domains are

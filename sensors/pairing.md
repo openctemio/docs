@@ -65,7 +65,7 @@ console finds the sensor by itself, and the sensor prints the same code, a
 link to approve it on and its fingerprint.
 
 ![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
-*Figure: Adding a sensor.*
+*Figure: Approving a sensor.*
 
 1. In the console open **Discovery > Sensors > Add sensor**. It first asks
    **What will this sensor scan?**
@@ -137,7 +137,7 @@ link to approve it on and its fingerprint.
      made (never for a code the sensor printed itself, an enrollment token
      or a re-pair), for the internal scanner, external attack surface and
      scanner connector, AI worker and collector profiles, and to someone who may widen
-     grants. It is ticked by default from v0.33.1; untick it to keep the sensor New.
+     grants. It is ticked by default; untick it to keep the sensor New.
      It is audited and announced exactly like a promotion.
 7. Under **More options** choose the type, **What it may do** (the grant
    profile, below) and existing scan zones, then **Approve into** the
@@ -399,13 +399,15 @@ The approver picks a profile as the starting grant:
 | Internal network scanner (`internal-network-scanner`, default) | Scans and validation in the chosen zones; no credentials |
 | External attack surface (`easm-external`) | Internet-facing targets only; no private addresses, no credentials |
 | Authenticated scanner (`authenticated-scanner`) | Like the internal scanner, and may receive scan credentials once Trusted |
-| Collector (`collector`, optionally `collector:<integration>`) | Runs one connector; no target scanning |
+| Scanner connector (`scan-connector`) | A connector to a scanner product you run, such as [Tenable.sc](connector-tenable.md): syncs from it and launches its scans |
+| Collector (`collector`, optionally `collector:<integration>`) | Pushes inventory from your systems, such as the [asset collector](asset-collector.md); no target scanning |
+| AI worker (`ai-worker`) | Runs AI analysis jobs only; no targets, no credentials |
 | CI runner (`ci-runner`) | Code scanning only; no network targets |
 | Endpoint (`endpoint-agent`) | Inspects its own host only |
 
 Every new sensor starts at trust level **New**, whether it was paired or
 installed with a key, unless its approver ticked **Trusted for active
-scanning** (above). From v0.33.1 that box is ticked by default when a person
+scanning** (above). That box is ticked by default when a person
 approves a pairing code of their own organization (fingerprint compared,
 re-verified, allowed to widen sensor grants) for a profile that receives no
 credentials; untick it to keep the sensor New. A sensor approved with an enrollment
@@ -437,7 +439,7 @@ once, with ready-made install snippets.
 A key-based sensor keeps a renewed key in its state directory
 (`sensor-credentials.json`), so keep that volume too.
 
-From sensor v0.13.0 a key-based sensor moves to its own signing key by itself
+A key-based sensor moves to its own signing key by itself
 when the platform offers it: it makes a key, binds it once with its API key
 (the platform retires the API key; the sensor keeps its id, grant and
 history), and logs `This sensor is now key-bound: ...`. From then on its state
@@ -447,7 +449,7 @@ organization turned on **Require approval of sensor keys**, the bind is
 refused (`Key bind refused: the organization requires an administrator to
 approve this sensor's key; ...`) and the sensor keeps its API key until it is
 re-paired. The bundled sensor of
-the Helm chart currently uses a key; see
+the Helm chart pairs by default and can use a key; see
 [Kubernetes](deploy-kubernetes.md#option-a-the-bundled-sensor-of-the-openctem-chart).
 
 ## API
@@ -459,7 +461,7 @@ the Helm chart currently uses a key; see
 | `POST /api/v1/sensor-pairings/{id}/approve` (body `organization_id`, `fingerprint`, and `repair_sensor_id` for a re-pair) | `sensors:approve` |
 | `POST /api/v1/sensor-pairings/{id}/reject` (body `code`) | `sensors:pair` |
 | `GET /api/v1/sensor-pairings/pending` (sensors waiting for an administrator) | `sensors:pair` |
-| `GET` / `POST /api/v1/sensor-pairings/enrollment-tokens`, `POST /api/v1/sensor-pairings/enrollment-tokens/{id}/revoke` | `sensors:read` to list; `sensors:approve` (and a recent sign-in) to create or revoke |
+| `GET` / `POST /api/v1/sensor-pairings/enrollment-tokens`, `POST /api/v1/sensor-pairings/enrollment-tokens/{id}/revoke` | `sensors:read` to list; `sensors:approve` to create or revoke |
 | `GET` / `PUT /api/v1/sensors/{id}/grant`, `GET /api/v1/sensors/grant-profiles` | `sensors:read` / narrow or widen |
 | `GET` / `PUT /api/v1/sensors/identity-policy` | `sensors:read` / narrow or widen |
 | `GET /api/v1/sensors/{id}/keys`, `POST /api/v1/sensors/{id}/keys/{key_id}/revoke` | `sensors:read` / `sensors:write` or `sensors:revoke` |
@@ -495,7 +497,8 @@ enter their code on **/activate**.
 
 For unattended installs (Kubernetes, Terraform, a fleet of hosts) an
 administrator with **Approve sensors** opens **Discovery > Sensors >
-Enrollment tokens > Create token** (a recent sign-in is asked for). A token
+Enrollment tokens > Create token** (a
+[sensitive action](../identity/two-factor.md#re-verification-policy)). A token
 has:
 
 - an expiry (1 hour to 30 days) and a limit on how many sensors it may enroll
@@ -508,8 +511,7 @@ has:
 The token is shown once. Put it in a root-only file or a Kubernetes Secret
 and point the sensor at it with
 [`SENSOR_ENROLLMENT_TOKEN_FILE`](settings.md#SENSOR_ENROLLMENT_TOKEN_FILE)
-(or pass it in `SENSOR_ENROLLMENT_TOKEN`; sensor v0.27.0 or later, older
-sensors keep pairing interactively). The token cannot be combined with
+(or pass it in `SENSOR_ENROLLMENT_TOKEN`). The token cannot be combined with
 `SENSOR_PAIRING_CODE` or `SENSOR_INSTANCE_ENROLLMENT_TOKEN`, is never printed,
 and an organization token is never accepted as an instance token or the
 reverse. Each sensor that starts with it

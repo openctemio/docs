@@ -43,37 +43,6 @@ For a non-container install, also download the archives you need (see
 - Write-once media, or a controlled transfer system (see the checklist below).
 - A separate way to deliver the Sigstore **trusted root**.
 
-## Trust boundaries
-
-```mermaid
-flowchart LR
-    subgraph NET["Internet"]
-        GH["github.com release assets<br/>ghcr.io"]
-    end
-    subgraph OUT["Connected zone"]
-        WS["Connected workstation<br/>download, VERIFY, hash"]
-    end
-    subgraph XFER["Transfer"]
-        MED[("Write-once media<br/>chain of custody")]
-        SCAN["Malware scan station"]
-    end
-    subgraph IN["Isolated registry zone"]
-        IMP["Import host<br/>hash check, VERIFY offline"]
-        REG["Registry<br/>openctem-trusted"]
-    end
-    subgraph CL["Cluster or hosts"]
-        ADM["Admission policy<br/>VERIFY identity"]
-        PODS["Workloads"]
-    end
-    GH -->|"HTTPS 443: bundle files"| WS
-    WS -->|"files and sha256 list"| MED
-    MED --> SCAN
-    SCAN -->|"copy in"| IMP
-    IMP -->|"oras cp -r with signatures"| REG
-    REG -->|"HTTPS 443: pull by digest"| PODS
-    ADM -.->|"checks the signature"| PODS
-```
-
 ## Outside: download and verify
 
 ```bash
@@ -166,6 +135,37 @@ cosign verify --offline --trusted-root trusted_root.json \
 The signature bundles carry their transparency-log inclusion proofs, so nothing
 is looked up online. `mirror-images.sh` and `unpack.sh` take `--trusted-root`
 for the same purpose.
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+    subgraph NET["Internet"]
+        GH["github.com release assets<br/>ghcr.io"]
+    end
+    subgraph OUT["Connected zone"]
+        WS["Connected workstation<br/>download, VERIFY, hash"]
+    end
+    subgraph XFER["Transfer"]
+        MED[("Write-once media<br/>chain of custody")]
+        SCAN["Malware scan station"]
+    end
+    subgraph IN["Isolated registry zone"]
+        IMP["Import host<br/>hash check, VERIFY offline"]
+        REG["Registry<br/>openctem-trusted"]
+    end
+    subgraph CL["Cluster or hosts"]
+        ADM["Admission policy<br/>VERIFY identity"]
+        PODS["Workloads"]
+    end
+    GH -->|"HTTPS 443: bundle files"| WS
+    WS -->|"files and sha256 list"| MED
+    MED --> SCAN
+    SCAN -->|"copy in"| IMP
+    IMP -->|"oras cp -r with signatures"| REG
+    REG -->|"HTTPS 443: pull by digest"| PODS
+    ADM -.->|"checks the signature"| PODS
+```
 
 ## Rollback
 

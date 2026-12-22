@@ -18,13 +18,13 @@ and what is wrong with them:
 
 It needs the **Attack surface** module. The pages are under
 **Discovery › Attack surface** (`/attack-surface`), one row of tabs: **Overview**,
-**Posture**, **Review**, **Lookalikes**, **Page changes**, **Changes**,
-**Discovery**, **Web surface**, **Technologies**, **Exposure items** and
-**Certificates**. The
+**Technologies**, **Certificates**, **Web surface**, **Exposures**,
+**Lookalikes**, **Changes**, **Page changes**, **Discovery** and **Review**.
+**Posture** opens from the Overview. The
 [user guide](../user-guide/04-discovery.md#attack-surface) describes each page.
 Only your own attack surface is covered, under your own scope.
 
-![The Overview tab of Attack surface: the figure strip, the posture grade, what to fix first and discovery]({{ site.baseurl }}/assets/images/scanning/easm-overview.png)
+![The Overview tab of Attack surface: the figure strip, the posture grade with what to fix to raise it, what to fix first and discovery]({{ site.baseurl }}/assets/images/scanning/easm-overview.png)
 *Figure: Discovery, Attack surface, Overview.*
 
 The overview opens with five tiles (**Surface assets**, **Internet-facing
@@ -68,7 +68,7 @@ flowchart TD
 
 | Part | Runs on | Sends traffic to your hosts? |
 |---|---|---|
-| Certificate Transparency discovery | a platform (shared) sensor of the installation, from v0.21.0 | No: it queries public CT log aggregators |
+| Certificate Transparency discovery | a platform (shared) sensor of the installation | No: it queries public CT log aggregators |
 | DNS checks | the platform | No: DNS questions about your names only |
 | Passive subdomain discovery (`discover.subdomains`) | your [sensors](../sensors/index.md) | No: it asks passive sources, not your hosts |
 | Active subdomain enumeration (`enumerate.subdomains`) | your sensors | DNS questions for candidate names under your domain; needs a scope entry |
@@ -80,9 +80,9 @@ as any other source.
 ## Discovery roots
 
 Discovery starts from your **permanent domain scope entries with discovery
-on**, for example `*.example.com` (**Scoping > Scope**, **Show: Entries**). Turning
-discovery on needs the scope approval permission and re-authentication, like
-any widening. One-off and non-domain entries never discover. Certificate
+on**, for example `*.example.com` (**Scoping > Scope**, view **In scope**). Turning
+discovery on needs the scope approval permission and follows the rules of
+[any widening](scope.md#widening-scope). One-off and non-domain entries never discover. Certificate
 Transparency also watches your domain assets and verified domains.
 
 ## Certificate Transparency
@@ -132,10 +132,9 @@ when it dispatches the job and the sensor checks it again, so the step cannot
 run other templates. Any sensor version takes the job. A match on a name that
 has an open dangling CNAME raises a confirmed subdomain takeover.
 
-{: .note }
-From v0.20.0, the DNS check no longer resolves an open `dangling_cname` (or a
-confirmed `subdomain_takeover`) as soon as the missing CNAME target exists
-again, because that is also what a successful takeover looks like. It resolves
+The DNS check does not resolve an open `dangling_cname` (or a confirmed
+`subdomain_takeover`) just because the missing CNAME target exists again: that
+is also what a successful takeover looks like. It resolves
 only when the name points into your organization: your own domain or a
 confirmed root, confirmed addresses outside provider space, or no record at all.
 A name that starts answering from a new third party raises a suspected
@@ -212,9 +211,8 @@ like any active scan, and is never part of the low-impact checks of an
 unclassified asset. The label list is the platform's small wordlist pack plus
 labels learned from your own names under that domain (for example `uat` and
 `charts` from `charts-uat.example.com`); the learned labels are read for your
-organization only and sealed into the signed job, never stored. Enumeration
-needs sensor v0.27.0 or later ([Tools](tools.md)). The label list is described
-under [Wordlists](#wordlists).
+organization only and sealed into the signed job, never stored. The label list
+is described under [Wordlists](#wordlists).
 
 **Deep onboarding.** The first enumeration of a new root (a `domain` asset under
 an active scope entry whose enumeration has never succeeded) runs once at deep
@@ -222,10 +220,8 @@ depth: the medium wordlist pack (`wordlists-m`) with the learned labels and
 their variants. The root then returns to the weekly standard pass. At most 10
 roots go in one deep run, and a restart or a second API replica never repeats
 it. A deep pass that fails 3 times in a row falls back to standard, and without
-a stable `wordlists-m` the pass runs at standard depth. After an upgrade, roots
-never enumerated before get the deep pass once; roots already enumerated keep
-the weekly pass. Which roots may be enumerated does not change: the scope
-entry, the full dispatch gate and the claim-time check all still apply.
+a stable `wordlists-m` the pass runs at standard depth. The scope entry, the
+full dispatch gate and the claim-time check apply as for the weekly pass.
 
 The platform ships the small and medium packs (`wordlists-s`, `wordlists-m`) and
 installs them at start when it has no stable wordlist pack, so enumeration works
@@ -293,14 +289,13 @@ its task list and the asset's coverage section say why:
   address, or the site behind it is down. Other causes shown are the TLS
   handshake failing, a reset, a refused connection and no answer, with the
   problem of the certificate it served (expired, not yet valid, name mismatch,
-  self-signed). Rechecking needs a recent sensor; for an older one the gap reads
-  "failed every request".
+  self-signed).
 - **Blocked by edge protection** or **challenged by edge protection**, with the
   vendor's name when the sensor sends one (for example a WAF or CDN). A blocked
   host settles as edge blocked, a rate-limited one as rate limited, a stopped one
   as unreachable. A host an edge protection blocked is an observation of the
   target, not a failure of the platform, so it does not raise the platform-side
-  coverage alert. This applies to scans planned after the upgrade.
+  coverage alert.
 
 The fixes the page links to: allow the scanner addresses (**Organization settings > Tools and sensors >
 Proxies** lists them) and scan again, use another proxy pool, or lower the scan
@@ -318,8 +313,12 @@ platform labels it, from one built-in address classifier:
 | *provider* **edge**, *provider* **hosting** or *provider* **shared** | An address that belongs to the provider (inventory, asset drawer, and in-scope address, range or CIDR entries) |
 | **Provider ports** | The ports found on such an address, which are the provider's, not yours |
 
-The platform never refuses these addresses by itself: **your organization
-decides**. A person with scope write can click the label on an address and
+**Your organization decides** about these addresses. A scope entry on one is on
+hold until someone answers it in the **Not decided** view of the
+[Scope page](scope.md) (**Move to out of scope** or **Keep scanning**): scans skip
+the entry, and names that point at the address are still scanned. The hold is on by
+default ([scope policy](scope.md#scope-policy-settings)). For an address without an
+entry, a person with scope write can click the label on an address and
 **Add to out of scope**. The dialog explains that scanning a shared edge
 address tests the provider, not your systems, and shows what the exclusion
 stops; confirming adds one *Do not scan* exclusion through the normal
@@ -335,8 +334,7 @@ cloud static address, or one labeled an edge only by its network holder or
 CDN record) also stops every name that resolves to it. See
 [Exclusions and the names behind them](scope.md#exclusions-and-the-names-behind-them).
 
-{: .note }
-From v0.20.0, a version-based vulnerability match on a host that a provider's
+A version-based vulnerability match on a host that a provider's
 shared front end serves is attributed to the provider and capped at priority
 P3. It is context on your name, not your own critical vulnerability. See
 [Vulnerability matching](../user-guide/vulnerability-matching.md#shared-hosting-and-cdn-edges).
@@ -359,9 +357,11 @@ still need a person, as one work list: the decisions on the left, the selected
 one's rows beside it (below 1440 px wide, one at a time). The decisions are:
 
 - **Addresses your in-scope names resolve to.** Adding them scans every port
-  of those addresses; today only the names are scanned. A name never makes
-  an address yours, so add only addresses you know are yours. The card
-  groups them by network, one decision per group:
+  of those addresses. A name never makes an address yours, so add only
+  addresses you know are yours. Addresses in a network you declared, with
+  strong evidence, are added without you unless you change **Addresses your
+  names resolve to** ([scope policy](scope.md#scope-policy-settings)); the
+  card holds the rest. It groups them by network, one decision per group:
   - **Your prefix**: inside a prefix your network seed announces; **Add
     range** adds the prefix as one entry;
   - **Your network** and other known networks (AS and holder), each with
@@ -373,7 +373,7 @@ one's rows beside it (below 1440 px wide, one at a time). The decisions are:
   - **No decision needed**: CDN, CDN edge range, shared hosting (names of 3
     or more domains point there), another organization's network or a
     provider network, and addresses that already get low-impact checks. A
-    shared address is never part of a bulk add; **Add anyway** adds one on
+    shared address is never part of a bulk add; **Add to scope anyway** adds one on
     its own (you can also put such an address out of scope, see
     [CDN and edge addresses](#cdn-and-edge-addresses)).
 
@@ -415,7 +415,7 @@ platform guardrails).
 
 ## Certificates
 
-**Inventory > Certificates** lists the TLS certificates found on your
+**Attack surface > Certificates** lists the TLS certificates found on your
 external assets: **Issued to**, **Fingerprint (SHA-256)** (with a copy
 button), **Issuer**, **Issued on**, **Expires on** and **Detected**, and a
 status per row computed when you open the page: **Expired**, **Expiring
@@ -552,11 +552,11 @@ API: `/api/v1/content-rules`.
 
 ## Page changes
 
-**Attack surface > Changes > Page changes** (`/attack-surface/pages`, v0.18.0 and later) watches the pages of
+**Attack surface > Page changes** (`/attack-surface/pages`) watches the pages of
 your own web services and tells you when they change, for example when a sign-in page starts loading
 a script from a new host.
 
-![The Page changes tab of Attack surface: the change list, empty until a page is checked a second time, and the watched pages]({{ site.baseurl }}/assets/images/scanning/page-changes.png)
+![The Page changes tab of Attack surface: a change of a checkout page with a new third-party script, a smaller change of a sign-in page, and the watched pages below]({{ site.baseurl }}/assets/images/scanning/page-changes.png)
 *Figure: Attack surface, Changes, Page changes.*
 
 - **Watched pages.** **Watch** a URL of one of your web services and choose **What to follow**:

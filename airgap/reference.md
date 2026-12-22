@@ -198,6 +198,8 @@ spec:
         - type: SigstoreBundle
           imageReferences:
             - "registry.example.internal/openctem-trusted/openctem-*"
+            - "registry.example.internal/openctem-trusted/openctem:*"
+            - "registry.example.internal/openctem-trusted/openctem@*"
             - "registry.example.internal/openctem-trusted/migrations*"
             - "registry.example.internal/openctem-trusted/seed*"
           mutateDigest: true

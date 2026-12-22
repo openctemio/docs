@@ -18,8 +18,7 @@ version you install). New to it? [Build your first tool](build-your-first-tool.m
 one tool end to end, from an empty directory to findings. The platform side is described in
 [tool-contract.md](https://github.com/openctemio/openctem/blob/develop/server/docs/architecture/tool-contract.md).
 
-Once a sensor runs your tool, the tool joins your organization's tool catalog by itself (platform
-v0.9.6 and later): the
+Once a sensor runs your tool, the tool joins your organization's tool catalog by itself: the
 platform reads what the tool declares, shows it, offers its settings form and can schedule scans
 with it, without a platform change ([How the tool reaches your organization](#how-the-tool-reaches-your-organization)).
 
@@ -174,7 +173,7 @@ Rules that keep a tool safe and portable:
   stores them, and the tool receives them only in the run message, never in the environment, argv
   or a file. A tool that cannot take a secret in the run message writes it with
   `tool.WriteSecretFile` (sdk-go v0.47.0 or later): a file of mode 0600, created exclusively in the
-  task's own directory and removed with it. From v0.47.0, on a platform that serves task secrets (none up to v0.20.2), the values of a task (third-party provider
+  task's own directory and removed with it. The values of a task (third-party provider
   keys, the job's proxy credentials) reach the sensor in one sealed fetch per task, listed by name
   in the signed job; a tool never receives a platform secret it did not declare, and everything a
   task sends out is scrubbed of each delivered value.
@@ -468,8 +467,8 @@ flowchart LR
      bring it back; switching it off works.
    - An organization holds at most 128 such tools. Tools of one organization are never visible to
      another, and a platform-operated sensor adds nothing to any catalog.
-4. **Scans use it.** A workflow step pinned to the tool runs it. On platform releases after
-   v0.14.0, a step that names one of its capabilities also offers it: after the built-in
+4. **Scans use it.** A workflow step pinned to the tool runs it. A step that names one of its
+   capabilities also offers it: after the built-in
    implementations, or first when the step's preferred tools list it; the step's standard params
    reach it under the config keys its `implements[].params` names, and its command names the
    capability, so the sensor checks the output against it. The tool's availability follows the

@@ -17,8 +17,8 @@ It is multi-tenant: one installation serves several organizations, each isolated
 from the others. The platform code is under the GPL-3.0 licence (the Go SDK under the Apache License 2.0) at
 [github.com/openctemio](https://github.com/openctemio).
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
-*Figure: The dashboard: what is exploitable now, how the priority classes trend, and where each CTEM stage stands.*
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+*Figure: The dashboard: the key figures, where each CTEM stage stands, and what to fix next.*
 
 ## The problem
 
@@ -84,8 +84,10 @@ each one; the left sidebar of the console follows the same order.
    fixes, and pentest campaigns record manual results with evidence.
 5. **Get it fixed.** Findings are assigned to owners, grouped into remediation
    campaigns, synchronised with Jira or GitHub issues, tracked against SLAs and
-   automated with event rules. A fix is only closed once it is verified, and a
-   finding that comes back is reopened as a regression.
+   automated with event rules. A finding closes on evidence (a passing retest,
+   or a scan that covered the asset and no longer sees it) or by a person who
+   may verify findings, and a finding that comes back is reopened as a
+   regression.
 
 Then the next cycle starts, with what the last one taught you.
 
@@ -130,12 +132,12 @@ These pages describe what ships in the current release ({{ site.data.versions.pl
 | Scanner sensors with pairing, grants, scan zones and scan windows, over sensor protocol v3 (gRPC with mutual TLS on the gateway's port by ALPN, or on a dedicated port; HTTPS fallback) or v2 | |
 | Collector sensors (platform and SDK runtime) and shared sensors that the operator runs for every organization | |
 | AI assistants (MCP clients) that connect with OAuth, as the person who approves them, under an organization policy | |
-| Scan workflows with the capabilities listed in [Scan workflows](../scanning/scan-workflows.md#capabilities) | Further capabilities such as `check.takeover`, `check.tls`, `cloud.posture` |
+| Scan workflows with the capabilities listed in [Scan workflows](../scanning/scan-workflows.md#capabilities) | Further capabilities such as `check.tls`, `cloud.posture` |
 | Organization isolation enforced by the application on every query | PostgreSQL row-level security as a second layer (policies exist, not enabled; see [Architecture](architecture.md#tenancy-and-isolation)) |
-| Sensors reach targets directly or through their host's proxy | Per-zone egress proxies |
-| Known false positives that hold across scanner engines, decisions approved by a second person, and data-flow traces on SAST findings | |
+| Sensors reach targets directly or through the organization's [proxy pools](../sensors/proxies.md); the platform's own requests can go through an [outbound proxy](../console/settings.md#outbound-connections) | Proxy settings per scan zone |
+| Known false positives that hold across scanner engines, a second person for decisions where the organization asks for one, and data-flow traces on SAST findings | |
 | Static analysis with opengrep and the signed OpenCTEM rules pack, on sensors and in CI | |
-| Content packs delivered to sensors by digest, with file-level deltas | Scans that run the packs the platform delivers (sensors up to v0.23.0 fetch their own content) |
+| Content packs delivered to sensors by digest, with file-level deltas | Built-in scanners that run the packs the platform delivers (today [sensors fetch that content themselves](../sensors/content-delivery.md#what-a-sensor-scans-with-today)) |
 | Content catalog: signed content packages installed, pinned and rolled back from offline bundles (**Organization settings > Tools and sensors > Content catalog**) | Delivering installed catalog packages to sensors |
 | Automatic coverage: a coverage policy per asset type and a ledger of when each asset was last checked for each kind of test, with gap alerts | |
 

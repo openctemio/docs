@@ -82,8 +82,9 @@ sequenceDiagram
    | GitHub reopened | In progress |
 
    A published ticket field mapping for the issue's project and type
-   replaces the Jira names above with its own. A status no rule maps is
-   ignored.
+   replaces the Jira names above with its own. A status no rule maps changes
+   nothing. When it is a done status, Jira gets one note that says so, and the
+   audit log records it.
 6. **Same rules as a person.** Each finding moves through the legal steps
    of its lifecycle. A closed finding, a pentest finding or a move that
    needs approval is refused. Jira gets one comment listing the findings
@@ -135,7 +136,7 @@ flowchart TD
 
 ### Remediation campaigns and their Jira epic
 
-**Create Jira Epic** on a campaign (`remediation:write`) files one epic in
+**Create Jira epic** on a campaign (`findings:remediation:write`) files one epic in
 the project you choose, with the campaign's description and progress, using
 your default Jira connection. Asking again returns the same epic.
 
@@ -146,6 +147,23 @@ your default Jira connection. Asking again returns the same epic.
   open findings. The campaign itself completes only when its tasks are done.
   Findings the rules refuse are commented on the epic.
 
+### When an issue is deleted in Jira
+
+A deleted issue never closes or changes the finding. The platform notices it
+in two ways: at once from the webhook, when it also sends **Issue deleted**;
+otherwise from a check that reads each linked issue at most once a day.
+
+- The link ends and is kept as history, and the timeline records it.
+- The finding's assignee gets a notice. Without an assignee, the person who
+  made the link does.
+- The finding page says that the issue was deleted in Jira and offers
+  **Create a new ticket**. Nothing is created until someone asks.
+- A delete event for an issue the connection can still read is ignored. An
+  issue in a project the connection can no longer see counts as lost access,
+  not as deleted. When more than half of a connection's checked links (at
+  least 5) look deleted at once, nothing changes, because that is usually lost
+  access too.
+
 ### Why the two directions never loop
 
 - A finding change made by a ticket webhook is marked as such, and no push
@@ -154,6 +172,24 @@ your default Jira connection. Asking again returns the same epic.
   nothing when it is already at the target.
 - An epic moved to Done marks tasks fixed but does not change the
   campaign, so no epic move is sent back.
+
+## Jira history on the finding
+
+Comments and status changes of a linked Jira issue are copied into the
+finding's timeline, so the history stays in OpenCTEM.
+
+- **Comments** are copied when the project's mapping profile has
+  **Import Jira comments to the timeline** on. Secrets and e-mail addresses
+  are masked. The comment shows the Jira author, is marked **From Jira**, and
+  cannot be edited or deleted in OpenCTEM. Comments restricted to a role or
+  group in Jira, and internal service-desk notes, are never copied. Edits of
+  a comment show as one "edited" entry with the latest text; a comment
+  deleted in Jira stays.
+- **Status changes** of the issue are always recorded (from, to, who moved
+  it). They do not change the finding by themselves.
+- Each comment or change is recorded once, even when Jira sends it again.
+- Subscribe the Jira webhook to **Issue updated**, **Issue deleted**, **Comment
+  created** and **Comment updated**.
 
 ## When something fails
 
@@ -166,7 +202,29 @@ your default Jira connection. Asking again returns the same epic.
 | GitHub event for a repository outside the connection's organization | 403 | Send events only from that organization's repositories |
 | A linked finding is closed or a pentest finding | A comment on the Jira issue lists it | Change the finding in the platform |
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
+| The linked issue was deleted in Jira | The finding stays open and says so | Click **Create a new ticket** if the work still needs one |
 | Bidirectional status sync is off | Jira issues do not follow finding changes | Turn it on under **Configure** |
+
+## Stopping a tracker connection
+
+A connection that has linked issues **cannot be deleted**: deleting it would
+remove every link with it, and with them the issue keys, links and last
+status on your findings. The delete answers that the connection still links
+issues, and offers **Disconnect and keep history** instead.
+
+**Disconnect and keep history** (connection menu under
+**Organization settings > Integrations > Ticketing**, needs **Manage integrations**, and a recent
+sign-in when your organization asks for re-verification on sensitive actions):
+
+- stops all sync both ways, for good;
+- removes the saved API token and the inbound webhook secret;
+- keeps every issue link on its findings, read-only, with its key, link and
+  last status;
+- is recorded in the audit log.
+
+The row then says when it was disconnected. To use the connection again, save
+a new token and enable it. A connection with no linked issues can still be
+deleted.
 
 ## Security
 
@@ -174,8 +232,9 @@ your default Jira connection. Asking again returns the same epic.
   `X-Hub-Signature-256`: an HMAC-SHA256 of the raw body with the
   connection's own secret, compared in constant time. The secret is stored
   encrypted, shown once, never returned, and changing it needs the
-  Manage integrations permission (`integrations:manage`) and a recent
-  sign-in. Each change is a critical audit event.
+  Manage integrations permission (`integrations:manage`) and, when your
+  organization asks for it, a recent sign-in. Each change is a critical audit
+  event.
 - **Organization isolation.** The URL names one connection, and the
   connection names its organization. There is no platform-wide secret and
   no search across organizations' secrets.

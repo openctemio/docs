@@ -112,6 +112,76 @@ While `SIGNUP_MODE=open` ("Closed while sign-up is open"), no range can be opene
 ranges can only be removed. When the server runs with the development switch that opens
 every private range, the page says so and the list adds nothing until it is turned off.
 
+## Outbound connections
+
+From v0.35.0, **Outbound connections** (in the **General** group) sets how the platform reaches
+outside services: code hosts (GitHub, GitLab, Bitbucket, Azure DevOps), AI providers, Jira,
+scanner and import APIs, webhooks and chat, sign-in providers, and the vulnerability feeds and
+updates. E-mail is not affected: it goes directly to the mail server. Sensors have their own
+proxies ([Sensor proxies](../sensors/proxies.md)).
+
+![The Outbound connections page with Through a proxy chosen: the proxy address and sign-in, Advanced, and the status of each type of connection with Test]({{ site.baseurl }}/assets/images/console/outbound-connections.png)
+*Figure: Settings, Outbound connections.*
+
+**How this server reaches the internet** offers three choices:
+
+- **Server settings** (the default) uses the proxy set on the server:
+  `OPENCTEM_EGRESS_PROXY` (with `OPENCTEM_EGRESS_NO_PROXY`), or the standard `HTTPS_PROXY`
+  (with `NO_PROXY`) when that is unset. The page shows what the server uses, for example
+  "Directly (no proxy is set)".
+- **Directly** sends every request without a proxy, whatever the server sets.
+- **Through a proxy** takes a **Proxy address** (`http://`, `https://` or `socks5://`, for
+  example `http://proxy.example.com:3128`), an optional **User** and a **Password**. A saved
+  password is never shown again ("Set. Type to replace."); **Remove** deletes it.
+
+**Advanced** holds the rest; most installations need none of it:
+
+- **Route per type**: each type of destination follows the main choice (**Same as above**),
+  goes **Directly**, or uses another proxy.
+- **More proxies**: up to four proxies in all, to send some types another way.
+- **Reach directly**: hosts, `.example.com` suffixes, addresses or ranges that never use the
+  proxy, such as an internal mirror. Addresses on a private range opened in
+  [Private networks](#private-networks) always go directly.
+- **Names the proxy may look up**: names this server cannot resolve itself, such as a
+  self-hosted service only the proxy can find (a host or `*.example.com`). Well-known public
+  services of each type are already allowed.
+- **Proxy CA certificate**: only for a proxy that inspects TLS. Paste its CA certificate (PEM).
+  It is trusted only on connections through a proxy, never on direct ones.
+
+**Status** lists each type with the route in force and its recent requests on the server that
+answered (last success, failures in 24 hours). **Test** sends one request through that type's
+route, with your unsaved changes too, and says what to fix: the name does not resolve, the
+proxy cannot be reached, the proxy asks for a sign-in, the proxy refused the destination, or
+the certificate is not trusted. Tests are rate limited. A test uses a saved password only
+while the proxy keeps its saved address: after you change the address, type the password
+again to test it.
+
+Saving (**Save outbound connections**) needs the Platform owner role
+(`platform.settings.network`), a fresh authenticator code and a reason. The server that
+answered applies the change at once and every other API server within 15 seconds; no restart
+is needed. The change is recorded in the admin audit log (passwords only as changed or not)
+and every administrator is told. Passwords are encrypted with `APP_ENCRYPTION_KEY` and
+re-encrypted when you [rotate the key](../operations/backup-restore.md#rotating-the-encryption-key).
+If a saved value can no longer be used (for example the key changed), the server settings
+apply and the page asks you to save again.
+
+What the proxy must allow:
+
+- **CONNECT** to port 443 of the services you use (and to any other port a destination uses).
+  Every request through the proxy is a CONNECT tunnel, plain `http://` destinations too; a
+  proxy that allows only plain HTTP requests does not work.
+- A proxy sign-in, when needed, is Basic (or SOCKS5 user and password). NTLM and Kerberos
+  proxy sign-in are not supported; put an authenticating relay in front if your proxy needs
+  them.
+
+The platform checks every destination before the request reaches the proxy: a proxy is never a
+way to the platform's own services, loopback, link-local or cloud metadata addresses, or a
+private range that is not opened. A name the server resolves is sent to the proxy as the
+checked address, so the proxy does not resolve it again; TLS stays end to end. The proxy
+itself may be on a private address, but not on this server's own, loopback or link-local
+addresses. Have the proxy refuse internal destinations as well, for names it resolves for the
+platform.
+
 ## Sign-up
 
 **Sign-up** decides who may create an account and an organization. It applies to
@@ -279,7 +349,7 @@ both this and the organization mail setting to their pages. See
 
 ## Leaked credentials
 
-**Leaked credentials** (from v0.20.0) is the platform default for whether the
+**Leaked credentials** (**Organizations** section of the rail) is the platform default for whether the
 values of leaked secrets are kept; each organization can choose for itself in its
 own Settings. Changing it needs a super admin with a fresh confirmation and a
 reason. While it is unset, values are kept on a self-managed install and not kept
@@ -288,7 +358,7 @@ form, the type and the fingerprint of new imports; values already kept stay.
 
 ## Announcements
 
-**Announcements** publishes a one-line notice (**Information**, **Maintenance** or
+**Announcements** (in the **Customers** group of the sidebar) publishes a one-line notice (**Information**, **Maintenance** or
 **Warning**, with an optional start and end) that every signed-in user sees as a
 banner while it is active. Publishing or ending one needs an operations admin, a
 confirmation and a reason.
@@ -334,7 +404,7 @@ data, so it is off by default.
 
 **Allow organizations to use their own provider** (on by default) is a policy of
 its own: organizations may send their findings to their own AI provider with their
-own key (**Settings › Organization › AI**, see
+own key (**Organization settings › Organization › AI**, see
 [AI](../user-guide/10-settings-and-integrations.md#ai)). Turning it off stops every
 own provider at its next call; none falls back to the platform key.
 
@@ -351,7 +421,7 @@ setting. See [AI triage](../api/ai-triage.md).
 
 ## AI applications
 
-**AI applications** lists every MCP client known to the platform (published
+**AI applications** (in the **Security and audit** group of the sidebar) lists every MCP client known to the platform (published
 metadata, registered by an organization, or self-registered and unverified) with
 its active connections and the number of organizations using it, counts only. An
 application that publishes its own metadata appears only after someone approves

@@ -55,7 +55,7 @@ sign-in; the change is audited with the security settings):
   default is used, and the page shows it under **Platform default, used while
   this is empty**. When the platform enforces one, the page says **The
   platform sets the User-Agent**.
-- **Request headers**: any name and value, for example `ATTT: is-here`
+- **Request headers**: any name and value, for example `X-Scan-Team: is-here`
   (**Add header**; a counter shows how many are used). A name is an HTTP token
   (letters, digits and ``!#$%&'*+-.^_`|~``, no space or colon) of at most 64
   characters; a value is printable ASCII without line breaks, at most 200

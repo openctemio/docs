@@ -60,7 +60,7 @@ Secrets are never written to audit entries: tokens, keys and codes appear only a
 In the web console: **Organization settings > Sign-in and oversight > Audit log** (owners and admins), and **Organization settings > Your membership > Activity** for
 your own actions.
 
-![The Audit log page listing recent actions with their actor, resource and result]({{ site.baseurl }}/assets/images/security/audit-log.png)
+![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
 *Figure: The audit log in the console.*
 
 Over the API (tenant from the access token):
@@ -119,6 +119,8 @@ audit rows and their ids as recorded. Only the retention job removes old rows (s
 
 ### Verifying
 
+- **In the console:** **Check integrity** on the audit log page (owners and administrators) walks the
+  chain and lists every entry that was changed, removed or reordered.
 - **On demand:** `GET /api/v1/audit-logs/verify` (owner or admin) walks the chain and answers
   `200` with `ok: true` when it is intact, or `409` with a `breaks[]` list naming each position
   that does not verify.

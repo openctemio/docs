@@ -57,8 +57,11 @@ sequenceDiagram
 5. Each tool call checks the token, that it was issued for this server, the
    person's membership, the policy and the permission the tool needs. Reads
    stay inside the person's data scope.
-6. Tools that change data ask the person to confirm in the console within 5
-   minutes.
+6. Three tools write, and none of them acts alone. A finding comment runs only
+   after the person confirms it in the console within 5 minutes. A proposed
+   finding status becomes an approval request, and a pentest finding is saved as
+   a draft; another person decides on both. By default the organization's policy
+   lets members grant the write scopes too; an administrator can untick them.
 
 API keys also work on the MCP server, when the organization allows it, for
 read tools only.

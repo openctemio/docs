@@ -51,11 +51,11 @@ flowchart TD
    Waiting does not use up the run's deadline.
 3. When a window closes during a task, the task gets the policy's grace
    period, then the platform takes it back. It waits for the next opening,
-   without counting an attempt. The sensor stops it on its next heartbeat,
-   and any late results are refused.
-4. An override (**Organization settings > Scanning > Scan windows**) needs you to confirm
-   it is you with any way you sign in (from v0.33.1 an authenticator code is no longer
-   the only one), and releases waiting tasks at once.
+   without counting an attempt. The sensor stops it on its next heartbeat.
+   Results it still sends are kept as observations and never finish the task
+   ([late reports](../results/result-ingest.md#the-flow)).
+4. An override (**Organization settings > Scanning > Scan windows**) always asks you to
+   confirm it is you, in any way your account can, and releases waiting tasks at once.
 
 {: .note }
 > When a run starts, every target is checked at the most intrusive tier of

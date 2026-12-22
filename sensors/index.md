@@ -29,12 +29,6 @@ inside is described in [How sensors work](how-it-works.md).
 | Match your software inventory against known vulnerabilities | **Vulnerability feed** (`openctemio/vulnfeed-bundles`) | Nothing to install: the platform imports signed bundles | [Vulnerability and program feeds](../operations/feeds.md) |
 | Follow public bug-bounty and disclosure programs | **Program feed** (`openctemio/programfeed`) | Nothing to install: the platform imports signed bundles | [Vulnerability and program feeds](../operations/feeds.md) |
 
-A sensor connects out to the platform, needs no inbound port and appears
-under **Discovery > Sensors**. To check your public attack surface from
-outside your network, an [edge sensor](external-scanning/index.md) on an
-internet host hands sealed results to a mailbox, and a sensor inside your
-network brings them in; the platform still makes no outbound connection. The feeds are not installed on your hosts at
-all.
 
 1. TOC
 {:toc}
@@ -149,7 +143,7 @@ A code is valid for 10 minutes; the sensor starts a new one when it expires.
    re-authenticate and approve.
 
 ![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
-*Figure: Adding a sensor.*
+*Figure: Approving a sensor.*
 
 Details are in [Pairing](pairing.md).
 
@@ -227,8 +221,8 @@ nothing is configured on the sensor.
 
 | Platform setup | The sensor ends up on | What you configure | Details |
 |---|---|---|---|
-| One host with the built-in gateway (Docker Compose), reached by an IP address or one host name | **gRPC** on 443 (sensor v0.15.0 or later); HTTPS for older sensors | Start Compose with the override `docker-compose.sensor-passthrough.yml` | [Transport: gRPC on port 443](transport.md#grpc-on-port-443-docker-compose) |
-| The same, plus a dedicated sensor host name (for example `sensors.example.com`) | **gRPC** on 443 for every sensor from v0.12.0 | The override in `passthrough` mode, a DNS name and two variables | [Dedicated sensor host name](transport.md#a-dedicated-sensor-host-name) |
+| One host with the built-in gateway (Docker Compose), reached by an IP address or one host name | **gRPC** on 443 | Start Compose with the override `docker-compose.sensor-passthrough.yml` | [Transport: gRPC on port 443](transport.md#grpc-on-port-443-docker-compose) |
+| The same, plus a dedicated sensor host name (for example `sensors.example.com`) | **gRPC** on 443 | The override in `passthrough` mode, a DNS name and two variables | [Dedicated sensor host name](transport.md#a-dedicated-sensor-host-name) |
 | One host with the built-in gateway, without the override; or the all-in-one image | **HTTPS** | Nothing | [TLS and the gateway](../install/tls-and-gateway.md) |
 | Web console and API behind your own TLS-terminating proxy (gateway in mode `http`, nginx, HAProxy) | **HTTPS** | Nothing; the proxy must not buffer responses (see the [nginx example](../install/tls-and-gateway.md#http-behind-your-own-tls-proxy)) | [Transport](transport.md#what-the-platform-offers) |
 | A TCP (layer 4) load balancer or nginx `stream` / HAProxy `mode tcp` in front of the built-in gateway | **gRPC** on 443, as in the first row | The override; the balancer passes TCP through without terminating TLS | [Transport](transport.md#grpc-on-port-443-docker-compose) |
@@ -239,10 +233,6 @@ nothing is configured on the sensor.
 | Sensor behind a corporate HTTP proxy | gRPC through `CONNECT` when the proxy allows HTTP/2, otherwise **HTTPS** | `HTTPS_PROXY` or `SENSOR_CONTROL_PROXY` on the sensor | [Proxies](network.md#proxies) |
 | Sensor behind a TLS-inspecting proxy | **HTTPS** | `SENSOR_TRANSPORT=https` and the proxy's CA, or exempt the platform host from inspection | [Proxies](network.md#tls-inspecting-proxies) |
 
-gRPC on the platform's own port requires **sensor v0.15.0 or later** (sdk-go
-v0.21.0 or later): it offers the routing id the gateway looks for.
-Sensors v0.12.0 to v0.14.0 reach gRPC only through a dedicated sensor host
-name or a port of its own, and use HTTPS otherwise.
 
 ## Install
 

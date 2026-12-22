@@ -50,7 +50,8 @@ description: Common problems with the CTEM space and the OpenCTEM connection, wi
 | Check says "No problems found", but creating fails | Jira changed after the check. Run **Check for Jira changes**, fix the rows, publish again |
 | Issues are created without your fields | The mapping is not published, is in dry run, or is for another project or issue type |
 | OpenCTEM cannot create a campaign Epic | The Epic create screen requires a custom field without a default, or lacks Labels |
-| No `openctem-ref-` label on new issues | Labels is not on the create screen, or the mapping's Labels row is missing or empty |
+| No `openctem-ref-` label on new issues | Labels is not on the create screen, or the mapping's Labels row is missing or empty. From v0.35.0 such an issue has a reference line at the end of its description instead |
+| The connection cannot be deleted | It has issue links. Use **Disconnect and keep history** in its menu |
 | A finding's state changes but the issue does not move | No published mapping and Bidirectional status sync is off; the state has no row on the Status tab; no transition goes straight from the issue's status to the target (add the [direct transitions](connect-openctem.md#2-add-direct-transitions)); or a transition asks for a value OpenCTEM does not fill |
 | Confirmed findings stay in New in Jira | Triage asks for Assignee, Affected assets and Location. OpenCTEM does not set Jira assignees, so Security triages in Jira |
 | The OpenCTEM account cannot press Retest passed or Close | It is not in Security verdicts, or the issue's level does not include that role |

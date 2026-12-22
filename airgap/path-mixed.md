@@ -35,6 +35,20 @@ The prerequisites of the two paths you combine. In addition:
 - The archive route needs the `checksums-sha256.txt` and its
   `.sigstore.json` with the archives.
 
+## Steps
+
+1. Run the image route as in [Path P0](path-nexus-proxy.md) for the release.
+2. Run the archive route: download the archives, `checksums-sha256.txt` and its
+   `.sigstore.json` on the connected workstation, verify them as in
+   [Install from binaries](../install/binaries.md#1-verify-the-download), carry
+   them as in the [offline checklist](path-offline.md#physical-media-checklist).
+3. On each host, verify again before unpacking
+   (`cosign verify-blob ... --offline --trusted-root trusted_root.json`, then
+   `sha256sum --ignore-missing -c checksums-sha256.txt`). A host should not
+   trust the store that holds the files.
+4. Record both routes under one release record: the image digest lists and the
+   archive checksums.
+
 ## Trust boundaries
 
 ```mermaid
@@ -64,20 +78,6 @@ flowchart LR
     WS -.->|"write-once media, hash on both sides"| STORE
     STORE -->|"HTTPS or scp: archives"| VM
 ```
-
-## Steps
-
-1. Run the image route as in [Path P0](path-nexus-proxy.md) for the release.
-2. Run the archive route: download the archives, `checksums-sha256.txt` and its
-   `.sigstore.json` on the connected workstation, verify them as in
-   [Install from binaries](../install/binaries.md#1-verify-the-download), carry
-   them as in the [offline checklist](path-offline.md#physical-media-checklist).
-3. On each host, verify again before unpacking
-   (`cosign verify-blob ... --offline --trusted-root trusted_root.json`, then
-   `sha256sum --ignore-missing -c checksums-sha256.txt`). A host should not
-   trust the store that holds the files.
-4. Record both routes under one release record: the image digest lists and the
-   archive checksums.
 
 ## Rollback
 

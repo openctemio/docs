@@ -26,9 +26,15 @@ the details. Work through it top to bottom; do not skip the checks.
 | Ansible kit (`openctem-ansible`) | One hardened Ubuntu VM, with or without Cloudflare | [Install with Ansible](ansible.md) |
 
 Every deployment publishes one HTTPS port for browsers, sensors and API
-clients, plus the platform console's own site (a second port or its own host
-name, reachable only from your administrators' networks by default). The API,
+clients, plus the platform console's own site (a second port, open on the server
+itself only by default, or its own host name). The API,
 the web console, PostgreSQL and Redis are never reachable from outside.
+
+{: .note }
+On Compose, the [one-command installer](docker-compose.md#one-command-install) does
+steps 2, 4, 6 and 7 for you: it checks the signatures, writes the settings with new
+secrets, starts the stack, creates the administrators and writes the recovery kit.
+Read those steps for the decisions, then go on with step 8.
 
 ## 2. Verify the release
 
@@ -48,7 +54,10 @@ Read the release notes and the upgrade notes of the release.
 
 ## 3. Prepare the host
 
-- A DNS name for the installation (or a fixed IP address for an internal install).
+- The names, accounts and firewall rules other teams must give you
+  ([Accounts and rights to request](accounts-and-rights.md)).
+- A DNS name for the installation (or a fixed IP address for an internal install),
+  and a second one for the platform console (recommended).
 - Disk: the database grows with findings and audit history; keep at least 20 %
   free and alert on it. A full disk stops PostgreSQL.
 - Time synchronised (NTP): tokens, signatures and certificates depend on it.
@@ -87,11 +96,13 @@ Read the release notes and the upgrade notes of the release.
    build does not support them and the server refuses to start while one is set.
    Decide where the platform console lives (`OPENCTEM_ADMIN_SITE`: `port`,
    `host` or `off`) and which networks may reach it
-   (`OPENCTEM_ADMIN_ALLOWED_CIDRS`); a host name of its own is recommended.
+   (`OPENCTEM_ADMIN_ALLOWED_CIDRS`). A host name of its own is recommended. In
+   port mode the port is published on `127.0.0.1` until you set
+   `OPENCTEM_ADMIN_BIND` ([Docker Compose](docker-compose.md#platform-console)).
    `ADMIN_PUBLIC_URL` must be the console's exact origin, or administrators cannot
-   register security keys. `setup.sh` (Compose) and the all-in-one image set it
-   from the console address; with Helm, the binaries or your own environment file,
-   set it yourself ([Docker Compose](docker-compose.md#platform-console)).
+   register security keys. `setup.sh` (Compose), the all-in-one image and the Helm chart
+   set it from the console address; with the binaries or your own environment file,
+   set it yourself.
 5. Keep `APP_ENCRYPTION_KEY` and `FINGERPRINT_KEY` in a secret manager as well
    as in the deployment: without the first, the credentials stored in the
    database cannot be decrypted.
@@ -155,11 +166,11 @@ Schedule `{{ site.data.versions.backend_dir }}/deploy/backup.sh` daily, copy its
 and prove a restore before going live ([Backup and restore](../operations/backup-restore.md)):
 
 ```bash
+export BACKUP_AGE_RECIPIENT=age1...     # your age public key; without it the files are plain
 ./backup.sh            # database, attachments, gateway CA, signer volumes, .env
+export BACKUP_AGE_IDENTITY=/path/to/age-identity.txt   # the private key, on this host only for the check
 ./backup.sh verify     # restores into a throwaway PostgreSQL and compares row counts
 ```
-
-Set `BACKUP_AGE_RECIPIENT` first so the backup is encrypted; without it the files are plain.
 
 A database backup does not hold the keys. Make the recovery kit (on a Compose
 install the one-command installer already wrote one; check that the file
@@ -201,9 +212,9 @@ one small scan on a target you own and check the findings arrive.
 
 ## Rollback
 
-Database migrations are not rolled back in production. To roll back an
-upgrade: set `OPENCTEM_VERSION` back to the previous release, then restore the
-backup taken before the upgrade (`./backup.sh restore <dir> --yes`; it stops
-the gateway, web console, platform console and API, restores, and starts the stack on that
-version). Take that backup before every upgrade
-([Upgrading](../operations/upgrade.md)).
+Database migrations are not rolled back in production. After a bad upgrade, start the
+previous release on the upgraded database, without its migration job:
+[Rollback](../operations/upgrade.md#rollback) has the commands. Only if the previous
+release misbehaves there, restore the backup taken before the upgrade
+(`./backup.sh restore <dir> --yes`); what was written since is lost. Take that backup
+before every upgrade.

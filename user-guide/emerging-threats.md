@@ -29,10 +29,18 @@ threshold, or the source rejects it. When such a change touches a product
 version your assets run (see [Vulnerability matching](vulnerability-matching.md)),
 the platform opens one alert for your organization. An alert also opens for an
 asset whose product matches but whose version is unknown. If nothing you run
-is affected any more, the alert resolves by itself. A rejected vulnerability
-resolves its alert too.
+is affected any more, the alert resolves by itself and says why: **Fixed**,
+the hosts were removed, the hosts are out of scope, or it no longer matches
+(nothing was fixed). A rejected
+vulnerability resolves its alert too. When the known exploited list drops a
+vulnerability, or its severity or exploit likelihood goes down, the alert
+lowers its priority without a message. The daily digest counts closed alerts
+and, among them, the fixed ones.
 
 ## The list
+
+![The Emerging threats page with every state shown: the summary cards, and open and resolved alerts with their priority, score, exploit facts, affected hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
+*Figure: Prioritization, Emerging threats.*
 
 - **Summary cards** count the open alerts that are **Act now**, **Untriaged**
   (nobody acknowledged them yet), **This week**, **Known exploited** and

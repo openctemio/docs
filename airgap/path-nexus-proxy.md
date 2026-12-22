@@ -35,38 +35,6 @@ No new egress.
   promotion) Harbor with the projects from [Path A1](path-harbor-egress.md#harbor-projects-and-policies).
 - Admin access to Nexus for the one-time setup.
 
-## Trust boundaries
-
-```mermaid
-flowchart LR
-    subgraph NET["Internet"]
-        GHCR["ghcr.io<br/>image, signature tag,<br/>SBOM, provenance"]
-        GH["github.com and api.github.com<br/>release files"]
-        HELM["openctemio.github.io<br/>helm charts"]
-    end
-    subgraph DMZ["Proxy zone"]
-        NX["Nexus<br/>docker proxy 8443<br/>raw proxies, helm proxy"]
-    end
-    subgraph REG["Internal registry zone"]
-        RUN["CI mirror runner<br/>unprivileged<br/>VERIFY then SCAN"]
-        STG["Harbor openctem-staging"]
-        TRU["Harbor openctem-trusted<br/>VERIFY again"]
-    end
-    subgraph CL["Cluster or hosts"]
-        ADM["Admission policy<br/>VERIFY identity"]
-        PODS["Workloads<br/>pull by digest"]
-    end
-    GHCR -->|"HTTPS 443: image layers and signature tags"| NX
-    GH -->|"HTTPS 443: archives, checksums, release JSON"| NX
-    HELM -->|"HTTPS 443: index.yaml, charts"| NX
-    NX -->|"HTTPS 8443: image, signature, attestations"| RUN
-    NX -->|"HTTPS 443: kit, checksums and bundles"| RUN
-    RUN -->|"HTTPS 443: oras cp -r"| STG
-    STG -->|"HTTPS 443: scan, then oras cp -r"| TRU
-    TRU -->|"HTTPS 443: image by digest"| PODS
-    ADM -.->|"checks the signature"| PODS
-```
-
 ## Steps
 
 ### 1. Fetch and verify the image kit (once)
@@ -163,6 +131,38 @@ Add the Nexus Helm proxy as the chart repository:
 ```bash
 helm repo add openctem https://nexus.example.internal/repository/helm-openctem
 helm repo update
+```
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+    subgraph NET["Internet"]
+        GHCR["ghcr.io<br/>image, signature tag,<br/>SBOM, provenance"]
+        GH["github.com and api.github.com<br/>release files"]
+        HELM["openctemio.github.io<br/>helm charts"]
+    end
+    subgraph DMZ["Proxy zone"]
+        NX["Nexus<br/>docker proxy 8443<br/>raw proxies, helm proxy"]
+    end
+    subgraph REG["Internal registry zone"]
+        RUN["CI mirror runner<br/>unprivileged<br/>VERIFY then SCAN"]
+        STG["Harbor openctem-staging"]
+        TRU["Harbor openctem-trusted<br/>VERIFY again"]
+    end
+    subgraph CL["Cluster or hosts"]
+        ADM["Admission policy<br/>VERIFY identity"]
+        PODS["Workloads<br/>pull by digest"]
+    end
+    GHCR -->|"HTTPS 443: image layers and signature tags"| NX
+    GH -->|"HTTPS 443: archives, checksums, release JSON"| NX
+    HELM -->|"HTTPS 443: index.yaml, charts"| NX
+    NX -->|"HTTPS 8443: image, signature, attestations"| RUN
+    NX -->|"HTTPS 443: kit, checksums and bundles"| RUN
+    RUN -->|"HTTPS 443: oras cp -r"| STG
+    STG -->|"HTTPS 443: scan, then oras cp -r"| TRU
+    TRU -->|"HTTPS 443: image by digest"| PODS
+    ADM -.->|"checks the signature"| PODS
 ```
 
 ## Rollback
