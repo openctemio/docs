@@ -309,7 +309,7 @@ the organization's identity provider admit people from that domain:
 - Public suffixes, free email providers and disposable-email domains cannot be added.
 - Just-in-time provisioning happens at the first SSO sign-in only when the provider has
   auto-provision on, the email domain is DNS-verified for SSO, and it is inside the provider's and the
-  organization's allowed domains. New members get the provider's default role: `viewer`, `member` or (from v0.36.0) `fixer`.
+  organization's allowed domains. New members get the provider's default role, `viewer` or `member`.
 
 A domain an organization verifies for attack surface scanning is proof for scanning only; it never
 admits anyone (see [Scope](../scanning/scope.md)).
