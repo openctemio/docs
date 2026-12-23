@@ -181,6 +181,14 @@ kept in the history.
 Events about assets that only private bug-bounty
 programs list go only to the channels attached to those programs.
 
+## Changes of destination
+
+From v0.36.0 the organization's other active owners and administrators get an in-app notice when a
+notification channel, webhook, event-forwarding (Splunk HEC) or ticketing integration is added or
+starts to send somewhere else. It says who changed it, which integration and the new host. It
+never shows a full address, path, token or recipient. Several changes by one person within ten
+minutes make one notice. Changing a name, severity or template sends nothing.
+
 ## Delivery
 
 Events are written to an outbox in the same database transaction as the change

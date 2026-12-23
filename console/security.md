@@ -137,6 +137,15 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 | Delete an organization now | [Organizations](organizations-and-users.md#delete-an-organization) |
 | With `MANAGED_SERVICE=true` only: let an organization scan a government or military name, or turn that block off | [Platform scanning](scanning.md#platform-scanning) |
 
+From v0.36.0, an installation with several platform owners can ask for a second approval for two
+more changes: opening a private network range to every organization's connections, and giving an
+administrator a platform role. Turn on **Networks and roles too** on **Security > Approvals**. It
+is off after an install and after an upgrade. Turning it on needs another platform owner who can
+approve, and turning it off needs their approval too. A range inside the ranges open now, a role
+that allows strictly less than the administrator has, closing a range and taking a role away never
+ask. The other administrators are told which ranges were added or removed, with the reason,
+whether the switch is on or not.
+
 How it works:
 
 1. A super admin tries the action. The API answers

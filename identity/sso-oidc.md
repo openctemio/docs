@@ -67,6 +67,10 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    | **Allowed email domains** | Optional narrowing of the verified domains |
    | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer** or **Member** |
 
+   From v0.36.0, choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
+   signed in or which setting to fix. A test saves nothing and signs nobody in. It works the same
+   for Microsoft Entra ID and Google Workspace.
+
    Click **Configure**.
 
 3. An organization owner approves the change in the organization's app under **Organization

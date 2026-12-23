@@ -124,20 +124,23 @@ console is served at a different origin.
 
 ## Which mail servers work
 
-OpenCTEM signs in with a user name and a password by the method **AUTH PLAIN**
-only. **A Microsoft 365 mailbox does not work**: `smtp.office365.com` offers only
-LOGIN and XOAUTH2. Microsoft also turns password sign-in for SMTP off by default
+From v0.36.0 OpenCTEM signs in with a user name and a password by **AUTH PLAIN**
+or **AUTH LOGIN**, so a Microsoft 365 mailbox (`smtp.office365.com`, port 587) and
+Exchange servers that offer only LOGIN work while password sign-in is on for them.
+Up to v0.35.2 only PLAIN works. The user name and password are sent only over TLS,
+and a server that does not list its sign-in methods gets neither. Microsoft also turns password sign-in for SMTP off by default
 for existing tenants at the
 [end of December 2026](https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835).
 
 | Works | Settings |
 |---|---|
-| A mail server or service that offers PLAIN, for example Amazon SES | Its server name, port 587, user and password |
+| A mail server or service that offers PLAIN or LOGIN, for example Amazon SES | Its server name, port 587, user and password |
 | A server that accepts OpenCTEM by its address | Leave the user and the password empty |
 | Microsoft 365 through an [inbound connector](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365) for your fixed public address | The server name of your domain's MX record, **port 25**, STARTTLS on, user and password empty |
 
 To see what a server offers, run this, type `EHLO example.com` and look for the
-line that starts with `250-AUTH` or `250 AUTH`. It must contain `PLAIN`:
+line that starts with `250-AUTH` or `250 AUTH`. It must contain `PLAIN` or `LOGIN`
+(before v0.36.0, `PLAIN`):
 
 ```bash
 openssl s_client -starttls smtp -crlf -quiet -connect mail.example.com:587
@@ -174,7 +177,7 @@ docker compose logs -f api | grep -i -E "email|smtp"
 | `email service not configured, skipping ...` | No platform SMTP is saved in **Settings > Email** and the organization has no Email channel. |
 | `smtp host rejected: ...` | The host resolves to a private, loopback or link-local address. See [Relays on a private network](#relays-on-a-private-network). |
 | `failed to connect: ...` | Wrong host or port, or outbound SMTP blocked by a firewall. |
-| `authentication failed: ...` | Wrong user or password, or the server does not offer AUTH PLAIN: see [Which mail servers work](#which-mail-servers-work). |
+| `authentication failed: ...` | Wrong user or password, or the server offers no method OpenCTEM knows: see [Which mail servers work](#which-mail-servers-work). |
 | `failed to start TLS: ... certificate signed by unknown authority` | The relay's certificate is from your own authority: paste its CA certificate in **Internal CA certificate**. |
 | `failed to start TLS: ...` | The relay does not offer STARTTLS on that port, or its certificate does not match the host name. |
 
