@@ -148,6 +148,36 @@ An asset with an open dangling or takeover exposure is never demoted to stale
 and carries the tag `dangling_cname` while the exposure is open, so it stays
 tracked and is checked again until the name points somewhere you own.
 
+From v0.36.0 the DNS checks never ask a name server with a private address,
+even when that range is open for other platform requests. When a delegation
+cannot be judged for that reason, the asset's coverage shows **Not checked**
+and names the name server, and an exposure found earlier stays open. A run that
+runs out of time checks the names it missed first in the next run.
+
+## Domains about to expire
+
+From v0.36.0 a domain whose registration ends within 30 days raises an
+exposure under **DNS and domains**, so you can renew it in time. It uses the
+registration data that lookups already store, or an expiry date typed on the
+asset. Only registrable domains count.
+
+| Situation | Exposure | Severity |
+|---|---|---|
+| 30 days or less left | **Domain expiring** | Medium |
+| 7 days or less left, or the date passed | **Domain expiring** | High |
+| The registry shows the registration ended, or the domain is being released | **Domain expired** | Critical |
+
+- Renew the domain at the registrar. While the exposure is open the domain is
+  looked up every day, so a renewal closes it by the next day.
+- It counts in the overview, the posture grade, **Changes**, the alerts and the
+  weekly digest.
+- You get an alert when it is found and a second one when 7 days or less are
+  left, also when the exposure is in progress. Accepting it, or setting its
+  severity by hand, keeps it quiet.
+- A registry without RDAP gives no date. Type the date on the asset to be
+  warned; such a domain is never shown as expired (critical).
+- The first run after the upgrade reports the domains that already expire soon.
+
 ## Monitoring settings
 
 The **Monitoring** card on **Attack surface > Overview** shows when each part
@@ -441,7 +471,7 @@ problem:
 | Exposure | When | Severity |
 |---|---|---|
 | `certificate_expired` | The certificate has expired | High |
-| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days |
+| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days (from v0.36.0 also when a later scan finds the same certificate) |
 | `ssl_issue`, issue `not_yet_valid` | The certificate is not valid yet | Medium |
 | `ssl_issue`, issue `name_mismatch` | No name of the certificate covers the host | Medium |
 | `ssl_issue`, issue `foreign_certificate` | No name of the certificate shares the host's registrable domain. This is typically a hosting platform's default certificate on a name that points at an unclaimed site; the exposure is marked as a takeover candidate with the host's CNAME chain | High |
@@ -602,3 +632,6 @@ New or reopened EASM exposures reach your notification channels as
 | More than 30 immediate alerts in an hour | The rest go to the digest |
 
 Re-sightings announce nothing; rejected assets never alert.
+
+From v0.36.0 an expiring domain or certificate is announced a second time when
+7 days or less are left.

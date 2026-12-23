@@ -393,7 +393,7 @@ fix first and whether discovery keeps up.
   - The same card switches **Automatic enrichment** (every new asset in your
     scope gets DNS records, domain registration and the network owner of its
     addresses, from public lookups only), **Certificate checks of lookalike
-    domains**, **Network lookups**, **Screenshots of web assets** (off by
+    domains** (not from v0.36.0), **Network lookups**, **Screenshots of web assets** (off by
     default; kept for 30 days) and the **Weekly digest** (see
     [Changes](#changes)).
 - **Posture**: a card with the grade of your external attack surface from A to
@@ -593,8 +593,8 @@ registered lookalikes and weekly for the rest.
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
 - Lookalikes are checked through DNS only today: their certificates are not looked
-  up, whatever **Certificate checks of lookalike domains** in the Monitoring
-  settings says.
+  up. Before v0.36.0 the Monitoring settings showed a **Certificate checks of
+  lookalike domains** switch that had no effect.
 
 ### Changes
 

@@ -131,9 +131,15 @@ permissions refresh or they sign in again.
 - **Exposure chains** (`/exposure-chains`): attack paths from internet-facing
   entry points to assets with KEV or critical findings, ranked by urgency. Each
   chain is the shortest path from a public entry point to such an asset. Hover to
-  trace a path; click any node to open it. The cards show the entry points, the
-  targets at risk and the chains shown. The page lists up to 100 chains; the
-  figures on the cards count every chain you may see.
+  trace a path; click any node to open it. From v0.36.0 the
+  cards show **Entry points** (the places where the chains start) and
+  **Targets at risk**; before, they also counted the chains. The page lists up to 100 chains; the
+  figures on the cards count every chain you may see. From v0.36.0 a target that
+  is itself on the internet, with a critical or known exploited finding, is
+  listed even when no relationships between assets are known. The page then
+  says that only such targets can be shown. The API also marks, per step,
+  whether every known route passes through that asset (`hops[].required`); the
+  console does not show it yet.
 - **Attack paths** (`/attack-paths`): how the internet reaches one asset.
   Pick the target at the top (crown jewels first; a chain on Exposure chains
   opens its target here with **Open attack paths**). The graph runs left to

@@ -143,6 +143,12 @@ If the organization is created after the install, run the installer, the playboo
 | Scans | targets (after the scope gate), policy, repository, zone, maximum duration | whether scans are allowed, which policies, repositories and zones, the most targets and the longest scan |
 | Licence rotation | batch size and timing | whether the rotation repository may be recycled (`recycle`, off by default) |
 
+From v0.36.0 a sync also reads the scan definitions, asset lists, repositories
+and scan zones that the connector may see, when the connector supports it.
+`GET /api/v1/integrations/{id}/scope-objects` lists them (`integrations:read`).
+It authorizes no scan and changes no scope entry. What the API key cannot read
+is named per kind, and a read that did not arrive completely changes nothing.
+
 The platform never sends a URL, a header or a free-form filter, and can only
 narrow what you allowed. The full configuration reference, TLS pinning, limits
 and the licence guard are in the connector's

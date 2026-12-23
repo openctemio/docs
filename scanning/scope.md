@@ -103,6 +103,17 @@ An exclusion that could never match is refused: a reversed range
 (`203.0.113.9-203.0.113.1`), an impossible network (`203.0.113.0/33`), a
 network in an IP address exclusion, or a URL in a domain exclusion.
 
+### Out of scope is stored on the asset
+
+From v0.36.0 an asset that is matched by an exclusion in effect (temporary ones
+included), marked not your own, or archived is stored as out of scope, and its
+findings and exposures carry the same mark. Nothing is deleted and no finding
+status changes. The mark is cleared when the asset is in scope again. Each
+change writes one audit entry (`asset.out_of_scope`, `asset.back_in_scope`)
+with its cause and the number of open findings concerned. Lists, figures and
+SLA deadlines do not use the mark yet. An operator can keep it off with
+`SCOPE_HIDE_OUT_OF_SCOPE=false`.
+
 ### Exclusions and the names behind them
 
 - **A dedicated address.** An exclusion of an address, range or CIDR also
