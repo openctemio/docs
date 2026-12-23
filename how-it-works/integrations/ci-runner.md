@@ -94,7 +94,8 @@ sequenceDiagram
     marked as suppressed (a code host shows them as dismissed, not fixed),
     and lists them in a collapsed "Hidden by decision" section of the job
     summary. That text names the decision, the rule and a link, never a
-    person.
+    person. From v0.35.1, on a public repository, or one whose visibility is
+    unknown, it only says that the result is decided.
 
 ### From results to findings
 
