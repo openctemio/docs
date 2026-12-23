@@ -100,9 +100,9 @@ sequenceDiagram
   platform connects through its SSRF-safe client and does not follow
   redirects.
 - The data class ceiling and the pentest TLP policy decide what leaves the
-  platform. Triage sends the finding's own text: it is not passed through
-  the placeholder masking that AI agents use, so a host name in a title or
-  description reaches the provider as written.
+  platform. Triage masks the finding's text by your
+  [data masking](../../user-guide/ai-data-masking.md) settings, as AI agents
+  do; secrets are not sent.
 - Requests, completions, failures, needs-review results and spent budgets are
   in the audit log. The timeline shows when triage was asked for and what it
   said.
