@@ -139,7 +139,7 @@ shows no button at first.
 
 Open the set-password link, choose a password, and sign in at `https://ctem.example.com/login`. A new
 organization requires two-step verification for its owner and administrators: scan the QR code with
-your authenticator app (a second entry, for this account), type the code and save the recovery codes.
+your authenticator app (a second entry, for this account), type the code and save the backup codes.
 You land on the dashboard of your organization; its lists stay empty until the first scan.
 
 ![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)

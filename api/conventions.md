@@ -224,11 +224,20 @@ more findings, use the [by-filter routes](#bulk-change-by-filter). Bulk dismiss 
 The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 (`application/problem+json`) instead.
 
+## Changes made by AI agents and API keys
+
+From v0.36.0 the answer says who acted through an AI agent or an API key, in the field `via`: on a
+finding's timeline, comments, approval, severity and retest requests, scan approval requests, scan
+runs, remediation tasks and their history. Findings, a finding's timeline, approvals, scan
+approvals, scan runs, remediation tasks and the audit log take the filter `via` (`any` for every AI
+agent, or one label's id), as do the findings and audit exports.
+
 ## Idempotency
 
 Most of the tenant API does not read an `Idempotency-Key` header. The exceptions are the file import
 (`POST /api/v1/findings/imports`, see [Ingesting results](ingest.md#upload-a-report-another-tool-exported))
-and the CI results upload. For the rest, make retries safe yourself: `GET`, `PUT`
+and the CI results upload. From v0.36.0, `POST /api/v1/scans/{id}/trigger` and
+`POST /api/v1/scans/quick` read it too. For the rest, make retries safe yourself: `GET`, `PUT`
 and `DELETE` are idempotent; before retrying a `POST` that may have succeeded, check whether the
 object exists.
 

@@ -168,6 +168,7 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 | GitHub issues created by workflows | They follow a create policy, as Jira does. By default a finding below Medium severity and below P2 gets no issue (known exploited ones always do), and at most 200 issues a day are filed per connection. | To file more, choose **When to create issues** in the menu of the GitHub connection (**Organization settings > Integrations > Source control**) and lower the severity or raise the daily limit. |
 | Jira connections | A good connection test now proves the login. Before, a connection with a wrong e-mail or token could show as connected. | Choose **Test connection** once for each Jira connection. |
 | Jira connections | **Changes to Jira** has two switches: finding moves move the ticket, and check results are posted as comments. The upgrade keeps what each connection does today. | Look at the switches of each connection and turn off what you do not want. |
+| Jira settings over the API | `ticketing.sync_enabled` in a connection's config is refused with 400, and the answer names the new address. | Use `PUT /api/v1/integrations/{id}/ticket-sync`. |
 | Jira Priority | New mappings and new tickets take Priority from the priority class (P0 to P3). | Check your field mapping. |
 | Scripts that replace the ticket route table | `PUT /api/v1/integrations/ticket-routes` needs a signed-in user session. With an API key it answers 403 `STEP_UP_UNAVAILABLE`. | Replace the table from a signed-in session. Reading it is unchanged. |
 | SCIM role groups | A person who leaves the group that gave their role, and is in no other role group, becomes **Viewer**. Before, only administrators were lowered, to Member. Nobody's role changes at the upgrade itself. | Check the group role mappings before the next change in your directory. |
@@ -177,6 +178,11 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 | AI triage | A model gets 5 requests at the same time (2 for an OpenAI-compatible server) and the others wait. One call may take 60 seconds (was 30). | Change **Requests at the same time** in **Settings > AI** if your model can take more. |
 | Mail servers | OpenCTEM also signs in with LOGIN, for example to Microsoft 365. A server that does not list its sign-in methods gets no user name and password. | If a test e-mail says so, use port 587 with STARTTLS. |
 | Content packs | With feeds delivered through a relay sensor, importing a pack from a URL is refused. | Upload the file. |
+| Campaign dates | A fix campaign with a due date before its start date is refused. | Correct the dates. |
+| Two-factor codes | Screens say **backup codes** instead of recovery codes. The codes are the same. | Nothing. |
+| Fixer and Fix lead | Two new built-in roles for people who fix findings. No member changes role. | Give them where they fit. |
+| CI gate | **Fail the job when the platform cannot be reached** needs a CI runner release newer than v0.7.1. | Update the runner before you turn it on. |
+| Scans with targets by tag or filter | Versions before v0.36.0 do not know the rule. | If you go back to an older release, set the targets of such scans again. |
 | Open invitations | At most 500 per organization. | A platform administrator can change the limit under **Limits**. |
 
 **After the upgrade**

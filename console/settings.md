@@ -400,6 +400,9 @@ data, so it is off by default.
   link-local and cloud-metadata addresses stay refused, and the toggle never
   applies to an organization's own provider;
 - a **model allow-list** limits the platform model;
+- from v0.36.0, **Requests at the same time**: how many questions the model gets at once, for all
+  organizations (1 to 100; 5 for a cloud provider and 2 for an OpenAI-compatible server unless you
+  choose). When the key comes from the server's environment, set `AI_PLATFORM_MAX_PARALLEL`;
 - **Test the key** asks the provider whether it accepts the key.
 
 **Allow organizations to use their own provider** (on by default) is a policy of
@@ -418,6 +421,12 @@ keyed fingerprint of the API key. Model and allow-list changes and turning platf
 AI off stay one-person.
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` on the server lock the
 setting. See [AI triage](../api/ai-triage.md).
+
+From v0.36.0 a super admin can mark an OpenAI-compatible server set here as internal and say who
+runs it (**Mark as internal**). Nothing is sent because of the mark. Each organization that uses the
+platform's model then chooses whether it gets real data. Another address or provider, or **Remove
+the mark**, ends every organization's choice. Marking needs a reason and a fresh confirmation, and
+every administrator is told.
 
 ## AI applications
 

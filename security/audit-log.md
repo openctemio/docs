@@ -30,7 +30,7 @@ The main groups of actions are:
 
 | Area | Examples |
 |---|---|
-| Authentication | sign-in success and failure, 2FA enabled, disabled, reset or failed, recovery code used, password changed, session revoked, step-up success and failure |
+| Authentication | sign-in success and failure, 2FA enabled, disabled, reset or failed, backup code used, password changed, session revoked, step-up success and failure |
 | Members and access | invitations, member created, suspended, re-enabled, offboarded or erased, role changes, custom role changes, group membership, SCIM token and group-mapping changes, API key create, revoke and delete |
 | Organization settings | security settings (2FA requirement, IP allowlist, allowed domains, SSO enforcement), SSO configuration and SSO change approvals, module changes |
 | Sensors | pairing approved, denied and completed, key revoked, grant narrowed or widened, refused claims and pushes, identity policy changes, refusals by a sensor's local policy |

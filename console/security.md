@@ -192,7 +192,7 @@ console, separately from organization sign-in.
   except break-glass accounts. It needs an active break-glass super admin first.
 - **Security keys for administrators**: administrators who hold a security key or passkey
   must use it; the authenticator app is refused at sign-in and for sensitive
-  actions. To turn it on you must hold at least two keys and unused recovery codes
+  actions. To turn it on you must hold at least two keys and unused backup codes
   yourself. Other administrators are asked to register keys before the rest of the
   console opens, and may use the authenticator app for 7 more days; nobody can
   remove a key below two; break-glass administrators keep the authenticator app.
@@ -244,11 +244,11 @@ action, the actor, the time and the result. To keep a copy off the machine,
 your own account; they are the preferred way to sign in and to confirm sensitive
 actions. **Add security key** asks you to confirm first, then your browser asks you
 to touch the key or use your fingerprint, face or PIN. Register at least two (one
-is a spare). **Generate recovery codes** creates ten one-time codes, shown once
+is a spare). **Generate backup codes** creates ten one-time codes, shown once
 (copy or download them); they sign you in when no key is at hand but never confirm
 an action. Adding a key or new codes emails you.
 
 A key is bound to the console's address (`ADMIN_PUBLIC_URL`): changing the host
-makes registered keys unusable (sign in with the authenticator app or a recovery
+makes registered keys unusable (sign in with the authenticator app or a backup
 code and register again). Without `ADMIN_PUBLIC_URL` set on the API, security keys
 are not available.
