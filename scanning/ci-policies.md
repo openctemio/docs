@@ -80,6 +80,7 @@ and mode **Enforce**.
 | Known exploited (KEV) fails | A vulnerability on the CISA KEV list fails, whatever its severity | On |
 | EPSS threshold | 0 to 1; a vulnerability at or above it fails | Off |
 | Block only when a fix exists | A dependency or image vulnerability without a fixed version is listed as "no fixed version yet" and does not block. KEV still fails; code, secret and IaC findings are not affected | Off |
+| Fail the job when the platform cannot be reached | From v0.36.0. An outage stops merges instead of only warning, where the mode is **Enforce** ([below](#when-the-platform-cannot-be-reached)) | Off |
 
 The dialog also holds the [gate baseline](ci-integration.md#the-gate-baseline)
 settings (record it on the first run, grace days, secrets in the baseline) and
@@ -88,6 +89,24 @@ the locks.
 The API also takes per-capability and per-rule modes (block, comment,
 monitor), `allow_repo_policy` and `enabled`
 (`PATCH /api/v1/ci/gate-policies/{id}`). The console does not edit them yet.
+
+## When the platform cannot be reached
+
+By default an outage never fails a build: the job passes with a warning that
+nothing was judged. From v0.36.0, turn on **Fail the job when the platform
+cannot be reached** if nothing may merge unjudged. It can be set for the
+organization, a business unit or one repository, and locked like the other
+settings.
+
+- It works only in **Enforce** mode. In **Warn** the job still passes.
+- The job ends with exit code `2` and says that the platform could not be
+  reached. A gate that fails on findings stays exit code `1`.
+- `OPENCTEM_ON_UPLOAD_ERROR: warn` in a pipeline does not turn it off.
+- The runner needs a release newer than v0.7.1. An older runner keeps passing
+  with the warning.
+- The job learns the setting when it signs in. A job that cannot sign in at all
+  still passes: set `OPENCTEM_ON_UPLOAD_ERROR: fail` in that pipeline for this
+  case.
 
 ## Suggested policies
 

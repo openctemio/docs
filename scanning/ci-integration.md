@@ -143,7 +143,8 @@ sequenceDiagram
 - When the platform cannot be reached, the local `fail-on` threshold decides.
   Without one the job passes with a loud warning that the results were not
   uploaded; set `OPENCTEM_ON_UPLOAD_ERROR: fail` on a branch that must never
-  pass unjudged. A failed scan still fails the job.
+  pass unjudged. A failed scan still fails the job. From v0.36.0 the gate
+  policy can also [fail the job on an outage](ci-policies.md#when-the-platform-cannot-be-reached).
 
 ## The gate baseline
 
@@ -454,6 +455,12 @@ how many of its jobs were refused, and approving a group warns that a GitLab
 token carries no group id, so a renamed group's name can be taken over.
 Decisions are audited. Turning the mode off keeps
 the approved projects and groups as the connection's list.
+
+From v0.36.0, a connection accepts by itself up to 500 new projects of one
+group and 2000 in all. Past that a new project waits under **New repositories**
+with the reason **Waits for you: as many projects as allowed were accepted
+automatically**, until you approve it or its group. Projects that were accepted
+or already ran are not affected.
 
 ### Runs per hour
 
