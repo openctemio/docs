@@ -37,6 +37,7 @@ release tag they are pinned to. When you pin a commit instead, set
 `image-tag` to the same release, or they run `edge`.
 
 ### Upgrade from an older release
+{: #upgrade-from-v040-to-v050 }
 
 openctemio/ci v0.5.0 and later add the code of SAST and IaC results to what the job
 sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
