@@ -117,7 +117,7 @@ provider's service); the token is the boundary.
 | Operation | Effect |
 |---|---|
 | `POST /Users` | Normalises the email to lower case, finds or creates a passwordless account, and adds an active membership with the `viewer` role (least privilege: no data until a team includes the person), unless an identity-provider group maps them higher. Re-sending an existing active member is idempotent. An email that already has an account but is not a member is attached only when the organization has DNS-verified that email domain; otherwise the answer is `409 uniqueness` and the person must be invited. The organization's allowed email domains apply. |
-| `PATCH active:false` | Suspends the membership: sessions are revoked and cached permissions cleared at once. |
+| `PATCH active:false` | Suspends the membership: sessions are revoked, connected AI applications are ended and cached permissions are cleared at once. |
 | `PATCH active:true` | Re-activates the membership. |
 | `DELETE /Users/{id}` | Offboards the member (access, keys, groups and grants removed). If the person still owns work that must be reassigned, the membership is suspended instead and the organization's admins are notified to finish offboarding. |
 

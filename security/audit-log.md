@@ -75,6 +75,10 @@ Over the API (tenant from the access token):
 | `GET /api/v1/audit-logs/user/{id}` | `audit:read` and full data access, or the caller's own id | Activity of one user |
 | `GET /api/v1/audit-logs/verify` | owner or admin | Verify the hash chain |
 
+Export is a sensitive action. If the organization asks for a recent sign-in on sensitive actions,
+it answers `403 STEP_UP_REQUIRED` until you sign in again. It is also rate limited. A scheduled
+job should page through `GET /api/v1/audit-logs` instead.
+
 **Export** on the audit log page asks first (**Export the audit log?**: the file holds members'
 e-mails and IP addresses), then **Export CSV** or **Export JSON lines** downloads the events that
 match the current filters, newest first, up to 50,000 events ("Only the newest 50,000 events were
