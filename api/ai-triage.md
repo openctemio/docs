@@ -122,6 +122,11 @@ positive, the platform opens a pending false-positive
 findings (administrators with `settings:read` or `settings:write`; turning it on or adding severities
 needs a recent sign-in). With a use case off, a triage request is refused with `AI_USE_CASE_OFF`.
 
+`GET` and `PUT /api/v1/organization/settings/ai/autonomy` pause the changes that AI agents make
+without a person, and limit them per hour and per day (defaults 100 and 500, `null` is unlimited).
+Reading needs `settings:read`. Changing needs the administrator role and `settings:write`.
+Resuming, raising or removing a limit needs a recent sign-in.
+
 ## AI agents and analysis
 
 An [AI agent](../user-guide/ai-agents.md) is a service account with an AI profile. It calls the same

@@ -37,6 +37,7 @@ In production mode the API refuses to start when:
   `REDIS_TLS_SKIP_VERIFY` is `true`;
 - the Redis pool size is outside 10 to 500;
 - `RATE_LIMIT_ENABLED` is `false` or `LOG_LEVEL` is `debug`;
+- `RATE_LIMIT_TOKEN_EXCHANGE_PER_MIN` is above `20`;
 - `SIGNER_SOCKET` is unset (sensor jobs are signed by the job signer; the default compose file runs it),
   unless `SIGNER_DANGEROUS_ALLOW_UNSIGNED_JOBS=true` accepts unsigned jobs;
 - with local accounts: `AUTH_PASSWORD_MIN_LENGTH` is below 8 or `AUTH_REQUIRE_EMAIL_VERIFICATION`

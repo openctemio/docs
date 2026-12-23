@@ -326,8 +326,8 @@ admits anyone (see [Scope](../scanning/scope.md)).
 
 | Action | Effect | Who |
 |---|---|---|
-| **Suspend** | Access stops at once (sessions and API keys stop working); everything the member holds is kept. Reversible. | owner or admin |
-| **Offboard** | Access removed: keys revoked, teams, grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. | owner or admin, step-up |
+| **Suspend** | Access stops at once (sessions and API keys stop working). Connected AI applications are ended, and the person connects them again after reactivation. Everything else the member holds is kept. Reversible. | owner or admin |
+| **Offboard** | Access removed: keys revoked, connected AI applications ended, teams, grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. | owner or admin, step-up |
 | **Erase** | Anonymises the account (see [Data handling](../security/data-handling.md#deleting-people-and-organizations)). Only once the person is offboarded from every organization. | owner, step-up |
 
 Removing someone in one organization does not affect their other organizations.

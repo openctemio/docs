@@ -147,7 +147,7 @@ and enroll an authenticator.
 |---|---|---|
 | `seed_required.sql` | data the system needs (currently none; everything is created at run time) | `make -C server seed-required` or `make -C server docker-seed-required` |
 | `seed_test.sql` | a placeholder for development data | never in production |
-| `seed_components_demo.sql` | demo CVEs, assets, packages and findings; attaches to an existing organization whose name or slug matches `ORG` in the file | `go run ./cmd/seed -file migrations/seed/seed_components_demo.sql -db "$DATABASE_URL"` from `server/` |
+| `seed_components_demo.sql` | demo CVEs, assets, packages and findings; attaches to the first organization whose name or slug contains `org`, and stops if there is none (the `dev` organization created above does not match) | Export `DATABASE_URL` for your database, then `go run ./cmd/seed -file migrations/seed/seed_components_demo.sql` from `server/` |
 
 To start again from an empty database: `make -C server db-fresh` (drops the `public` schema in the
 Docker PostgreSQL, applies the migrations and the required seed).

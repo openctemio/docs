@@ -47,8 +47,8 @@ stateDiagram-v2
   14 days ended, or once the purge was claimed, is refused with `409`. A claim that did not finish is
   claimed again after 30 minutes.
 - **Delete now** in the platform console works whatever the status. It needs
-  a fresh code, a reason and approval by a second super administrator. The request is audited before
-  anything is deleted.
+  a fresh code and a reason. When a second super administrator exists, it also needs their approval.
+  The request is audited before anything is deleted.
 
 ## When something fails
 
