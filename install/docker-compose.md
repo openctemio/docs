@@ -564,7 +564,7 @@ Two older installs need one thing more:
 - **Before v0.33.2:** add `--tenable-connector` to the command to get the platform's own Tenable.sc
   connector. Without it **This platform** shows **Not installed**
   ([Tenable.sc connector](../sensors/connector-tenable.md#where-the-connector-runs)).
-- **Before v0.32.0:** the installer asks for a recovery passphrase and writes the first
+- **Before v0.35.2:** the installer asks for a recovery passphrase and writes the first
   [recovery kit](../operations/backup-restore.md#recovery-kit). Without a terminal, run
   `./openctem recovery-kit create` afterwards.
 
