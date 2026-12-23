@@ -90,6 +90,11 @@ link to approve it on and its fingerprint.
    read-only `/etc`, pick Docker Compose, which keeps its files in the
    current directory. Every form, as the release renders it, is on
    [Run the sensor](run-the-sensor.md#start-the-sensor).
+   From v0.36.0 every command also carries a `SENSOR_JOIN` value
+   ([setting](settings.md#SENSOR_JOIN)). It holds no secret: it names your
+   organization and the platform's public fingerprints, so only your
+   organization can approve the sensor, and it can be reused on any number of
+   hosts. A damaged or contradicting value stops the sensor with one sentence.
 2. The sensor starts, creates its key and prints:
 
    ```
@@ -143,6 +148,9 @@ link to approve it on and its fingerprint.
    profile, below) and existing scan zones, then **Approve into** the
    organization, re-authenticating (your authenticator code, or your password;
    no prompt if you signed in recently).
+   From v0.36.0 the code or password you give here counts as a
+   re-authentication for 10 minutes, so allowing active scanning right after
+   does not ask again.
 8. The dialog ends on **Ready to scan?**, the sensor's readiness checklist
    (below).
 
@@ -169,6 +177,22 @@ For several sensors on one host the
 [multi-sensor kit](run-the-sensor.md#several-sensors-on-one-host) does the
 same in one command: `./sensors.sh add NAME --api-url URL` prints the link and
 the fingerprint and ends once the sensor is paired.
+
+### A one-line command (API)
+
+From v0.36.0 `GET /api/v1/sensors/install-templates` also returns `command`, a
+one-line install for a Docker host with sensor v0.45.0 or later:
+
+```sh
+docker run --rm <image>@sha256:<digest> install <platform-url> --join <value> | sh
+```
+
+The first part checks from a container that the host reaches the platform and
+prints a script; the script runs on the host with the Docker rights of the
+person who runs it. The console does not show this command yet. To turn it off
+for your organization, set `short_install_allowed` to `false` with
+`PUT /api/v1/sensors/identity-policy` (`sensors:grant:narrow`; turning it on
+again needs `sensors:grant:widen`).
 
 ### When the sensor does not arrive
 
@@ -374,7 +398,7 @@ action:
 |---|---|
 | Online | Run the install command, or check the sensor reaches the platform |
 | Trusted for active scanning | **Trust this sensor** (needs the permission to widen grants) |
-| Host allows private networks | The host owner sets `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restarts the sensor |
+| Host allows private networks | The host owner sets `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restarts the sensor. From v0.36.0, a sensor that sees the host's `/etc/openctem` shows `sudo touch /etc/openctem/allow-private` instead, which takes effect at once |
 | Host kill switch off | The host owner removes `/etc/openctem/STOP` |
 | Networks assigned | **Assign networks** (scan zones) |
 | Networks in scope | **Add to scope**, or wait for the approval someone else gives |

@@ -225,6 +225,12 @@ sensors are turned on and the organization is allowed.
 
 ## Operate the fleet
 
+From v0.36.0 an idle shared sensor hears about waiting shared work on its
+heartbeat and fetches it soon. Before, it took it on its 5-minute safety poll.
+The platform also stops offering protocol v3 to a shared sensor: before
+v0.36.0, a shared sensor without `SENSOR_TRANSPORT=v2` could show online and
+fetch no work.
+
 **Scanning > Platform scanning > Shared sensors** lists the shared fleet, the queue and who uses it:
 
 - **Sensors**: status (*Active*, *Paused*, *Retired*), health, version, tools and
