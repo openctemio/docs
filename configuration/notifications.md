@@ -148,6 +148,14 @@ for the secret, its rotation and receiver code. Use HTTPS, and treat the content
 as untrusted input (titles and bodies can carry text from scanned targets;
 control characters are removed and lengths are capped before sending).
 
+## When a destination changes
+
+From v0.36.0, when someone adds a notification channel, webhook, event forwarding or ticketing
+integration, or changes where it sends data, the organization's other active owners and
+administrators get an in-app notice: who, which integration and the new host (never a full
+address, token, chat id or recipient). Changes by one person within ten minutes are one notice. A
+name, severity or template change sends nothing. There is nothing to set up.
+
 ## Events
 
 A channel receives only the events of the types it is subscribed to, and, for

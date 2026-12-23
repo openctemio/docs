@@ -122,7 +122,9 @@ you need none.
 
 ## 5. Map the fields
 
-Open **Organization settings > Integrations > Ticket field mapping** and
+Open **Organization settings > Integrations > Ticketing**, click the
+connection's **Field mapping** button (v0.35.x: **Ticket field mapping** in the
+settings menu) and
 create one mapping for the site, project `CTEM`, issue type Finding, and
 **Findings**. **Start from** "Security bug" gives a good base. Details:
 [Map fields](../user-guide/connect-jira.md#3-map-fields-optional).
@@ -289,23 +291,26 @@ Managed by = Jira, so they stay quiet on findings OpenCTEM manages. OpenCTEM
 keeps the approval record (who, why, until when). If your auditors want the
 record in Jira too, Security creates the Risk Exception by hand and links it.
 
-## 10. Turn on status moves and the webhook
+## 10. Turn on status moves and changes from Jira
 
-1. In **Configure**, turn on **Bidirectional status sync**. A published
-   mapping moves issues even with it off, but OpenCTEM's comments (fix
-   confirmed, fix did not hold, finding came back) need it on. Leave
-   **Outbound status names** and **Inbound status mapping** empty: the
-   published mapping decides.
-2. In OpenCTEM, open the connection's **Inbound webhook**, copy the **Webhook
-   URL** and **Generate a secret** (shown once).
+1. From v0.36.0, open the connection's menu, **Changes to Jira**, and turn on
+   **Finding moves, ticket follows** and **Check results as comments** (v0.35.x:
+   **Bidirectional status sync** in **Configure**; a published mapping moves
+   issues even with it off, but the comments need it). Leave **Outbound status
+   names** and **Inbound status mapping** empty: the published mapping decides.
+2. From v0.36.0, turn on **Changes from Jira** at the bottom of the Ticketing
+   page. If Jira can reach your OpenCTEM address, you can also add a webhook so
+   changes arrive at once; in v0.35.x the webhook is required. For the webhook:
+   open the connection's **Inbound webhook**, copy the **Webhook URL** and
+   **Generate a secret** (shown once).
 3. In Jira (site administrator), **System > WebHooks > Create a WebHook**:
    paste the URL and the secret, select the **Issue updated**, **Issue
    deleted**, **Comment created** and **Comment updated** events, and limit it
    with the JQL `project = CTEM`.
 
 Each connection has its own URL and secret. Deliveries without a valid
-signature, replays and deliveries more than an hour old are refused. Your
-OpenCTEM address must be reachable from Jira.
+signature, replays and deliveries more than an hour old are refused. A webhook
+needs an OpenCTEM address that Jira can reach.
 
 ## 11. Decide when issues are created
 

@@ -16,7 +16,7 @@ can do there.
   account can belong to several organizations.
 - An **organization** (a tenant) holds assets, findings, scans, sensors and settings. Everything an
   organization owns is isolated from every other organization.
-- A **membership** links an account to an organization with a role (owner, admin, member or viewer,
+- A **membership** links an account to an organization with a role (owner, admin, member or viewer; from v0.36.0 also Fixer or Fix lead,
   plus optional custom roles). See [Roles, groups and permissions](roles-and-permissions.md).
 
 Signing in proves who you are and gives you a session for your account. The session is then

@@ -107,6 +107,9 @@ positive, the platform opens a pending false-positive
   an AI proposal for it.
 - Nothing is proposed when the model's output needed correcting or the finding contained text
   that looks like a prompt injection.
+- From v0.36.0 nothing is proposed for a pentest finding, and the person who asked for the triage
+  is checked again (active member, permissions, data scope) before a request is filed. The result
+  then stays a suggestion, with the reason.
 
 ## Use-case settings
 

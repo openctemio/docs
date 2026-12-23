@@ -74,6 +74,10 @@ sequenceDiagram
    **Auto-apply** mode, a confident false-positive verdict (at least 0.9) on a
    medium or low finding opens a pending false-positive request. A person
    approves or rejects it; it is never made for critical or high findings.
+   From v0.36.0 no request is filed for a pentest finding (it is decided in
+   its campaign), and the person who asked is checked again first: still an
+   active member, still allowed, the finding still in their data scope. If
+   not, the result stays a suggestion and the card says why.
 
 ## When something fails
 
@@ -88,8 +92,10 @@ sequenceDiagram
 | The monthly token allowance is used up | Failed: budget exhausted | Wait for next month, or ask the platform administrator for a higher limit |
 | The provider no longer has the model (from v0.35.2) | Failed: the message names the model | An owner or administrator chooses another one in Settings > AI; for Platform AI, the platform administrator does it in the console |
 | The answer was cut off (from v0.35.2) | Failed: nothing was kept | Try again, or use another model |
-| The provider is rate limited, slow or down | Retried up to 3 times, then failed | Try again later |
-| A job stays queued or running too long | Failed: stuck timeout | Request it again |
+| The provider is away or overloaded | From v0.36.0 the request waits and is sent when the provider answers again; before, it was retried up to 3 times, then failed | Nothing; after 24 hours of waiting it ends and you request it again |
+| The model gave no answer in time | From v0.36.0 it is sent once more, later | Try again, or raise the platform's time limit (`AI_TIMEOUT_SECONDS`) |
+| The model is busy with other questions | The request stays queued and is answered in turn (from v0.36.0) | Wait |
+| A started analysis does not end | Failed: stuck timeout | Request it again |
 
 ## Security
 

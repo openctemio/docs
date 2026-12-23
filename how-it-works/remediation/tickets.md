@@ -84,7 +84,9 @@ sequenceDiagram
    An organization can also save one [route table](#one-route-table-across-jira-sites)
    that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
-   (or that GitHub repository) returns the existing issue. Each issue the
+   (or that GitHub repository) returns the existing issue. From v0.36.0, when you
+   name no project, an issue in any project still used for tickets counts, so a
+   change of the default project does not open a second one. Each issue the
    platform files carries a marker: a Jira issue property and the label
    `openctem-ref-<id>` (from v0.35.0 also a short reference line in the
    description, for projects without a Labels field), or a hidden last line in a
@@ -94,7 +96,9 @@ sequenceDiagram
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
    used: summary, description, priority from severity (Critical to Highest
-   by default), and the labels `openctem`, `security` and the severity.
+   by default; from v0.36.0 from the priority class, while that table and the
+   default priority are unchanged), and the labels `openctem`, `security` and the
+   severity.
 9. **The link.** The issue is linked to the finding and shown under its
    tickets. Status changes then flow both ways; see
    [Ticket two-way sync](ticket-sync.md).

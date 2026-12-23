@@ -61,7 +61,7 @@ organization. To recover on those releases:
    unless another rule in the table above also applies to them.
 2. The person signs in and opens **Account settings > Security > Two-factor authentication >
    Set up** ([how](../two-factor.md#turning-on-2fa)). They scan the code, confirm with a code and
-   save the recovery codes. They must sign out and in again so the new session carries the factor.
+   save the backup codes. They must sign out and in again so the new session carries the factor.
 3. As owner, **Change roles** again and restore the privileged role. The console asks you to confirm
    your identity. From now on the person is asked for a code at every sign-in.
 
@@ -72,7 +72,7 @@ Notes:
   because those rules apply to every role. They need two-factor first: for example by turning it on
   in another organization they belong to (it follows the account), or by upgrading to v0.15.4 or later.
 - Never weaken an organization-wide switch to let one person in.
-- To lose a device and recovery codes later, an owner or administrator resets their two-factor
+- To lose a device and backup codes later, an owner or administrator resets their two-factor
   under **Members > Reset 2FA** ([Recovery](../two-factor.md#recovery)).
 
 ### Set-up at the next sign-in

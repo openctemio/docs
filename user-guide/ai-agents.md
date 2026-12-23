@@ -78,12 +78,28 @@ grant and no role of its own, never holds full data access and does not use a se
   request. Raising severity is unchanged.
 - Read-only AI assistance, such as an assistant answering a question, runs under the viewer's
   own permissions and writes nothing.
+- From v0.36.0 each quote a built-in AI agent gives as evidence is looked for in the field it
+  names. A verdict or severity backed by a quote that is not there becomes a comment ("A quote is
+  not in the finding"), and a person decides.
 - Output without real evidence, with a placeholder the platform did not issue, from a context
   with injection markers, or under 0.5 confidence is written as a comment only. A change always
   re-reads the finding first: a concurrent change by someone else is never overwritten.
 
 Everything the AI agent is shown is masked first; see [Organization settings > Organization > AI: data masking](ai-data-masking.md).
 The same rules for suggestions apply: [AI suggestions and approval](ai-suggestions-and-approval.md).
+
+### What AI agents and API keys did
+
+From v0.36.0 every change made by a connected AI application, a built-in AI agent or an API key
+carries a label: which one, and for whom. It comes from the credential, cannot be changed or
+removed, and is in the audit log. To find what they did:
+
+- in the findings list, **Query** mode, filter by the `via` field (`any` for any AI agent);
+- in a findings export, the **AI agents** column names the agents that worked on each finding;
+- through the API, the same `via` filter on findings, approvals, scan runs, remediation tasks and
+  the audit log.
+
+A pentest campaign's client sees none of these labels. Changes made before the upgrade have none.
 
 The console shows these sections only when the server offers their routes. For the API, see
 [AI triage](../api/ai-triage.md#ai-agents-and-analysis).

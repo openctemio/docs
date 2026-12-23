@@ -182,7 +182,7 @@ it (**Organization settings > Sign-in and oversight > Sign-in > Joining > Verifi
 
 | Setting | Meaning |
 |---|---|
-| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member |
+| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member (from v0.36.0 also Fixer) |
 | **Show the organization to colleagues who sign up** | People with a verified address on the domain see the organization's name on the onboarding page |
 | **Require single sign-on for every account on the domain** | Password and social sign-up for these addresses are refused (403 `SSO_REQUIRED`); the person is sent to their organization's sign-in |
 | **Block new organizations for accounts on the domain** | People on the domain cannot create their own organizations |
@@ -229,10 +229,18 @@ Owners and admins invite from **Organization settings > People and access > Memb
   person sends at most 50 invitations an hour. Seats are checked when the invitation is created.
   Cancelled or declined invitations are kept as revoked (so the daily invitation limit counts them)
   and purged after 30 days.
+- From v0.36.0 an organization can have at most 500 invitations waiting for an answer. The next one
+  is refused (409 `INVITATIONS_TOO_MANY_OPEN`) with how many are open; cancel some on the **Pending
+  invitations** tab. Accepted, expired and cancelled ones do not count. A platform administrator can
+  set another limit for an organization.
 - Accepting re-checks the inviter: an invitation from someone who has since left, been suspended or
   been demoted grants nothing.
 - The invitation email links to `https://<your OpenCTEM address>/invitations#token=...`. The token is in the URL
   fragment, so it is never sent to a server or recorded in access logs or `Referer` headers.
+- From v0.36.0 the sign-in page opened from an invitation says which address it is for, a person in
+  several organizations comes back to the invitation after signing in (also with SAML), and after
+  creating an account it says that an account that already existed for the address keeps its
+  password. If the accounts do not match, ask for an invitation to the address you use.
 - The invitee registers or signs in with the **same email address** and accepts. Declining is
   possible without an account, and only while the invitation is pending (otherwise 409).
 - If the address reaches the same mailbox as an existing member's (dots or `+tags` in Gmail-style
@@ -309,7 +317,7 @@ the organization's identity provider admit people from that domain:
 - Public suffixes, free email providers and disposable-email domains cannot be added.
 - Just-in-time provisioning happens at the first SSO sign-in only when the provider has
   auto-provision on, the email domain is DNS-verified for SSO, and it is inside the provider's and the
-  organization's allowed domains. New members get the provider's default role, `viewer` or `member`.
+  organization's allowed domains. New members get the provider's default role, `viewer` or `member` (from v0.36.0 also `fixer`).
 
 A domain an organization verifies for attack surface scanning is proof for scanning only; it never
 admits anyone (see [Scope](../scanning/scope.md)).

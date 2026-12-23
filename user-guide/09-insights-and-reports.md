@@ -56,6 +56,7 @@ coverage, re-open rate and P1s rediscovered in scope, SLA compliance, exposure-c
 validation downgrade %); the 19 per-metric cards with **On track** pills of earlier releases are
 gone.
 
+From v0.36.0 trends and daily snapshots count in UTC days, weeks and months.
 Opening a dashboard does not recompute it: its figures are kept as a snapshot
 (see [The dashboard](01-getting-started.md#stored-dashboard-figures-and-refresh-now)). The
 program metrics and the exposure trend are computed for the whole

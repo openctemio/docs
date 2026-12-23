@@ -10,7 +10,8 @@ description: How a status change in Jira or GitHub moves the linked findings, ho
 {: .no_toc }
 
 Once a finding is linked to an issue, the two stay in step. A signed webhook
-from Jira or GitHub tells the platform that an issue moved, and the platform
+from Jira or GitHub tells the platform that an issue moved (from v0.36.0 the
+platform can also ask Jira itself), and the platform
 moves the linked findings through the same rules as a person. In the other
 direction, a finding's status change moves the linked issue, when your
 connection allows it. A ticket can claim a fix, never close a finding: a
@@ -94,6 +95,28 @@ sequenceDiagram
    issue's assignee and status category on the link. The assignee is a
    label: never a platform assignee, and it grants nothing.
 
+### Changes from Jira without a webhook
+
+From v0.36.0 each Jira connection has the switch **Changes from Jira**. When it
+is on, the platform asks Jira every 2 minutes which linked tickets changed, and
+handles each change by the same rules as a webhook message. With a working
+webhook it still asks every 15 minutes.
+
+```mermaid
+flowchart LR
+  T["every 2 minutes"] --> C["which tickets changed?"]
+  C --> R["read status, resolution,<br/>assignee and history of linked tickets"]
+  R --> S["same rules as a webhook message"]
+```
+
+- Each change is applied once, in order. An older change than one already
+  handled is only recorded in the timeline.
+- The platform knows its own moves and does not apply them. Moves by a person
+  count, also by a person who uses the connection's own Jira account.
+- Changes made before the switch was turned on are not taken over.
+- When Jira asks to wait, the platform waits; other failures are retried with
+  longer gaps, at most an hour. The connection shows the problem.
+
 ### From the platform to the tracker
 
 ```mermaid
@@ -106,7 +129,7 @@ flowchart TD
   D --> E{"outbound check passes?"}
   E -- no --> S["skipped and logged"]
   E -- yes --> J{"Jira or GitHub?"}
-  J -- Jira --> K{"published mapping, or<br/>Bidirectional status sync on?"}
+  J -- Jira --> K{"Finding moves,<br/>ticket follows on?"}
   K -- no --> S
   K -- yes --> L{"issue already at the target?"}
   L -- yes --> S
@@ -118,12 +141,14 @@ flowchart TD
 
 1. A status change on a linked finding queues a push in the same database
    transaction, so a push is never lost to a restart.
-2. **Jira** moves only when the connection's **Bidirectional status sync**
-   is on (off by default), or when a published ticket field mapping for the
-   project covers the status. The default targets are To Do (new,
-   confirmed), In Progress, and Done (fix applied, resolved). If the
-   workflow has no transition to the target, the platform comments on the
-   issue instead of failing.
+2. **Jira** moves only when **Finding moves, ticket follows** is on for the
+   connection (**Changes to Jira**, off by default; from v0.36.0). A published
+   field mapping decides the target in its project; other projects follow the
+   default status names: To Do (new, confirmed), In Progress, and Done (fix
+   applied, resolved). If the workflow has no transition to the target, the
+   platform comments on the issue instead of failing. In v0.35.x the switch is
+   **Bidirectional status sync**, and a published mapping moves issues even with
+   it off.
 3. **GitHub** closes the issue when the finding is closed and reopens it
    otherwise. There is no switch for it today: every status change of a
    finding with a linked GitHub issue is pushed.
@@ -203,7 +228,7 @@ finding's timeline, so the history stays in OpenCTEM.
 | A linked finding is closed or a pentest finding | A comment on the Jira issue lists it | Change the finding in the platform |
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
 | The linked issue was deleted in Jira | The finding stays open and says so | Click **Create a new ticket** if the work still needs one |
-| Bidirectional status sync is off | Jira issues do not follow finding changes | Turn it on under **Configure** |
+| **Finding moves, ticket follows** is off (v0.35.x: Bidirectional status sync) | Jira issues do not follow finding changes | Turn it on under **Changes to Jira** (v0.35.x: **Configure**) |
 
 ## Stopping a tracker connection
 

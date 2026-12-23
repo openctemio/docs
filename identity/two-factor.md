@@ -13,7 +13,8 @@ Local accounts (email and password) can protect their sign-in with a time-based 
 actions ask for a fresh proof of identity even inside a signed-in session (step-up).
 
 Accounts that sign in only through SSO have no password in OpenCTEM; their second factor is the
-identity provider's. The platform admin console has its own second step, which is always required (see [Platform administrators](#platform-administrators)).
+identity provider's. In v0.35.x the backup codes are called recovery codes, and **Sign out other
+devices** is **Sign out others**. The platform admin console has its own second step, which is always required (see [Platform administrators](#platform-administrators)).
 
 ## Turning on 2FA
 
@@ -24,7 +25,7 @@ In **Account settings > Security**:
    `OpenCTEM (app.example.com)`, so entries of two installations can be told apart. Entries made
    before keep their label; nothing needs re-enrolling.
 2. Enter your current password and a code from the app.
-3. Save the **10 recovery codes** shown. Each works once. They are shown only now.
+3. Save the **10 backup codes** shown. Each works once. They are shown only now.
 
 ![The Set up two-factor authentication dialog with the QR code blurred]({{ site.baseurl }}/assets/images/identity/two-factor-setup.png)
 *Figure: Setting up an authenticator app (QR code and key blurred).*
@@ -37,12 +38,12 @@ requires it; the page names who requires it. The refusal is audited and never sp
 code. When it is allowed, turning off signs out every other session of your account.
 
 **Replace authenticator** moves 2FA to a new phone (`POST /api/v1/me/2fa/replacement/start`, then
-`/complete`): confirm with your password and a current or recovery code, scan the new QR code and
-enter its code. The old app works until the new one is confirmed. Every recovery code is replaced
+`/complete`): confirm with your password and a current or backup code, scan the new QR code and
+enter its code. The old app works until the new one is confirmed. Every backup code is replaced
 and every other session is signed out.
 
-From then on, sign-in asks for a code after the password. **Use a recovery code instead** switches to
-a recovery code; using one is audited and emailed to you.
+From then on, sign-in asks for a code after the password. **Use a backup code instead** switches to
+a backup code; using one is audited and emailed to you.
 
 ### Entering a code
 
@@ -55,30 +56,30 @@ uses the same field:
   otherwise select the button.
 - A refused code is cleared so you can type the next one; wait for the app to show a new code rather
   than retyping the same one (a code works once).
-- A recovery code is typed in one field, with or without its dash (`abcde-fghjk`).
+- A backup code is typed in one field, with or without its dash (`abcde-fghjk`).
 
 | Action (Account settings > Security) | Needs |
 |---|---|
 | Turn 2FA on | password and a code |
-| Turn 2FA off | password and a code, or **Use a recovery code instead**; you are emailed |
-| New recovery codes (replaces all) | a code from the app |
+| Turn 2FA off | password and a code, or **Use a backup code instead**; you are emailed |
+| New backup codes (replaces all) | a code from the app |
 | Change password | current password; other sessions are signed out and you are emailed |
 | See and sign out sessions | signed in; one session or all except the current one |
-| Link or unlink Google, GitHub or Microsoft | a code from the app typed for that change (never a recovery code or the code used to sign in), or your password if 2FA is off; see [Linking a provider](social-login.md#linking-a-provider-to-your-account) |
+| Link or unlink Google, GitHub or Microsoft | a code from the app typed for that change (never a backup code or the code used to sign in), or your password if 2FA is off; see [Linking a provider](social-login.md#linking-a-provider-to-your-account) |
 
-A password change, a password reset and **Sign out others** also end your MCP connected
+A password change, a password reset and **Sign out other devices** also end your MCP connected
 applications in every organization (their tokens and any unredeemed authorization code). Tick **Also
 revoke API keys (N)** (on by default) to revoke the API keys you own as well.
 
 Codes are single-use: a code from a time step that was already used is refused. Wrong codes count
 toward the account lockout (`AUTH_MAX_LOGIN_ATTEMPTS`, default 5; `AUTH_LOCKOUT_DURATION`, default
 15 minutes, doubled for each further run of failures up to 24 hours), the same counter as wrong
-passwords. From v0.28.0 a wrong authenticator or recovery code typed on the account settings (turning two-factor off,
-getting new recovery codes, moving to a new authenticator) counts too and is audited (`auth.mfa_failed`), and new
-recovery codes are refused while the account is locked. A sign-in challenge expires after 5 minutes and is
+passwords. From v0.28.0 a wrong authenticator or backup code typed on the account settings (turning two-factor off,
+getting new backup codes, moving to a new authenticator) counts too and is audited (`auth.mfa_failed`), and new
+backup codes are refused while the account is locked. A sign-in challenge expires after 5 minutes and is
 cancelled after 5 wrong codes.
 
-Storage: the TOTP secret is encrypted with `APP_ENCRYPTION_KEY` (AES-256-GCM); recovery codes are
+Storage: the TOTP secret is encrypted with `APP_ENCRYPTION_KEY` (AES-256-GCM); backup codes are
 stored as bcrypt hashes.
 
 ## Requiring 2FA in an organization
@@ -168,11 +169,11 @@ switch off is recorded as a High audit event and the owners and admins are told.
 
 ## Recovery
 
-- **Lost device, recovery codes available:** sign in with a recovery code, then turn 2FA off and on
+- **Lost device, backup codes available:** sign in with a backup code, then turn 2FA off and on
   again with the new device (or generate new codes).
 - **Lost device and codes:** an owner or admin of the organization resets it under
   **Organization settings > People and access > Members**, row menu **Reset 2FA** (step-up required). The reset removes the factor and
-  recovery codes, signs the person out everywhere, is audited and emailed to them. If the organization
+  backup codes, signs the person out everywhere, is audited and emailed to them. If the organization
   requires 2FA, they enrol again at the next sign-in.
 - **Nobody in the organization can reset it** (for example the person is the only owner): a platform
   owner uses **Reset two-factor** on the account in the platform console (**Users**). It needs a second
@@ -214,11 +215,11 @@ There is no way to turn it off.
   offers them before the authenticator code. A key is bound to the console's own origin
   (`ADMIN_PUBLIC_URL`; changing the host makes registered keys unusable). Register at least two keys
   (one as a spare).
-- **Recovery codes.** Ten one-time codes per administrator, shown once, used at sign-in when no key
+- **Backup codes.** Ten one-time codes per administrator, shown once, used at sign-in when no key
   is at hand. They never confirm a sensitive action.
 - **Security keys for administrators** (**Settings > Sign-in and sign-up > Admin sign-in** in the platform console, Platform owner): administrators who hold a key
   must use it and the authenticator app is refused for them, after a 7-day grace period for those
-  who have none. It turns on only when the administrator enabling it has two keys and recovery codes.
+  who have none. It turns on only when the administrator enabling it has two keys and backup codes.
   Break-glass administrators keep the authenticator app.
 - Sensitive console actions ask for a fresh code or key confirmation. With `ADMIN_ELEVATION=required`
   (the default) a console session is read-only until the administrator presses **Elevate** (a role
@@ -295,7 +296,7 @@ When needed, the console shows one dialog and retries the action:
 
 | Account | Proof |
 |---|---|
-| Has an authenticator | a current TOTP code (a password or recovery code is not accepted) |
+| Has an authenticator | a current TOTP code (a password or backup code is not accepted) |
 | Local account without an authenticator | the password |
 | SSO account without an authenticator | "Sign in again" at the identity provider, which is asked for a fresh authentication (`prompt=login` and `max_age=0` for OIDC, `ForceAuthn` for SAML). The provider's signed authentication time (`auth_time` or `AuthnInstant`) must be under 5 minutes old. For Entra ID, add the `auth_time` optional claim. |
 

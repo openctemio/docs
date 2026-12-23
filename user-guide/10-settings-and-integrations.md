@@ -27,7 +27,7 @@ under **Account settings** in the same menu, see
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
 | Tools and sensors | Tools, Tool defaults, Capabilities, Sensor products, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Source credentials, Tool source keys |
-| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing, Ticket field mapping, Import mappings, Notification channels, Event forwarding |
+| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.0), Import mappings, Notification channels, Event forwarding |
 
 The rail is grouped by the task a page serves, so a page sits next to the others
 you use for that task. Only the rail, the settings overview and the command
@@ -219,6 +219,10 @@ opens the right tab.
   removes it on demand. **Test connection** makes one small request with no
   finding data and answers with a fixed reason when it fails (key refused, rate
   limited, timeout, unreachable, address not allowed).
+- **Requests at the same time** (from v0.36.0, own provider): how many questions
+  the model gets at once, 1 to 100. Left empty, it is 5 for a cloud provider and
+  2 for an OpenAI-compatible server. Others wait their turn, and people who ask
+  something themselves come first.
 - **Use and limits** (**Limits and data** tab) shows the tokens AI triage used
   this month against the monthly limit ("N of M tokens used this month", or
   "No monthly limit is set"). The limit is set by the platform administrator
@@ -893,21 +897,29 @@ Step by step, with the permissions, the webhook and troubleshooting:
    [Check that the rights are right](connect-jira.md#check-that-the-rights-are-right).
 2. **Configure** the connection:
    - the **Default project**;
-   - **Bidirectional status sync**: when a finding's status changes, move the
-     linked Jira issue to match (Jira-side changes already sync back);
    - the **Issue types** for findings, remediation tasks and campaign epics,
      the **Default priority** and the **Severity → Jira priority** mapping (by default Critical → Highest, High → High, Medium →
      Medium, Low → Low, Info → Lowest);
    - the Jira status names used for outbound changes, and an **inbound status
      mapping** from Jira statuses to finding statuses (confirmed, in progress or
      fix applied).
-3. **Ticket field mapping** (`/settings/integrations/ticketing/mappings`) maps
+3. From v0.36.0, **Changes to Jira** (row menu) says whether tickets move with
+   their findings and get check results as comments, and **Changes from Jira**
+   (bottom of the page) lets ticket moves reach findings, with or without a
+   webhook. See [Connect Jira](connect-jira.md#5-bring-jira-status-changes-back).
+4. **Field mapping** (a button on the connection; in v0.35.x the menu entry
+   **Ticket field mapping**) maps
    OpenCTEM attributes to Jira fields, the Jira fields that come back and the
    status mapping, per project and issue type. Without a mapping, tickets use
-   the built-in fields: summary, description, priority from severity and labels.
-4. **Routing rules** send tickets to different projects by severity, asset scope,
+   the built-in fields: summary, description, priority (from v0.36.0 from the
+   priority class, P0 to P3; see [Map fields](connect-jira.md#3-map-fields-optional)) and labels.
+5. **Routing rules** send tickets to different projects by severity, asset scope,
    asset criticality or finding tags. Rules are checked top to bottom and the
    first match wins; otherwise the default project is used.
+
+From v0.36.0 the list says whether each connection works (**Working**, **Needs
+attention**, **Not working**, **Disconnected**, or not checked), with the cause.
+See [Whether a connection works](connect-jira.md#whether-a-connection-works).
 
 A row's menu also has **Test connection** (when not connected), **Sync now**
 (re-checks the connection), **Disconnect and keep history** and **Delete**. A

@@ -72,7 +72,7 @@ email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
 join (**Organization settings › Sign-in and oversight › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
-them: choose a role (viewer or member, never administrator) and **Approve**
+them: choose a role (viewer, member or, from v0.36.0, Fixer; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
 
@@ -118,6 +118,23 @@ Protections:
 - Only the owner can change, disable or offboard another **administrator**, or
   reset an administrator's or owner's two-factor authentication. Other
   administrators see these actions disabled with that explanation.
+
+### Fixer and Fix lead
+
+From v0.36.0 two built-in roles are for people who fix findings, such as
+developers and system owners. Choose them like any role: for a member, in an
+invitation or in a directory group mapping. Nobody gets them by the upgrade.
+
+- **Fixer** sees the findings assigned to them and those on assets they or
+  their team own. They comment, start a fix, mark it applied with a note, and
+  ask security for a false positive or a risk acceptance. They cannot close,
+  verify, dismiss, re-score, assign or delete a finding, and they have no access
+  to scans, sensors, integrations, members or settings.
+- **Fix lead** also assigns findings and plans remediation tasks, in the same
+  data.
+
+A fixer without access to dashboards lands on **My work** after signing in. See
+[Built-in roles](../identity/roles-and-permissions.md#built-in-roles).
 
 ### Transfer ownership
 

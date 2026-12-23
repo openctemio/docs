@@ -209,13 +209,16 @@ are translated into English and Vietnamese.
 
 ### Columns and badges
 
-Columns: **Priority**, the title, **Location** (the asset), **Severity**,
-**Signals and EPSS**, **Status** and **Due / SLA** show by default; **Source** and
-**Created** are under **Display**, where columns are listed by name. The choice,
-and the row density, stay in the page link and are saved with a view. On a
-narrower screen the table drops **Severity**, then **Signals and EPSS**, then
-**Due / SLA**, so the title keeps its room; turning one on under **Display**
-brings it back.
+From v0.36.0 the default columns are **Priority**, the title, **Severity**,
+**Status**, **Due / SLA** and **Why**. **Why** says the first part of the reason
+for the priority; the whole reason is its tooltip. **Location** (the asset),
+**Signals and EPSS**, **Source** and **Created** are under **Display**, where
+columns are listed by name. While **Location** is hidden, the line under the
+title names the asset first. On a narrower screen the table drops
+**Signals and EPSS**, then **Why**, then **Due / SLA**, then **Severity**, so the
+title keeps its room. In v0.35.x **Location** and **Signals and EPSS** show by
+default and there is no **Why** column. The choice of columns and the row
+density stay in the page link and are saved with a view.
 
 Every row is one line. The title cell shows the title and then the finding's id
 (its CVE, linked to the vulnerability page, or its rule id); the whole title is
