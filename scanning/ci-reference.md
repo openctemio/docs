@@ -36,14 +36,14 @@ change without notice. The workflow and the action run the images of the
 release tag they are pinned to. When you pin a commit instead, set
 `image-tag` to the same release, or they run `edge`.
 
-### Upgrade from v0.4.0 to v0.5.0
+### Upgrade from an older release
 
-openctemio/ci v0.5.0 adds the code of SAST and IaC results to what the job
+openctemio/ci v0.5.0 and later add the code of SAST and IaC results to what the job
 sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
 the pipeline changes: change the release in the one line that pins it.
 
 {: .note }
-Use v0.7.0 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
+Use v0.7.1 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
 fixed the `code-snippets` input of the action and the reusable workflow, which
 v0.5.0 never handed to the scanner. v0.6.0 also changes what a build does when
 OpenCTEM cannot be reached: a scan job that is its own gate and the `gate` job
@@ -51,8 +51,17 @@ now pass with a loud warning that the results were not uploaded, instead of
 failing the pipeline. Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
 `--on-upload-error fail`) on a branch that must never pass unjudged; errors
 that are not an outage (a refused token, a rejected request, an untrusted
-certificate) still fail the job. The digest of every v0.7.0 image is in
+certificate) still fail the job. The digest of every v0.7.1 image is in
 `images.lock` of that release.
+
+{: .note }
+Check these when you move to v0.7.1: `TRIVY_SERVER` and `TRIVY_TOKEN` have no
+effect. Of several comma-separated logins in `TRIVY_USERNAME` and
+`TRIVY_PASSWORD` only the first is used, so use a `docker login` for each
+registry. A Maven project whose parent is in a private repository needs a
+`settings.xml` named in `OPENCTEM_MAVEN_SETTINGS`. Private Terraform modules
+that need a git login are not downloaded. The job log names every `TRIVY_*`,
+`SEMGREP_*` or `BETTERLEAKS_*` variable that a scanner does not get.
 
 {: .warning }
 Upgrade the platform first. Every v0.5.x release needs OpenCTEM v0.29.0 or
@@ -70,7 +79,7 @@ GitHub, reusable workflow (`.github/workflows/openctem.yml`):
 # before
     uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
 # after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.7.0
+    uses: openctemio/ci/.github/workflows/scan.yml@v0.7.1
 ```
 
 GitHub, action:
@@ -79,7 +88,7 @@ GitHub, action:
 # before
       - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
 # after
-      - uses: openctemio/ci@v0.7.0   # docs-check: pinned-version
+      - uses: openctemio/ci@v0.7.1   # docs-check: pinned-version
 ```
 
 GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
@@ -90,21 +99,21 @@ include:
   # before
   - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
   # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.7.0/gitlab/templates/all.yml
+  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.7.1/gitlab/templates/all.yml
 ```
 
 Other CI systems (the image with every tool):
 
 ```text
-ghcr.io/openctemio/ci:v0.7.0@sha256:4d111e83c5bba4338399e357014ad61a03d98a6b961cef28637ca1891b187289  # docs-check: pinned-version
+ghcr.io/openctemio/ci:v0.7.1@sha256:fc396b4ed997a78f769537944a71d195ec19cc66861352e09357aeae92dd1a0e  # docs-check: pinned-version
 ```
 
 A GitLab template you copied into your project is updated by copying the file
 of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.7.0@sha256:...`. The digest of every v0.7.0
+`ghcr.io/openctemio/<image>:v0.7.1@sha256:...`. The digest of every v0.7.1
 image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.7.0/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.7.0`
+[`images.lock`](https://github.com/openctemio/ci/blob/v0.7.1/images.lock).
+A pipeline that pins a commit instead of the tag also sets `image-tag: v0.7.1`
 (GitHub).
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
@@ -238,8 +247,11 @@ runners behind a private CA). `semgrep-config` is a deprecated name for
 A pull request must not be able to hide its own findings, so `openctem-ci`:
 
 - does not read scanner configuration or ignore files from the scanned tree
-  (`trivy.yaml`, `.trivyignore`, `.gitleaks.toml`, `.betterleaksignore` and
-  the like);
+  (`trivy.yaml`, `.trivyignore`, `trivy-secret.yaml`, `.gitleaks.toml`,
+  `.gitleaksignore`, `.betterleaksignore` and the like). When the repository
+  holds such a file, the job log, the report and the gate say that it was not
+  used (v0.7.1 and later). A secret scan that needs its own rules sets
+  `BETTERLEAKS_CONFIG` or `BETTERLEAKS_CONFIG_TOML`;
 - runs SAST with `--disable-nosem` and `--x-ignore-semgrepignore-files`: a
   result under an inline ignore comment (`nosemgrep`, `nosem`, `noopengrep`)
   or a path in `.semgrepignore` is still reported and counted by the gate.
