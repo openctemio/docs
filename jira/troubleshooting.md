@@ -59,6 +59,7 @@ description: Common problems with the CTEM space and the OpenCTEM connection, wi
 | A Jira status closed a finding | It cannot. Look at the finding's history to see who closed it |
 | Risk Accepted or False Positive in Jira does not accept or dismiss the finding | By design. It can only open a request, and only if the Status tab says so; a person approves it in OpenCTEM |
 | Severity or due date in Jira is out of date | OpenCTEM writes fields only at create. Update them in Jira |
-| Moving a campaign Epic to Done marked many findings as fixed | By design: Done on an OpenCTEM campaign Epic is a fix claim for every task of the campaign. OpenCTEM still verifies each finding. Cancel such campaigns in OpenCTEM |
+| Closing a campaign Epic marked many findings as fixed | By design: an OpenCTEM campaign Epic closed as fixed (resolution Done or Fixed) is a fix claim for every task of the campaign. OpenCTEM still verifies each finding. Close the Epic with Cancel or Won't Do when the work did not happen: that claims nothing |
+| A campaign Epic was closed but nothing changed in OpenCTEM | It was not closed as fixed (Cancel, Won't Do, Declined, Duplicate, Closed). OpenCTEM comments on the Epic and records **Campaign epic marked done** in the audit log. Close it as Done or Fixed if the work is finished |
 
 More fixes for the connection itself: [Connect Jira: Troubleshooting](../user-guide/connect-jira.md#troubleshooting).

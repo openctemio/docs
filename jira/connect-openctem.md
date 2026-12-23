@@ -265,13 +265,16 @@ the task's progress.
 ## 8. Campaign epics
 
 OpenCTEM can create an Epic for a remediation campaign and moves it to Done
-when the campaign completes. In Jira, moving that Epic to a status named Done
-(or Resolved, Closed, Complete, Completed) records a fix claim for every task
-of the campaign; OpenCTEM verifies each finding and never completes the
-campaign because of the Epic. The Epic's **Cancel** transition also ends in
-Done, so cancel such a campaign in OpenCTEM, not in Jira. Press **Start** on
-the Epic when the work begins: from To Do, Cancel is the only way to Done, and
-OpenCTEM would use it. See
+when the campaign completes. In Jira, closing that Epic **as fixed** records a
+fix claim for every task of the campaign: its resolution is Done or Fixed (or,
+with no resolution, its status is named Done, Fixed, Resolved, Complete or
+Completed). OpenCTEM verifies each finding and never completes the campaign
+because of the Epic.
+
+An Epic closed any other way (Cancel, Won't Do, Declined, Duplicate, or a bare
+Closed) claims nothing: the tasks stay as they are, and OpenCTEM comments on
+the Epic to say so. Both outcomes are in the audit log as **Campaign epic
+marked done**, with the Jira status, the resolution and the Jira account. See
 [Epic](epic.md#with-openctem-connected).
 
 ## 9. Risk acceptance
