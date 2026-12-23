@@ -48,7 +48,7 @@ job signer's key and the certificate authorities, the restored platform cannot
 read its stored credentials and every sensor must be paired again. The recovery
 kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
 (a passphrase, scrypt), so it can be stored off the server next to nothing else.
-This section is about the Docker Compose install, from v0.32.0. The Ansible kit writes
+This section is about the Docker Compose install, from v0.35.2. The Ansible kit writes
 one too ([Install with Ansible](../install/ansible.md#recovery-kit)). Kubernetes (Helm) and the
 all-in-one image do not write a kit yet: back up their secret and volumes as
 their guides say.
@@ -70,8 +70,8 @@ the server and the passphrase apart from it: whoever has both can read every
 stored credential.
 
 **Make one.** The [one-command install](../install/docker-compose.md#one-command-install)
-writes it. An installation made before v0.32.0 makes its first kit after the
-upgrade, and every installation makes a new one after any key change (encryption
+writes it. An installation made before v0.35.2 makes its first kit after the
+upgrade (the published images of v0.32.0 to v0.35.1 did not have the command), and every installation makes a new one after any key change (encryption
 key rotation, a new signer key, a changed password, a new `cipher_pass`), in the
 deployment directory:
 

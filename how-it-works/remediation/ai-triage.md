@@ -86,6 +86,8 @@ sequenceDiagram
 | The finding is kept back by the AI data policy | 403 `AI_POLICY_RESTRICTED` | The campaign lead or an administrator changes the TLP or the opt-out |
 | A triage is already running for the finding | 409 | Wait for the result |
 | The monthly token allowance is used up | Failed: budget exhausted | Wait for next month, or ask the platform administrator for a higher limit |
+| The provider no longer has the model (from v0.35.2) | Failed: the message names the model | An owner or administrator chooses another one in Settings > AI; for Platform AI, the platform administrator does it in the console |
+| The answer was cut off (from v0.35.2) | Failed: nothing was kept | Try again, or use another model |
 | The provider is rate limited, slow or down | Retried up to 3 times, then failed | Try again later |
 | A job stays queued or running too long | Failed: stuck timeout | Request it again |
 
