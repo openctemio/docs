@@ -53,6 +53,10 @@ CPU and memory, and use the knobs below.
 | `RATE_LIMIT_RPS`, `RATE_LIMIT_BURST`, `RATE_LIMIT_READ_PER_MIN` | `100`, `200`, `120` | Many users behind one address, or dashboards that issue many reads. |
 | `SERVER_REQUEST_TIMEOUT` | `30s` | Long reports or exports time out. |
 
+With Docker Compose, set the `DB_*` and `INGEST_*` names of this table in `.env`
+from v0.36.0 on. In earlier releases `.env` does not pass them to the API: see
+[Sizing](../install/sizing.md#docker-compose).
+
 ## Web console and platform console
 
 Neither app holds state of its own: sessions are cookies validated by the
@@ -75,7 +79,8 @@ the process that issued it, so a second replica answers 401 to console writes. C
 Most memory, CPU and disk go to PostgreSQL. In order:
 
 1. Give it memory, and set `shared_buffers` and `effective_cache_size` for the
-   host (or use a managed service that does).
+   host (or use a managed service that does). With Docker Compose, raise
+   `POSTGRES_MEMORY_LIMIT` too: it is 4 GB whatever the size of the host.
 2. Use fast SSD storage and keep at least 20% of the disk free.
 3. Keep `autovacuum` on; large finding tables churn.
 4. Move to managed PostgreSQL 17 when backups, failover and point-in-time

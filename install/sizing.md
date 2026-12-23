@@ -34,6 +34,9 @@ The load was every list and dashboard endpoint, a closed-loop mix of
 virtual users, finding imports and the background jobs. The test host was
 shared with other work, so the absolute latencies are pessimistic.
 
+**This is the largest data set we have tested.** Sizes above it, including the
+Large size below, are calculated from it and have not been tested.
+
 Load grows with the number of **findings and assets per organization** and with
 how often scan results arrive, much more than with the number of users. Size by
 data first.
@@ -51,7 +54,13 @@ data first.
 
 Notes:
 
-- The Large size is **extrapolated** from the 525k-finding measurements.
+- The Large size is **extrapolated** from the 525k-finding measurements. We
+  have not tested an organization with millions of findings, and we know that
+  some pages become slow there: see [Current limits](#current-limits). Before
+  you plan for that size, load a copy of your own data and try it.
+- About 10 findings per asset is an average. A vulnerability feed that reports
+  every CVE of every installed program can bring hundreds or thousands per
+  asset. Then size by the number of findings, not by the number of assets.
 - It assumes that heavy aggregate reads are cached (see
   [Scaling rules](#scaling-rules)).
 - It still runs a single API process, so availability of the API depends on
@@ -288,6 +297,13 @@ not meant for Medium or Large.
 Set limits and PostgreSQL memory in `.env` next to `docker-compose.yml`, then run
 `docker compose up -d`.
 
+**A larger host alone changes nothing.** The database container may use at most
+`POSTGRES_MEMORY_LIMIT`, 4 GB unless you set it, and that includes the files
+Linux keeps in memory for it. When you add memory to the host, raise three
+values together: `POSTGRES_MEMORY_LIMIT` to what the other services leave free,
+`PG_SHARED_BUFFERS` to about 25% of it and `PG_EFFECTIVE_CACHE_SIZE` to about
+75% of it. The change restarts the database.
+
 Small (8 GB host):
 
 ```bash
@@ -320,8 +336,13 @@ PG_SHM_SIZE=1g
 
 The Compose file sets the API's `GOMEMLIMIT` from `API_GOMEMLIMIT` (default
 `1600MiB`, about 80% of the default 2 GB limit); keep it near 80% of
-`API_MEMORY_LIMIT`. `DB_MAX_OPEN_CONNS` is not passed by default: for Medium add
-`DB_MAX_OPEN_CONNS: "40"` to the `api` service in a `docker-compose.override.yml`.
+`API_MEMORY_LIMIT`.
+
+For Medium also set `DB_MAX_OPEN_CONNS=40`. From v0.36.0, `.env` passes it to the
+API, together with `DB_MAX_IDLE_CONNS`, `DB_INGEST_MAX_CONNS` and the `INGEST_*`
+settings. In earlier releases these names do nothing in `.env`: add them to the
+`api` service in a `docker-compose.override.yml`, for example
+`DB_MAX_OPEN_CONNS: "40"`.
 
 ## Kubernetes
 
@@ -422,6 +443,7 @@ others are estimates and are re-measured as the work below ships.
 
 | Area | Limit today | What lifts it |
 |---|---|---|
+| Vulnerabilities page, findings list and asset pages | Each request reads all open findings of the organization, or of the assets on the page, so the time grows with them. Above about a million open findings the Vulnerabilities page can take longer than its 5-second limit and fail (estimate) | Precomputed figures per vulnerability; capped counts |
 | Dashboards and statistics | At 525,000 findings in one organization, 2 database vCPUs saturate at 13–18 requests per second (*measured*); cost grows with findings per organization | Precomputed per-asset dashboard data and snapshots; capped counts ("1,000+") instead of exact totals on large lists; keyset pagination |
 | Imports | About 900 new findings per second per stream, about 3M per hour | More ingest workers and database CPU |
 | Database connections | Each API process opens up to 25 connections, plus 8 for the ingest workers; past two or three API instances the default PostgreSQL limit (100) is reached | A connection pooler in transaction mode |
