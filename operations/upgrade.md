@@ -187,6 +187,8 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 
 **After the upgrade**
 
+- A DNS check that could not be made no longer counts as a failure of the asset, and a look-alike
+  domain with incomplete answers is checked again and keeps its last known answer.
 - Expiring and expired domains are now exposures. The first run reports the domains that already
   expire soon.
 - The platform stores which assets are [out of scope](../scanning/scope.md). The first passes
