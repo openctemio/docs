@@ -75,6 +75,7 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.35.2 | v0.36.0 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups and a few scripts behave differently. |
 | v0.35.1 | v0.35.2 | A patch release, no database migration; the API does not need to stop. The bundled sensor stays v0.44.1. **Do you name an AI model yourself?** (`AI_PLATFORM_MODEL`, the platform console, or **Settings > AI** of an organization): your value is kept, so check that the provider still has it. `claude-sonnet-4-20250514`, the former default, no longer works: remove the variable to use the new default, or name a current model, then restart the API. **After you upgrade** a Docker Compose install, make the [recovery kit](backup-restore.md#recovery-kit) with `./openctem recovery-kit create` and keep it off the server: the images of v0.32.0 to v0.35.1 did not have this command. **Tenable.sc:** the Compose install now runs connector v0.4.0 by default; before, it ran v0.3.0. If `.env` sets `TENABLE_CONNECTOR_VERSION`, that version still wins: set it to v0.4.0 or later, or remove it. Fixed: AI features work with the current models of Anthropic, OpenAI and Google. Every change: {% include release-link.html v="v0.35.2" %}. |
 | v0.35.0 | v0.35.1 | A patch release with two small migrations (two columns with a constant default, and one replaced function), which the `migrate` service applies before the API starts; the API does not need to stop. The bundled sensor of the Compose install is v0.44.1. **Check your Jira routing rules:** saving them in the console before this version removed the **Asset groups** condition, so a rule meant for one asset group matches findings of every group. Add the group again where it is missing; the earlier rules are in the audit log, in the events `integration.updated`. **Mirrors:** the installer now checks signatures with `ghcr.io/sigstore/cosign/cosign:v3.1.7`. Mirror it, or name your own with `OPENCTEM_COSIGN_IMAGE`. **AI connections with an API key:** a key limited to assets or campaigns now needs `findings:read` or `pentest:findings:read` as well to return findings. **CI without the GitHub App or a GitLab connection:** a secret found on a pull request opens no "Rotate" task any more until a branch of the repository has it. Fixed: tickets on Jira Cloud and Teams Workflows webhooks work. Every change: {% include release-link.html v="v0.35.1" %}. |
 | v0.34.0 | v0.35.0 | 30 migrations, which the `migrate` service applies before the API starts; the API does not need to stop. They add tables, columns and indexes, and checks that are added without a scan and validated later. A task that a sensor holds without a lease goes back to the queue (none is expected). After the upgrade a background job sorts operating system readings into the category **Operating systems** and links them to their software; it deletes nothing. An installation with `DB_ADMIN_USER` runs this release's `least-privilege-roles.sql` again after the migrations. **Before you upgrade:** (1) The API now sends its own outbound requests through `HTTPS_PROXY` (with `NO_PROXY`) when `OPENCTEM_EGRESS_PROXY` is not set, and a malformed value stops the start: check whether the API container has one ([Outbound connections](/console/settings/#outbound-connections)). `OPENCTEM_HTTPSEC_FEED_PROXY` still works and is deprecated. (2) The console service reads `NEXT_PUBLIC_APP_URL`, the same value as the API's `APP_URL`, for the sign-in test. The Compose file sets it; set it yourself if you run your own manifests. **After you upgrade:** update the Tenable.sc connector to v0.4.0 or later ([Upgrading](/sensors/connector-tenable/#upgrading)); with an older one no Tenable.sc finding closes by itself. Update your sensors to v0.44.0 or later: **Was this us?** can answer "No" only for tasks that ran on such a sensor. **Behaviour changes:** a Tenable.sc finding closes only when a check of the same machine proves the fix, which connector v0.4.0 or later reports; accepting the risk of a pentest finding is an exception request with an end date; a ticketing connection with issue links cannot be deleted, use **Disconnect and keep history**; changing the criticality of a business unit or service now needs the permission for priority rules. Only CI runs of a repository's default branch update its package list: for a repository whose default branch is not `main`, check that OpenCTEM knows it (**Default branch** on its CI/CD connection). A scan that targets a group with a rule asks for approval once more where scan approval is on. Owners of key assets are asked to confirm them; turn it off under **Organization settings > Findings and assets > Asset lifecycle**. **Optional:** let your Jira webhook also send the events issue deleted, comment created and comment updated ([Jira](../user-guide/connect-jira.md)); a deleted issue is otherwise found by a daily check. **Removed:** `POST /api/v1/assets/{id}/scan`, which never started a scan. **Known issue:** creating tickets on Jira Cloud fails in this release and earlier ones, because Jira Cloud removed an address OpenCTEM used; upgrade to v0.35.1. Every change: {% include release-link.html v="v0.35.0" %}. |
@@ -148,6 +149,50 @@ together. Then check:
 - **Retention.** A new hourly job deletes applied uploads and finished jobs (after 30 days).
 
 See [Ingesting results](../api/ingest.md).
+
+### From v0.35 to v0.36
+
+Upgrade as usual ([Docker Compose](#docker-compose)). The migrations add tables, columns and
+indexes. Indexes of large tables are built without blocking writes, and the API can stay up. If
+the upgrade reports a lock timeout, run it again when the installation is less busy. If the API
+and the migrations use different database roles, run this release's `least-privilege-roles.sql`
+again afterwards.
+
+The Compose install's sensor becomes v0.45.0. Sensors that already run keep working. The
+one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
+
+**Behaviour that changes**
+
+| What | From v0.36.0 | What to do |
+|---|---|---|
+| GitHub issues created by workflows | They follow a create policy, as Jira does. By default a finding below Medium severity and below P2 gets no issue (known exploited ones always do), and at most 200 issues a day are filed per connection. | To file more, choose **When to create issues** in the menu of the GitHub connection (**Organization settings > Integrations > Source control**) and lower the severity or raise the daily limit. |
+| Jira connections | A good connection test now proves the login. Before, a connection with a wrong e-mail or token could show as connected. | Choose **Test connection** once for each Jira connection. |
+| Jira connections | **Changes to Jira** has two switches: finding moves move the ticket, and check results are posted as comments. The upgrade keeps what each connection does today. | Look at the switches of each connection and turn off what you do not want. |
+| Jira settings over the API | `ticketing.sync_enabled` in a connection's config is refused with 400, and the answer names the new address. | Use `PUT /api/v1/integrations/{id}/ticket-sync`. |
+| Jira Priority | New mappings and new tickets take Priority from the priority class (P0 to P3). | Check your field mapping. |
+| Scripts that replace the ticket route table | `PUT /api/v1/integrations/ticket-routes` needs a signed-in user session. With an API key it answers 403 `STEP_UP_UNAVAILABLE`. | Replace the table from a signed-in session. Reading it is unchanged. |
+| SCIM role groups | A person who leaves the group that gave their role, and is in no other role group, becomes **Viewer**. Before, only administrators were lowered, to Member. Nobody's role changes at the upgrade itself. | Check the group role mappings before the next change in your directory. |
+| GitLab projects above the limit | When a connection has accepted 500 projects of a group, or 2,000 in all, a further new project waits for approval. Projects already accepted are not affected. | Approve waiting projects or their group. |
+| DNS checks | A name server with a private address is not asked. | Where the asset's **Coverage** says **Not checked**, it names the name server. |
+| AI assistants over MCP | The limit of 3,600 requests an hour also counts per person, over all their connected applications. | Nothing, unless one person runs several busy applications. |
+| AI triage | A model gets 5 requests at the same time (2 for an OpenAI-compatible server) and the others wait. One call may take 60 seconds (was 30). | Change **Requests at the same time** in **Settings > AI** if your model can take more. |
+| Mail servers | OpenCTEM also signs in with LOGIN, for example to Microsoft 365. A server that does not list its sign-in methods gets no user name and password. | If a test e-mail says so, use port 587 with STARTTLS. |
+| Content packs | With feeds delivered through a relay sensor, importing a pack from a URL is refused. | Upload the file. |
+| Campaign dates | A fix campaign with a due date before its start date is refused. | Correct the dates. |
+| Two-factor codes | Screens say **backup codes** instead of recovery codes. The codes are the same. | Nothing. |
+| Fixer and Fix lead | Two new built-in roles for people who fix findings. No member changes role. | Give them where they fit. |
+| CI gate | **Fail the job when the platform cannot be reached** needs a CI runner release newer than v0.7.1. | Update the runner before you turn it on. |
+| Scans with targets by tag or filter | Versions before v0.36.0 do not know the rule. | If you go back to an older release, set the targets of such scans again. |
+| Open invitations | At most 500 per organization. | A platform administrator can change the limit under **Limits**. |
+
+**After the upgrade**
+
+- A DNS check that could not be made no longer counts as a failure of the asset, and a look-alike
+  domain with incomplete answers is checked again and keeps its last known answer.
+- Expiring and expired domains are now exposures. The first run reports the domains that already
+  expire soon.
+- The platform stores which assets are [out of scope](../scanning/scope.md). The first passes
+  set this in the background. `SCOPE_HIDE_OUT_OF_SCOPE=false` turns the stored state off.
 
 ### From v0.25 to v0.26
 

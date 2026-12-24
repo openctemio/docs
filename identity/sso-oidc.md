@@ -65,7 +65,11 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
    | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
    | **Allowed email domains** | Optional narrowing of the verified domains |
-   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer** or **Member** |
+   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.0) **Fixer** |
+
+   From v0.36.0, choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
+   signed in or which setting to fix. A test saves nothing and signs nobody in. It works the same
+   for Microsoft Entra ID and Google Workspace.
 
    Click **Configure**.
 
@@ -118,7 +122,7 @@ instead of a password. Any provider that publishes OpenID discovery
 3. Each administrator is matched by email at the first provider sign-in and bound to the provider's
    subject after that.
 
-By default the console still asks for its own second step (authenticator code, recovery code or
+By default the console still asks for its own second step (authenticator code, backup code or
 security key) after the provider sign-in. If your provider enforces phishing-resistant MFA and
 reports it in the token, list its **Trusted acr values** or **Trusted amr values** to skip the
 console code for those tokens. **Require the identity provider** refuses password sign-in for every

@@ -130,6 +130,9 @@ them to the API):
   (`octm_rt_...`) rotate on every use; presenting a used one again revokes the connection. An unused
   refresh token lasts 14 days, and a connection ends at the policy's **Connections last (days)**
   limit (1 to 90, default 90).
+- **Requests.** Each connection may send 3,600 requests an hour. From v0.36.0 all applications that
+  one person connected also share 3,600 requests an hour, over every organization. Over the limit
+  the answer is `429` with `Retry-After`.
 - **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
   `mcp:pentest.read`, `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
   and `mcp:paths.read` (permission `attack_surface:paths:read`, for `get_exposure_chains`),

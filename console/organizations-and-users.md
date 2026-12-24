@@ -148,7 +148,9 @@ Open an organization for its tabs:
   administrators, not from the console.
 - **Limits**: caps for this organization, such as seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
-  overrides the default storage quota). No limit applies unless one is set. A
+  overrides the default storage quota). No limit applies unless one is set, except
+  **Open invitations** (from v0.36.0): an organization can have at most 500
+  invitations waiting for an answer, unless you set another number here. A
   lower limit never removes anything: additions over it are refused. Changing a
   limit needs an operations admin or the Billing role and a confirmation, and is audited. From
   v0.21.0 the number of SSO connections (SAML plus OIDC) is the limit
@@ -273,7 +275,7 @@ admin activity log. **Sign out everywhere**, **Reset two-factor** and **Block ac
 | **Block account** / **Unblock account** | Blocks the account platform-wide: it cannot sign in, its sessions end now, and its API keys and MCP tokens stop working. Nothing it made is removed. Needs a fresh confirmation; a profile save cannot lift a block. Unblocking lets the person sign in again; old sessions stay ended. |
 | **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |
 | **Mark email verified** (platform owner, only while the server cannot send email) | Marks the address verified. Do it only once you have confirmed the address is theirs. |
-| **Reset two-factor** (platform owner) | Turns off two-factor authentication and ends every session, for someone who lost their device and recovery codes and has no organization administrator above them. Another super admin must approve first ([Approvals](security.md#approvals)). |
+| **Reset two-factor** (platform owner) | Turns off two-factor authentication and ends every session, for someone who lost their device and backup codes and has no organization administrator above them. Another super admin must approve first ([Approvals](security.md#approvals)). |
 
 **Send password reset** and **Resend verification** are offered while the server can
 send email; the two link actions replace them while it cannot. The three platform

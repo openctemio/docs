@@ -74,7 +74,7 @@ providers: click **Google Workspace** to open it. **Set up at the identity provi
 | **Client ID**, **Client secret** | From step 1. The secret is stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)); the first one is also sent to Google as the `hd` hint. |
 | **Auto-provision users** | On to create memberships at the first sign-in (just in time) |
-| **Default role** | **Viewer** (default) or **Member**. SSO never provisions admins or owners. |
+| **Default role** | **Viewer** (default), **Member** or (from v0.36.0) **Fixer**. SSO never provisions admins or owners. |
 
 Click **Configure**.
 

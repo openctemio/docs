@@ -192,7 +192,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
 3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
-   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** is the other choice. SSO never makes anyone an
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.0, **Fixer** are the other choices. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -259,12 +259,12 @@ open it and fill in:
 | Field | Value |
 |---|---|
 | **Display name** | The button label, for example `Sign in with Example Corp` |
-| **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations`, `consumers` and domain names are refused. |
+| **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations` and `consumers` are refused. From v0.36.0 the field is **Directory ID or domain**: you may type the directory's domain, the console shows the ID it belongs to, and the ID is saved. When the domain later moves to another directory, the console says so and changes nothing. Before v0.36.0, domain names are refused. |
 | **Client ID** | The Application (client) ID |
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional, comma-separated. Narrows which verified domains may sign in. |
 | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-| **Default role** | **Viewer** or **Member** for people who join that way |
+| **Default role** | **Viewer**, **Member** or (from v0.36.0) **Fixer** for people who join that way |
 | **Status** | **Active** to offer the provider (shown when editing) |
 
 Click **Configure** (a new provider) or **Save changes**. The toast says "Microsoft Entra ID
@@ -284,7 +284,13 @@ tile in My Apps (it goes to the sign-on URL). You are sent to Microsoft, sign in
 organization. OpenCTEM accepts only sign-ins it started, within 5 minutes: a response that Entra
 sends on its own (IdP-initiated) is refused.
 
-**OIDC.** In the step **Test sign-in**, click **Open the sign-in page**
+**OIDC.** From v0.36.0, choose **Test sign-in** below the form before you save. Entra opens in a
+pop-up; allow pop-ups for the console. Sign in with a real account of the directory. The console
+shows who signed in, or which setting to fix. A test saves nothing and signs nobody in to
+OpenCTEM. It works also while the connection is off or waits for the owner. The entry of the
+test is in the organization's audit log (`organization.idp_test`).
+
+For a real sign-in, in the step **Test sign-in**, click **Open the sign-in page**
 (`https://<app>/login?org=<organization-slug>`) and choose the provider's button. Once
 a domain is verified for the organization, typing an email at that domain on `https://<app>/login`
 also offers the button.

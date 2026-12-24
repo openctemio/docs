@@ -137,6 +137,15 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 | Delete an organization now | [Organizations](organizations-and-users.md#delete-an-organization) |
 | With `MANAGED_SERVICE=true` only: let an organization scan a government or military name, or turn that block off | [Platform scanning](scanning.md#platform-scanning) |
 
+From v0.36.0, an installation with several platform owners can ask for a second approval for two
+more changes: opening a private network range to every organization's connections, and giving an
+administrator a platform role. Turn on **Networks and roles too** on **Security > Approvals**. It
+is off after an install and after an upgrade. Turning it on needs another platform owner who can
+approve, and turning it off needs their approval too. A range inside the ranges open now, a role
+that allows strictly less than the administrator has, closing a range and taking a role away never
+ask. The other administrators are told which ranges were added or removed, with the reason,
+whether the switch is on or not.
+
 How it works:
 
 1. A super admin tries the action. The API answers
@@ -183,7 +192,7 @@ console, separately from organization sign-in.
   except break-glass accounts. It needs an active break-glass super admin first.
 - **Security keys for administrators**: administrators who hold a security key or passkey
   must use it; the authenticator app is refused at sign-in and for sensitive
-  actions. To turn it on you must hold at least two keys and unused recovery codes
+  actions. To turn it on you must hold at least two keys and unused backup codes
   yourself. Other administrators are asked to register keys before the rest of the
   console opens, and may use the authenticator app for 7 more days; nobody can
   remove a key below two; break-glass administrators keep the authenticator app.
@@ -235,11 +244,11 @@ action, the actor, the time and the result. To keep a copy off the machine,
 your own account; they are the preferred way to sign in and to confirm sensitive
 actions. **Add security key** asks you to confirm first, then your browser asks you
 to touch the key or use your fingerprint, face or PIN. Register at least two (one
-is a spare). **Generate recovery codes** creates ten one-time codes, shown once
+is a spare). **Generate backup codes** creates ten one-time codes, shown once
 (copy or download them); they sign you in when no key is at hand but never confirm
 an action. Adding a key or new codes emails you.
 
 A key is bound to the console's address (`ADMIN_PUBLIC_URL`): changing the host
-makes registered keys unusable (sign in with the authenticator app or a recovery
+makes registered keys unusable (sign in with the authenticator app or a backup
 code and register again). Without `ADMIN_PUBLIC_URL` set on the API, security keys
 are not available.

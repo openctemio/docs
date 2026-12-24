@@ -102,7 +102,7 @@ organization token on admin routes, and so on.
   commonly breached passwords; stored with bcrypt (cost 12).
 - Wrong passwords or codes lock the account after 5 attempts for 15 minutes. Sign-in endpoints have
   per-IP rate limits shared across API replicas, and do not reveal whether an account exists.
-- TOTP 2FA with single-use codes and 10 recovery codes; organizations can require it, and a platform
+- TOTP 2FA with single-use codes and 10 backup codes; organizations can require it, and a platform
   floor (default `admins` on new installs and hosted services) sets the least every organization
   requires. Creating credentials (API keys, sensor keys, enrollment tokens, secrets, integrations)
   needs an enrolled second factor whenever a rule covers the person. See
@@ -363,7 +363,7 @@ answers `404` for the console API. The controls:
   user agent or request body of log entries, and stored address fields keep only scheme and host. The administrators' audit log is append-only
   and hash-chained, and can be exported. Roster changes are e-mailed to every other
   administrator. Actions inside an organization are also written to that organization's log.
-- **Limits on reach.** The console's identity tables, including administrators' passkeys, recovery
+- **Limits on reach.** The console's identity tables, including administrators' passkeys, backup
   codes and console sessions, are reachable only by a separate database role (`DB_ADMIN_USER`), so a
   SQL injection in tenant-facing code cannot add an administrator or plant a factor; in production
   the API refuses to start while its app role can write those tables. The app role asks only
