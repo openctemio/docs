@@ -56,17 +56,17 @@ data beyond the owner's mail or UPN.
 **Pair it** (organizations that require key-bound sensor identity, the
 default for new ones):
 
-1. In **Discovery > Sensors > Add sensor**, pick Docker and copy the pairing
-   code from the command shown (`SENSOR_PAIRING_CODE=XXXX-XXXX`). Put it in
-   the collector's settings in step 2.
-2. Start the collector (step 3). It attaches to the code and prints a
-   fingerprint; the console finds it by itself.
+1. Start the collector (step 3) without a code. It prints a code and a
+   fingerprint.
+2. In **Discovery > Sensors > Add sensor**, type the code under **Enter the
+   code the host shows**.
 3. Approve it when the console shows the same fingerprint, choose type
    **Collector**, and confirm with your second factor.
 
-Without a code the collector prints its own code and fingerprint when it
-starts: open **Discovery > Sensors > Add sensor > Open the approve page** and
-enter it.
+To make the code first (needed on an installation with several
+organizations), call `POST /api/v1/sensor-pairings/expectations` and set
+`SENSOR_PAIRING_CODE` in the collector's settings. See
+[Start from a code made first](pairing.md#start-from-a-code-made-first-automation).
 
 **Or install it with a key**, where the organization allows key-based
 sensors: **Discovery > Sensors > Install sensor**, role **Collector**. The key
@@ -103,7 +103,7 @@ source are enough; this example reads Active Directory:
 install -m 0600 /dev/null collector.env
 cat >> collector.env <<'EOF'
 SENSOR_API_URL=https://openctem.example.com
-SENSOR_PAIRING_CODE=XXXX-XXXX        # from Add sensor; or SENSOR_API_KEY=octs_... with a key
+# SENSOR_PAIRING_CODE=XXXX-XXXX      # only a code made through the API; or SENSOR_API_KEY=octs_... with a key
 LDAP_URL=ldaps://dc1.example.local:636
 LDAP_BIND_DN=svc-openctem@example.local
 LDAP_PASSWORD=...
