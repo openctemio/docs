@@ -80,23 +80,22 @@ with the same arguments.
 
 ## 2. Start it
 
-Take the command from the console: **Discovery > Sensors > Add sensor**, answer **What will this
-sensor scan?**, pick **Docker** or **Docker Compose** under **Where will it run?** and choose
-**Show the command**. It downloads the sensor's seccomp profile from your platform and checks its
-SHA-256 (see [Tool confinement](#tool-confinement)), starts the sensor with a single-use pairing code
-and follows its log until it is paired.
+Take the command from the console: **Discovery > Sensors > Add sensor**. It shows one line to run
+on the host ([Pairing](pairing.md#add-a-sensor-one-command-one-approval)). **Show every step** shows
+the written-out `docker run`, and **Other ways to install** offers Docker Compose. The written-out
+command downloads the sensor's seccomp profile from your platform and checks its SHA-256 (see
+[Tool confinement](#tool-confinement)), starts the sensor and follows its log until it is paired.
 
 The commands below are the release's own, rendered with example values (the platform
-`https://openctem.example.com`, the code `ABCD-2345`); your console fills in yours. For an
+`https://openctem.example.com`, the code `ABCD-2345`); your console fills in your own address, and its command carries no code. For an
 internet-facing sensor with `docker run`:
 
 ```bash
 {% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-For **Internal networks** the command adds `SENSOR_ALLOW_PRIVATE_TARGETS=1` with a comment that
-explains it, and with **Also restrict this host to these networks** (here `10.20.0.0/16`) the pin
-`SENSOR_ALLOWED_RANGES`:
+For a sensor that scans internal networks, add `SENSOR_ALLOW_PRIVATE_TARGETS=1`. To pin the host to
+the networks you list (here `10.20.0.0/16`), add `SENSOR_ALLOWED_RANGES` too:
 
 ```bash
 {% include generated/snippets/sensor/console/internal-pinned/docker.sh %}
@@ -138,8 +137,9 @@ tool contacts a target unless its network is confined (see below).
 - Without `SENSOR_API_KEY` the sensor **pairs** on its first start: read the code
   and the link with `docker logs openctem-sensor` and approve it as described in
   [Pairing](pairing.md).
-- The command of **Add sensor** carries a code for you. To make a code
-  first instead (the API's pairing code), start the sensor with `-e
+- The command of **Add sensor** carries no code: the sensor prints one, and
+  you enter it in the console. To make a code first instead (the API's
+  pairing code, for automation), start the sensor with `-e
   SENSOR_PAIRING_CODE=K7QM-4ZTD`: on
   its first start it attaches to that code. The variable is used only while
   the sensor has no identity and no `SENSOR_API_KEY`, is ignored once the
@@ -326,7 +326,7 @@ names of volumes it created with the project name, see
 A platform in TLS mode `internal` (or with a certificate from your own CA)
 needs its root on the sensor. The simplest way is the pin the console's
 install command already carries: when the platform's administrator has set
-`PLATFORM_CA_CERT_FILE`, every command in **Sensors > Add sensor** passes the
+`PLATFORM_CA_CERT_FILE`, every command in **Discovery > Sensors > Add sensor** passes the
 root's SHA-256 as `SENSOR_CA_SHA256`, and the sensor fetches the CA from the
 platform and trusts only that root. The console shows the root's name and
 SHA-256 and offers the file for download. Setup, security and rotation:
@@ -378,7 +378,8 @@ for it, which it receives over the pinned HTTPS connection.
 | `SENSOR_ALLOWED_RANGES` | none | What the sensor may scan (a shorthand local policy). |
 | `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets. Only `1` or `0` is accepted. Loopback, link-local, cloud metadata and CGNAT addresses stay blocked. |
 | `SENSOR_NAME` | `sensor-<hostname>` | Name the sensor proposes; the approver may change it. |
-| `SENSOR_PAIRING_CODE` | none | The code (`XXXX-XXXX`) of the Add sensor command to attach to on first start. Ignored once paired. |
+| `SENSOR_JOIN` | none | The join value of the console's command (organization and platform fingerprints). Not a secret. |
+| `SENSOR_PAIRING_CODE` | none | A single-use pairing code (`XXXX-XXXX`) made ahead of time, for automation. Ignored once paired. |
 | `SENSOR_SANDBOX_NETWORK` | `auto` | `required` refuses every tool that contacts its targets without network confinement; `off` turns confinement off. |
 | `SENSOR_TOOLS` | every detected tool | Deprecated. In the daemon it only narrows the detected tools; use the local policy's `tools.allow`. |
 | `SENSOR_NUCLEI_MAX_RATE_LIMIT`, `SENSOR_NUCLEI_MAX_CONCURRENCY`, `SENSOR_NUCLEI_MAX_BULK_SIZE` | nuclei's defaults (150, 25, 25) | The host operator's ceilings for nuclei. [Tool settings](tool-settings.md) cannot go above them. |

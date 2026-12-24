@@ -108,7 +108,7 @@ after 10 minutes.
 sequenceDiagram
     autonumber
     participant S as Sensor
-    participant P as Platform (API)
+    participant P as Platform (gateway, API)
     participant T as Targets
     loop every 30 s idle, every 5 s while work waits
         S->>P: heartbeat (running command ids, load)
@@ -299,7 +299,9 @@ per-task deadline beyond the run's own limit.
 **Discovery > Sensors** lists the organization's sensors with a computed
 state: `online`, `degraded` (online with a health reason, for example a
 failed setup check or stale scanner content), `late`, `stale`, `offline`,
-`never_connected`, `disabled` or `revoked`. A sensor that is `late` still
+`never_connected`, `disabled` or `revoked`. The console also shows **Refused**
+for a sensor whose work the platform refuses (update the sensor), and
+**Idle (CI)** for a CI sensor between runs. A sensor that is `late` still
 takes work; `stale` and `offline` sensors do not, and their pending work is
 released to the rest of the zone. Each sensor's drawer shows its setup
 checklist, tools and content, grant, local policy state, transport and

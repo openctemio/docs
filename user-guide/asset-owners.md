@@ -206,7 +206,7 @@ How rules apply:
 - Every active rule that matches adds its team, so one finding can go to
   several teams. The order of rules matters only for the finding priority a
   rule can set (an API-only option): the server applies the highest
-  **Priority** number first. (The hint in the dialog says the opposite.)
+  **Priority** number first.
 - The API offers more conditions than the dialog: finding type, finding
   source, asset tags and a file path glob (`file_path_pattern`), at most 50
   values per condition. See `POST /api/v1/assignment-rules`.

@@ -28,7 +28,7 @@ A container shares the host kernel. Whether an unprivileged process may create a
 
 ## How to check
 
-**In the console.** Open the sensor's setup checklist (Sensors > the sensor > Setup check) and find `runtime.sandbox_network`:
+**In the console.** Open the sensor (**Discovery > Sensors**), tab **Setup & health**, and find `runtime.sandbox_network`:
 
 | Code | Meaning |
 |---|---|

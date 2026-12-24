@@ -118,6 +118,9 @@ flowchart TD
 
 - The branch, commit and pull request come from the verified token, never
   from the report.
+- From v0.36.1 a pipeline on a tag can upload too. Its findings stay on the
+  tag: they do not count for the organization, close no finding and do not
+  change the package list. See [Tag pipelines](../../scanning/ci-reference.md#tag-pipelines).
 - A finding is one row per fingerprint in your organization. Each branch
   that sees it adds an occurrence, so a finding on `main` and on a pull
   request is one finding with two occurrences.

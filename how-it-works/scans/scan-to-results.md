@@ -52,8 +52,11 @@ flowchart TD
    a scheduled occurrence is skipped while the previous run is still active.
 3. When [scan approvals](scan-approvals.md) are on and a rule catches the
    scan, it needs a valid approval for its current settings.
-4. Every target passes the [scope gate](../../scanning/scope.md). Targets
-   that are refused are left out; if none is left, the run is refused.
+4. A rule that chooses assets by tag or filter is read again at each run.
+   A rule that matches nothing, on a scan with no other target, refuses the
+   run with `SELECTION_NO_MATCH`. Every target then passes the
+   [scope gate](../../scanning/scope.md). Targets that are refused are left
+   out; if none is left, the run is refused.
 5. [Scan windows](scan-windows.md) can move a scheduled run to the next
    opening, or refuse a target whose windows never open.
 6. A workflow step whose tool is not installed, is turned off or has no

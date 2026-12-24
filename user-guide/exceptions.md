@@ -37,8 +37,8 @@ rules bound to assets outside it.
 
 ## Before you start
 
-- The **Suppressions** module is on (it is on by default). Its sidebar entry
-  is **Mobilization › Exceptions** (`/exceptions`).
+- The **Suppressions** module is part of the core and always on. Its sidebar
+  entry is **Mobilization › Exceptions** (`/exceptions`).
 - You know what to match: the scanner's rule id (for example
   `generic-api-key`), a file path pattern, or both. Open one of the findings
   and copy its rule id and file path.
@@ -235,8 +235,11 @@ be edited, approved or deleted again (`409`). Before v0.29.0 the rule was remove
 
 An exception in a repository's `.openctem.yml`, an inline ignore comment or a
 scanner ignore file becomes a pending accepted-risk rule for that repository
-when CI runs on the default branch. It ends in 90 days and names the CI
-identity as its requester; approve it like any other rule. See
+when CI runs on the default branch with a verified commit, and the gate policy
+allows the repository's own file. A rule from a comment or an ignore file ends
+in 90 days; a `.openctem.yml` exception gives its own date, at most 90 days
+ahead. The rule names the CI identity as its requester; approve it like any
+other rule. See
 [Known false positives](known-false-positives.md#claims-in-the-repository).
 
 ## Troubleshooting

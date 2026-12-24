@@ -128,8 +128,8 @@ uses `sensor.sandbox.seccompProfile=openctem` by default.
   connection; the sensor never falls back to a weaker transport after a
   refusal.
 - **Signed jobs**: a sensor paired with a platform that has a job signer pins
-  its keys and runs only jobs that signer signed (`Signed jobs: on` in the
-  log). See [Pairing](pairing.md).
+  its keys and runs only jobs that signer signed (a `Signed jobs: required` line
+  in the log). See [Pairing](pairing.md).
 
 ## The data volume is a credential
 

@@ -39,7 +39,7 @@ flowchart LR
     end
     subgraph net["Your network"]
         R["Relay sensor<br/>(no key of the link)"]
-        P["Platform"]
+        P["Platform<br/>(through its gateway)"]
     end
     E -->|"checks inside the scope"| T
     E -->|"sealed results"| M

@@ -386,5 +386,4 @@ a sandbox without network confinement, or CI mode.
 | A proxy is stuck in probation | It gets a small share of traffic: run a scan through it, or wait for the next job |
 | Scans of non-443 ports fail through an HTTP proxy | The proxy refuses `CONNECT` to those ports; see [Requirements for your proxies](#requirements-for-your-proxies) |
 | A scan is partial with `proxy_unavailable` gaps | The pool could not carry those connections: proxies down, credentials refused, or a port the proxy does not allow. Check the pool's health table |
-
 | Validation jobs stay pending | The sensors a pool applies to do not send validation through the pool (older than v0.27.0). Upgrade them, or run validation from a sensor set to Direct |

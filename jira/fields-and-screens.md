@@ -100,7 +100,7 @@ only when someone presses that transition.
 
 | Field | Jira field type | Values | Required on | Filled by | Where |
 |---|---|---|---|---|---|
-| CVSS vector | Short text | | | Security, OpenCTEM | Security tab |
+| CVSS vector | Short text | | | Security | Security tab |
 | EPSS | Number | 0 to 1 | | Security, OpenCTEM | Security tab |
 | Known exploited | Select list | Yes, No | | Security, OpenCTEM | Security tab |
 | Exploited in the wild | Select list | Yes, No | | Security, the SOC | Security tab |
@@ -110,7 +110,7 @@ only when someone presses that transition.
 | Detected on | Date | Created by default; the scan date for imports. Due dates count from it | | rule, the importer | Security tab |
 | Triaged on | Date | First Triage | | rule | Security tab |
 | Dedup key | Short text | system code, Vulnerability ID and normalized location | | rule | Security tab |
-| External reference | Short text | Bug bounty report id, vendor case, scanner plugin, partner id | | Security, OpenCTEM | Security tab |
+| External reference | Short text | Bug bounty report id, vendor case, scanner plugin, partner id | | Security | Security tab |
 | Automated check result | Select list | Not checked, Still detected, Not detected, Error | | an import, an integration | Security tab |
 | Control verified | Select list | Yes, No | | Security | Security tab |
 | SLA met | Select list | Yes, No | | closing rule | Security tab |

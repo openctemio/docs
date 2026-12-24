@@ -63,8 +63,8 @@ sequenceDiagram
    organization. For Microsoft Entra ID, the directory id in the assertion
    must match the issuer.
 5. Membership and just-in-time sign-up follow the same rules as OIDC: a
-   verified email domain, just-in-time on, and the role **Member** or
-   **Viewer**.
+   verified email domain, just-in-time on, and the role **Member**,
+   **Fixer** or **Viewer**.
 
 The platform administrator can try the connection before turning it on with
 [Test sign-in](../../identity/sso-saml.md#test-sign-in), which opens no session.

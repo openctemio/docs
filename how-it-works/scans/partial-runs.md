@@ -66,7 +66,7 @@ flowchart TD
 |---|---|---|
 | A step is skipped for a missing tool | The step's card reads **Skipped** with the reason and code | Install or enable the tool, or pair a sensor that has it |
 | Hosts not fully covered | **Coverage gaps** in the task panel, with each host's reason | Allow the scanner addresses, or lower the rate |
-| Targets unfinished at the deadline | Run `partial`, **unfinished targets** | Raise **Max duration**; the next scheduled run starts with them |
+| Targets unfinished at the deadline | Run `partial`; the step says how many targets were not finished | Raise **Max duration**; the next scheduled run starts with them |
 | A partial run | The run counts as a success with coverage gaps | Read the gaps; findings on those hosts stay open |
 
 ## Security

@@ -60,7 +60,7 @@ has an owner, every saved change waits for that owner's approval.
 
 ## Set it up in the console
 
-In the console: **Organizations >** the organization **> Single sign-on**. Everything is on this one
+In the console: **Customers > Organizations >** the organization **> Single sign-on**. Everything is on this one
 page.
 
 ![The Single sign-on tab with Microsoft Entra ID chosen: the numbered steps to add OpenCTEM to Entra, paste the metadata URL, test sign-in and turn on]({{ site.baseurl }}/assets/images/identity/saml-setup.png)
@@ -158,7 +158,7 @@ one in the identity provider. Pending changes expire after 7 days.
 ### Who can join
 
 This section is folded. **Let people from verified domains join** gives them an account on their first sign-in. The default
-role is **Viewer**; **Member** is the other choice. Admins and owners are never provisioned by SSO.
+role is **Viewer**; **Member** and, from v0.36.1, **Fixer** are the other choices. Admins and owners are never provisioned by SSO.
 **Allowed email domains** is optional and comma-separated; blank allows any verified domain of the
 organization.
 
