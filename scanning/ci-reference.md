@@ -273,9 +273,9 @@ calling workflow's trigger (`on: push: tags: ['v*']`). A tag run:
 
 - scans in full: there is no pull request to compare with, and the secrets
   job scans the checked-out files;
-- is accepted by the platform from v0.36.0 (an earlier platform refuses the
+- is accepted by the platform from v0.36.1 (an earlier platform refuses the
   upload);
-- keeps its findings on the tag: they show on the run and with the **Only on a
+- keeps its findings on the tag: they show on the run and with the **Only on a feature
   branch** filter, and do not count for the organization. A secret on a tag is
   raised at once;
 - does not change the repository's package list;
@@ -418,7 +418,7 @@ kept accepting keys turns it on, see [Require OIDC for CI](ci-integration.md#req
 |---|---|
 | `0` | The gate passed |
 | `1` | The gate failed |
-| `2` | The scan cannot be trusted: a tool, parse, upload or configuration error, or an outage when the gate policy says to [fail on it](ci-policies.md#when-the-platform-cannot-be-reached) (v0.36.0 and later). For `openctem-ci upload`: a file was not stored in full (unless `--on-upload-error warn`), a file failed the checks (format, size, count), or the run could not be opened |
+| `2` | The scan cannot be trusted: a tool, parse, upload or configuration error, or an outage when the gate policy says to [fail on it](ci-policies.md#when-the-platform-cannot-be-reached) (v0.36.1 and later, with a CI runner newer than v0.7.1, not released yet). For `openctem-ci upload`: a file was not stored in full (unless `--on-upload-error warn`; with the option not set, an outage only warns), a file failed the checks (format, size, count), or the run could not be opened |
 
 `openctem-ci upload` exits `0` when every file was stored (and, with
 `--gate`, the gate passed) and `1` when `--gate` was asked and the gate

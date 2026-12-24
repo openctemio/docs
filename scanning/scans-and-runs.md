@@ -45,7 +45,7 @@ A scan has:
   resolved targets per scan. Archived assets are skipped; stale ones are
   scanned (a scan is how they are seen again). A wildcard (`*.example.com`)
   and an address range are expanded when each run starts: see
-  [Your first scan](index.md#your-first-scan). From v0.36.0 a scan can also
+  [Your first scan](index.md#your-first-scan). From v0.36.1 a scan can also
   take its targets [by tag or filter](#choose-targets-by-tag-or-filter).
 - **What to run**: a single tool with its settings, or a scan workflow.
 - **Sensor**: **Auto** (your organization's sensors first, then shared sensors),
@@ -114,7 +114,7 @@ Other actions:
 
 ## Choose targets by tag or filter
 
-From v0.36.0 a scan can hold a rule, for example every asset tagged `env:prod`
+From v0.36.1 a scan can hold a rule, for example every asset tagged `env:prod`
 except those tagged `decommissioned`. The scan stores the rule, not the assets
 that match today, so each run scans what matches then. You do not need an asset
 group. It needs `scans:write` and `assets:read`.
@@ -159,7 +159,7 @@ API: `asset_selection` on `POST` and `PUT /api/v1/scans`, and
 clone keep the rule.
 
 {: .note }
-Going back to a version before v0.36.0 removes the rules. A lost rule is
+Going back to a version before v0.36.1 removes the rules. A lost rule is
 written into the scan's description, and a scan that had only a rule is refused
 until you give it targets.
 
@@ -178,7 +178,7 @@ Retests and validation of findings also create runs; the Runs list shows the
 kind of each run (**Scan**, **Quick scan**, **Retest**, **Validation** and
 others) and can filter by it.
 
-From v0.36.0, **Run now** and quick scan in the API take an `Idempotency-Key`
+From v0.36.1, **Run now** and quick scan in the API take an `Idempotency-Key`
 header. A retry with the same key and body returns the first answer
 (`Idempotent-Replayed: true`) and starts no second run. The same key with
 another body is refused with `422`, a key still in use answers `409`, and a

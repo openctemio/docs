@@ -99,9 +99,9 @@ stateDiagram-v2
 |---|---|---|
 | No sensor may take the task | **Waiting for a sensor** with **Why waiting?** | Read the reason: tool not installed, zone, local policy, scan window, slots |
 | The task waits for its hosts | **Waiting for its hosts** | Nothing: it starts when the other task releases the host |
-| The job signer is down | Tasks stay queued and nothing leaves unsigned. From v0.36.0 sensors are told to ask again later (5 seconds, up to 1 minute) and no task is charged a retry; before, a long outage can fail tasks with "max re-queues exceeded" | Restore the signer service. Run any failed scan again |
-| The job signer's rate limit is reached (v0.36.0 and later) | The task waits and its page says why | Nothing; if it happens often, spread large scans over time |
-| One task cannot be prepared, for example its templates or zone settings (v0.36.0 and later) | That task fails with the reason on its run; the other tasks go out | Fix what the reason names and run the scan again |
+| The job signer is down | Tasks stay queued and nothing leaves unsigned. From v0.36.1 sensors are told to ask again later (5 seconds, up to 1 minute) and no task is charged a retry; before, a long outage can fail tasks with "max re-queues exceeded" | Restore the signer service. Run any failed scan again |
+| The job signer's rate limit is reached (v0.36.1 and later) | The task waits and its page says why | Nothing; if it happens often, spread large scans over time |
+| One task cannot be prepared, for example its templates or zone settings (v0.36.1 and later) | That task fails with the reason on its run; the other tasks go out | Fix what the reason names and run the scan again |
 | The sensor goes silent | The task returns to the queue after its lease | Check the sensor's heartbeat on the Sensors page |
 | 3 attempts are used up | Task `failed` with each cause named, or "Max dispatch attempts exceeded" | Fix the sensor or tool named in the causes |
 

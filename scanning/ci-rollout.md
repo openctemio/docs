@@ -138,7 +138,7 @@ notifies every administrator.
 | Pipelines that are stale, failing or degraded | **Pipelines** cards and list |
 | Repositories with no scan, or with gaps against their expectation | **Coverage** |
 | Pipelines refused at the token exchange | **CI/CD > Connections** (**Recent refused pipelines**) |
-| Break-glass created or used, a scheduled pipeline that stopped running, gate failing, ungated merge (GitHub; GitLab from v0.36.0), coverage regression, runner outdated, token refusals | Notifications (`ci.*` events) to your channels |
+| Break-glass created or used, a scheduled pipeline that stopped running, gate failing, ungated merge (GitHub; GitLab from v0.36.1), coverage regression, runner outdated, token refusals | Notifications (`ci.*` events) to your channels |
 
 ## Offboarding
 

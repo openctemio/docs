@@ -28,7 +28,7 @@ Only your own attack surface is covered, under your own scope.
 *Figure: Discovery, Attack surface, Overview.*
 
 The overview opens with five tiles (**Surface assets**, **Internet-facing
-assets**, **New in the last 7 days**, **Open exposures**, **Waiting for a
+assets**, **New in the last 7 days**, **Open external exposures**, **Waiting for a
 decision**), then **Fix first** and **Discovery**.
 
 **Posture** grades the external surface from A to F, for the organization and
@@ -148,7 +148,7 @@ An asset with an open dangling or takeover exposure is never demoted to stale
 and carries the tag `dangling_cname` while the exposure is open, so it stays
 tracked and is checked again until the name points somewhere you own.
 
-From v0.36.0 the DNS checks never ask a name server with a private address,
+From v0.36.1 the DNS checks never ask a name server with a private address,
 even when that range is open for other platform requests. When a delegation
 cannot be judged for that reason, the asset's coverage shows **Not checked**
 and names the name server, and an exposure found earlier stays open. A run that
@@ -156,7 +156,7 @@ runs out of time checks the names it missed first in the next run.
 
 ## Domains about to expire
 
-From v0.36.0 a domain whose registration ends within 30 days raises an
+From v0.36.1 a domain whose registration ends within 30 days raises an
 exposure under **DNS and domains**, so you can renew it in time. It uses the
 registration data that lookups already store, or an expiry date typed on the
 asset. Only registrable domains count.
@@ -185,8 +185,8 @@ last ran, its switch and its cadence.
 
 | Action | Permission |
 |---|---|
-| See the card | `settings:read` |
-| Turn Certificate Transparency or DNS checks off or on, change the cadence | `settings:write` |
+| See the card | `attack_surface:scope:write` |
+| Turn Certificate Transparency or DNS checks off or on, change the cadence | `settings:write`, owner or administrator |
 | **Run now** | `attack_surface:scope:write` |
 
 - Cadence: **Default** (the platform's, usually every 24 hours), or every 6,
@@ -257,7 +257,7 @@ The platform ships the small and medium packs (`wordlists-s`, `wordlists-m`) and
 installs them at start when it has no stable wordlist pack, so enumeration works
 on a fresh install without an import. Only if a pack is revoked and none is
 imported is enumeration paused with the reason **content missing** (**A wordlist
-is missing** on the Discovery stages); the coverage alert then asks an instance
+is missing** under **Attack surface > Discovery**); the coverage alert then asks an instance
 administrator to import the pack
 ([Content delivery](../sensors/content-delivery.md)). It resumes on its own
 once the pack is imported.
@@ -471,7 +471,7 @@ problem:
 | Exposure | When | Severity |
 |---|---|---|
 | `certificate_expired` | The certificate has expired | High |
-| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days (from v0.36.0 also when a later scan finds the same certificate) |
+| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days (from v0.36.1 also when a later scan finds the same certificate) |
 | `ssl_issue`, issue `not_yet_valid` | The certificate is not valid yet | Medium |
 | `ssl_issue`, issue `name_mismatch` | No name of the certificate covers the host | Medium |
 | `ssl_issue`, issue `foreign_certificate` | No name of the certificate shares the host's registrable domain. This is typically a hosting platform's default certificate on a name that points at an unclaimed site; the exposure is marked as a takeover candidate with the host's CNAME chain | High |
@@ -633,5 +633,5 @@ New or reopened EASM exposures reach your notification channels as
 
 Re-sightings announce nothing; rejected assets never alert.
 
-From v0.36.0 an expiring domain or certificate is announced a second time when
+From v0.36.1 an expiring domain or certificate is announced a second time when
 7 days or less are left.

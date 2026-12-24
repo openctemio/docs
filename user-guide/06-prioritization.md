@@ -131,10 +131,10 @@ permissions refresh or they sign in again.
 - **Exposure chains** (`/exposure-chains`): attack paths from internet-facing
   entry points to assets with KEV or critical findings, ranked by urgency. Each
   chain is the shortest path from a public entry point to such an asset. Hover to
-  trace a path; click any node to open it. From v0.36.0 the
+  trace a path; click any node to open it. From v0.36.1 the
   cards show **Entry points** (the places where the chains start) and
   **Targets at risk**; before, they also counted the chains. The page lists up to 100 chains; the
-  figures on the cards count every chain you may see. From v0.36.0 a target that
+  figures on the cards count every chain you may see. From v0.36.1 a target that
   is itself on the internet, with a critical or known exploited finding, is
   listed even when no relationships between assets are known. The page then
   says that only such targets can be shown. The API also marks, per step,
@@ -320,6 +320,7 @@ Condition fields:
 | EPSS score | EPSS score (0 to 1) | `=`, `>=`, `<=` | a decimal, for example `0.5` |
 | Severity | Finding severity | `=`, `!=`, `in` | critical, high, medium, low, info |
 | Asset criticality | Asset criticality | `=`, `!=`, `in` | critical, high, medium, low |
+| Asset exposure | How exposed the asset is | `=`, `!=`, `in` | public, restricted, private, isolated, unknown |
 
 The `in` operator takes a comma-separated list, for example `critical, high`.
 

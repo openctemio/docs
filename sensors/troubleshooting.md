@@ -140,17 +140,18 @@ only the lines marked **stops** need action.
 | `certificates_unavailable` | `https` | The sensor could not get a client certificate. | Usually temporary (issuance is rate-limited); retried within 10 minutes. With `protocol v3: the platform sent another gRPC CA bundle over an unpinned channel`, see [sensor CA replaced](#platform-certificate-refused). |
 | `https_binding_unavailable` | `v2` | The HTTPS transport failed at the network level. | Check that the proxy in front of the platform forwards `/api/v3/sensor/*` to the API. |
 | `platform_without_v3` | `v2` | The platform does not serve protocol v3 (an older platform, or `SENSOR_TRANSPORT_V3=off`). | Nothing, or upgrade the platform. |
-| `shared_sensor` | `v2` | A shared sensor uses protocol v2 by design (v0.36.0 and later). It is healthy. | Nothing. |
+| `shared_sensor` | `v2` | A shared sensor uses protocol v2 by design (v0.36.1 and later). It is healthy. | Nothing. |
 | `not_key_bound` | `v2` | The sensor uses an API key. | It binds its own key by itself ([Bearer keys](pairing.md#bearer-keys-legacy)). |
 | `forced_by_config` | as set | `SENSOR_TRANSPORT` forces a transport. | Unset it for `auto`. |
 | `identity_refused` | **stops** (heartbeat only) | The platform refused the sensor's identity: key revoked, sensor disabled, revoked or deleted. Logged as `protocol v3: the platform refused the sensor's identity`. | Enable the sensor, or [re-pair](pairing.md#re-pair-a-sensor). |
 
-From v0.36.0 a sensor whose identity the platform refuses takes no work and is
+| `platform_certificate_refused` | **stops** (sends nothing) | See below. | See below. |
+
+From v0.36.1 a sensor whose identity the platform refuses takes no work and is
 not counted as online. The console shows it as **Refused** with "The platform
 refuses this sensor's work: update the sensor." Update the sensor, or enable
 or re-pair it. It is online again with its first heartbeat that no longer
 reports the refusal. Scans that could run on it wait or use another sensor.
-| `platform_certificate_refused` | **stops** (sends nothing) | See below. | See below. |
 
 ### `platform_certificate_refused`
 {: #platform-certificate-refused }
@@ -174,10 +175,6 @@ gRPC is unavailable; use it only to test.
 ## Online, but it gets no work
 
 Check, in this order:
-
-From v0.36.0, a sensor that refused jobs only because the host did not allow
-private networks is offered them again once the host allows them. A job it
-refused for another reason stays with other sensors.
 
 1. **Local policy.** A sensor without a policy follows the platform's scope.
    A sensor set to require one (`SENSOR_REQUIRE_LOCAL_POLICY=true`) refuses
@@ -206,6 +203,10 @@ refused for another reason stays with other sensors.
    kill switch file exists.
 8. **Disabled.** A disabled sensor heartbeats, logs `paused by platform` and
    takes no jobs until it is enabled again.
+
+From v0.36.1, a sensor that refused jobs only because the host did not allow
+private networks is offered them again once the host allows them. A job it
+refused for another reason stays with other sensors.
 
 ## Results do not arrive
 

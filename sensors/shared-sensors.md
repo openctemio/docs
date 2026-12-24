@@ -225,7 +225,7 @@ sensors are turned on and the organization is allowed.
 
 ## Operate the fleet
 
-From v0.36.0 the platform no longer offers protocol v3 to a shared sensor.
+From v0.36.1 the platform no longer offers protocol v3 to a shared sensor.
 Before, a shared sensor without `SENSOR_TRANSPORT=v2` could show online and
 fetch no job and no lookup. Nothing needs to change on the sensor. Its
 heartbeat also reports waiting shared work, so an idle sensor fetches it soon

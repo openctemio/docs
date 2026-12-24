@@ -393,7 +393,7 @@ fix first and whether discovery keeps up.
   - The same card switches **Automatic enrichment** (every new asset in your
     scope gets DNS records, domain registration and the network owner of its
     addresses, from public lookups only), **Certificate checks of lookalike
-    domains** (not from v0.36.0), **Network lookups**, **Screenshots of web assets** (off by
+    domains** (not from v0.36.1), **Network lookups**, **Screenshots of web assets** (off by
     default; kept for 30 days) and the **Weekly digest** (see
     [Changes](#changes)).
 - **Posture**: a card with the grade of your external attack surface from A to
@@ -593,7 +593,7 @@ registered lookalikes and weekly for the rest.
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
 - Lookalikes are checked through DNS only today: their certificates are not looked
-  up. Before v0.36.0 the Monitoring settings showed a **Certificate checks of
+  up. Before v0.36.1 the Monitoring settings showed a **Certificate checks of
   lookalike domains** switch that had no effect.
 
 ### Changes
@@ -767,6 +767,10 @@ review and are never scanned; findings on them stay visible with the tag
   names marked not yours are hidden; the chip **N names hidden** says so, and
   its **Show** lists every name (the chip then reads **Every name, including
   awaiting review and not ours**).
+- From v0.36.1 assets that are not yours, retired or archived are hidden too.
+  The page says how many and why, and **Show** brings them back. An asset that
+  is only **Do not scan** stays, with that label. See
+  [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
 - The scope chip of a row reads **In scope** only when a scope entry covers the
   asset (from v0.32.0, the same rule as the asset's page and the scan dispatcher;
   `triage.scope_status` on `GET /assets?with_triage=true`). Otherwise it reads
