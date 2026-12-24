@@ -22,6 +22,7 @@ reachable; sensors connect out to the platform, so nothing has to reach into you
 |---|---|
 | **Operator**: install, run and upgrade the platform, place sensors | [Operator guide](start/operator.md) |
 | **Security analyst**: find, rank, prove and close exposures | [Security analyst guide](start/analyst.md) |
+| **Developer or system owner**: fix the findings you were given | [Fixing findings](start/fixer.md) |
 | **Organization administrator**: sign-in, roles, scope and integrations | [Organization administrator guide](start/admin.md) |
 | **Developer**: API, CI gates, custom tools, contributing | [Developer guide](start/developer.md) |
 
