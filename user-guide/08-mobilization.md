@@ -220,7 +220,7 @@ with test campaigns on [Campaigns](campaigns.md) (`/campaigns`); the old
 address `/remediation/campaigns` opens it filtered to fix campaigns. A
 campaign's status is one of **Draft**,
 **Active**, **Completed** or **Canceled**; open one
-(`/remediation/campaigns/{id}`) to see its progress, dates, owner, validator and
+(`/campaigns/{id}`) to see its progress, dates, owner, validator and
 findings, and to **Create Jira epic**.
 
 ![A campaign page: its state, priority, owner and due date, Add tasks and Complete, its progress and its tasks]({{ site.baseurl }}/assets/images/user-guide/remediation-campaign.png)
@@ -243,7 +243,7 @@ A finding the policy holds back shows **Not sent to Jira** with the reason next 
 its tickets. Its issue is created later by itself, when the finding or the policy
 changes, and people who may create tickets can still choose **Create anyway**.
 
-From v0.36.0 a GitHub connection has the same policy, for the issues automations open
+From v0.36.1 a GitHub connection has the same policy, for the issues automations open
 on GitHub: **Organization settings → Integrations → Source control**, the connection's
 menu, **When to create issues**. Until you change it, the defaults apply, so a workflow
 that opened an issue for every finding now skips findings below Medium and P2 unless
@@ -420,8 +420,8 @@ would send are listed as **Would send** and are never sent.
   | The automation | Going live needs |
   |---|---|
   | only tags findings | the publish permission |
-  | changes status, assigns, opens tickets, sends notifications or requests AI triage | the publish permission and a fresh sign-in |
-  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | a fresh sign-in; a second person with the publish permission also approves that exact version when the owner turns on **High-risk automations and AI knowledge need a second person** (off by default) |
+  | changes status, assigns, opens tickets, sends notifications or requests AI triage | the publish permission, and a recent sign-in when your organization asks for it |
+  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | the same; a second person with the publish permission also approves that exact version when the owner turns on **High-risk automations and AI knowledge need a second person** (off by default) |
 
 - A live automation keeps running its published version while you edit the
   draft; **Unpublished changes** shows until you publish again. **Versions**
