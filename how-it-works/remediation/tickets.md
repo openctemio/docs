@@ -20,6 +20,12 @@ project, linked back to the finding.
 
 ## The flow
 
+In the console, **Create ticket** on a finding opens a dialog with the project
+and issue type your rules choose (you can pick others that tickets go to) and
+the fields Jira would receive. A project without a published field mapping says
+**Full text**. A finding that may not be sent shows the reason, and a finding
+that already has a ticket shows it first.
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -32,7 +38,7 @@ sequenceDiagram
   end
   P->>F: create ticket for this finding
   F->>F: permission and data scope (out of scope is not found)
-  F->>F: create policy: below it, a person confirms,<br/>an automation holds the finding
+  F->>F: create policy: below it, a person may still create,<br/>an automation holds the finding
   F->>F: one create per finding at a time
   F->>F: connection: the one named, else the default,<br/>credentials decrypted for this call only
   F->>F: outbound check: pentest, TLP, secret and data exposure rules
@@ -56,8 +62,11 @@ sequenceDiagram
    findings in the KEV catalog always pass, the finding status from which the
    issue is created (New by default, or Confirmed, or In progress), and a
    daily limit. A finding passes when any one of the severity, priority class
-   and KEV signals passes and it has reached that status. A person's create below the
-   policy asks for confirmation, and the confirmed create is audited. An
+   and KEV signals passes and it has reached that status. A person may create
+   below the policy: in the console one press of **Create ticket** is enough,
+   the dialog says that automations would not create this one, and the create
+   is audited. Through the API the request is answered 409
+   `TICKET_BELOW_THRESHOLD` until it sets `confirm_below_threshold`. An
    automation's create below the policy, or over today's limit, holds the
    finding instead of filing it. On GitHub an automation's held finding is
    not kept on a list: the workflow's next run decides again.
@@ -73,10 +82,10 @@ sequenceDiagram
      finding, a remediation task or an automation;
    - a campaign at TLP:RED is never sent, and one above your tracker TLP
      limit (the pentest setting, `amber` by default) is refused;
-   - a leaked secret sends its title and location only, never the value,
-     its masked preview, the snippet or the fingerprint;
-   - a finding that exposes data sends severity, status and location only,
-     under the title "Data exposure finding".
+   - a leaked secret never sends the value, its masked preview, the snippet,
+     the fingerprint or the description;
+   - a finding that exposes data never sends its title, description or fix
+     guidance, and is titled "Data exposure finding".
 6. **Where it goes (Jira).** The project named in the request, else the
    first routing rule that matches the finding (severity, tag, asset scope,
    asset criticality, asset group), else the connection's default project. With
@@ -85,7 +94,7 @@ sequenceDiagram
    An organization can also save one [route table](#one-route-table-across-jira-sites)
    that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
-   (or that GitHub repository) returns the existing issue. From v0.36.0, when you
+   (or that GitHub repository) returns the existing issue. From v0.36.1, when you
    name no project, an issue in any project still used for tickets counts, so a
    change of the default project does not open a second one. Each issue the
    platform files carries a marker: a Jira issue property and the label
@@ -97,7 +106,7 @@ sequenceDiagram
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
    used: summary, description, priority from severity (Critical to Highest
-   by default; from v0.36.0 from the priority class, while that table and the
+   by default; from v0.36.1 from the priority class, while that table and the
    default priority are unchanged), and the labels `openctem`, `security` and the
    severity.
 9. **The link.** The issue is linked to the finding and shown under its
@@ -108,7 +117,9 @@ sequenceDiagram
 
 An organization can keep one ordered table of routes across all of
 its Jira connections, through the API (`GET` and `PUT /api/v1/integrations/ticket-routes`;
-the console editor is not there yet). Until the table is saved, the
+the console editor is not there yet). Replacing the table needs a signed-in
+session, with a recent sign-in when your organization asks for re-verification
+on sensitive actions; an API key can only read it. Until the table is saved, the
 per-connection routing rules apply as before, and the table starts from them.
 
 - **A route** has conditions (severity, priority class, KEV, source, finding type,
@@ -171,7 +182,8 @@ flowchart TD
 | What happens | What you see | What to do |
 |---|---|---|
 | No connected Jira or GitHub connection | The create is refused (400) | Connect the tracker and test the connection |
-| The finding is below the create policy | You are asked to confirm | Confirm, or leave it held |
+| The finding is below the create policy | Console: "Automations would not create this one. You can." API: 409 `TICKET_BELOW_THRESHOLD` | Create it anyway, or leave it |
+| Jira did not answer in time | The dialog says the ticket may exist | Look in Jira before you try again |
 | The outbound check refuses the finding | 403 `TICKET_EGRESS_REFUSED` with the reason | Pentest findings: create tickets from the campaign. TLP: change the campaign or the tracker limit |
 | No project, routing rule or default project | The create is refused | Set a default project on the connection |
 | Jira refuses the issue (a required field) | An error naming the fields; the issue type row shows them | Map the fields in a ticket field mapping, or pick another issue type |
