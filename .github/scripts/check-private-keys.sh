@@ -37,7 +37,7 @@ for f in "${files[@]}"; do
       flag "$f" "key or keystore file"; continue ;;
   esac
   case "$f" in data/*) flag "$f" "files under data/ are runtime state, never committed"; continue ;; esac
-  if show "$f" 2>/dev/null | grep -Pzq -- "$pem"; then
+  if show "$f" 2>/dev/null | grep -Pz -- "$pem" >/dev/null; then # reads the whole file
     flag "$f" "contains a private key block"
   fi
 done
