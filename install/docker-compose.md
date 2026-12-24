@@ -468,8 +468,7 @@ The sensor passthrough overlay is described in
 ### The bundled shared sensor
 
 `docker-compose.sensor.yml` adds a sensor that belongs to the installation, not
-to an organization, so a platform administrator can offer scanning to
-organizations without anyone installing a sensor. It adds two services:
+to an organization. It adds two services:
 
 - `sensor-enrollment`, a one-shot job that runs after the migrations and
   registers the single-use `SENSOR_INSTANCE_ENROLLMENT_TOKEN` (valid for one
@@ -484,14 +483,9 @@ organizations without anyone installing a sensor. It adds two services:
   targets only by default). It refuses to start if the host cannot confine
   tools (unprivileged user namespaces must be allowed).
 
-It takes no organization's work until a super administrator turns shared
-sensors on (platform console, **Scanning > Platform scanning**). Shared mode
-needs a sensor release built with the shared-mode SDK: the overlay's default
-`SENSOR_VERSION` is {{ site.data.versions.sensor }}, which has it. A sensor without it (v0.23.0 and
-older) enrolls but receives no shared job, because the platform sends shared
-jobs only to a sensor that reports shared-mode isolation. See
-[Shared sensors](../sensors/shared-sensors.md) for the settings, the fleet page
-and what organizations see.
+Shared scanning is not available yet, so this sensor takes no organization's scans. It does the
+platform's own work, such as relaying the vulnerability feed. See
+[Shared sensors](../sensors/shared-sensors.md).
 
 The sensor container is bounded to 2 GB of memory, 2 CPUs and 512 processes;
 change them with `SENSOR_MEMORY_LIMIT`, `SENSOR_CPUS` and `SENSOR_PIDS_LIMIT` in
@@ -564,7 +558,7 @@ Two older installs need one thing more:
 - **Before v0.33.2:** add `--tenable-connector` to the command to get the platform's own Tenable.sc
   connector. Without it **This platform** shows **Not installed**
   ([Tenable.sc connector](../sensors/connector-tenable.md#where-the-connector-runs)).
-- **Before v0.32.0:** the installer asks for a recovery passphrase and writes the first
+- **Before v0.35.2:** the installer asks for a recovery passphrase and writes the first
   [recovery kit](../operations/backup-restore.md#recovery-kit). Without a terminal, run
   `./openctem recovery-kit create` afterwards.
 

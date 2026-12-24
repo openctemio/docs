@@ -47,8 +47,8 @@ test campaigns, and `/remediation/campaigns` filtered to fix campaigns.
 
 ## Types
 
-Each campaign has a type. The type sets its defaults and its label; it does
-not change who can see the campaign.
+Each campaign has a type. The type is a label that you can filter by; it does
+not change who can see the campaign or which checklists it runs.
 
 | Kind | Types |
 |---|---|
@@ -61,8 +61,12 @@ campaign** (fix).
 ## Create a campaign
 
 **New campaign** asks what you want to do (**Test** or **Fix**), the type, a
-name and the dates. Everything else (scope, people, rules) uses the type's
+name and the dates. Everything else (scope, people, rules) starts with the
 defaults and is changed on the campaign page, which opens after **Create**.
+
+A test campaign made this way has no methodology checklist in v0.35.2 and
+earlier. Add one on its **Checklist** tab:
+[Checklists in a campaign](../pentest/checklists.md#checklists-in-a-campaign).
 
 You see only the kinds you may create: test campaigns need the campaign write
 permission, fix campaigns the remediation write permission.

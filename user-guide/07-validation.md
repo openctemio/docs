@@ -267,7 +267,9 @@ campaign.
 
 **New campaign** on [Campaigns](campaigns.md) asks for the type, a name and
 the dates, then opens the new campaign's page. Fill in the client, what is
-tested, scope, rules of engagement and team there.
+tested, scope, rules of engagement and team there. In v0.35.2 and earlier no
+methodology checklist is added: choose **Add checklist** on the campaign's
+**Checklist** tab.
 
 **Duplicate** (in the campaign page's actions) opens the creation wizard with
 that campaign's settings, scope, rules of engagement, linked assets, tags, team

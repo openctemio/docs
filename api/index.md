@@ -104,7 +104,7 @@ document always matches the running release. The server reads the spec from
 Who may read it depends on `APP_ENV`. With `APP_ENV=production`, `GET /openapi.yaml` is served only
 to a signed-in user and there is no public `/docs` page (the public reference is this site);
 platform administrators with a console session read the same document at
-`/api/v1/admin/openapi.yaml` and the reference page at `/api/v1/admin/docs`. In any other
+`/api/v1/admin/openapi.yaml` and the reference page at `/api/v1/admin/docs`. Up to v0.35.2 a browser does not render the reference page; use this site or read the `openapi.yaml` file. In any other
 environment `/openapi.yaml` and `/docs` are public.
 
 The sensor protocol (`/api/v2/sensor`) is described separately by a hand-maintained OpenAPI 3.1

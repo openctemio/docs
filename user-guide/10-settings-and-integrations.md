@@ -888,7 +888,9 @@ Step by step, with the permissions, the webhook and troubleshooting:
 1. Click **Connect Jira**. Enter a **Connection name**, the **Jira base URL**
    (for example `https://jira.example.com`), the **Atlassian account
    email**, an optional **Default project key** (for example `SEC`) and an **API
-   token**. The connection is tested when you create it.
+   token**. The connection is tested when you create it. In v0.35.2 and earlier
+   a good test does not prove the token or its rights: see
+   [Check that the rights are right](connect-jira.md#check-that-the-rights-are-right).
 2. **Configure** the connection:
    - the **Default project**;
    - **Bidirectional status sync**: when a finding's status changes, move the
