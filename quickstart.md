@@ -94,7 +94,8 @@ The platform console is a separate site for the people who run the installation.
 administrator cannot see organization data.
 
 From v0.34.0 the console listens on the platform host itself only (`127.0.0.1`). From your computer, open
-an SSH tunnel first and keep it open:
+an SSH tunnel first and keep it open. Open the console in a private browser window: a browser sends the
+cookies of `localhost` to every other service you open there.
 
 ```bash
 ssh -L 8443:127.0.0.1:8443 you@ctem.example.com
