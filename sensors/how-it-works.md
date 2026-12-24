@@ -108,7 +108,7 @@ after 10 minutes.
 sequenceDiagram
     autonumber
     participant S as Sensor
-    participant P as Platform (API)
+    participant P as Platform (gateway, API)
     participant T as Targets
     loop every 30 s idle, every 5 s while work waits
         S->>P: heartbeat (running command ids, load)

@@ -172,7 +172,7 @@ systems inside your network) or, planned, **AI worker** (runs AI agents) and
 
 ```mermaid
 flowchart LR
-    P["Platform"]
+    P["Platform<br/>(through its gateway)"]
     SC["Scanner sensor"] -->|"claims scan tasks,<br/>reports results"| P
     SC -->|"probes"| T["Hosts and services<br/>it can reach"]
     CO["Collector sensor"] -->|"pushes inventory<br/>on its own schedule"| P
