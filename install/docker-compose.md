@@ -356,6 +356,12 @@ email (SMTP) is not an environment variable: set it in the platform console,
 `CORS_ALLOWED_ORIGINS`, `SMTP_BASE_URL` and `OAUTH_FRONTEND_CALLBACK_URL`
 (`<APP_URL>/auth/callback`, where SSO sign-ins land) from it.
 
+From v0.36.1 the database pool and ingest settings are passed too (empty means the API's own
+default): `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, `DB_INGEST_MAX_CONNS`, `INGEST_MODE`,
+`INGEST_WORKERS`, `INGEST_MAX_RUNNING_PER_TENANT`, `INGEST_MAX_PENDING_PER_TENANT`,
+`INGEST_MAX_QUEUED_BYTES_PER_TENANT`, `INGEST_MAX_JOB_DURATION`,
+`INGEST_COVERAGE_AUTO_RESOLVE`, `INGEST_SOURCE_RESOLVE` and `INGEST_VEX`.
+
 The outbound and vulnerability feed settings are passed too (empty means the built-in
 default): `OPENCTEM_EGRESS_PROXY` and `OPENCTEM_EGRESS_NO_PROXY` (from v0.35.0, the proxy of all
 the API's outbound requests), `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, `VULNFEED_BASE_URL`,

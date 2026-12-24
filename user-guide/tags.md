@@ -55,6 +55,7 @@ the same for the findings of those assets.
 | Feature | How it uses tags |
 |---|---|
 | [Groups that update themselves](groups-that-update-themselves.md) | A group rule can select assets by tags (any of). Members follow the tags. |
+| [Scans](../scanning/scans-and-runs.md#choose-targets-by-tag-or-filter) | From v0.36.1 a scan can choose its targets by tag or filter. |
 | [Team and access](02-team-and-access.md) | A team's scope rule can assign assets by **Tag match**, **Any (OR)** or **All (AND)**. |
 | [Settings and integrations](10-settings-and-integrations.md) | A scan window policy selects its targets by **Tags**. Jira routing rules can match finding tags. |
 
@@ -65,7 +66,9 @@ them. Those do not filter the asset inventory.
 rule, a scan window, a scan approval rule, or the rule of a group that a scan or a
 team uses reads a tag, only people who may edit that kind of rule can change the
 tag on an asset. Sensors, connectors and imports cannot set it: the tag is left
-out and the rest of the import is unaffected.
+out and the rest of the import is unaffected. From v0.36.1 the same holds for a
+tag that a scan's target rule reads, with one difference: an import may still
+set a tag that such a rule includes, but never one that it excludes.
 
 Otherwise tags are only labels. Use groups and access rules to decide who sees
 what.

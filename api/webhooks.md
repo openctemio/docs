@@ -297,6 +297,10 @@ In Jira, create a webhook with that URL and secret and four events: **Issue upda
 deleted**, **Comment created** and **Comment updated**. The console steps are in
 [Connect Jira](../user-guide/connect-jira.md#5-bring-jira-status-changes-back).
 
+From v0.36.1 a Jira webhook is optional: with the connection's switch **Changes from Jira** on,
+OpenCTEM asks Jira for moves of linked tickets every 2 minutes (every 15 minutes when the webhook
+works). See [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md#changes-from-jira-without-a-webhook).
+
 What a delivery does to the linked findings:
 
 - **Status change**: recorded on the findings' timelines, and applied as the ticket mapping says.

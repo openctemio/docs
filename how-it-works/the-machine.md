@@ -36,11 +36,11 @@ and who decides what. The detailed pages in this section zoom in on each flow.
 | Reflexes | Automations, SLA and KEV escalation and auto-close react to events |
 | Immune system | Result binding, quarantine, local policy, the sandbox and the egress forwarder |
 | Metabolism | Slots, limits, proxy pools and storage quota bound the work |
-| Learning | Proxy health and AI auto-apply stepping back when people overrule it work today. The rest is planned |
+| Learning | Proxy health, AI auto-apply stepping back when people overrule it, and task durations ranking Exploration work today. The rest is planned |
 
 ## The organ map
 
-The platform drawn as one body. The brain plans and decides. The senses observe. The limbs act. The nervous system carries signed jobs out and results back. Memory keeps what happened. Reflexes react to events without waiting for the planner. The immune system checks every message that comes from a sensor. Metabolism limits how much work runs at once. Learning is the youngest part: two loops work today, the rest are planned.
+The platform drawn as one body. The brain plans and decides. The senses observe. The limbs act. The nervous system carries signed jobs out and results back. Memory keeps what happened. Reflexes react to events without waiting for the planner. The immune system checks every message that comes from a sensor. Metabolism limits how much work runs at once. Learning is the youngest part: a few loops work today, the rest are planned.
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,7 @@ flowchart TB
   REFLEX["Reflexes: automations, SLA and KEV escalation, scope effects, auto-close"]
   IMMUNE["Immune system: result binding, quarantine, local policy, sandbox, egress forwarder"]
   META["Metabolism: slots, limits, proxy pools, storage quota"]
-  LEARN["Learning: proxy health and AI auto-apply stepping back when people overrule it (shipped), durations, reach, yield (planned)"]
+  LEARN["Learning: proxy health, AI auto-apply stepping back, durations for Exploration (shipped), reach, yield (planned)"]
   PROP["Self-awareness: system status, coverage alerts, feed status"]
   BRAIN --> ADMIT
   ADMIT -.-> NERVE
@@ -76,7 +76,7 @@ flowchart TB
 
 ## One scan cycle, end to end
 
-This is the main loop. The platform notices an asset that is due for a check and starts a run. A sensor claims a task, the separate signer signs it, and the sensor checks the signature and its own local policy before it runs the tool in a sandbox. The result is uploaded, bound to the job it answers, and turned into assets and findings. Priority is recomputed, notifications go out, and a retest later confirms a fix. The platform records how long each task took; using that to plan better is planned.
+This is the main loop. The platform notices an asset that is due for a check and starts a run. A sensor claims a task, the separate signer signs it, and the sensor checks the signature and its own local policy before it runs the tool in a sandbox. The result is uploaded, bound to the job it answers, and turned into assets and findings. Priority is recomputed, notifications go out, and a retest later confirms a fix. The platform records how long each task took and uses that to rank the next steps of Exploration; using it to plan scans is planned.
 
 ```mermaid
 flowchart LR
@@ -238,7 +238,7 @@ flowchart LR
 
 ## What the platform learns
 
-Some loops already change later decisions: proxy health sets how often an endpoint is used, a high override rate on AI suggestions turns auto-apply back into suggest, and repeated unclaimed runs put coverage on hold with a back-off. Task durations are recorded but not used yet. Reach routing, tool yield and priority calibration are planned. Values that only tune operations will adjust within bounds. Anything that changes risk stays a suggestion that a person applies.
+Some loops already change later decisions: proxy health sets how often an endpoint is used, a high override rate on AI suggestions turns auto-apply back into suggest, and repeated unclaimed runs put coverage on hold with a back-off. Task durations help rank the questions of Exploration; step budgets and deadlines do not use them yet. Reach routing, tool yield and priority calibration are planned. Values that only tune operations will adjust within bounds. Anything that changes risk stays a suggestion that a person applies.
 
 ```mermaid
 flowchart LR
@@ -247,6 +247,7 @@ flowchart LR
   OVR["People override AI suggestions"] --> DG["Override rate reaches 20 percent"] --> MODE["Auto-apply falls back to suggest"]
   UNC["Unclaimed runs, unreachable streaks"] --> HOLD["Coverage hold and back-off"] --> RETRY["Retry timing"]
   DUR["Task durations"] --> TDS["Per-tool duration statistics"]
+  TDS --> EXR["Ranking of Exploration questions"]
   TDS -.->|"planned"| BUD["Step budgets and deadlines"]
   REACH["Reach outcomes"] -.->|"planned"| PLC["Placement preference"]
   YLD["Closure outcomes per tool and template"] -.->|"planned"| SUG["Cadence and template suggestions, a person applies"]

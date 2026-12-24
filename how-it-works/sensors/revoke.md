@@ -40,7 +40,7 @@ sequenceDiagram
 ```
 
 1. Revoke marks the sensor revoked and revokes all its signing keys. Revoked
-   is final: the sensor cannot be activated again.
+   is final: the sensor cannot be enabled again.
 2. Jobs the sensor held are taken back. Work that may run on another sensor
    returns to the queue; the rest fails with the reason.
 3. The sensor's next request is refused with the same answer an unknown key
@@ -52,7 +52,7 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     Active --> Disabled: Disable
-    Disabled --> Active: Activate
+    Disabled --> Active: Enable
     Active --> Revoked: Revoke access
     Disabled --> Revoked: Revoke access
     Active --> Deleted: Delete, re-authenticate
@@ -73,7 +73,7 @@ stateDiagram-v2
 | What happens | What you see | What to do |
 |---|---|---|
 | You deleted a sensor that still held jobs | The jobs stay running until their lease ends, then go back to the queue | Nothing, or revoke before you delete to release them at once. |
-| You need the sensor back after a revoke | Activate is refused | Pair it again as a new sensor. |
+| You need the sensor back after a revoke | **Enable** is refused | Pair it again as a new sensor. |
 | The sensor still runs on the host | Its log repeats that the key was revoked | Stop it and remove its data volume. |
 
 ## Security

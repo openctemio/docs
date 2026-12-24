@@ -84,7 +84,7 @@ that the whole fleet does not drop at once.
 |---|---|---|
 | The host clock is more than 2 minutes off | The sensor log names the clock offset. The sensor gets no work | Sync the host with NTP. |
 | The key is revoked, unknown, or the sensor was deleted | The sensor log says the key was revoked or replaced and to pair again. The sensor stays up and retries, slower each time, up to every 10 minutes | Pair the sensor again, or remove it from the host. |
-| The sensor is disabled | Sensors page shows it disabled. The heartbeat is answered with pause | Activate it from the sensor's menu. |
+| The sensor is disabled | Sensors page shows it disabled. The heartbeat is answered with pause | **Enable** it from the sensor's menu. |
 | The same identity runs on two hosts | Health reason: cloned identity. No new work is given | Stop the copy and re-pair the sensor you keep. |
 | Too many requests from one sensor | The sensor waits as told and continues | Nothing. |
 | The platform cannot be reached | The sensor retries the next heartbeat after about 10 seconds. The Sensors page moves it to late, then stale, then offline | Check the network path to the platform URL. |

@@ -98,7 +98,8 @@ section. At release the fragments are folded into `CHANGELOG.md`.
 ## What review and CI look for
 
 Eight checks are required on `main` and `develop`: **API CI OK**, **Web CI OK**, **E2E OK**,
-**CodeQL OK**, **All-in-one OK**, **Secret Scanning**, **Workflow Lint** and **security-gate**. Beyond
+**CodeQL OK**, **All-in-one OK**, **Secret Scanning**, **Workflow Lint** and **security-gate**; `develop`
+also requires **Docs check**. Beyond
 tests, CI enforces:
 
 - **Every new route is documented** (`// @Router` annotation; the OpenAPI contract check fails

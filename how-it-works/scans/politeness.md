@@ -95,7 +95,7 @@ stateDiagram-v2
 | The sensor has no free slot | **Waiting for a sensor** | Add sensors or raise the sensor's job limit |
 | A scan of your own hosts is too slow | The task log says what rate was asked for and what applied | Raise the pacing level on that sensor (`SENSOR_PACING_LEVEL`) |
 | A host keeps pushing back | Step **Completed with N hosts not fully covered**, reason **kept rate-limiting the scan** | Lower the scan's rate or allow the scanner addresses |
-| A host blocks the scanner | Reason **blocked the scan** or **blocked or challenged by edge protection** | Allow the scanner addresses at the host or its firewall |
+| A host blocks the scanner | Reason **blocked the scan**, **blocked by edge protection** or **challenged by edge protection** | Allow the scanner addresses at the host or its firewall |
 
 ## Security
 

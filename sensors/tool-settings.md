@@ -106,7 +106,7 @@ the console shows exactly what your sensor declares.
 | naabu | `rate` (`-rate`, common), `retries` (`-retries`, common), `ports` (`-p`), `top_ports` (`-top-ports`), `exclude_ports` (`-exclude-ports`) |
 | httpx | `rate_limit` (`-rl`, common), `threads` (`-threads`, common), `timeout` (`-timeout`, common), `retries` (`-retries`, common), `ports` (`-ports`), `follow_redirects` (`-follow-host-redirects`), `tech_detect` (`-tech-detect`), `tls_grab` (`-tls-grab`) |
 | dnsx | `rate_limit` (`-rl`, common), `threads` (`-t`, common), `timeout` (`-timeout`, common), `retries` (`-retry`, common), `record_types`, `wildcard_filter` (`-auto-wildcard`) |
-| dnsx-enum | `rate_limit` (`-rl`, common; a scan only lowers it, the sensor settings raise it to 500 at most), `threads` (`-t`, common, at most 200), `timeout` (common), `retries` (common), `max_queries` (first N labels of the job's list) |
+| dnsx-enum | `rate_limit` (`-rl`, common; a scan only lowers it, the sensor settings raise it to 500 at most), `threads` (`-t`, common, at most 200), `timeout` (common), `retries` (common), `max_queries` (first N labels of the job's list), `method` (only `bruteforce`) |
 | subfinder | `rate_limit` (`-rl`, common), `timeout` (`-timeout`, common), `sources` (`-sources`), `recursive` (`-recursive`), `max_results` |
 | katana | `rate_limit` (`-rl`, common), `concurrency` (`-c`, common), `timeout` (`-timeout`, common), `retries` (`-retry`, common), `depth` (`-d`), `js_parse` (`-js-crawl`), `max_urls` |
 | trivy | `parallel` (`--parallel`, sensor only), `dev_deps` (`--include-dev-deps`), `os_pkgs` (`--pkg-types`), `frameworks` (`--misconfig-scanners`) |
@@ -115,6 +115,7 @@ the console shows exactly what your sensor declares.
 | codeql | `languages` |
 | asn | `include_announced`, `max_ranges` |
 | rdap | `follow_registrar` |
+| svcdetect (service detection) | `ports`, `transports` (only TCP is probed), `depth` (`fast` or `thorough`, default `fast`), `rate` (1 to 1000 services per second, default 10), `timeout_ms` (100 to 10000, default 2000) |
 | webguess | `rate` (1 to 50 requests per second, default 5), `max_requests` (per web service, default 300), `extensions`, `exclude_paths`, `lists` |
 | webshot (`-browser` image) | `page_timeout` (5 to 60 seconds, default 15), `full_page`, `max_requests` (per page, 10 to 500, default 150), `max_image_kb` (64 to 640, default 640, sensor only) |
 

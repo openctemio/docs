@@ -13,7 +13,7 @@ What the organization may scan: scope targets, exclusions, approvals and scope s
 
 - **CTEM stages:** scoping
 - **Modules:** `scope_config` (the routes answer `403 MODULE_NOT_ENABLED` when the module is off)
-- **Permissions:** `attack_surface:scope:approve`, `attack_surface:scope:delete`, `attack_surface:scope:exclusions:approve`, `attack_surface:scope:read`, `attack_surface:scope:write`
+- **Permissions:** `assets:read`, `attack_surface:scope:approve`, `attack_surface:scope:delete`, `attack_surface:scope:exclusions:approve`, `attack_surface:scope:read`, `attack_surface:scope:write`, `findings:read`
 
 ## Who can do it
 
@@ -21,17 +21,20 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 
 | Permission | Roles |
 |---|---|
+| `assets:read` | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, External tester, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | `attack_surface:scope:approve` | Owner, Administrator, CTEM program lead |
 | `attack_surface:scope:delete` | Owner, Administrator |
 | `attack_surface:scope:exclusions:approve` | Owner, Administrator, CTEM program lead |
 | `attack_surface:scope:read` | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, AppSec engineer, Scan operator, Sensor operator, Validation engineer, Validation lead, External tester, Bug-bounty triager, Threat intelligence analyst, Auditor |
 | `attack_surface:scope:write` | Owner, Administrator, Member |
+| `findings:read` | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 
 ## Routes
 
 | Method | Path | Requires | Data scope | Step-up | Roles that pass |
 |---|---|---|---|---|---|
 | POST | `/api/v1/scope/check` | `attack_surface:scope:read` | config: scope targets, exclusions (two-person, L-07) and schedules |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, AppSec engineer, Scan operator, Sensor operator, Validation engineer, Validation lead, External tester, Bug-bounty triager, Threat intelligence analyst, Auditor |
+| GET | `/api/v1/scope/effects` | one of `assets:read`, `findings:read` | config: scope targets, exclusions (two-person, L-07) and schedules |  | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, External tester, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | GET | `/api/v1/scope/exclusions` | `attack_surface:scope:read` | config: scope targets, exclusions (two-person, L-07) and schedules |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, AppSec engineer, Scan operator, Sensor operator, Validation engineer, Validation lead, External tester, Bug-bounty triager, Threat intelligence analyst, Auditor |
 | POST | `/api/v1/scope/exclusions` | `attack_surface:scope:write` | config: scope targets, exclusions (two-person, L-07) and schedules |  | Owner, Administrator, Member |
 | POST | `/api/v1/scope/exclusions/bulk` | `attack_surface:scope:write` | config: scope targets, exclusions (two-person, L-07) and schedules |  | Owner, Administrator, Member |

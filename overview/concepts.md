@@ -41,12 +41,13 @@ flowchart LR
 - An **installation** is one deployment of the platform. It is run by
   **platform administrators**, who use the platform console (a separate site
   of its own) to create organizations, set the installation's policies and
-  manage shared sensors. They are not members of any organization and do not
-  see organization data.
+  manage shared sensors. The console gives them no access to organization data. An
+  administrator's account may also be a member of organizations, where it has only its
+  organization role.
 - An **organization** (a *tenant* in engineering documents) is the unit of
   isolation. Everything below belongs to exactly one organization.
 - **Members** belong to one or more organizations. Their **role** (owner, admin,
-  member, viewer, or a custom role) decides what they can do. **Access groups**
+  member, viewer, Fix lead, Fixer, or a custom role) decides what they can do. **Teams**
   decide which assets, and so which findings, a member can see. Owners and
   admins see everything in their organization.
 - People get an account from an invitation, from a platform administrator, from
@@ -184,7 +185,8 @@ Every arrow starts at the sensor: sensors only connect out.
 - **Organization sensors** belong to one organization.
 - **Shared sensors** are capacity the operator runs for every organization, for
   public targets; organizations use them through scans without seeing them, and
-  an owner can opt the organization out.
+  an owner can opt the organization out. Shared scanning is
+  [not available yet](../sensors/shared-sensors.md).
 - A **scan zone** is a set of address ranges plus the sensors that can reach
   them. Network scans are routed to the narrowest zone that holds the target, and
   the zone's sensors share the work.

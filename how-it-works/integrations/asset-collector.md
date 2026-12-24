@@ -32,7 +32,7 @@ sequenceDiagram
     participant P as Platform
   end
   C->>P: pair (or an octs_ key) and wait for approval
-  Note over P: administrator approves as Collector,<br/>then Promote to Trusted
+  Note over P: administrator approves as Collector,<br/>Trusted ticked by default
   loop every hour per source (with jitter)
     C->>C: quiet window, breaker open, run too soon? then skip
     C->>V: read-only requests, one at a time, under a budget
@@ -57,8 +57,9 @@ sequenceDiagram
    checks the fingerprint and approves it as a Collector. Organizations that
    allow key-based sensors can install it with an `octs_` key instead.
 2. **Trust.** A new collector gets the `collector` grant profile, with push
-   ingest on, but its reports are refused until an administrator chooses
-   **Promote to Trusted**.
+   ingest on. **Trusted** is ticked by default when it is approved or
+   installed. If it was unticked, its reports are refused until an
+   administrator chooses **Promote to Trusted**.
 3. **Schedule.** Each configured source runs once at start, then every hour
    by default, with jitter. A run is skipped in a quiet window, while the
    source's circuit breaker is open, or when the last run was too recent.

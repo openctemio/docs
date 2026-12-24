@@ -53,7 +53,10 @@ stateDiagram-v2
    [Proof needed to close](../../user-guide/closing-findings.md#proof-needed-to-close)
    (off by default): a completed checklist or a passing retest for a high
    finding, and for a critical one a passing retest or a checklist completed by
-   another person.
+   another person. From v0.36.1 a person verifies a fix only when somebody else
+   marked it applied, and **Proof needed to close** has a level **Every
+   finding**. When the person who marked a fix applied closes the finding alone,
+   it says "Closed by the person who fixed it".
 4. **Resolved** by the platform: a covered scan of the same tool no longer
    sees it ([Automatic closing](auto-close.md)), the source says it is
    mitigated, or a retest passes. Your closing mode decides whether it closes,

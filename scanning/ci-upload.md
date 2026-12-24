@@ -62,7 +62,7 @@ The formats are those of the importers: `csaf`, `cyclonedx`, `defectdojo`,
 | `--gate` | `false` | ask the platform's gate for the run's verdict after the upload |
 | `--aggregate` | `false` | upload into the run shared by all jobs of the pipeline; the pipeline's final `openctem-ci gate` job judges everything in it. Not with `--gate` |
 | `--receipt` | | write the receipt as JSON to this file |
-| `--on-upload-error` | `$OPENCTEM_ON_UPLOAD_ERROR`, else `fail` | `fail` (exit 2) or `warn` (exit 0 with a warning) when a file is not stored in full |
+| `--on-upload-error` | `$OPENCTEM_ON_UPLOAD_ERROR` | `fail` (exit 2) or `warn` (exit 0 with a warning) when a file is not stored in full. Not set: an outage of OpenCTEM warns, anything else fails |
 
 Every file is checked before anything is sent: an unknown format, a file
 over the size limit or too many files fail the command and upload nothing.
@@ -151,7 +151,7 @@ TOTAL               4    16              -         -         2        0       0 
 |---|---|
 | `0` | every file was stored (and, with `--gate`, the gate passed) |
 | `1` | `--gate`: the gate failed |
-| `2` | a file was not stored in full (unless `--on-upload-error warn`), a file failed the checks, or the run could not be opened |
+| `2` | a file was not stored in full (unless `--on-upload-error warn`; with the option not set, an outage of OpenCTEM only warns), a file failed the checks, or the run could not be opened |
 
 With `--gate`, a file that was not stored counts as a failed scan, so the
 verdict fails rather than passing on results that never arrived.
@@ -260,7 +260,8 @@ withCredentials([string(credentialsId: 'openctem-oidc', variable: 'OPENCTEM_ID_T
 - **No stored secret.** As for `scan`: the run token is never printed or
   logged, and redirects are refused, so the token never reaches another host.
 - **No raw secrets.** Secret scanner reports are refused (above).
-- **Fail closed.** A file that was not stored fails the job (exit 2) and,
+- **Fail closed.** Except when OpenCTEM cannot be reached and
+  `--on-upload-error` is not set (set `fail` to stop that too), a file that was not stored fails the job (exit 2) and,
   with `--gate`, fails the verdict.
 - **Bounded.** Size and count are checked before anything is sent; the
   reply is read up to 1 MiB, and every string from the platform is

@@ -28,6 +28,10 @@ existing asset in this order and uses the first that fits:
    that asset within the trust window (7 days by default), and an asset with
    more than 20 addresses is not matched by address at all.
 
+From v0.36.1 an address that every machine can have (loopback, link-local,
+carrier-grade NAT, unspecified, multicast or broadcast) never joins two hosts or
+network devices. Assets joined this way before stay as they are.
+
 When exactly one asset fits, the report is folded into it; nothing is asked.
 When the evidence points at more than one existing asset, the platform never
 merges on its own. It raises a review instead, with one of these reasons:
@@ -165,7 +169,7 @@ default. Owners and admins only.
 | What you see | Why | What to do |
 |---|---|---|
 | No **Merge** or **Keep separate** buttons | You do not have `assets:delete` | Ask an owner or admin |
-| **Failed to approve review** or **Failed to reject review** | The set was decided by someone else (`Dedup review is no longer pending`, 409), or it no longer exists (`Dedup review not found`, 404) | Reload the list |
+| **Could not approve review** or **Could not reject review** | The set was decided by someone else (`Dedup review is no longer pending`, 409), or it no longer exists (`Dedup review not found`, 404) | Reload the list |
 | A set you expected is missing | One of its assets is outside your data scope | Ask someone with access to all of them |
 | The same two assets come back after **Keep separate** | They were flagged again for a shared IP address | Keep them separate again, or give the hosts distinct addresses at the source |
 | Two assets you know are one thing are never flagged | Nothing they report links them (different names, no shared identifier, addresses not seen recently) | Add a shared identifier at the source (for example a host id from an agent or connector) |

@@ -42,7 +42,12 @@ and, among them, the fixed ones.
 ![The Emerging threats page with every state shown: the summary cards, and open and resolved alerts with their priority, score, exploit facts, affected hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
 *Figure: Prioritization, Emerging threats.*
 
-- **Summary cards** count the open alerts that are **Act now**, **Untriaged**
+- From v0.36.1 the page has three tabs, each with a count: **Affects you** (at
+  least one host is confirmed or likely affected), **Can't tell** (hosts run the
+  product, but no version is known) and **Closed** (resolved or not affected,
+  with the reason and the date). An alert is in exactly one tab. Each threat
+  says since when it is known.
+- **Summary cards** count the alerts of the open tab that are **Act now**, **Untriaged**
   (nobody acknowledged them yet), **This week**, **Known exploited** and
   **Internet-facing**. Each opens the list filtered to it.
 - Filters: **Priority**, **State** (**Open** or a state), **Match**
@@ -60,7 +65,7 @@ and, among them, the fixed ones.
   affected hosts, one row per host with its services.
 
 The **Emerging threats affecting you** widget on the dashboard shows the open
-alerts by priority; each priority opens this list filtered to it.
+alerts by priority, with the ones nobody can tell about in a row of their own; each priority opens this list filtered to it.
 
 ## Score and priority
 
@@ -72,14 +77,18 @@ The score decides the priority, and the priority decides who is told:
 
 | Priority | Meaning |
 |---|---|
-| **Act now** | The score is at or above the **Act now threshold**: administrators are alerted as soon as it is found |
-| **This week** | The score is at or above the **This week threshold**: included in the daily digest, to plan a fix within days |
+| **Act now** | The score is at or above the **Act now threshold** and there is evidence of exploitation (at least a public proof of concept or a high EPSS): administrators are alerted as soon as it is found |
+| **This week** | The score is at or above the **This week threshold**, or the CVE passes the minimum severity of [Vulnerability matching](vulnerability-matching.md): included in the daily digest, to plan a fix within days |
 | **Watch** | Shown on this page only, no message |
 
-By default an **Act now** alert needs a confirmed affected asset. A recommended
-action is shown with each alert: **Patch now** (known to be exploited and your
-assets are confirmed affected), **Patch within your SLA** (not known to be
-exploited yet) or **Confirm first** (your assets may be affected but the
+By default an **Act now** alert needs a confirmed or likely affected asset.
+There are two exceptions, where a possibly affected asset is enough: the CVE is
+in the known exploited list and that asset is internet-facing; or the CVE is
+critical, has a public exploit, and that asset is internet-facing and of
+critical criticality. A recommended
+action is shown with each alert: **Patch now** (there is evidence of
+exploitation and your assets are affected), **Patch within your SLA** (no such
+evidence yet) or **Confirm first** (your assets may be affected but the
 version is not certain).
 
 ## An alert page
@@ -180,7 +189,7 @@ State changes are audited.
 | **Act now threshold** | Score for an **Act now** alert, sent at once | 70, from 60 to 90 |
 | **This week threshold** | Score for the daily digest, below the **Act now threshold** | 35, from 20 to 60 |
 | **Digest hour** | Hour the digest goes out, in the organization time zone | 8 |
-| **Include possible matches in Act now alerts** | Off: an **Act now** alert needs a confirmed affected asset. On: a match whose version is unknown can also alert at once | Off |
+| **Include possible matches in Act now alerts** | Off: a match whose version is unknown alerts at once only in the two cases in [Score and priority](#score-and-priority). On: it can alert at once like a confirmed one | Off |
 | **Use quiet hours** | Hold messages between a start and an end hour. A threat at or above the override score still alerts | Off; override score 90, from 70 to 100 |
 | **Name hosts in messages** | Off by default. When on, a message sent outside the console names at most 5 affected hosts, each once | Off |
 

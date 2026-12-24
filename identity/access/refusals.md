@@ -64,7 +64,7 @@ From v0.18.0 the sign-in page says why a session ended:
 |---|---|
 | "Your session expired. Sign in again." | The session reached its end. |
 | "Your session was ended for your safety: the same sign-in was used from two places. Sign in again." | A refresh token that had already been used was presented again (for example a copied session), so the session was revoked. |
-| "Your session was ended: you signed out on another device, or an administrator ended it. Sign in again." | You chose sign out everywhere, or an administrator ended your sessions. |
+| "Your session was ended: you signed out on another device, or an administrator ended it. Sign in again." | You chose **Sign out other devices** on another device, or an administrator ended your sessions. |
 | "You signed in through another organization's identity provider, which does not cover this organization. Sign in with your own account." | See `OWN_SIGN_IN_REQUIRED` above. |
 
 Browser tabs share one session refresh, so several open tabs, or many requests sent while the access

@@ -47,7 +47,10 @@ flowchart TD
    two assets claim the same identifier, the platform keeps both and opens a
    duplicate review.
 3. Otherwise the same name, then a host name or address seen on exactly one
-   asset in the last 7 days (your organization can change both limits).
+   asset in the last 7 days (your organization can change both limits). From
+   v0.36.1 an address that every machine can have (loopback, link-local,
+   carrier-grade NAT, unspecified, multicast or broadcast) never makes two
+   hosts or network devices one asset.
 4. Nothing matches: a new asset is created.
 5. A report that may not change the asset (for example a tool outside its
    contract) only updates when it was last seen.

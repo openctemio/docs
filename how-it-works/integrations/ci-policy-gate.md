@@ -166,7 +166,7 @@ See [Understand a blocked pull request](../../scanning/ci-blocked-pr.md#a-decisi
 | The verdict is asked again | The latest verdict, unchanged | Start a new pipeline run |
 | Break-glass created but the check stays red | The old verdict stands | Re-run the pipeline on that commit |
 | Break-glass on an abbreviated commit id | `400` | Use the full commit id |
-| The platform cannot be reached | The local `--fail-on` threshold applies; without one, or with a failed scan, the job exits 2 | Check connectivity |
+| The platform cannot be reached | The local `--fail-on` threshold applies. Without one the job passes with a warning that nothing was judged; a failed scan still exits 2. `OPENCTEM_ON_UPLOAD_ERROR: fail` makes the job fail. The policy setting to fail on an outage needs a CI runner newer than v0.7.1, not released yet | Check connectivity, or see [When the platform cannot be reached](../../scanning/ci-policies.md#when-the-platform-cannot-be-reached) |
 
 ## Security
 

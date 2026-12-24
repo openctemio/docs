@@ -82,10 +82,13 @@ That is the most important workflow in the product; it is covered first in
    [Scan profiles, windows and approvals](scan-profiles-windows-approvals.md):
    pass/fail rules, when scans may run, which scans need a person, and what a
    held scan shows.
+   [Import with the `openctem` CLI](openctem-cli.md): import the output of a
+   tool you ran yourself.
    [Exploration](exploration.md): the next steps the platform plans to learn
    more about an asset, and how to approve, dismiss or ask for one.
 5. [Exposures and findings](05-exposures-and-findings.md): the findings
    workbench, triage, approvals, re-verification and the exposure views.
+   [Tags](tags.md): label assets and use the labels across the product.
    [The vulnerabilities list](vulnerabilities.md): one row per CVE across your
    assets, saved views, and actions on many vulnerabilities at once.
    [Vulnerability matching](vulnerability-matching.md): how the software your
@@ -121,6 +124,8 @@ That is the most important workflow in the product; it is covered first in
 10. [Settings and integrations](10-settings-and-integrations.md): the settings
     area, organization settings, modules, policies, scanning settings and
     integrations.
+    [Connect Jira](connect-jira.md): connect a Jira Cloud site, choose when
+    tickets are filed and keep statuses in step.
     [Groups that update themselves](groups-that-update-themselves.md): asset
     groups filled by a rule, a pasted list or picked assets.
 11. [Platform administration](11-platform-administration.md): the platform

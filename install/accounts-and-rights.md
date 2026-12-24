@@ -86,8 +86,9 @@ OpenCTEM sends its own mail: invitations, password links and notices. Ask for:
 - **the CA certificate**, if the mail server's certificate is from your own
   authority.
 
-**A Microsoft 365 mailbox with a password does not work.** Ask for an inbound
-connector (port 25) or another mail server:
+**Do not count on a Microsoft 365 mailbox with a password.** It works only while
+Microsoft allows password sign-in for SMTP, which Microsoft is turning off. Ask
+for an inbound connector (port 25) or another mail server:
 [Which mail servers work](../configuration/email.md#which-mail-servers-work).
 
 A mail server on a private address must be
@@ -103,7 +104,7 @@ Steps: [Email](../configuration/email.md), or
 Please let our OpenCTEM server <SERVER ADDRESS> send mail to our staff.
  - Sender address: <openctem@example.com>
  - A send-only account for it, with no right to read mail. The mail server must
-   offer the sign-in method AUTH PLAIN. If it does not, please accept our server
+   offer the sign-in method AUTH PLAIN or AUTH LOGIN. If it does not, please accept our server
    by its address instead, without a user.
  - Network: from <SERVER ADDRESS> to the mail server, TCP port 587 with STARTTLS
    (port 25 for a Microsoft 365 connector)

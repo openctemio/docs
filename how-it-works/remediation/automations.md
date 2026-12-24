@@ -115,6 +115,7 @@ flowchart TD
 |---|---|---|
 | Too many runs in an hour | A failed run starting with "THROTTLED:" | Narrow the trigger filters |
 | A step the owner may not run | Step refused: not authorized | Publish it again as someone with that permission |
+| A ticket step is below the create policy, or over the daily limit | The step shows **Held** with the reason and no issue is made. A held GitHub issue is not stored: the next run decides again | Change **When to create issues** on the connection, or create the ticket from the finding |
 | A step times out | "step timed out"; the steps after it are skipped, other branches go on | Check the integration the step calls |
 | The run reaches its change cap | Run paused | **Continue** or **Cancel** after checking it |
 | The platform restarts during a run | The run fails after an hour | Run it again if needed |

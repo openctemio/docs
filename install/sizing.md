@@ -320,8 +320,8 @@ PG_SHM_SIZE=1g
 
 The Compose file sets the API's `GOMEMLIMIT` from `API_GOMEMLIMIT` (default
 `1600MiB`, about 80% of the default 2 GB limit); keep it near 80% of
-`API_MEMORY_LIMIT`. `DB_MAX_OPEN_CONNS` is not passed by default: for Medium add
-`DB_MAX_OPEN_CONNS: "40"` to the `api` service in a `docker-compose.override.yml`.
+`API_MEMORY_LIMIT`. For Medium, also set `DB_MAX_OPEN_CONNS=40` in `.env` (from v0.36.1 the
+Compose file passes it to the API).
 
 ## Kubernetes
 
