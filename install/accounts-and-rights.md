@@ -186,15 +186,13 @@ The rights one by one, the traps and the text to send:
 
 | Chat | Ask for | Good to know |
 |---|---|---|
-| **Teams** | The **e-mail address of the channel**. Add it as a recipient of an **Email** notification channel | See below |
+| **Teams** | A **Workflows webhook** for one channel | The person who makes it owns it: ask for a co-owner |
 | **Slack** | An **incoming webhook** for one channel, from a Slack app of your workspace | It can post to that channel only. An administrator may have to approve the app |
 | **Telegram** | A bot from `@BotFather`, its token, and the chat ID | Add the bot to the group. In a channel, make it an administrator that may only post messages |
 
-**Teams webhooks.** Microsoft switched off the old Office 365 connector webhooks
-in May 2026. The new ones, made with the **Workflows** app, answer with code
-202. OpenCTEM v0.35.0 takes only 200 as delivered, so a message can appear in
-Teams while the channel shows an error, and it is then sent again. Use the
-channel's e-mail address with this release.
+**Teams before v0.35.1:** ask for the channel's e-mail address instead, and add it
+as a recipient of an **Email** notification channel. The reason and the steps:
+[Microsoft Teams](../configuration/notifications.md#microsoft-teams).
 
 **Do not give:** a bot or an app that can read messages, or a webhook to a
 channel that people outside the team can read.
@@ -203,8 +201,8 @@ Steps: [Notification channels](../configuration/notifications.md).
 
 ```text
 OpenCTEM will post security alerts to the channel <CHANNEL>. Please send:
- - Teams: the channel's e-mail address (More options > Get email address), and
-   allow mail from <openctem@example.com> to it
+ - Teams: a webhook URL made in the Workflows app with the template "Send webhook
+   alerts to a channel", with a second person as co-owner
  - Slack: an incoming webhook URL for this channel
  - Telegram: a bot token, with the bot added to the group, and the chat ID
 OpenCTEM only posts. It does not need to read messages.

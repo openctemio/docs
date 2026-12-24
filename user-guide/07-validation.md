@@ -267,7 +267,9 @@ campaign.
 
 **New campaign** on [Campaigns](campaigns.md) asks for the type, a name and
 the dates, then opens the new campaign's page. Fill in the client, what is
-tested, scope, rules of engagement and team there.
+tested, scope, rules of engagement and team there. In v0.35.2 and earlier no
+methodology checklist is added: choose **Add checklist** on the campaign's
+**Checklist** tab.
 
 **Duplicate** (in the campaign page's actions) opens the creation wizard with
 that campaign's settings, scope, rules of engagement, linked assets, tags, team
@@ -445,8 +447,10 @@ lead). Never paste tokens or passwords into a link: credentials in a link are
 refused, and the query and fragment are dropped.
 
 With [Jira connected](10-settings-and-integrations.md), **Find a Jira issue or
-epic** searches your Jira site by key or summary, through the organization's
-integration (the credential never reaches the browser), and links the issue. A
+epic** searches by key or summary, through the organization's integration (the
+credential never reaches the browser), and links the issue. From v0.35.1 it searches
+only the projects used for tickets: the default project and those of routing rules
+and field mappings. A
 Jira link must be on your organization's connected Jira site.
 
 On a linked Jira epic, **Create tickets for open findings** creates a Jira

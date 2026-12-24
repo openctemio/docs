@@ -138,6 +138,8 @@ OPENCTEM_ALLOW_PLAIN_HTTP=true
 OPENCTEM_HOSTNAME=ctem.example.com
 OPENCTEM_PUBLIC_URL=https://ctem.example.com
 OPENCTEM_TRUSTED_PROXIES=192.0.2.5/32
+# the address your proxy uses
+GATEWAY_BIND=127.0.0.1
 ```
 
 ```bash
@@ -146,8 +148,10 @@ docker compose -f docker-compose.yml -f docker-compose.plain-http.yml up -d
 
 - The gateway refuses to start unless `OPENCTEM_ALLOW_PLAIN_HTTP=true`, and logs
   a warning on every start in this mode.
-- The overlay publishes `127.0.0.1:8081` instead of 443 (`GATEWAY_BIND` and
-  `GATEWAY_HTTP_PORT` change it). Bind it only to the interface your proxy uses.
+- The overlay publishes port 8081 instead of 443 (`GATEWAY_HTTP_PORT` changes the port). The
+  interface is `GATEWAY_BIND`, and the `.env` that `setup.sh` writes sets it to `0.0.0.0` (all
+  interfaces). Set it to the address your proxy uses before you start the overlay, for example
+  `127.0.0.1` for a proxy on the same host.
 - The overlay publishes no port for the platform console: give it its own DNS name
   (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same port.
 - Set `OPENCTEM_TRUSTED_PROXIES` to your proxy's address (space-separated CIDRs)
@@ -203,7 +207,7 @@ fails when the two disagree.
 | `/api/v1/auth/saml/*`, `/api/v1/auth/backchannel-logout` | API: called by the identity provider |
 | `/api/v1/ws` | API: the browser's WebSocket (session cookie) |
 | `/api/v1/ci/oidc/exchange` | API: the CI runners' token exchange (its credential is in the request body, so it cannot go through the console's proxy; the other CI run endpoints reach the API by their bearer token) |
-| `/health`, `/openapi.yaml`, `/docs` | API: liveness and API reference |
+| `/health`, `/openapi.yaml`, `/docs` | API: liveness and the API description (in production `/openapi.yaml` needs a sign-in and `/docs` is off) |
 | `/api/*` with `Authorization: Bearer oct_...` or an `X-API-Key` header | API: API-key clients |
 | `/api/*` with `Authorization: Bearer ...` and no `auth_token` cookie | API: other token clients |
 | `/metrics`, `/ready`, `/debug/*` | Blocked: 404 |
@@ -276,7 +280,7 @@ curl --cacert openctem-root-ca.crt https://ctem.example.com/health
 | Inbound webhooks | `https://ctem.example.com/hooks/jira-integrations/{id}`, `.../hooks/github-integrations/{id}` |
 | SAML (service-provider metadata, ACS) | `https://ctem.example.com/api/v1/auth/saml/...` |
 | OIDC back-channel logout | `https://ctem.example.com/api/v1/auth/backchannel-logout` |
-| API reference | `https://ctem.example.com/docs` |
+| API description | `https://ctem.example.com/openapi.yaml` (signed in). The readable reference is on this site: [API](../api/index.md) |
 
 Other tools on other machines need the same CA trust in mode `internal`, for
 example `curl --cacert`, `NODE_EXTRA_CA_CERTS` for Node.js or

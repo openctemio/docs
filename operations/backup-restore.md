@@ -24,6 +24,7 @@ See how it works: [Backup and restore flow](../how-it-works/operations/backup-re
 | Gateway data | `gateway-data` volume (Compose), `/data` (all-in-one) | The internal CA's private key (TLS mode `internal`) and ACME account. Without it a new CA is created and sensors stop trusting the gateway. |
 | Job signer volumes | `signer-keys` and `signer-state` (Compose; the job signer is part of the base Compose file) | The key that signs sensor jobs and its sequence state. Losing `signer-state` lets sequence numbers repeat. |
 | Bundled sensor identity | `sensor-data` volume (Compose, with `docker-compose.sensor.yml`) | The enrolled identity of the bundled sensor. `backup.sh` does not copy it: back it up like a credential, or enrol the sensor again after a loss. |
+| Tenable.sc connector | `tenable-connector-data` volume (Compose, with `docker-compose.tenable-connector.yml`) | The connector's identity and queued results. `backup.sh` does not copy it: back it up like a credential. |
 | Audit archives | The file storage provider, namespace `audit-archive` | Archived audit-log entries, which are deleted from the database after archiving. They are the only copy: back up the file storage like the database. |
 | Administrators' audit copy | A `file:///` copy of the platform administrators' audit log that a release before v0.22.0 wrote, if you configured one | Releases from v0.22.0 write no such copy and delete none. Keep the existing file with your backups for as long as you need it as evidence. See [Audit logs](../security/audit-log.md#the-administrators-audit-log). |
 
@@ -48,7 +49,7 @@ job signer's key and the certificate authorities, the restored platform cannot
 read its stored credentials and every sensor must be paired again. The recovery
 kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
 (a passphrase, scrypt), so it can be stored off the server next to nothing else.
-This section is about the Docker Compose install, from v0.32.0. The Ansible kit writes
+This section is about the Docker Compose install, from v0.35.2. The Ansible kit writes
 one too ([Install with Ansible](../install/ansible.md#recovery-kit)). Kubernetes (Helm) and the
 all-in-one image do not write a kit yet: back up their secret and volumes as
 their guides say.
@@ -70,8 +71,8 @@ the server and the passphrase apart from it: whoever has both can read every
 stored credential.
 
 **Make one.** The [one-command install](../install/docker-compose.md#one-command-install)
-writes it. An installation made before v0.32.0 makes its first kit after the
-upgrade, and every installation makes a new one after any key change (encryption
+writes it. An installation made before v0.35.2 makes its first kit after the
+upgrade (the published images of v0.32.0 to v0.35.1 did not have the command), and every installation makes a new one after any key change (encryption
 key rotation, a new signer key, a changed password, a new `cipher_pass`), in the
 deployment directory:
 

@@ -72,7 +72,7 @@ the gateway's own certificate authority). The installer prints its plan and asks
 then checks the host, writes `.env` with generated secrets, verifies the signature of every image,
 pulls, starts the stack and waits until it is healthy. On a fast network this takes 2 to 6 minutes.
 
-From v0.32.0 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
+From v0.35.2 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
 where to write the recovery kit, then writes the kit once the stack is healthy: one encrypted file
 with the keys a restore needs besides the database. It shows a 6-character check code and asks you
 to type it back. Copy the kit off the server and keep the passphrase apart from it

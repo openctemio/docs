@@ -816,7 +816,9 @@ High, Medium, Low), **Zone** (Internal, External, Cloud, Partner, Vendor, Shadow
 IT: the network zone, not the scan scope), **Exposure** (Public, Restricted, Private, Isolated, Unknown:
 how reachable it is from the internet) and a **Risk score** (0 to 100, from
 criticality, exposure and findings; see
-[Risk scoring](06-prioritization.md#risk-scoring)).
+[Risk scoring](06-prioritization.md#risk-scoring)). A scan, a CI run, an uploaded file or a feed can
+raise an asset's exposure but not lower it (from v0.35.1): only a person, an integration or a trusted
+collector can.
 
 #### Decide monitoring on the assets list
 

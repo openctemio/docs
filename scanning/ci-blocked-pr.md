@@ -25,7 +25,13 @@ failed, and what to do next.
 - **One comment** that the platform keeps up to date. It lists the findings
   this change **introduced** that block it, with file, line and rule.
   Findings already on the target branch are counted but not listed as
-  blocking.
+  blocking. On a **public repository** (from v0.35.1) the comment, the check and the
+  job log give details only of problems this change adds; older ones are a
+  count and a link to the console. A repository whose visibility the CI system
+  does not state counts as public: Azure Pipelines, CircleCI, Bitbucket and Jenkins.
+  When a GitHub repository becomes public, later runs rewrite the older
+  comments on its open pull requests. On GitLab, older merge request comments
+  are usually not rewritten: check them and edit or delete them by hand.
 - **Details** on the check opens the run in the console.
 
 The comment never notifies anybody: scanner text is escaped, so a finding
@@ -50,7 +56,8 @@ reason.
 *Figure: A failed run. Two of five findings are new and block. Three were already on `main`.*
 
 If the sheet says **This run is not available to you**, the run's repository
-is not in your access. The pull request comment still lists what blocked it.
+is not in your access. The pull request comment still lists what this change
+added that blocks it.
 You see the runs of the repositories your team owns: ask an administrator to
 assign the repository to your team.
 

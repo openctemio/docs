@@ -45,6 +45,9 @@ For a non-container install, also download the archives you need (see
 
 ## Outside: download and verify
 
+These files exist for v0.35.1 and later. For an older version, copy the images from
+`ghcr.io` instead ([Releases before v0.35.1](../operations/upgrade.md#releases-before-v0351)).
+
 ```bash
 V=vX.Y.Z
 mkdir bundle && cd bundle
