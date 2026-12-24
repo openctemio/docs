@@ -149,6 +149,13 @@ closing status needs a note and is a [sensitive action](authentication.md#step-u
 filter per hour, and a person may have one operation running. Every run writes a summary audit row
 and every changed finding its own.
 
+From v0.36.2 a running change reads its author's membership, permissions and data access again before
+every 100 findings. Findings the author can no longer see are skipped and counted. If the author lost
+access or a permission the change needs, the operation ends with status `stopped` and `stop_reason`
+`person_inactive` or `permission_lost`; what was changed stays. Every operation has `remaining`, the
+number of items not reached. Bulk dismiss does the same and skips what it did not reach with the
+reason `access_lost`.
+
 ## Embedding related data: `include=`
 
 Some resources embed related data on request, for example

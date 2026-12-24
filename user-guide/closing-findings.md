@@ -225,6 +225,15 @@ finding's host:
   100, and more than half of the tool's open findings on those assets), nothing
   closes: every candidate is proposed in **Ready to close** instead.
 
+- **Repository scans ran the same rules** (from v0.36.2). When a tool's rules or
+  version changed since a code finding was last reported, a CI run or sensor scan
+  that no longer reports it leaves it open, marks it **Not seen recently** and
+  says why on its timeline. When the new rules report it and then stop, it closes
+  as before. The same applies when the record of the scan that last reported it is
+  no longer kept (30 days for sensor reports, 90 for CI runs). Dependency and
+  container image findings close as before. To find fixed findings that stayed
+  open, filter by **Observation**, **Not seen recently**, and close them by hand.
+
 Imports follow their own rules: a full-coverage import closes findings only
 for an uploader who also holds `findings:verify` (otherwise it imports and
 closes nothing, and the receipt says `needs_verify`), leaves critical and

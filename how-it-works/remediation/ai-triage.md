@@ -102,6 +102,8 @@ sequenceDiagram
 | The provider no longer has the model (from v0.35.2) | Failed: the message names the model | An owner or administrator chooses another one in Settings > AI; for Platform AI, the platform administrator does it in the console |
 | The answer was cut off (from v0.35.2) | Failed: nothing was kept | Try again, or use another model |
 | The provider is away or overloaded | From v0.36.1 the request waits and is sent when the provider answers again; before, it was retried up to 3 times, then failed | Nothing; after 24 hours of waiting it ends and you request it again |
+| You turn AI or the triage use case off, or pause AI work, while the model answers (from v0.36.2) | The answer is kept as a suggestion and says why; no request is filed and no automation starts. Its tokens count | Turn AI on again and apply it by hand, or ignore it |
+| The provider answers one finding with a server error or as overloaded (from v0.36.2) | That request is tried again behind the others, a little later each time | Nothing |
 | The model gave no answer in time | From v0.36.1 it is sent once more, later | Try again, or raise the platform's time limit (`AI_TIMEOUT_SECONDS`) |
 | The model is busy with other questions | The request stays queued and is answered in turn (from v0.36.1) | Wait |
 | A started analysis does not end | Failed: stuck timeout | Request it again |
@@ -118,7 +120,7 @@ sequenceDiagram
   platform. Triage masks the finding's text by your
   [data masking](../../user-guide/ai-data-masking.md) settings, as AI agents
   do; secrets are not sent. Only when an administrator allowed real data for a
-  model you run (your own OpenAI-compatible server, or a platform model marked
+  model you run (a server at an address you entered, or a platform model marked
   as internal) do names, addresses and code go as they are, and secret values
   only after a second switch. A leaked secret's code line is never sent.
 - Requests, completions, failures, needs-review results and spent budgets are

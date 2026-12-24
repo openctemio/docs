@@ -24,7 +24,7 @@ approval. See [AI suggestions and approval](../user-guide/ai-suggestions-and-app
 
 An organization chooses the **AI source** in **Organization settings > Organization > AI** (see
 [AI](../user-guide/10-settings-and-integrations.md#ai)): the platform's provider, its own provider
-(Claude, OpenAI, Gemini or an OpenAI-compatible server at a public https base URL, with a write-only
+(Claude, OpenAI, Gemini or a server at your own public https base URL, with a write-only
 key) or off. `GET` and `PUT /api/v1/organization/settings/ai` read and change it (the `PUT` is a
 partial change and answers `409` when another change was saved first), and
 `POST /api/v1/organization/settings/ai/test` checks the connection with one tiny prompt that carries no
@@ -174,6 +174,12 @@ The organization's masking policy is read and changed with
 `GET` and `PUT /api/v1/organization/settings/ai/masking` (owners and administrators; a recent
 sign-in, audited), and `POST .../masking/preview` returns the exact masked context of one finding
 (see [data masking](../user-guide/ai-data-masking.md)).
+
+From v0.36.2 `POST .../masking/real-data` and `.../real-data/secrets` need `version`, the value of
+`connection.version` from `GET .../masking`; without it, or after the connection changed, they answer
+409. The connection test (`POST .../settings/ai/test`) answers with `models`, `model`, `window` and
+`format`; the platform's (`POST /api/v1/admin/settings/ai/test`) takes the fields of the settings, or
+no body for the saved ones, and answers 200 instead of 204.
 
 AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 

@@ -55,6 +55,18 @@ The owner pickers also offer **Regulatory**. The server does not accept it
 yet, so choosing it fails with **Failed to add owner** (see
 [Troubleshooting](#troubleshooting)).
 
+## See the assets you own
+
+From v0.36.2 the asset list's **Views** menu has the view **Mine**. It lists the
+assets on which you are a primary or secondary owner by name, with the list's
+usual columns and filters. A team's ownership and the other owner types do not
+count. **My work** shows **Assets I own** with the count when you may read assets
+and own at least one.
+
+A saved or shared view with **Mine** shows the assets of the person who opens it.
+In the API it is `owned_by=me` on the asset list and its counts (`owned_by = me`
+in query text); `me` is the only value.
+
 ## Set the owners of one asset
 
 1. Open the asset and go to the **Owners and access** tab (in the side panel

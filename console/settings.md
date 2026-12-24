@@ -391,19 +391,26 @@ in platform mode, without their own provider. It is a cost and a processor of th
 data, so it is off by default.
 
 - **Offer platform AI** (off: organizations in platform mode cannot run AI triage);
-- **Provider** (Anthropic Claude, OpenAI, Google Gemini or an **OpenAI-compatible
-  server**), **Model** and **API key**. An OpenAI-compatible server (Azure OpenAI,
-  vLLM, Ollama, LM Studio, LiteLLM, OpenRouter or a gateway) takes a **Base URL**
-  and its key is optional;
+- **Provider** (Anthropic Claude, OpenAI or Google Gemini, and from v0.36.2 the other choices
+  in [A server or gateway of your own](../user-guide/10-settings-and-integrations.md#ai-server-of-your-own)),
+  **Model** and **API key**. A server at your own address (before v0.36.2 only an
+  **OpenAI-compatible server**) takes a **Base URL** and its key is optional;
 - **Allow private addresses** lets the base URL sit on a private network (10.x,
   172.16-31.x, 192.168.x) and use http, for a self-hosted model. Loopback,
   link-local and cloud-metadata addresses stay refused, and the toggle never
   applies to an organization's own provider;
 - a **model allow-list** limits the platform model;
 - from v0.36.1, **Requests at the same time**: how many questions the model gets at once, for all
-  organizations (1 to 100; 5 for a cloud provider and 2 for an OpenAI-compatible server unless you
-  choose). When the key comes from the server's environment, set `AI_PLATFORM_MAX_PARALLEL`;
-- **Test the key** asks the provider whether it accepts the key.
+  organizations (1 to 100). Left empty, v0.36.1 uses 5 for a cloud provider and 2 for a server at your
+  own address; from v0.36.2 the connection starts there and finds a number up to 16 by itself. When the
+  key comes from the server's environment, set `AI_PLATFORM_MAX_PARALLEL`;
+- from v0.36.2, under **Advanced**: **Sign-in**, **Requests a minute**, **Requests a minute for each
+  organization**, **Time for an answer, in seconds**, **Certificate authority** and **Extra headers**;
+- **Test** (before v0.36.2 **Test the key**) asks the provider. From v0.36.2 it tests the values on
+  the page before you save them and stores nothing. The saved key and extra headers go only to the
+  destination they were entered for: another address, provider, sign-in, certificate authority or
+  private-network setting needs them again. A test needs the confirmation of protected actions, once
+  for the tests that follow, and each one is in the admin audit log without the key.
 
 **Allow organizations to use their own provider** (on by default) is a policy of
 its own: organizations may send their findings to their own AI provider with their
@@ -422,7 +429,8 @@ AI off stay one-person.
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` on the server lock the
 setting. See [AI triage](../api/ai-triage.md).
 
-From v0.36.1 a super admin can mark an OpenAI-compatible server set here as internal and say who
+From v0.36.1 a super admin can mark a server at your own address set here (before v0.36.2 an
+OpenAI-compatible one) as internal and say who
 runs it (**Mark as internal**). Nothing is sent because of the mark. Each organization that uses the
 platform's model then chooses whether it gets real data. Another address or provider, or **Remove
 the mark**, ends every organization's choice. Marking needs a reason and a fresh confirmation, and
