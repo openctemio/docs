@@ -19,6 +19,10 @@ administrator.
   an assistant.
 - **Your permissions still apply.** The assistant has no permission you lack, and it loses one the
   moment you lose it.
+- **A part you may not read says so.** For example, an asset answer shows "no access" for
+  findings. It does not mean there are none.
+- **The connection ends with your membership.** If you are suspended or removed, connect again
+  after your access is restored.
 - **If you are in no team, it sees nothing.** The tools return empty lists even though the console
   shows hundreds of assets to you as owner. Nothing is broken: the connection's data scope is empty.
 

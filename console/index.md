@@ -212,11 +212,13 @@ Actions that change who can sign in or what they may do ask you to **Confirm it
 is you** (step-up): a fresh code from your authenticator, or your security key.
 One confirmation covers the next five minutes of such actions. The most
 sensitive actions need a fresh code or key confirmation every time: elevating,
-deleting an organization now, creating an organization's owner, adding a security
-key, changing the security-key policy, changing or removing the administrators'
-identity provider, changing the platform e-mail relay, the sign-up policy, social
-login, the platform AI provider and the other platform settings, and changing a
-target mapping. When a form asks for its own code and the code is wrong or was
+suspending an organization or lifting a suspension, deleting an organization now,
+creating an organization's owner, actions on a person's sign-in (such as a setup
+link or a two-step reset), approving another administrator's request, adding a
+security key, generating recovery codes, changing the security-key policy,
+changing or removing the administrators' identity provider, and changing the
+platform e-mail relay, the sign-up policy, social login, the platform AI provider
+and the other platform settings. When a form asks for its own code and the code is wrong or was
 already used, the refusal shows under that form's code field, which is cleared for
 the next code.
 
