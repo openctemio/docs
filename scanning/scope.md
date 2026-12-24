@@ -103,6 +103,34 @@ An exclusion that could never match is refused: a reversed range
 (`203.0.113.9-203.0.113.1`), an impossible network (`203.0.113.0/33`), a
 network in an IP address exclusion, or a URL in a domain exclusion.
 
+### What leaves the lists
+
+From v0.36.1 an asset that an exclusion in effect matches (temporary ones
+included), that is marked not your own, or that is archived is stored as out of
+scope. Its findings and exposures carry the same mark. Nothing is deleted and
+no finding status changes by the mark. The mark is cleared when the asset is in
+scope again. Each change writes one audit entry (`asset.out_of_scope`,
+`asset.back_in_scope`) with its cause and the number of open findings
+concerned.
+
+**Not ours**, **Retired** and archived assets are hidden:
+
+| Where | What you see |
+|---|---|
+| Asset list and its counts | The assets are left out. The page says how many are hidden and why ("Out of scope hidden: 15 archived, 4 retired"), and **Show** brings them back |
+| Findings list, its counts, groups, views and export | Their findings are left out. **Out of scope hidden (N)** with **Show** brings them back |
+| Dashboards and the executive summary | Not counted. One line says how many open findings are out of scope, with a link |
+| Attack surface and attack paths | The assets are not counted, and a path ends there |
+
+**Do not scan** hides nothing. The asset and its findings stay in every list and
+count with the label **Do not scan**, and deadlines run.
+
+In the API, `out_of_scope=exclude|only|include` works on the asset and finding
+lists, and `exclude` is the default. A client that asks for changes by date must
+send `out_of_scope=include`. Otherwise it misses what arrived while the asset
+was out of scope. An operator can turn the hiding off with
+`SCOPE_HIDE_OUT_OF_SCOPE=false`.
+
 ### Exclusions and the names behind them
 
 - **A dedicated address.** An exclusion of an address, range or CIDR also
@@ -111,6 +139,15 @@ network in an IP address exclusion, or a URL in a domain exclusion.
   claim-time re-check. The gate reads your organization's resolution records
   (and what a probe of an asset id reaches) before it matches exclusions. A
   failed lookup stops the dispatch.
+- **A domain.** A domain exclusion also leaves out the addresses that the
+  inventory records for the name: as a bare address, a URL or `host:port` on it,
+  and inside a range. Other names on the same address stay in scope, and a
+  shared CDN or edge address is not left out. The address stays out until the
+  link in the inventory or the exclusion is removed.
+- **A URL.** A URL exclusion compares scheme, host, port and path, and covers
+  what is under the path: `https://app.example.com/admin` also covers
+  `/admin/users`, not `/administrator`. To keep every tool away from a host,
+  exclude the host by its name.
 - **A shared CDN or edge address.** An address inside a range a CDN, edge or
   hosting provider publishes for a shared front end serves many
   organizations. Its exclusion stays on the address: it blocks the address
@@ -164,6 +201,7 @@ Each entry has a status and a tier ceiling:
 
 ![The Scope page: the Scope, Programs and Letters tabs, the counts In scope, Out of scope, Not decided and Waiting, and the list of scope entries with their kind, status and intensity]({{ site.baseurl }}/assets/images/scanning/scope-entries.png)
 *Figure: Scope entries in effect.*
+
 An exclusion that is in effect and gets a **later end date** stays in effect in
 every scan approval mode, with no new approval. The change
 is audited with the old and the new end date, and the exclusion approvers and
@@ -262,7 +300,9 @@ The page has three sections, plus the proved domains list:
 - **Found assets**: what happens to assets in neither list and to names
   and addresses that discovery finds.
 - **Limits**: the widest range one entry may name. Automatic coverage, info
-  checks and the CI proof rule are under **Advanced** there.
+  checks and the CI proof rule are under **Advanced** there. From v0.36.1
+  **Advanced** also has the **Path discovery** switch, which turns the search
+  for hidden paths on web services on or off.
 
 | Section | Setting | Values | Default |
 |---|---|---|---|
@@ -271,7 +311,7 @@ The page has three sections, plus the proved domains list:
 | Changes | Longest one-off entry | 1-30 days | 7 |
 | Changes | Default deepest probe (of new entries) | `t0`, `t1` | `t1` |
 | Changes | Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
-| Changes | Confirm long T2 entries every (owners only) | 30-180 days | 90 days |
+| Changes | Confirm long intrusive entries every (owners only) | 30-180 days | 90 days |
 | Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
 | Found assets | Addresses your names resolve to | Add automatically, Ask for each, Never suggest | Add automatically (nothing is added under Strict) |
 | Found assets | Add discovered names automatically | on, off | on |

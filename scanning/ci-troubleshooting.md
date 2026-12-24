@@ -21,7 +21,7 @@ flowchart TD
   log -->|"The CI token was not accepted (401)"| ref[CI/CD › Connections › Recent refused pipelines:<br/>the code and its fix, below]
   ref -->|nothing listed| unv[The token did not verify:<br/>audience, issuer or expiry, see below]
   log -->|403 RUNNER_OUTDATED| old[Runner version, see below]
-  log -->|scans but 'uploads nothing'| nores[Tenant id unset, fork, or no id-token permission]
+  log -->|scans but 'uploads nothing'| nores[Tenant id unset, fork, or enforce off with no token]
   log -->|exit 1| gate[The gate failed: open the run]
   log -->|exit 2| broken[A scanner, parse, upload or configuration error]
 ```
@@ -199,7 +199,7 @@ capability (`sast`, `sca`, `secrets`, `iac`, `container`).
 
 | Symptom | Cause and fix |
 |---|---|
-| The job scans but never uploads | `OPENCTEM_TENANT_ID` / `tenant-id` is unset, the change comes from a fork, or (GitHub) the job lacks `id-token: write`. |
+| The job scans but never uploads | `OPENCTEM_TENANT_ID` / `tenant-id` is unset, the change comes from a fork, or there is no token and `OPENCTEM_ENFORCE` is `false`. With a tenant id and no `id-token: write` (GitHub) the job fails with exit 2 and says how to fix it. |
 | GitHub: "The nested job 'scan' is requesting 'security-events: write', but is only allowed 'none'" | The reusable workflow's scan job asks for it even without `upload-sarif`. Grant `security-events: write` to the calling job ([Quickstart](ci-quickstart.md#github-actions)). |
 | `403 STEP_UP_REQUIRED` on a trust or CI settings change in the API | Your organization re-verifies [sensitive actions](ci-integration.md#who-sees-what). The console asks for your second factor and retries; an API client must confirm first. |
 | Every finding counts as new | The default branch, or the release branch the pull request targets, was never scanned. Run the pipeline on it once. |

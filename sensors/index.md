@@ -57,30 +57,35 @@ the host needs.
 
 ### 1. Run the console's command
 
-1. In the console open **Discovery > Sensors > Add sensor** and answer **What
-   will this sensor scan?** (**Internet-facing**, **Internal networks** or
-   **Both**).
-2. Under **Where will it run?** pick **Docker**, choose **Show the command**
-   and **Copy**, and paste it on the sensor host.
+1. In the console open **Discovery > Sensors > Add sensor**. **Run this on
+   the host** shows one command for a Docker host: copy it and paste it on the
+   sensor host.
+2. The host prints a code and a fingerprint. Type the code into the dialog and
+   approve the sensor ([Pairing](pairing.md#add-a-sensor-one-command-one-approval)).
+
+**Show every step** in the same dialog shows the command written out, and
+**Other ways to install** offers Docker Compose, Kubernetes and a Linux
+service.
 
 For an internet-facing sensor on a platform with a publicly trusted
 certificate, the release's command is the following; your console fills in your
-platform's address and a fresh single-use pairing code (`ABCD-2345` here):
+platform's address. The console's command carries no pairing code; the
+example carries one (`ABCD-2345`), as a command does for a code made through
+the API:
 
 ```bash
 {% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-What changes with the answers (each variant is on [Run the sensor](run-the-sensor.md)):
+What can differ (each variant is on [Run the sensor](run-the-sensor.md)):
 
-- **Internal networks** and **Both** add `SENSOR_ALLOW_PRIVATE_TARGETS=1` with
-  a comment that explains it: running the command is the host owner's consent
-  to scan private addresses (RFC 1918, IPv6 ULA). **Internet-facing** never
-  adds it.
-- **Also restrict this host to these networks** (internal only) adds
-  `SENSOR_ALLOWED_RANGES`: the sensor then refuses every target outside those
-  networks. Without it the sensor follows your organization's signed scope; a
-  [policy file](network.md#sensor-local-policy) can narrow it further.
+- `SENSOR_ALLOW_PRIVATE_TARGETS=1` is the host owner's consent to scan private
+  addresses (RFC 1918, IPv6 ULA). The console's command does not set it: add
+  it on a host that scans internal networks.
+- `SENSOR_ALLOWED_RANGES` makes the sensor refuse every target outside the
+  networks you list. Without it the sensor follows your organization's signed
+  scope; a [policy file](network.md#sensor-local-policy) can narrow it
+  further.
 - A platform that uses its own certificate authority (an install on an IP
   address) gets a command that writes that CA to
   `/etc/openctem/certs/openctem-root-ca.crt` and pins its root

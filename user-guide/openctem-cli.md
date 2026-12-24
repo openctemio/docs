@@ -126,8 +126,8 @@ In cmd.exe use `set OPENCTEM_URL=...`; on Linux and macOS `export OPENCTEM_URL=.
   DACL for your account and SYSTEM) for a later `openctem import <file>`.
 - File patterns are expanded by the CLI itself, so `C:\scans\*.nessus` works in cmd.exe and PowerShell, which pass the
   pattern on unexpanded. More than 10 files are sent 10 at a time, each upload with its own receipt.
-- Exports written by Windows tools are read as they are: UTF-16 with or without a byte order mark (Windows PowerShell 5.1
-  writes UTF-16 for `>` and `Out-File`), a UTF-8 byte order mark, and CRLF line ends. Each file may be up to 100 MiB.
+- Exports written by Windows tools are read as they are: UTF-16 with a byte order mark (Windows PowerShell 5.1
+  writes it for `>` and `Out-File`), XML in UTF-16 without one, a UTF-8 byte order mark, and CRLF line ends. Each file may be up to 100 MiB.
 - TLS is checked against the system trust store (on Windows the certificate store, so a root CA deployed by Group Policy
   works). `--ca-file` or `OPENCTEM_CA_FILE` adds a private CA in PEM to it; verification is never skipped.
 - `HTTPS_PROXY` and `NO_PROXY` are honoured. The Windows system proxy (WinHTTP or Internet Options) is not read: set

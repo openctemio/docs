@@ -112,13 +112,13 @@ Installation details: [Docker Compose](../install/docker-compose.md),
    provider for administrators, the page also offers **Sign in with
    {provider}** (see [Admin sign-in](security.md#admin-sign-in)).
 2. Confirm it is you: **Use security key or passkey**, or enter the six-digit
-   **Verification code** from your authenticator app, or **Use a recovery code**.
+   **Verification code** from your authenticator app, or **Use a backup code** (before v0.36.1 the screens say recovery code).
    Two-step verification is required for every administrator. The first time,
    scan the QR code (or type the **Setup key**) and click **Verify and finish
-   setup**. Recovery codes are a factor of their own: from v0.32.0 they
+   setup**. Backup codes are a factor of their own: from v0.32.0 they
    can be generated and are accepted at sign-in also on a console without
    security keys (no `ADMIN_PUBLIC_URL` or `APP_URL`), and the second step offers
-   a recovery code once you hold unused ones. Security keys still need the
+   a backup code once you hold unused ones. Security keys still need the
    console's own address.
 3. With a temporary password (only the first administrator, created with
    `bootstrap-admin`, has one), the console asks you to change it first. Changing
@@ -212,11 +212,13 @@ Actions that change who can sign in or what they may do ask you to **Confirm it
 is you** (step-up): a fresh code from your authenticator, or your security key.
 One confirmation covers the next five minutes of such actions. The most
 sensitive actions need a fresh code or key confirmation every time: elevating,
-deleting an organization now, creating an organization's owner, adding a security
-key, changing the security-key policy, changing or removing the administrators'
-identity provider, changing the platform e-mail relay, the sign-up policy, social
-login, the platform AI provider and the other platform settings, and changing a
-target mapping. When a form asks for its own code and the code is wrong or was
+suspending an organization or lifting a suspension, deleting an organization now,
+creating an organization's owner, actions on a person's sign-in (such as a setup
+link or a two-step reset), approving another administrator's request, adding a
+security key, generating backup codes, changing the security-key policy,
+changing or removing the administrators' identity provider, and changing the
+platform e-mail relay, the sign-up policy, social login, the platform AI provider
+and the other platform settings. When a form asks for its own code and the code is wrong or was
 already used, the refusal shows under that form's code field, which is cleared for
 the next code.
 

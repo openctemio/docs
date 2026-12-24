@@ -74,7 +74,7 @@ read tools only.
 | AI assistants are off | "AI assistants are turned off" | An administrator turns them on. |
 | A tool needs a scope you did not grant | Insufficient scope | Reconnect and grant it, if allowed. |
 | A code or refresh token is reused | The connection is revoked | Connect again. |
-| You left the organization | The connection is revoked | Nothing. |
+| You were suspended or removed from the organization | The connection is revoked | If your access is restored, connect again. |
 | API keys are not allowed on MCP | 403 | Use an OAuth connection. |
 
 ## Security

@@ -166,7 +166,7 @@ A request to a host the network does not let through fails, is logged, and is
 retried later: nothing breaks, but the log gets noisy. Turning the feature off
 is cleaner.
 
-The interactive API reference page (`/docs` of the API) loads its viewer from
+The API reference page of the platform console (`/api/v1/admin/docs`) loads its viewer from
 `cdn.jsdelivr.net` in the browser; in an isolated network that page stays blank.
 The rest of the web console loads nothing from outside the installation.
 

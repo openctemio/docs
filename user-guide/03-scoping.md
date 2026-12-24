@@ -461,6 +461,11 @@ exact rules (one name or address); **By rule** is then turned off with the
 reason. **Archive** (up to 100 at once), next to it, hides assets from the
 default list and does not change scanning.
 
+From v0.36.1, assets that are **Not ours**, **Retired** or archived, and their
+findings, also leave the lists and the figures. Each page says how many are
+hidden. **Do not scan** hides nothing. See
+[What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
+
 ### Edge addresses
 
 An address that belongs to a CDN, edge, hosting or shared cloud provider
@@ -587,6 +592,7 @@ most used ones:
 | **Widest range one scan target may name** | /8 to /24 | /16 |
 | **Automatic coverage** | on or off | on (off under Strict until turned on) |
 | **Require proof for CI scopes** | on or off | off |
+| **Path discovery** (under **Advanced**; from v0.36.1) | on or off | on |
 
 The **In effect now** section shows the resulting approval count, whether
 active probes need domain proof (set by the platform operator), the scan

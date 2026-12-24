@@ -55,7 +55,12 @@ an `oct_` key whose scopes include the permissions listed.
 | `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): triage several findings; use the single-finding route | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| `POST /api/v1/findings/ai-triage` | from v0.36.1: request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/request` | from v0.36.1: take your own waiting request back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/ai-triage/requests` | from v0.36.1: take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/waiting` | from v0.36.1: cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
+| `GET` and `PUT /api/v1/organization/settings/ai/queue` | from v0.36.1: what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
+| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): the old path of the request for several findings | as `POST /api/v1/findings/ai-triage` |
 
 Triage runs asynchronously. A request answers `202` with a job:
 
@@ -103,10 +108,16 @@ positive, the platform opens a pending false-positive
 - The finding does not change until a person approves. Any approver may decide the request,
   since no person requested it; it is never approved automatically.
 - Never for critical or high findings.
+- From v0.36.1 only when the verdict quotes the code location and the model, asked a second time
+  without the finding's own text, says the same. Otherwise the result is "unsure" and asks for a
+  person. Findings without a code location get no request.
 - Not repeated while a request for the finding is pending, or after a person rejected or canceled
   an AI proposal for it.
 - Nothing is proposed when the model's output needed correcting or the finding contained text
   that looks like a prompt injection.
+- From v0.36.1 nothing is proposed for a pentest finding, and the person who asked for the triage
+  is checked again (active member, permissions, data scope) before a request is filed. The result
+  then stays a suggestion, with the reason.
 
 ## Use-case settings
 
@@ -118,6 +129,11 @@ positive, the platform opens a pending false-positive
 `GET` and `PUT /api/v1/organization/settings/ai/auto-triage` read and change automatic triage of new
 findings (administrators with `settings:read` or `settings:write`; turning it on or adding severities
 needs a recent sign-in). With a use case off, a triage request is refused with `AI_USE_CASE_OFF`.
+
+`GET` and `PUT /api/v1/organization/settings/ai/autonomy` pause the changes that AI agents make
+without a person, and limit them per hour and per day (defaults 100 and 500, `null` is unlimited).
+Reading needs `settings:read`. Changing needs the administrator role and `settings:write`.
+Resuming, raising or removing a limit needs a recent sign-in.
 
 ## AI agents and analysis
 
@@ -152,7 +168,7 @@ from an on-demand run is a comment, never a request, because the person who aske
 as the second person. Output without evidence, with an unknown placeholder, from a context with
 injection markers or under 0.5 confidence is a comment only. Every change re-reads the finding and
 carries its row version, so a concurrent change by someone else is never overwritten. The response
-lists the run and what the AI agent did with each item. The route is rate limited like AI triage.
+lists the run and what the AI agent did with each item. The route is limited to 10 requests a minute per organization.
 
 The organization's masking policy is read and changed with
 `GET` and `PUT /api/v1/organization/settings/ai/masking` (owners and administrators; a recent
@@ -163,8 +179,12 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 ## Limits and data handling
 
-- Triage requests are limited to 10 per minute per organization, and by the organization's monthly
-  token limit (2,000,000 by default, `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
+- From v0.36.1 requests wait in a queue: at most 100 per person and 1,000 per organization. A
+  request over that is refused as a whole with `429` `AI_QUEUE_FULL_PERSON` or
+  `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
+  Before v0.36.1 the limit was 10 requests a minute per organization.
+- Use is limited by the organization's monthly token limit (2,000,000 by default,
+  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
   result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
 - When the provider does not have the configured model, the triage fails with `model_not_available`

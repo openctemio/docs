@@ -78,13 +78,13 @@ erDiagram
     }
 ```
 
-- **System roles** (owner, admin, member, viewer) are shared rows with no
+- **System roles** (owner, admin, member, viewer, fix_lead, fixer) are shared rows with no
   `tenant_id`; custom roles belong to one organization.
 - **Groups** decide which assets a member sees: through `group_asset_scope_rules`
   and the per-asset `asset_access_grants`, resolved into
   `user_accessible_assets`.
-- **Platform administrators** (`admin_users`) are linked to an account that
-  belongs to no organization.
+- **Platform administrators** (`admin_users`) are linked to an account. The account may also
+  have memberships; a break-glass administrator's account has none.
 
 ## Assets, findings and exposures
 

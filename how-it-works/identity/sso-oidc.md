@@ -70,7 +70,7 @@ sequenceDiagram
 6. A person who is already a member gets a session. A new person joins only
    when just-in-time sign-up is on for the provider, their email domain is a
    verified domain of the organization, and it is allowed for that domain.
-   They join as **Member** or **Viewer**, never higher.
+   They join as **Member**, **Fixer** or **Viewer**, never higher.
 
 ### Who gets in
 

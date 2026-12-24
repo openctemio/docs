@@ -45,7 +45,7 @@ sequenceDiagram
         P-->>B: step-up required
         B->>P: which proof is possible
         alt authenticator enrolled
-            U->>B: current code, no recovery code
+            U->>B: current code, no backup code
         else local account without two-factor
             U->>B: password
         else single sign-on account
@@ -64,7 +64,7 @@ sequenceDiagram
 2. The window (10 minutes for a core action) starts at the proof and is not
    extended by use.
 3. With an authenticator, only a current code is accepted: not the
-   password, not a recovery code, and not a code already used.
+   password, not a backup code, and not a code already used.
 4. For single sign-on accounts, the platform asks the provider for a fresh
    sign-in and uses the provider's sign-in time.
 5. Linking or unlinking a sign-in method asks for the proof in the same

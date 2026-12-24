@@ -110,7 +110,7 @@ console's snippet lacks the line, add it.
 
 ### GitLab CI
 
-Add to `.gitlab-ci.yml` (the jobs run in the `test` stage):
+Add to `.gitlab-ci.yml` (the scan jobs run in the `test` stage, the gate job in `.post`):
 
 ```yaml
 include:

@@ -143,7 +143,9 @@ sequenceDiagram
 - When the platform cannot be reached, the local `fail-on` threshold decides.
   Without one the job passes with a loud warning that the results were not
   uploaded; set `OPENCTEM_ON_UPLOAD_ERROR: fail` on a branch that must never
-  pass unjudged. A failed scan still fails the job.
+  pass unjudged. A failed scan still fails the job. From v0.36.1 the gate
+  policy can also [fail the job on an outage](ci-policies.md#when-the-platform-cannot-be-reached)
+  (this needs a CI runner newer than v0.7.1, not released yet).
 
 ## The gate baseline
 
@@ -201,7 +203,7 @@ business unit or this repository), and any lock.
 
 ## Require OIDC for CI
 
-**Discovery › CI/CD › Connections** has a **Require OIDC for CI results** switch under **Organization rules**
+**Discovery › CI/CD › Connections** has a **Require OIDC for CI** switch under **Organization rules**
 (`GET` and `PUT /api/v1/ci/settings`; changing it needs `scans:ci:write`).
 When on, a one-shot CI sensor key is refused on every sensor
 route (`403`, problem `ci-oidc-required`), so a stored key that leaks cannot
@@ -455,6 +457,12 @@ token carries no group id, so a renamed group's name can be taken over.
 Decisions are audited. Turning the mode off keeps
 the approved projects and groups as the connection's list.
 
+From v0.36.1, a connection accepts by itself up to 500 new projects of one
+group and 2000 in all. Past that a new project waits under **New repositories**
+with the reason **Waits for you: as many projects as allowed were accepted
+automatically**, until you approve it or its group. Projects that were accepted
+or already ran are not affected.
+
 ### Runs per hour
 
 A pipeline may start at most 300 runs an hour; every job is a run, so a busy
@@ -510,7 +518,9 @@ a false positive, a duplicate, an accepted risk that has not ended, or an
 approved suppression rule. `openctem-ci` leaves them out of its log summary,
 its SARIF and its GitLab report, and logs how many it left out and why. The
 platform still records them, and the CTIS file keeps every result. A job
-learns nothing about findings it did not report. See
+learns nothing about findings it did not report. From v0.35.1, a job of a
+public repository is told only that a result is decided, not how or by which
+rule. See
 [Known false positives](../user-guide/known-false-positives.md).
 
 ## Secret findings
@@ -532,6 +542,12 @@ default branch or a protected branch (a name such as `release/x` alone does
 not count). While a
 repository's default branch is not known yet, its own branches all count; pull and merge
 requests, forks and tags never do (from v0.35.1).
+
+A secret is different. Unless it is known to be invalid or comes from a
+generic rule, it becomes an organization finding at once, with a task to
+rotate it. A fork never does this. From v0.35.1, a pull or merge request does
+it only when the GitHub App or a GitLab connection confirms that the changes
+come from the repository itself.
 
 For a GitLab project that one of your connections holds, the platform reads
 the project's `default_branch` from GitLab when the job exchanges its token

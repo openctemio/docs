@@ -65,12 +65,18 @@ flowchart TD
    ends `partial` when it kept results, else `timeout`.
 3. A run whose open tasks wait for a busy sensor of your organization, for
    their hosts or for their scan window is not failed or timed out.
-4. The platform retries `failed` and `timeout` runs (a timed-out run at most
-   twice), with a backoff, when the scan is still active, no newer run of it
+4. A scan retries only when its **Max retries** setting is above 0 (the
+   default is 0, no retries). The platform then retries `failed` and `timeout`
+   runs (a timed-out run at most twice), with a backoff, when the scan is
+   still active, no newer run of it
    started and no step failed for a permanent reason (scope, invalid settings,
    missing tools). `partial`,
    `canceled` and `blocked` runs are never retried. There is no manual retry
    button: run the scan again.
+5. A scheduled start that fails for an internal reason, before a run exists,
+   is tried again up to 5 times with growing pauses, whatever **Max retries**
+   says. After that a `blocked` run with `SCHEDULED_START_FAILED` is stored
+   and the schedule moves on.
 
 ## When something fails
 
@@ -78,7 +84,7 @@ flowchart TD
 |---|---|---|
 | A sensor is offline when you cancel | Its task shows canceled; the sensor stops when it reconnects | Nothing |
 | Runs keep timing out | Runs `timeout` or `partial` with unfinished targets | Raise **Max duration**, add sensors, or reduce targets per run |
-| Nobody takes the run | Run `failed`, "not picked up by a sensor" | See [Why a task waits](../../scanning/why-waiting.md) |
+| Nobody takes the run | Run `failed`: "no sensor picked up this run's work within ..." | See [Why a task waits](../../scanning/why-waiting.md) |
 | Retries keep failing | Several `failed` runs with the same step code | Fix the cause the code names; permanent codes are not retried |
 
 ## Security

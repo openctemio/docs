@@ -103,18 +103,18 @@ No API or console session can open sign-up beyond it:
 | `domain` | Public sign-up only for addresses on an organization's verified domain; those people join that organization and never create one. |
 | `open` | Anyone may sign up and create an organization (a managed service). |
 
-`domain` and `open` need the platform e-mail (**Settings › Email** in the platform console, or
+`domain` and `open` need the platform e-mail (**Settings > Notifications > Email** in the platform console, or
 `BOOTSTRAP_SMTP_*` for `bootstrap-admin`) and local accounts, or the server refuses to start, and
 public sign-up closes while the platform e-mail does not work. Open sign-up also stays closed until a
-CAPTCHA is set up: the Cloudflare Turnstile keys in the console (**Settings › CAPTCHA**) or on the
+CAPTCHA is set up: the Cloudflare Turnstile keys in the console (**Settings > Sign-in and sign-up > CAPTCHA**) or on the
 server (`CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`), unless the server sets
 `SIGNUP_CAPTCHA=off-i-understand` (the API logs a warning while it is closed for this reason). Self-service organizations start with the limits in
-`SELF_SERVICE_START_LIMITS` until a **Platform owner** saves limits under **Settings › Limits** in the platform console. The old
+`SELF_SERVICE_START_LIMITS` until a **Platform owner** saves limits under **Settings > Organizations > Limits** in the platform console. The old
 `TENANT_CREATION_MODE` and `AUTH_ALLOW_REGISTRATION` variables are gone: remove them from the
 environment (`TENANT_CREATION_MODE` stops start-up while set).
 
 **2. The sign-up policy**, a runtime switch below the ceiling. A **Platform owner** changes it in the admin
-console under **Settings › Sign-up** (a fresh authenticator code is required; every change is audited at
+console under **Settings > Sign-in and sign-up > Sign-up** (a fresh authenticator code is required; every change is audited at
 critical severity and emailed to the other administrators; opening sign-up needs a second **Platform owner**'s
 approval when there is one, see [Approvals](../console/security.md#approvals)). Any administrator can read it. The page
 shows the server setting and what is in force.
@@ -167,7 +167,7 @@ set up" page offers a request form (`/request-access`). The sign-in page shows "
 before anyone fills the form in, with a **Sign up** button where sign-up is open. Every accepted submission gets the same
 answer; limits per address (3 an hour) and per domain (5 a day) and disposable addresses drop
 requests silently, and the requester confirms by an emailed link first. Platform administrators see
-the queue under **Customers › Access requests** in the platform console; an ops admin approves (the
+the queue under **Customers › Access requests** in the platform console; a platform administrator who may do so approves (the
 organization is created with the requester as its owner) or rejects (a neutral email). An existing
 account becomes the owner only when the requester confirmed the address by email; without that (for
 example on a server without email) the approval is refused with 409, and a confirmed existing account
@@ -182,7 +182,7 @@ it (**Organization settings > Sign-in and oversight > Sign-in > Joining > Verifi
 
 | Setting | Meaning |
 |---|---|
-| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member |
+| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member (from v0.36.1 also Fixer) |
 | **Show the organization to colleagues who sign up** | People with a verified address on the domain see the organization's name on the onboarding page |
 | **Require single sign-on for every account on the domain** | Password and social sign-up for these addresses are refused (403 `SSO_REQUIRED`); the person is sent to their organization's sign-in |
 | **Block new organizations for accounts on the domain** | People on the domain cannot create their own organizations |
@@ -193,7 +193,7 @@ it (**Organization settings > Sign-in and oversight > Sign-in > Joining > Verifi
 
 Everything is off until an owner turns it on, and stops at once when the domain claim lapses. Join
 requests wait under **Requests to join** on **Organization settings > People and access > Members**: an administrator approves them as
-viewer or member, or rejects them. One request per person and organization is pending, a person may
+viewer, Fixer or member, or rejects them. One request per person and organization is pending, a person may
 ask 5 times a day, and requests expire after 30 days. Nobody becomes an administrator by request.
 
 ### The first owner of an organization
@@ -229,10 +229,18 @@ Owners and admins invite from **Organization settings > People and access > Memb
   person sends at most 50 invitations an hour. Seats are checked when the invitation is created.
   Cancelled or declined invitations are kept as revoked (so the daily invitation limit counts them)
   and purged after 30 days.
+- From v0.36.1 an organization can have at most 500 invitations waiting for an answer. The next one
+  is refused (409 `INVITATIONS_TOO_MANY_OPEN`) with how many are open; cancel some on the **Pending
+  invitations** tab. Accepted, expired and cancelled ones do not count. A platform administrator can
+  set another limit for an organization.
 - Accepting re-checks the inviter: an invitation from someone who has since left, been suspended or
   been demoted grants nothing.
 - The invitation email links to `https://<your OpenCTEM address>/invitations#token=...`. The token is in the URL
   fragment, so it is never sent to a server or recorded in access logs or `Referer` headers.
+- From v0.36.1 the sign-in page opened from an invitation says which address it is for, a person in
+  several organizations comes back to the invitation after signing in (also with SAML), and after
+  creating an account it says that an account that already existed for the address keeps its
+  password. If the accounts do not match, ask for an invitation to the address you use.
 - The invitee registers or signs in with the **same email address** and accepts. Declining is
   possible without an account, and only while the invitation is pending (otherwise 409).
 - If the address reaches the same mailbox as an existing member's (dots or `+tags` in Gmail-style
@@ -309,7 +317,7 @@ the organization's identity provider admit people from that domain:
 - Public suffixes, free email providers and disposable-email domains cannot be added.
 - Just-in-time provisioning happens at the first SSO sign-in only when the provider has
   auto-provision on, the email domain is DNS-verified for SSO, and it is inside the provider's and the
-  organization's allowed domains. New members get the provider's default role, `viewer` or `member`.
+  organization's allowed domains. New members get the provider's default role, `viewer` or `member` (from v0.36.1 also `fixer`).
 
 A domain an organization verifies for attack surface scanning is proof for scanning only; it never
 admits anyone (see [Scope](../scanning/scope.md)).
@@ -318,8 +326,8 @@ admits anyone (see [Scope](../scanning/scope.md)).
 
 | Action | Effect | Who |
 |---|---|---|
-| **Suspend** | Access stops at once (sessions and API keys stop working); everything the member holds is kept. Reversible. | owner or admin |
-| **Offboard** | Access removed: keys revoked, teams, grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. | owner or admin, step-up |
+| **Suspend** | Access stops at once (sessions and API keys stop working). Connected AI applications are ended, and the person connects them again after reactivation. Everything else the member holds is kept. Reversible. | owner or admin |
+| **Offboard** | Access removed: keys revoked, connected AI applications ended, teams, grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. | owner or admin, step-up |
 | **Erase** | Anonymises the account (see [Data handling](../security/data-handling.md#deleting-people-and-organizations)). Only once the person is offboarded from every organization. | owner, step-up |
 
 Removing someone in one organization does not affect their other organizations.

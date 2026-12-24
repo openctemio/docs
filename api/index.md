@@ -18,6 +18,7 @@ MCP, results ingest).
 | [Conventions](conventions.md) | JSON, pagination, filtering and sorting, errors, rate limits, CSRF |
 | [Webhooks and outbound integrations](webhooks.md) | Notification channels, the generic webhook payload, inbound Jira and GitHub webhooks |
 | [MCP server](mcp.md) | Model Context Protocol access for AI clients: OAuth, API keys, tools, policy |
+| [Assistant API](assistant.md) | Ask questions about your data and the documentation, from v0.36.1 |
 | [Query language](query.md) | Text queries over your findings and assets: counts, grouped tables and time series |
 | [Ingesting results (CTIS)](ingest.md) | Sending scan results and importing reports from other tools |
 | [AI triage](ai-triage.md) | Endpoints of the AI triage feature, AI agents and analysis |
@@ -104,7 +105,7 @@ document always matches the running release. The server reads the spec from
 Who may read it depends on `APP_ENV`. With `APP_ENV=production`, `GET /openapi.yaml` is served only
 to a signed-in user and there is no public `/docs` page (the public reference is this site);
 platform administrators with a console session read the same document at
-`/api/v1/admin/openapi.yaml` and the reference page at `/api/v1/admin/docs`. In any other
+`/api/v1/admin/openapi.yaml` and the reference page at `/api/v1/admin/docs`. Up to v0.35.2 a browser does not render the reference page; use this site or read the `openapi.yaml` file. In any other
 environment `/openapi.yaml` and `/docs` are public.
 
 The sensor protocol (`/api/v2/sensor`) is described separately by a hand-maintained OpenAPI 3.1

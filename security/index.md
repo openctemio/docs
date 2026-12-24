@@ -102,7 +102,7 @@ organization token on admin routes, and so on.
   commonly breached passwords; stored with bcrypt (cost 12).
 - Wrong passwords or codes lock the account after 5 attempts for 15 minutes. Sign-in endpoints have
   per-IP rate limits shared across API replicas, and do not reveal whether an account exists.
-- TOTP 2FA with single-use codes and 10 recovery codes; organizations can require it, and a platform
+- TOTP 2FA with single-use codes and 10 backup codes; organizations can require it, and a platform
   floor (default `admins` on new installs and hosted services) sets the least every organization
   requires. Creating credentials (API keys, sensor keys, enrollment tokens, secrets, integrations)
   needs an enrolled second factor whenever a rule covers the person. See
@@ -149,13 +149,13 @@ integration, ask only when the organization turns that on (off by default). See
 
 Three layers apply to every organization request:
 
-1. **Roles and permissions**: built-in roles (owner, admin, member, viewer) and custom roles made of
-   185 permissions. Custom roles cannot hold more than their creator holds. The permissions that
+1. **Roles and permissions**: built-in roles (owner, admin, member, viewer and, from v0.36.1, Fix lead and Fixer) and custom
+   roles made of 186 permissions. Custom roles cannot hold more than their creator holds. The permissions that
    hand out or change sensor credentials, scan zones and CI trust configurations are reserved for the
    built-in owner and admin roles, and the owner role is never assigned through the Roles API: a
    system role reaches a person only through their membership. The audit log needs a role with full
    data access.
-2. **Data scope**: members and viewers see only the assets assigned to their teams or granted to them
+2. **Data scope**: people who are not owners or admins see only the assets assigned to their teams or granted to them
    directly, and the findings and other records linked to those assets. With no assignment they see
    nothing. Out-of-scope records answer `404`. Dashboards and suppressions follow the same scope.
 3. **Modules**: a disabled module answers `403 MODULE_NOT_ENABLED`. Modules are a product switch, not
@@ -363,7 +363,7 @@ answers `404` for the console API. The controls:
   user agent or request body of log entries, and stored address fields keep only scheme and host. The administrators' audit log is append-only
   and hash-chained, and can be exported. Roster changes are e-mailed to every other
   administrator. Actions inside an organization are also written to that organization's log.
-- **Limits on reach.** The console's identity tables, including administrators' passkeys, recovery
+- **Limits on reach.** The console's identity tables, including administrators' passkeys, backup
   codes and console sessions, are reachable only by a separate database role (`DB_ADMIN_USER`), so a
   SQL injection in tenant-facing code cannot add an administrator or plant a factor; in production
   the API refuses to start while its app role can write those tables. The app role asks only

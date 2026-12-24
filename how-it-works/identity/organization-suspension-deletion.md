@@ -26,7 +26,7 @@ stateDiagram-v2
     Active --> PendingDeletion: owner deletes, step-up
     PendingDeletion --> Active: owner cancels within 14 days
     PendingDeletion --> Deleted: 14 days pass, purge job
-    PendingDeletion --> Deleted: Delete now, with a second super administrator
+    PendingDeletion --> Deleted: Delete now, with a second platform owner
     Active --> Deleted: Delete now
     Suspended --> Deleted: Delete now
     Deleted --> [*]
@@ -47,8 +47,8 @@ stateDiagram-v2
   14 days ended, or once the purge was claimed, is refused with `409`. A claim that did not finish is
   claimed again after 30 minutes.
 - **Delete now** in the platform console works whatever the status. It needs
-  a fresh code, a reason and approval by a second super administrator. The request is audited before
-  anything is deleted.
+  a fresh code and a reason. When a second platform owner exists, it also needs their approval.
+  The request is audited before anything is deleted.
 
 ## When something fails
 

@@ -93,11 +93,9 @@ started still has a log with the reason.
 
 | Symptom | Cause and fix |
 |---|---|
-
 | The container exits during pairing with `connection refused` or a TLS error | The platform URL is not reachable from the sensor, or its certificate is not trusted. Check the URL from the host (`curl https://openctem.example.com/health` with the built-in gateway) and [trust the CA](deploy-docker.md#trust-a-private-certificate-authority). |
 | `http 421 ... WRONG_ENDPOINT` or `API key required` | `SENSOR_API_URL` points at the web UI, or at a proxy that strips the `Authorization` header. Point it at the platform gateway or the API. |
 | `This sensor is now key-bound: ...` | Not an error: a key-based sensor bound its own key. Back up its data volume and remove `SENSOR_API_KEY` from its configuration ([Bearer keys](pairing.md#bearer-keys-legacy)). |
-
 | An identity permission error at start | Run the `chmod` / `chown` it prints. On Kubernetes see [fsGroup](deploy-kubernetes.md#identity-files-and-fsgroup). |
 | `the platform rejected the API key (HTTP 401 ...)` | A key-based sensor whose key was revoked, regenerated or expired, or whose sensor was deleted. The sensor stays up and checks again (30 s, doubling to 10 min). Rotate the key, or pair the sensor. |
 | `SENSOR_ALLOW_PRIVATE_TARGETS="true" is not recognized` | Only `1` or `0` is accepted. |
@@ -142,10 +140,18 @@ only the lines marked **stops** need action.
 | `certificates_unavailable` | `https` | The sensor could not get a client certificate. | Usually temporary (issuance is rate-limited); retried within 10 minutes. With `protocol v3: the platform sent another gRPC CA bundle over an unpinned channel`, see [sensor CA replaced](#platform-certificate-refused). |
 | `https_binding_unavailable` | `v2` | The HTTPS transport failed at the network level. | Check that the proxy in front of the platform forwards `/api/v3/sensor/*` to the API. |
 | `platform_without_v3` | `v2` | The platform does not serve protocol v3 (an older platform, or `SENSOR_TRANSPORT_V3=off`). | Nothing, or upgrade the platform. |
+| `shared_sensor` | `v2` | A shared sensor uses protocol v2 by design (v0.36.1 and later). It is healthy. | Nothing. |
 | `not_key_bound` | `v2` | The sensor uses an API key. | It binds its own key by itself ([Bearer keys](pairing.md#bearer-keys-legacy)). |
 | `forced_by_config` | as set | `SENSOR_TRANSPORT` forces a transport. | Unset it for `auto`. |
 | `identity_refused` | **stops** (heartbeat only) | The platform refused the sensor's identity: key revoked, sensor disabled, revoked or deleted. Logged as `protocol v3: the platform refused the sensor's identity`. | Enable the sensor, or [re-pair](pairing.md#re-pair-a-sensor). |
+
 | `platform_certificate_refused` | **stops** (sends nothing) | See below. | See below. |
+
+From v0.36.1 a sensor whose identity the platform refuses takes no work and is
+not counted as online. The console shows it as **Refused** with "The platform
+refuses this sensor's work: update the sensor." Update the sensor, or enable
+or re-pair it. It is online again with its first heartbeat that no longer
+reports the refusal. Scans that could run on it wait or use another sensor.
 
 ### `platform_certificate_refused`
 {: #platform-certificate-refused }
@@ -197,6 +203,10 @@ Check, in this order:
    kill switch file exists.
 8. **Disabled.** A disabled sensor heartbeats, logs `paused by platform` and
    takes no jobs until it is enabled again.
+
+From v0.36.1, a sensor that refused jobs only because the host did not allow
+private networks is offered them again once the host allows them. A job it
+refused for another reason stays with other sensors.
 
 ## Results do not arrive
 

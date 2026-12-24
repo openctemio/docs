@@ -94,7 +94,8 @@ sequenceDiagram
     marked as suppressed (a code host shows them as dismissed, not fixed),
     and lists them in a collapsed "Hidden by decision" section of the job
     summary. That text names the decision, the rule and a link, never a
-    person.
+    person. From v0.35.1, on a public repository, or one whose visibility is
+    unknown, it only says that the result is decided.
 
 ### From results to findings
 
@@ -117,6 +118,9 @@ flowchart TD
 
 - The branch, commit and pull request come from the verified token, never
   from the report.
+- From v0.36.1 a pipeline on a tag can upload too. Its findings stay on the
+  tag: they do not count for the organization, close no finding and do not
+  change the package list. See [Tag pipelines](../../scanning/ci-reference.md#tag-pipelines).
 - A finding is one row per fingerprint in your organization. Each branch
   that sees it adds an occurrence, so a finding on `main` and on a pull
   request is one finding with two occurrences.

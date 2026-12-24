@@ -29,6 +29,9 @@ failed, and what to do next.
   job log give details only of problems this change adds; older ones are a
   count and a link to the console. A repository whose visibility the CI system
   does not state counts as public: Azure Pipelines, CircleCI, Bitbucket and Jenkins.
+  When a GitHub repository becomes public, later runs rewrite the older
+  comments on its open pull requests. On GitLab, older merge request comments
+  are usually not rewritten: check them and edit or delete them by hand.
 - **Details** on the check opens the run in the console.
 
 The comment never notifies anybody: scanner text is escaped, so a finding

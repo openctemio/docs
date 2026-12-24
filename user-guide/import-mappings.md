@@ -21,7 +21,7 @@ code and no plugin are needed.
 ## What a mapping is
 
 A mapping is a small declarative document in the language
-`openctem.io/mapping/v1`. It says:
+`openctem.io/mapping/v2`. It says:
 
 - the **source** kind: CSV, JSON, JSON Lines or XML;
 - which element, row or list item is **one record**;
@@ -68,7 +68,7 @@ from `title` and `severity` columns) or one of three starter templates:
 
 | Template | For |
 |---|---|
-| **Generic CSV** | One finding per row from the columns `title`, `severity`, `asset`, `asset_type`, `cve` and `description`. |
+| **Generic findings CSV** | One finding per row from the columns `title`, `severity`, `asset`, `asset_type`, `cve` and `description`. |
 | **Generic findings JSON** | A JSON document with a `findings` list, one finding per item. |
 | **JUnit-style XML** | Test results: a failed test case becomes a misconfiguration finding (severity from the failure type, else medium), an errored one a low misconfiguration finding, and passed or skipped cases give nothing. |
 
@@ -186,8 +186,8 @@ those of [Ingesting results](../api/ingest.md).
 
 | To | You need |
 |---|---|
-| Create, edit and delete mappings | `integrations:manage` |
-| See mappings and use the preview | `integrations:read` or `assets:import` |
+| Create, edit, delete and preview mappings | `integrations:manage` |
+| See mappings | `integrations:read` or `assets:import` |
 | Import a file through a mapping | The permissions the import already needs; a mapping adds none |
 
 Findings from an import land only on assets you can change, as for every
@@ -203,7 +203,7 @@ Outdated web server,high,198.51.100.10,ip_address,CVE-2024-0001,"Server banner s
 Directory listing enabled,medium,www.example.com,domain_name,,Listing is open on /files/
 ```
 
-Saved as the mapping `acme-portscan` from the **Generic CSV** template, it
+Saved as the mapping `acme-portscan` from the **Generic findings CSV** template, it
 gives two findings (the first with the CVE), imported with:
 
 ```bash

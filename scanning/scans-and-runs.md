@@ -45,7 +45,8 @@ A scan has:
   resolved targets per scan. Archived assets are skipped; stale ones are
   scanned (a scan is how they are seen again). A wildcard (`*.example.com`)
   and an address range are expanded when each run starts: see
-  [Your first scan](index.md#your-first-scan).
+  [Your first scan](index.md#your-first-scan). From v0.36.1 a scan can also
+  take its targets [by tag or filter](#choose-targets-by-tag-or-filter).
 - **What to run**: a single tool with its settings, or a scan workflow.
 - **Sensor**: **Auto** (your organization's sensors first, then shared sensors),
   **Organization sensors** or **Shared sensors**. Shared sensors take public
@@ -111,6 +112,57 @@ Other actions:
   an imported scan needs its secrets entered again (platform v0.31.0 and
   later; scans cannot be saved with credentials, so only older scans are affected).
 
+## Choose targets by tag or filter
+
+From v0.36.1 a scan can hold a rule, for example every asset tagged `env:prod`
+except those tagged `decommissioned`. The scan stores the rule, not the assets
+that match today, so each run scans what matches then. You do not need an asset
+group. It needs `scans:write` and `assets:read`.
+
+1. On the **Targets** step open **Add targets** and choose **By tag or
+   filter**.
+2. Add conditions that must all hold, and exceptions under **Except**. The
+   fields include **Tag (any of)**, **Tag (all of)**, **Type**, **Criticality**,
+   **Environment**, **Exposure**, **Business unit**, **Owner**, **Technology**,
+   **Domain and names below it** and **Address range**.
+3. Check the number under the conditions (**N assets match**) and **See list**.
+4. Save the scan. A new scan that matches more than 500 assets asks once before
+   it starts or is scheduled.
+
+What to expect:
+
+- A rule chooses targets, it does not authorize them. Archived assets are left
+  out, and scope, exclusions, ownership and scan zones apply to every match as
+  for any other target.
+- A run sees what the scan's **owner** can see. A person who starts it with
+  less access sends fewer assets and learns only how many were left out. The
+  run shows **Targets by rule** with these numbers.
+- Only the scan's owner, or a person who sees the whole organization, can edit
+  a scan with a rule. Anyone who may write scans can clone it; the copy runs
+  with their access. With [scan approvals](../how-it-works/scans/scan-approvals.md)
+  on, an approval covers the rule and its owner.
+- A tag that the rule of a scan reads is a governed tag: changing it needs
+  `scans:write`. An API key or an agent token cannot change it; an automation
+  that sets such a tag sends it as an [import](../user-guide/import-mappings.md).
+- A rule written through the API in another shape shows as **A rule written
+  through the API**. Keep it, or choose **Start over**.
+
+| The run is refused with | What to do |
+|---|---|
+| `SELECTION_NO_MATCH` | The rule matches nothing and the scan has no other target. The scan shows since when. Check the tags and conditions. |
+| `SELECTION_TOO_LARGE` | More than 20,000 assets match. Add a condition. Nothing is scanned in part. |
+| `SELECTION_OWNER_NO_ACCESS`, `SCAN_HAS_NO_OWNER`, `SCAN_OWNER_INACTIVE` | The owner can no longer see assets. Give the scan an owner who can. |
+| `SELECTION_INVALID` | A record the rule names, such as a business unit, is gone. Edit the rule. |
+
+API: `asset_selection` on `POST` and `PUT /api/v1/scans`, and
+`POST /api/v1/assets/selection/preview` to count the matches. An export and a
+clone keep the rule.
+
+{: .note }
+Going back to a version before v0.36.1 removes the rules. A lost rule is
+written into the scan's description, and a scan that had only a rule is refused
+until you give it targets.
+
 ## Starting a run
 
 A run starts only from a scan (a quick scan creates an unsaved one), so every
@@ -125,6 +177,13 @@ run passes the same gate:
 Retests and validation of findings also create runs; the Runs list shows the
 kind of each run (**Scan**, **Quick scan**, **Retest**, **Validation** and
 others) and can filter by it.
+
+From v0.36.1, **Run now** and quick scan in the API take an `Idempotency-Key`
+header. A retry with the same key and body returns the first answer
+(`Idempotent-Replayed: true`) and starts no second run. The same key with
+another body is refused with `422`, a key still in use answers `409`, and a
+caller who lost the permission or the access to the targets gets the refusal,
+not the stored answer.
 
 When a run starts, the targets are resolved (direct targets and group
 members), checked against scope, exclusions and the actor's access, routed to

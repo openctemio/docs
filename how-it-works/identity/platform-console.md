@@ -52,8 +52,8 @@ sequenceDiagram
 3. The session is read-only until the administrator elevates, with a role,
    a reason and a fresh code, for 15 to 60 minutes.
 4. A change is not made when it cannot be audited first.
-5. Some changes need a second super administrator to approve: adding or
-   removing a super administrator, deleting an organization now, resetting
+5. Some changes need a second platform owner to approve: adding or
+   removing a platform owner, deleting an organization now, resetting
    someone's second factor, changing the administrators' identity provider,
    opening sign-up, and others ([Approvals](../../console/security.md#approvals)).
 
@@ -78,9 +78,13 @@ flowchart TD
   administrators.
 - Other platform administrators may also be members of organizations on the
   main site. Only break-glass accounts are limited to the console.
-- From v0.35.0 a super administrator can also promote an existing account; its
+- From v0.35.0 a platform owner can also promote an existing account; its
   owner must accept from the main site. See
   [Administrators](../../console/security.md#administrators).
+- From v0.36.1 an installation with several platform owners can ask a second owner to approve two
+  more changes: opening a private network range to the connections of every organization, and
+  giving an administrator a platform role. The switch is **Networks and roles too** under
+  **Security > Approvals**. It is off by default.
 
 ## When something fails
 
@@ -89,7 +93,7 @@ flowchart TD
 | Wrong password, or the IdP is required for this account | "Wrong email or password" | Use the IdP, or the break-glass account in an emergency. |
 | Security keys are required | Security key required | Use a registered key. |
 | The audit store is down | The change is refused | Restore the audit store first. |
-| A second approval is needed | Second approval required | Ask another super administrator to approve. |
+| A second approval is needed | Second approval required | Ask another platform owner to approve. |
 | Session idle for 15 minutes | Sign-in page | Sign in again. |
 
 ## Security

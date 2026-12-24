@@ -130,6 +130,9 @@ them to the API):
   (`octm_rt_...`) rotate on every use; presenting a used one again revokes the connection. An unused
   refresh token lasts 14 days, and a connection ends at the policy's **Connections last (days)**
   limit (1 to 90, default 90).
+- **Requests.** Each connection may send 3,600 requests an hour. From v0.36.1 all applications that
+  one person connected also share 3,600 requests an hour, over every organization. Over the limit
+  the answer is `429` with `Retry-After`.
 - **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
   `mcp:pentest.read`, `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
   and `mcp:paths.read` (permission `attack_surface:paths:read`, for `get_exposure_chains`),
@@ -162,6 +165,9 @@ them to the API):
   connections last, the TLP limit) is checked at consent, at every token issue and refresh, and on
   every request, so a change applies to existing connections at once. The platform operator can add
   hosts that every organization treats as verified with `MCP_OAUTH_TRUSTED_CLIENT_HOSTS`.
+- **Names.** From v0.36.1 an application whose name starts with the product's name cannot ask for
+  access, unless your organization registered it or the operator trusts its publisher. Existing
+  connections keep working.
 
 The person-facing steps and the administrator screens are in
 [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).
@@ -173,6 +179,9 @@ Every tool carries MCP annotations: the read tools are marked `readOnlyHint: tru
 destructive, so assistants that auto-approve read-only tools do not ask on every read.
 `add_finding_comment`, `propose_finding_status` and `draft_pentest_finding` are not read-only; each
 is listed only for an OAuth connection that holds its write scope.
+
+`get_exposure_chains` needs the attack surface module, `compliance_posture` the compliance module
+and the pentest tools the pentest module. When a module is off, its tools are not listed.
 
 | Tool | Arguments | Returns | Needs |
 |---|---|---|---|
@@ -188,17 +197,17 @@ is listed only for an OAuth connection that holds its write scope.
 | `search_assets` | `filter` (the inventory's search box syntax, for every other field), `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read`; the `cve` filter also needs `findings:read` |
 | `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read`; the `findings` section also needs `findings:read` |
 | `compliance_posture` | none | framework and control totals, overdue controls | `compliance:frameworks:read` |
-| `list_campaigns` | `phase`, `role`, `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
+| `list_campaigns` | `phase` and `role` (arrays), `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
 | `my_work` | `page`, `limit` | your active campaigns that need something from you: your drafts, findings assigned to you, reviews, retests (for a client: published findings still open) | `pentest:campaigns:read` |
 | `get_campaign` | `campaign_id` | a pentest campaign's report context; the emergency contact and escalation details only for the campaign lead | `pentest:campaigns:read` |
-| `list_campaign_findings` | `campaign_id`, `severity`, `status`, `search`, `page`, `limit` (max 50) | a campaign's findings with report fields, filtered before paging (`total`, `has_more`, `next_page`) | `pentest:findings:read` |
+| `list_campaign_findings` | `campaign_id`, `severity` and `status` (arrays), `search`, `page`, `limit` (max 50) | a campaign's findings with report fields, filtered before paging (`total`, `has_more`, `next_page`) | `pentest:findings:read` |
 | `get_pentest_finding` | `finding_id` | one pentest finding with full report fields (evidence as counts only) | `pentest:findings:read` |
 | `list_retests` | `campaign_id`, `page`, `limit` | retests of a campaign, newest first | `pentest:retests:read` |
 | `list_finding_templates` | `category`, `search`, `limit` | reusable finding templates | `pentest:templates:read` |
 | `campaign_report_stats` | `campaign_id` | working counts by severity and status (drafts included), CVSS, progress | `pentest:campaigns:read` |
 | `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below); not available while the scope module is off | `attack_surface:scope:read` |
 | `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment, after the person confirms it (see below) | `findings:comment` |
-| `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), `expires_at` (accepted only) | an approval request in the person's name, decided by another person (see below) | `findings:write` |
+| `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), all required; `expires_at` (accepted only). `closure_reason` for `false_positive`: `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code`. For `accepted`: `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` | an approval request in the person's name, decided by another person (see below) | `findings:write` |
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
 Tools that took `id` now take `campaign_id` or `finding_id`; `id` is still accepted.
@@ -318,7 +327,8 @@ From v0.35.1, `exec_summary` and `attack_narrative` need `pentest:findings:read`
   `{"error": {"code", "message", "retryable"}}`. Codes: `invalid_argument` (the message names the
   argument), `not_found` (the item does not exist or you cannot read it: one answer for both),
   `forbidden`, `permission_denied` (the key lacks the tool's scope), `module_disabled`,
-  `campaign_restricted` (TLP limit or the lead's switch), `result_too_large`, `unavailable` and
+  `campaign_restricted` (TLP limit or the lead's switch), `conflict` (the item changed, already has a
+  pending request or has a duplicate title; read it again), `result_too_large`, `unavailable` and
   `internal_error` (retry later; no internal detail is returned).
 - **Audit.** Every `tools/call` is audit-logged with the tool name, the key or the connected
   application, the outcome and a

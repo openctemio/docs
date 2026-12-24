@@ -64,8 +64,8 @@ sensor to run. To narrow the list further, use the local policy's
 
 ## Run as a systemd service
 
-Take the command from the console: **Discovery > Sensors > Add sensor**, pick the
-Linux service and **Show the command**. It downloads the binary, creates a
+Take the command from the console: **Discovery > Sensors > Add sensor**, then **Other
+ways to install** and **Linux service**. It downloads the binary, creates a
 dedicated user, writes the settings and a hardened service, and starts it. The
 release's command, with example values (your console fills in yours):
 

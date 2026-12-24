@@ -65,8 +65,9 @@ config check `lookup.asn_dataset` reports the dataset's age and last refresh.
 
 ## Network needs
 
-- To the platform: the address the sensor was paired with. It reaches the
-  sensor mTLS listener (port 9443 of the API, which the gateway publishes).
+- To the platform: HTTPS on port 443, the address the sensor was paired with.
+  gRPC is optional and uses the same port through the gateway
+  ([Transport](../sensors/transport.md)).
 - To the targets: whatever you scan.
 - To the registry: only for pulling the sensor image.
 - Not needed: the internet, once the sensor image and the scanner content are

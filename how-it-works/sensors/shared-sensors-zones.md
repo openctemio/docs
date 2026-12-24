@@ -77,8 +77,8 @@ flowchart TD
     K -- "deny list address" --> U
 ```
 
-- An organization assigns its own sensors to its zones under **Scanning >
-  Scan zones**.
+- An organization assigns its own sensors to its zones under **Discovery > Sensors**, tab
+  **Scan zones**.
 - A platform administrator can assign **instance scan zones** (private
   ranges) to shared sensors and to the organizations allowed to use them.
   Each change is recorded by the job signer first, and the zone's ranges

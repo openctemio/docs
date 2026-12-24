@@ -44,7 +44,7 @@ has its own setup page.
 |---|---|---|---|
 | Proves | Knowledge of the password (and the second factor, if enrolled) | Control of an account at Google, GitHub or Microsoft with a **verified email** | Membership of the organization's directory |
 | Creates an account | When the sign-up policy or an invitation allows it | Only when the sign-up policy admits it or the person has a pending invitation | Yes, just in time, for email domains the organization has proven with DNS, if enabled |
-| Adds the person to an organization | Through an invitation | **Never** | Just in time, for verified domains, as viewer or member only |
+| Adds the person to an organization | Through an invitation | **Never** | Just in time, for verified domains, as viewer, Fixer or member only |
 | Counts as the organization's SSO (enforcement) | No | **No** | Yes |
 | Counts as the organization's 2FA | Only with a second factor | **No** | Yes, unless the organization turned on **SSO must prove two-factor** |
 

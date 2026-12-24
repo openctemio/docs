@@ -42,7 +42,7 @@ the table.
 | A person marks one finding **False positive** or **Risk accepted** | A [status approval request](05-exposures-and-findings.md#approval-requests) | Someone with `findings:approve`; by default this may be the person who asked |
 | A person writes a [suppression rule](08-mobilization.md#exceptions) | A pending rule for a class of findings (rule id, path, tool) | Someone who may approve rules; by default this may be the person who asked. Approval closes the open findings it matches |
 | A repository asks (`.openctem.yml`, an inline ignore comment, an ignore file) | A pending accepted-risk rule for that repository | As for any suppression rule |
-| [AI triage](../api/ai-triage.md#false-positive-proposals) is confident a medium or low finding is a false positive | A pending false-positive request made by `ai_triage` | Any approver; never automatic |
+| [AI triage](../api/ai-triage.md#false-positive-proposals) is confident a medium or low finding is a false positive (triage [use case](ai-use-cases.md) on **Auto-apply**, not for pentest findings) | A pending false-positive request made by `ai_triage` | Any approver; never automatic |
 
 How many people decide a false positive is an organization setting under
 **Organization settings › Approvals** (the **False positives** row): **Never** (the default: one person with
@@ -77,7 +77,8 @@ decisions:
 
 From a CI run on the default branch of a verified commit (not a fork), each
 claim becomes a pending accepted-risk rule for the security team, bound to
-that repository and expiring in 90 days. The rule names the CI identity as
+that repository and expiring in 90 days (a `.openctem.yml` exception gives its
+own date, at most 90 days ahead). The rule names the CI identity as
 its requester, and an audit entry records the run. A gate policy that does
 not allow the repository's own file ignores these claims. Until a rule is
 approved, the result counts.

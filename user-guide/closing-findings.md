@@ -121,7 +121,10 @@ administrators).
 
 In Automatic mode, a finding counts as critical when its severity is critical,
 it is P0, or it is known to be exploited. Only the organization owner can let
-covered scans close critical findings without review.
+covered scans close critical findings without review. This hold is for covered
+scans: in **Automatic** mode, a confirmed retest, a fix a source reports (a
+connector, or a changed version) and a default-branch CI run close critical
+findings too.
 
 ### Making the setting looser
 
@@ -218,7 +221,8 @@ finding's host:
 - **Older sensors.** A sensor that does not report per-target outcomes keeps
   the earlier rule: only a full, clean run closes, and only on the assets its
   report named.
-- **Held for review.** When many findings disappear in one scan, nothing
+- **Held for review.** When many findings disappear in one scan (more than
+  100, and more than half of the tool's open findings on those assets), nothing
   closes: every candidate is proposed in **Ready to close** instead.
 
 Imports follow their own rules: a full-coverage import closes findings only

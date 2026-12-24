@@ -136,7 +136,7 @@ These pages describe what ships in the current release ({{ site.data.versions.pl
 | Scanner sensors with pairing, grants, scan zones and scan windows, over sensor protocol v3 (gRPC with mutual TLS on the gateway's port by ALPN, or on a dedicated port; HTTPS fallback) or v2 | |
 | Collector sensors (platform and SDK runtime) | [Shared sensors](../sensors/shared-sensors.md) that scan for every organization |
 | Your own AI agents (MCP clients) that connect with OAuth, as the person who approves them, under an organization policy | |
-| [Built-in AI agents](ai-agents.md) for triage, with the language model you choose, named owners and people who approve | Running them in a worker next to your own model |
+| [Built-in AI agents](ai.md) for triage, with the language model you choose, named owners and people who approve | |
 | Scan workflows with the capabilities listed in [Scan workflows](../scanning/scan-workflows.md#capabilities) | Further capabilities such as `check.tls`, `cloud.posture` |
 | Organization isolation enforced by the application on every query | PostgreSQL row-level security as a second layer (policies exist, not enabled; see [Architecture](architecture.md#tenancy-and-isolation)) |
 | Sensors reach targets directly or through the organization's [proxy pools](../sensors/proxies.md); the platform's own requests can go through an [outbound proxy](../console/settings.md#outbound-connections) | Proxy settings per scan zone |
@@ -152,7 +152,7 @@ The design documents (RFCs) and the roadmap live in the
 ## Read next
 
 - [Quickstart](../quickstart.md): install, pair a sensor and run a first scan
-  in about 15 minutes.
+  in about an hour.
 - [Works with](works-with.md): scanners, CI systems, trackers, chat, sign-in, AI
   and ways to install.
 - [Architecture](architecture.md): the components and how data flows.

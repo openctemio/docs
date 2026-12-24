@@ -80,7 +80,7 @@ sequenceDiagram
 
 1. You decide on one name or up to 200 at once. Names outside your data
    scope or another organization's names are answered as not found.
-2. **Ours: add to scope** first adds the exact scope entry for each domain,
+2. **Ours** first adds the exact scope entry for each domain,
    subdomain or public address, with the usual scope approvals and one audit
    event per entry. It adds nothing when your
    organization turned this off, when scan approval is Strict, or when you

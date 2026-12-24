@@ -25,11 +25,11 @@ one path:
   internal certificate authority.
 
 Other ways to install (Docker Compose from the release checkout, the all-in-one
-image, Helm) are described in [Install](index.md). The guides here describe the kit
-as of OpenCTEM {{ site.data.versions.platform }}. The kit's `versions.yml` pins images by digest per release,
-and its newest entry is **{{ site.data.versions.platform }}**. For a newer platform release, `git pull` the kit
-and check `versions.yml`: `openctem_version` accepts only a key listed there, and the
-guides below use {{ site.data.versions.platform }}.
+image, Helm) are described in [Install](index.md). The kit's `versions.yml` pins images by digest per
+release, and `openctem_version` accepts only a key listed there. The kit is released separately, so
+its newest entry can be older than the newest platform release: `git pull` the kit and check
+`versions.yml` before you plan an install or an upgrade. The guides below write the newest platform
+release, {{ site.data.versions.platform }}; if the kit does not list it yet, use its newest entry.
 
 1. TOC
 {:toc}

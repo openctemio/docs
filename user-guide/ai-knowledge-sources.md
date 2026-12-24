@@ -28,7 +28,8 @@ source changes a finding by itself (see [what a citation can do](#how-ai-agents-
 5. Save. The source starts as **Pending approval**.
 
 Open the source and choose **Add document**: paste text (plain text or Markdown) or choose a
-`.md` or `.txt` file, up to 256 KB per document.
+`.md` or `.txt` file, up to 256 KB per document. An organization can keep 50 sources,
+2,000 documents and 50 MB in total.
 
 - A document that holds a credential is refused.
 - Text that looks like instructions to an AI model is **Quarantined** until a reviewer
@@ -74,5 +75,5 @@ data ceiling the same way a run does.
 
 Routes under `/api/v1/ai/knowledge`: `GET` and `POST /sources`, `GET`, `PATCH` and `DELETE
 /sources/{id}`, `POST /sources/{id}/approve`, `/reject` and `/disable`, `POST
-/sources/{id}/documents`, `DELETE /documents/{id}` and `POST /preview`. Deleting and approving ask
-for a recent sign-in.
+/sources/{id}/documents`, `DELETE /documents/{id}` and `POST /preview`. Deleting a source and
+approving ask for a recent sign-in.

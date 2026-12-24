@@ -99,7 +99,8 @@ sequenceDiagram
 1. A schedule needs the **Create Reports** permission (`reports:write`). It
    fires at most once an hour and mails up to 50 recipients.
 2. Each run counts what the schedule's creator may see at that moment. A
-   creator who left the organization gets no more digests sent.
+   schedule does not run when its creator's account is deactivated, their
+   membership has ended or they hold no role.
 3. The digest is an HTML e-mail with the finding summary. No file is kept.
    The three report types (executive summary, summary digest, findings
    digest) send the same summary today.

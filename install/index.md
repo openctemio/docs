@@ -158,8 +158,10 @@ flowchart TB
         OC["Organization C<br/>password and 2FA"]
         PSEN["Platform sensors<br/>(for the platform's own work)"]
     end
-    SA["Sensors of A<br/>(A's network)"] --> OA
-    SB["Sensors of B<br/>(B's network)"] --> OB
+    SA["Sensors of A<br/>(A's network)"] --> GW["Gateway<br/>(HTTPS)"]
+    SB["Sensors of B<br/>(B's network)"] --> GW
+    GW --> OA
+    GW --> OB
     ADM --> OA
     ADM --> OB
     ADM --> OC

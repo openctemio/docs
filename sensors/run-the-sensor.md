@@ -29,17 +29,13 @@ prerequisite to troubleshooting. For the settings behind it see
 | Clock | Synchronised (chrony or systemd-timesyncd). Signatures allow 2 minutes of difference. |
 | Platform | The platform URL and someone with the **Pair sensors** and **Approve sensors** permissions. |
 
-## Get the command and a pairing code
+## Get the command
 
-In the console open **Discovery > Sensors > Add sensor**, pick where the
-sensor will run and choose **Show the command**. The command already holds
-your platform URL and a single-use code like `K7QM-4ZTD`; keep it private
-until the sensor has used it. The sensor prints the same code, a link to
-approve it on and its fingerprint, and the console finds it by itself.
-
-Started a sensor another way, without a code? It prints a code and a link
-too: open the link, or enter the code on the **Approve a sensor** page. Either
-way, pick the fingerprint the sensor prints among the three the console
+In the console open **Discovery > Sensors > Add sensor** and copy the command
+under **Run this on the host**. **Show every step** and **Other ways to
+install** give the written-out forms. The command holds your platform URL and
+no secret. The sensor prints a code like `K7QM-4ZTD`, a link to approve it on
+and its fingerprint: type the code into the dialog, or open the link. Then pick the fingerprint the sensor prints among the three the console
 offers before approving ([Pairing](pairing.md#add-a-sensor-one-command-one-approval)).
 
 ## Start the sensor
@@ -51,8 +47,10 @@ paired.
 
 The commands below are the release's own ({{ site.data.snippets.version }}), rendered with example
 values: the platform `https://openctem.example.com` and the pairing code `ABCD-2345`. Your console
-fills in yours. Each answer to **What will this sensor scan?** and each choice under
-**Where will it run?** gives one of them.
+fills in yours. In the console, **Add sensor** shows a one-line command first; **Show every step**
+and **Other ways to install** show the written-out forms. The console's forms carry `SENSOR_JOIN` and
+no pairing code: the sensor prints its own code. The examples below carry `SENSOR_PAIRING_CODE`, as a
+command does when the code was made first through the API.
 
 ### Docker
 
@@ -60,8 +58,8 @@ fills in yours. Each answer to **What will this sensor scan?** and each choice u
 {% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-**Internal networks** adds `SENSOR_ALLOW_PRIVATE_TARGETS=1` (and, with **Also restrict this host to
-these networks**, `SENSOR_ALLOWED_RANGES`); see
+A sensor that scans internal networks also needs `SENSOR_ALLOW_PRIVATE_TARGETS=1` (and, to pin the
+host to your networks, `SENSOR_ALLOWED_RANGES`); see
 [Deploy with Docker](deploy-docker.md#2-start-it).
 
 ### Platform with its own certificate authority
@@ -174,7 +172,8 @@ The common ones. Every setting is in the
 | Group | Variable | Default | Meaning |
 |---|---|---|---|
 | Platform | `SENSOR_API_URL` | none (required) | The platform URL. Must reach the API directly; redirects are refused. |
-| Pairing | `SENSOR_PAIRING_CODE` | none | The code of the command from **Add sensor** (`XXXX-XXXX`). Used while the sensor has no identity; ignored once paired. |
+| Pairing | `SENSOR_JOIN` | none | The join value of the console's command: your organization and the platform's public fingerprints. Not a secret. |
+| Pairing | `SENSOR_PAIRING_CODE` | none | A single-use pairing code (`XXXX-XXXX`) made ahead of time, for automation. Used while the sensor has no identity; ignored once paired. |
 | Pairing | `SENSOR_API_KEY` | none | A legacy bearer key instead of pairing. |
 | Pairing | `SENSOR_INSTANCE_ENROLLMENT_TOKEN` | none | A single-use token for a sensor shared by every organization. |
 | Identity | `SENSOR_NAME` | `sensor-<hostname>` | The name the sensor proposes; the approver may change it. |
@@ -268,7 +267,7 @@ Nothing needs editing: the sensor follows the organization's scope.
 
 | Command | What it does |
 |---|---|
-| `./sensors.sh add NAME --api-url URL` | Add, start and pair one sensor. `--ca-sha256 HEX[,HEX]` pins a private platform CA; `--ca-file FILE` installs one and prints the subject and SHA-256 of every certificate in it; `--pairing-code XXXX-XXXX` pairs with a code made in the console or the API (automation); `--no-start` only writes the sensor. |
+| `./sensors.sh add NAME --api-url URL` | Add, start and pair one sensor. `--join VALUE` is the value of the console's command (organization and platform fingerprints); `--ca-sha256 HEX[,HEX]` pins a private platform CA; `--ca-file FILE` installs one and prints the subject and SHA-256 of every certificate in it; `--pairing-code XXXX-XXXX` pairs with a code made in the console or the API (automation); `--no-start` only writes the sensor. |
 | `./sensors.sh pair NAME [--pairing-code CODE]` | Start one sensor and watch its pairing again (with a new code: write it and recreate the container). |
 | `./sensors.sh status` | One plain line per sensor: "running and paired", "waiting for approval: open *link*", or why not (an untrusted certificate authority, a refusal). |
 | `./sensors.sh stop NAME`, `start NAME` | Stop or start one sensor; its key and queued results stay. |
@@ -454,7 +453,7 @@ holds an older sensor's data, chown keeps it.
 
 | The log says | Fix |
 |---|---|
-| A code and a link are printed and nothing happens | An administrator must open the link (or enter the code on the **Approve a sensor** page), pick the fingerprint and approve it. Or start with the code of the Add sensor command (`SENSOR_PAIRING_CODE`). |
+| A code and a link are printed and nothing happens | An administrator must open the link (or enter the code on the **Approve a sensor** page), pick the fingerprint and approve it. |
 | The sensor says its key is already registered (HTTP 409, `pairing-key-registered`) | The sensor's key is already registered. Re-pair it from the console, or remove its data volume to pair it as a new sensor. |
 | `The pairing request expired` | Nobody approved within 10 minutes; the sensor starts a new request. |
 | `Rate limited ... HTTP 429` | Pairing starts are limited per address. Wait; avoid restart loops. |

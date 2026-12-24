@@ -46,8 +46,8 @@ sequenceDiagram
    checked about once a day, and the minimum supported version from its own
    release. An air-gapped platform uses the versions it shipped with.
 2. Each heartbeat carries the sensor's product, version and SDK version. The
-   Sensors page shows **latest**, **update available**, **unsupported** or
-   unknown. An unsupported version is a critical health reason. The sensor
+   Sensors page shows **latest**, **update available**, **security update**,
+   **unsupported** or unknown. An unsupported version is a critical health reason. The sensor
    still works.
 3. The operator reads the upgrade notes, upgrades the platform first when a
    note asks for it, then replaces the image or binary and starts it with the

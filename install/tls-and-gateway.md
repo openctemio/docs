@@ -138,6 +138,8 @@ OPENCTEM_ALLOW_PLAIN_HTTP=true
 OPENCTEM_HOSTNAME=ctem.example.com
 OPENCTEM_PUBLIC_URL=https://ctem.example.com
 OPENCTEM_TRUSTED_PROXIES=192.0.2.5/32
+# the address your proxy uses
+GATEWAY_BIND=127.0.0.1
 ```
 
 ```bash
@@ -146,10 +148,14 @@ docker compose -f docker-compose.yml -f docker-compose.plain-http.yml up -d
 
 - The gateway refuses to start unless `OPENCTEM_ALLOW_PLAIN_HTTP=true`, and logs
   a warning on every start in this mode.
-- The overlay publishes `127.0.0.1:8081` instead of 443 (`GATEWAY_BIND` and
-  `GATEWAY_HTTP_PORT` change it). Bind it only to the interface your proxy uses.
-- The overlay publishes no port for the platform console: give it its own DNS name
-  (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same port.
+- The overlay publishes port 8081 instead of 443 (`GATEWAY_HTTP_PORT` changes the port). The
+  interface is `GATEWAY_BIND`, and the `.env` that `setup.sh` writes sets it to `0.0.0.0` (all
+  interfaces). Set it to the address your proxy uses before you start the overlay, for example
+  `127.0.0.1` for a proxy on the same host.
+- From v0.36.1 the overlay keeps the platform console's port (`OPENCTEM_ADMIN_BIND`, loopback by
+  default, and `OPENCTEM_ADMIN_PORT`). Up to v0.35.2 it publishes none: give the console its own
+  DNS name (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same
+  port.
 - Set `OPENCTEM_TRUSTED_PROXIES` to your proxy's address (space-separated CIDRs)
   so client addresses survive; without it the platform console refuses every request. A proxy on the same host reaches the port through
   Docker, so the gateway sees the Docker network's gateway address (`.1` of the
@@ -196,14 +202,14 @@ fails when the two disagree.
 
 | Request | Goes to |
 |---|---|
-| `/api/v2/sensor/*`, `/api/v3/sensor/*` | API: sensors (protocol v2, and the HTTPS transport of protocol v3) |
+| `/api/v2/sensor/*`, `/api/v3/sensor/*`, `/api/v1/agent/*`, `/api/v1/validation/evidence` | API: sensors (protocol v2, the HTTPS transport of protocol v3, and older sensor paths) |
 | `/hooks/*` and `/api/v1/webhooks/incoming/*` | API: inbound webhooks (Jira at `/hooks/jira-integrations/{id}`, GitHub at `/hooks/github-integrations/{id}`; HMAC-verified) |
 | `/scim/v2/*` | API: SCIM provisioning |
 | `/api/v1/mcp`, `/.well-known/oauth-*`, `/oauth/*` | API: MCP server (`oct_` API key, and its OAuth endpoints) |
-| `/api/v1/auth/saml/*`, `/api/v1/auth/backchannel-logout` | API: called by the identity provider |
+| `/api/v1/auth/saml/*`, `/api/v1/auth/sso-test/*`, `/api/v1/auth/backchannel-logout` | API: called by the identity provider, and the test sign-in of a provider |
 | `/api/v1/ws` | API: the browser's WebSocket (session cookie) |
 | `/api/v1/ci/oidc/exchange` | API: the CI runners' token exchange (its credential is in the request body, so it cannot go through the console's proxy; the other CI run endpoints reach the API by their bearer token) |
-| `/health`, `/openapi.yaml`, `/docs` | API: liveness and API reference |
+| `/health`, `/openapi.yaml`, `/docs` | API: liveness and the API description (in production `/openapi.yaml` needs a sign-in and `/docs` is off) |
 | `/api/*` with `Authorization: Bearer oct_...` or an `X-API-Key` header | API: API-key clients |
 | `/api/*` with `Authorization: Bearer ...` and no `auth_token` cookie | API: other token clients |
 | `/metrics`, `/ready`, `/debug/*` | Blocked: 404 |
@@ -276,7 +282,7 @@ curl --cacert openctem-root-ca.crt https://ctem.example.com/health
 | Inbound webhooks | `https://ctem.example.com/hooks/jira-integrations/{id}`, `.../hooks/github-integrations/{id}` |
 | SAML (service-provider metadata, ACS) | `https://ctem.example.com/api/v1/auth/saml/...` |
 | OIDC back-channel logout | `https://ctem.example.com/api/v1/auth/backchannel-logout` |
-| API reference | `https://ctem.example.com/docs` |
+| API description | `https://ctem.example.com/openapi.yaml` (signed in). The readable reference is on this site: [API](../api/index.md) |
 
 Other tools on other machines need the same CA trust in mode `internal`, for
 example `curl --cacert`, `NODE_EXTRA_CA_CERTS` for Node.js or
