@@ -38,7 +38,8 @@ Platform mode needs a provider set by the operator, in the platform console or w
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (provider and model:
 `AI_PLATFORM_PROVIDER` and `AI_PLATFORM_MODEL`, see
 [Environment variables](../configuration/environment-variables.md)), and the AI triage module turned
-on for the organization. The API refuses to start while the removed `AI_TRIAGE_ENABLED` is set. Automatic triage of
+on for the organization. When no model is named, a current model of the provider is used (from
+v0.35.2): `claude-sonnet-5-6`, `gpt-6-luna` or `gemini-3.8-flash`. The API refuses to start while the removed `AI_TRIAGE_ENABLED` is set. Automatic triage of
 new findings is an organization setting (platform defaults `AI_AUTO_TRIAGE_DEFAULT_ENABLED`, off,
 and `AI_AUTO_TRIAGE_DEFAULT_SEVERITIES`, `critical,high`).
 
@@ -118,6 +119,11 @@ positive, the platform opens a pending false-positive
 findings (administrators with `settings:read` or `settings:write`; turning it on or adding severities
 needs a recent sign-in). With a use case off, a triage request is refused with `AI_USE_CASE_OFF`.
 
+`GET` and `PUT /api/v1/organization/settings/ai/autonomy` pause the changes that AI agents make
+without a person, and limit them per hour and per day (defaults 100 and 500, `null` is unlimited).
+Reading needs `settings:read`. Changing needs the administrator role and `settings:write`.
+Resuming, raising or removing a limit needs a recent sign-in.
+
 ## AI agents and analysis
 
 An [AI agent](../user-guide/ai-agents.md) is a service account with an AI profile. It calls the same
@@ -164,6 +170,11 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 - Triage requests are limited to 10 per minute per organization, and by the organization's monthly
   token limit (2,000,000 by default, `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
+- An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
+  result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
+- When the provider does not have the configured model, the triage fails with `model_not_available`
+  (the organization's own provider) or `platform_model_not_available`, and `llm_model` names the
+  model (from v0.35.2). The setting itself is never changed.
 - The finding's details are sent to the configured model provider, with hosts, addresses, people
   and secrets replaced by placeholders first (see
   [data masking](../user-guide/ai-data-masking.md)). Decide on the provider with that in mind.

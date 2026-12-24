@@ -201,7 +201,7 @@ business unit or this repository), and any lock.
 
 ## Require OIDC for CI
 
-**Discovery › CI/CD › Connections** has a **Require OIDC for CI results** switch under **Organization rules**
+**Discovery › CI/CD › Connections** has a **Require OIDC for CI** switch under **Organization rules**
 (`GET` and `PUT /api/v1/ci/settings`; changing it needs `scans:ci:write`).
 When on, a one-shot CI sensor key is refused on every sensor
 route (`403`, problem `ci-oidc-required`), so a stored key that leaks cannot
@@ -372,7 +372,7 @@ the platform post the **OpenCTEM gate** check and the comment on the pull or
 merge request. Open **Discovery › CI/CD › Pull request feedback**.
 
 ![The Pull request feedback tab: the GitHub App with the example-corp installation and the GitLab group connection]({{ site.baseurl }}/assets/images/scanning/ci/ci-pr-feedback.png)
-*Figure: Pull request feedback, with the GitHub App installed on example-org and one GitLab group.*
+*Figure: Pull request feedback, with the GitHub App installed on example-corp and one GitLab group.*
 
 ```mermaid
 flowchart TD
@@ -387,7 +387,7 @@ flowchart TD
   gh -->|GitLab| tok[Create a group access token:<br/>Developer role, api scope]
   tok --> conn[Connect GitLab group:<br/>host, group path, token]
   conn --> stepgl[Step-up: second factor]
-  stepgl --> check{GitLab confirms the token<br/>is a group or project token of that group?}
+  stepgl --> check{GitLab confirms the token<br/>is a group access token of that group?}
   check -->|no, e.g. a personal token| refused2[Refused]
   check -->|yes| stored[Token stored encrypted, never shown again]
   bound --> req[Make OpenCTEM gate a required check,<br/>expected source: the OpenCTEM app]
@@ -421,8 +421,8 @@ requests and metadata.
 ### GitLab connection
 
 **Connect GitLab group** takes a **group access token** (Developer role, `api`
-scope). A project access token also works. A personal access token is
-refused, so the status is never posted as a person and does not depend on
+scope). The token must belong to a direct member of the group, so a project
+access token is refused. A personal access token is refused too, so the status is never posted as a person and does not depend on
 anyone's membership. The GitLab address may carry a port and a path
 (`example.com:8443/gitlab`) for an instance under a relative URL root; it is
 still https only. A connection made earlier with a personal token keeps
@@ -510,7 +510,9 @@ a false positive, a duplicate, an accepted risk that has not ended, or an
 approved suppression rule. `openctem-ci` leaves them out of its log summary,
 its SARIF and its GitLab report, and logs how many it left out and why. The
 platform still records them, and the CTIS file keeps every result. A job
-learns nothing about findings it did not report. See
+learns nothing about findings it did not report. From v0.35.1, a job of a
+public repository is told only that a result is decided, not how or by which
+rule. See
 [Known false positives](../user-guide/known-false-positives.md).
 
 ## Secret findings
@@ -529,8 +531,15 @@ It shows in the CI gate, on the run and on the branch. It does not show in
 exposure views, dashboards, SLA clocks or notifications. It joins the
 organization's exposure when the code reaches a branch that counts: the
 default branch or a protected branch (a name such as `release/x` alone does
-not count). In a
-repository whose default branch is not known yet, nothing is hidden.
+not count). While a
+repository's default branch is not known yet, its own branches all count; pull and merge
+requests, forks and tags never do (from v0.35.1).
+
+A secret is different. Unless it is known to be invalid or comes from a
+generic rule, it becomes an organization finding at once, with a task to
+rotate it. A fork never does this. From v0.35.1, a pull or merge request does
+it only when the GitHub App or a GitLab connection confirms that the changes
+come from the repository itself.
 
 For a GitLab project that one of your connections holds, the platform reads
 the project's `default_branch` from GitLab when the job exchanges its token
@@ -542,6 +551,7 @@ Branch-only findings that no branch reports any longer expire.
 The repository's **package list** follows the same rule (from v0.35.0): only
 runs of the default branch write it. Runs of pull requests, tags, forks and
 other branches keep their packages on the run, and the upload's result lists
-them (`packages_kept_on_run`, `kept_packages`). If a repository's default
-branch is not `main`, make sure OpenCTEM knows it: import the repository from
+them (`packages_kept_on_run`, `kept_packages`). While nobody has
+named the default branch, runs and scans of the repository's branches add packages and remove none
+(from v0.35.1). If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
 its code host, or set **Default branch** in its connection.

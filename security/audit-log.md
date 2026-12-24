@@ -60,7 +60,7 @@ Secrets are never written to audit entries: tokens, keys and codes appear only a
 In the web console: **Organization settings > Sign-in and oversight > Audit log** (owners and admins), and **Organization settings > Your membership > Activity** for
 your own actions.
 
-![The Audit log page listing recent actions with their actor, resource and result]({{ site.baseurl }}/assets/images/security/audit-log.png)
+![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
 *Figure: The audit log in the console.*
 
 Over the API (tenant from the access token):
@@ -74,6 +74,10 @@ Over the API (tenant from the access token):
 | `GET /api/v1/audit-logs/resource/{type}/{id}` | `audit:read` and full data access | History of one resource |
 | `GET /api/v1/audit-logs/user/{id}` | `audit:read` and full data access, or the caller's own id | Activity of one user |
 | `GET /api/v1/audit-logs/verify` | owner or admin | Verify the hash chain |
+
+Export is a sensitive action. If the organization asks for a recent sign-in on sensitive actions,
+it answers `403 STEP_UP_REQUIRED` until you sign in again. It is also rate limited. A scheduled
+job should page through `GET /api/v1/audit-logs` instead.
 
 **Export** on the audit log page asks first (**Export the audit log?**: the file holds members'
 e-mails and IP addresses), then **Export CSV** or **Export JSON lines** downloads the events that

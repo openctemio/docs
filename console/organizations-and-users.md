@@ -210,7 +210,8 @@ support"). Its live connections close and its scheduled work (scheduled scans,
 reports, retests, syncs, sweeps, sensor commands) is skipped. Nothing is deleted.
 
 **Lift suspension** makes every credential work again; schedules that came due run
-on their next tick. Both actions write a critical row in the admin activity log.
+on their next tick. Both actions ask for a new code each time; one entered for an
+earlier action does not count (from v0.35.1). Both write a critical row in the admin activity log.
 Use suspension for abuse, an unpaid invoice or a security incident; use deletion
 when the data must go.
 
@@ -239,7 +240,7 @@ are kept without a link to the organization.
   back. `organization.purged` follows the deletion.
 
 ![The Another platform owner must approve dialog over the Delete Example Corp now dialog, with the reason for the request]({{ site.baseurl }}/assets/images/console/second-approval.png)
-*Figure: Delete now asks for a second super admin's approval.*
+*Figure: Delete now asks for a second platform owner's approval.*
 
 Data handling and erasure: [Data handling](../security/data-handling.md).
 
@@ -303,7 +304,7 @@ submitted as they arrive, with the counts for today, the last 7 days and the las
 domain and the client network (`/24` for IPv4, `/48` for IPv6), never the address,
 a name or a browser; events are kept 90 days. Any console role can read the feed.
 
-![The Sign-ups page: a list of events with their path, email domain and network, the counts of accounts, organizations and access requests, and the burst alert settings]({{ site.baseurl }}/assets/images/console/signups.png)
+![The Sign-ups page: the events with their path, email domain and network, the counts of accounts, organizations and access requests, and the burst alert settings]({{ site.baseurl }}/assets/images/console/signups.png)
 *Figure: Platform console, Sign-ups.*
 
 **Sign-up burst alerts**: when sign-ups of one kind from one network or one email

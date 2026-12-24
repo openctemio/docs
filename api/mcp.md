@@ -174,6 +174,9 @@ destructive, so assistants that auto-approve read-only tools do not ask on every
 `add_finding_comment`, `propose_finding_status` and `draft_pentest_finding` are not read-only; each
 is listed only for an OAuth connection that holds its write scope.
 
+`get_exposure_chains` needs the attack surface module, `compliance_posture` the compliance module
+and the pentest tools the pentest module. When a module is off, its tools are not listed.
+
 | Tool | Arguments | Returns | Needs |
 |---|---|---|---|
 | `list_findings` | the Findings page's filters: `filter` (the list's search box syntax, for example `severity>=high kev=true`), `practice`, `exclude_practice`, `compliance_result`, `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
@@ -185,20 +188,20 @@ is listed only for an OAuth connection that holds its write scope.
 | `get_exposure_chains` | none | shortest attack paths from public entry points to KEV or crown-jewel assets; a chain of length 0 is an asset exposed directly, `summary.multi_hop_chains` counts the others, and `relationship_note` says when no asset relationships exist to build longer paths; steps outside the key owner's data scope come back as hidden steps without name or type | `attack_surface:paths:read` |
 | `list_remediation_groups` | `page`, `limit` | remediation groups (findings fixed by the same solution), most findings first | `findings:read` |
 | `list_assets` | `exposure` (`public`, `private`, `unknown`), `criticality`, `search`, `page`, `limit` | assets, riskiest first, with `risk_score` (0 to 100) and `risk_scored_at` | `assets:read` |
-| `search_assets` | `filter` (the inventory's search box syntax, for every other field), `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read` |
-| `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read` |
+| `search_assets` | `filter` (the inventory's search box syntax, for every other field), `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read`; the `cve` filter also needs `findings:read` |
+| `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read`; the `findings` section also needs `findings:read` |
 | `compliance_posture` | none | framework and control totals, overdue controls | `compliance:frameworks:read` |
-| `list_campaigns` | `phase`, `role`, `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
+| `list_campaigns` | `phase` and `role` (arrays), `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
 | `my_work` | `page`, `limit` | your active campaigns that need something from you: your drafts, findings assigned to you, reviews, retests (for a client: published findings still open) | `pentest:campaigns:read` |
 | `get_campaign` | `campaign_id` | a pentest campaign's report context; the emergency contact and escalation details only for the campaign lead | `pentest:campaigns:read` |
-| `list_campaign_findings` | `campaign_id`, `severity`, `status`, `search`, `page`, `limit` (max 50) | a campaign's findings with report fields, filtered before paging (`total`, `has_more`, `next_page`) | `pentest:findings:read` |
+| `list_campaign_findings` | `campaign_id`, `severity` and `status` (arrays), `search`, `page`, `limit` (max 50) | a campaign's findings with report fields, filtered before paging (`total`, `has_more`, `next_page`) | `pentest:findings:read` |
 | `get_pentest_finding` | `finding_id` | one pentest finding with full report fields (evidence as counts only) | `pentest:findings:read` |
 | `list_retests` | `campaign_id`, `page`, `limit` | retests of a campaign, newest first | `pentest:retests:read` |
 | `list_finding_templates` | `category`, `search`, `limit` | reusable finding templates | `pentest:templates:read` |
 | `campaign_report_stats` | `campaign_id` | working counts by severity and status (drafts included), CVSS, progress | `pentest:campaigns:read` |
-| `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below) | `attack_surface:scope:read` |
+| `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below); not available while the scope module is off | `attack_surface:scope:read` |
 | `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment, after the person confirms it (see below) | `findings:comment` |
-| `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), `expires_at` (accepted only) | an approval request in the person's name, decided by another person (see below) | `findings:write` |
+| `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), all required; `expires_at` (accepted only). `closure_reason` for `false_positive`: `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code`. For `accepted`: `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` | an approval request in the person's name, decided by another person (see below) | `findings:write` |
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
 Tools that took `id` now take `campaign_id` or `finding_id`; `id` is still accepted.
@@ -287,6 +290,10 @@ draft text. `exec_summary` and `attack_narrative` use the same findings as the d
 published findings only, no drafts, findings under review, false positives or duplicates, so the
 numbers in the draft match the report.
 
+From v0.35.1, `exec_summary` and `attack_narrative` need `pentest:findings:read` as well as
+`pentest:campaigns:read`, and `finding_writeup` adds a matching template only with
+`pentest:templates:read`.
+
 | Prompt | Arguments |
 |---|---|
 | `exec_summary` | `campaign_id` |
@@ -314,7 +321,8 @@ numbers in the draft match the report.
   `{"error": {"code", "message", "retryable"}}`. Codes: `invalid_argument` (the message names the
   argument), `not_found` (the item does not exist or you cannot read it: one answer for both),
   `forbidden`, `permission_denied` (the key lacks the tool's scope), `module_disabled`,
-  `campaign_restricted` (TLP limit or the lead's switch), `result_too_large`, `unavailable` and
+  `campaign_restricted` (TLP limit or the lead's switch), `conflict` (the item changed, already has a
+  pending request or has a duplicate title; read it again), `result_too_large`, `unavailable` and
   `internal_error` (retry later; no internal detail is returned).
 - **Audit.** Every `tools/call` is audit-logged with the tool name, the key or the connected
   application, the outcome and a

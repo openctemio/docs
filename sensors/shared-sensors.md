@@ -133,8 +133,8 @@ The **Platform sensors** page (**Sensors and scanning > Platform sensors** in th
 console) holds the enrollment card, the list of platform sensors with **Pause**
 and **Retire**, and the instance scan zones. It does not depend on the shared
 scanning switch, so an administrator can enroll a platform sensor for work the
-platform itself needs, such as relaying the platform's signed feeds, passive
-discovery or the AI worker.
+platform itself needs, such as relaying the platform's signed feeds or passive
+discovery.
 
 **Certificate Transparency lookups.** A platform sensor with a pinned
 job-signing key also answers the platform's Certificate Transparency lookups
@@ -151,6 +151,25 @@ under the domain it asked about. `SENSOR_CT_LOOKUP=0` turns it off;
 of use and Cert Spotter's unauthenticated tier is for personal use: the
 operator of the platform sensor answers for the sources' terms, and a
 service run for other organizations gives its sensors a Cert Spotter key.
+
+**DNS posture lookups.** From v0.45.0 a platform sensor with a pinned job-signing
+key also offers to answer the platform's DNS questions (`check.dns_posture@1`). No
+released platform asks for them yet: the platform ignores the offer, and
+everything else works. When one does, a job covers one organization's registered
+domain and names under it, signed for that organization and that sensor; an
+organization's sensor is never asked. The sensor asks its resolver about those
+names and the names their records lead to, such as an alias target or a name
+server, and sends back the raw answers. When a delegation does not resolve, it
+also asks the zone's public name servers, never one with a private or reserved
+address. A job ends after 80 seconds even when a zone is slow.
+
+The lookups need outbound port 53 (UDP and TCP) to the sensor's resolver, and to
+public name servers for the delegation check. At its start the sensor asks its
+resolver one question about the DNS root, to see whether it validates DNSSEC.
+`SENSOR_DNS_RESOLVER` sets the resolvers (default: those of the host). Use one
+that validates DNSSEC: without it a broken DNSSEC chain cannot be told.
+`SENSOR_DNS_POSTURE=0` turns the lookups off. See the
+[settings reference](settings.md#SENSOR_DNS_POSTURE).
 
 **Feed relay.** A platform sensor with a pinned job-signing key relays the
 platform's signed feeds (the vulnerability feed with its KEV and EPSS data, and

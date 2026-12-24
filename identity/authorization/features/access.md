@@ -50,8 +50,8 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/groups/{groupId}` | `team:groups:read` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator, Member, Viewer, Auditor |
 | PUT | `/api/v1/groups/{groupId}` | `team:groups:write` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | GET | `/api/v1/groups/{groupId}/access` | `team:groups:read`, `team:roles:read` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator, Member, Viewer, Auditor |
-| PUT | `/api/v1/groups/{groupId}/access` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) | yes | Owner, Administrator |
-| POST | `/api/v1/groups/{groupId}/access/upgrade` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) | yes | Owner, Administrator |
+| PUT | `/api/v1/groups/{groupId}/access` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
+| POST | `/api/v1/groups/{groupId}/access/upgrade` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | GET | `/api/v1/groups/{groupId}/assets` | `team:groups:read` | scoped: only the group's assets in the caller's scope (L-10) |  | Owner, Administrator, Member, Viewer, Auditor |
 | POST | `/api/v1/groups/{groupId}/assets` | `team:groups:assets`, `team:groups:write` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | POST | `/api/v1/groups/{groupId}/assets/bulk` | `team:groups:assets`, `team:groups:write` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
@@ -63,7 +63,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | PATCH | `/api/v1/groups/{groupId}/members/{userId}` | `team:groups:members` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | PUT | `/api/v1/groups/{groupId}/members/{userId}` | `team:groups:members` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | GET | `/api/v1/groups/{groupId}/roles` | `team:groups:read`, `team:roles:read` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator, Member, Viewer, Auditor |
-| POST | `/api/v1/groups/{groupId}/roles` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) | yes | Owner, Administrator |
+| POST | `/api/v1/groups/{groupId}/roles` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | DELETE | `/api/v1/groups/{groupId}/roles/{roleId}` | `team:groups:write`, `team:roles:assign` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
 | GET | `/api/v1/groups/{groupId}/scope-rules` | `team:groups:read` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator, Member, Viewer, Auditor |
 | POST | `/api/v1/groups/{groupId}/scope-rules` | `team:groups:write` | config: access groups: membership and scope administration (D13 cap) |  | Owner, Administrator |
@@ -81,7 +81,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/organization/join-requests` | `team:members:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/join-requests/{request_id}/approve` | `team:members:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/join-requests/{request_id}/reject` | `team:members:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| POST | `/api/v1/organization/leave` | `team:read` | config: organization settings | yes | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer, Validation lead, Detection engineer, External tester, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
+| POST | `/api/v1/organization/leave` | `team:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer, Validation lead, Detection engineer, External tester, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | PATCH | `/api/v1/organization/members/{member_id}/access` | `team:members:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/members/{member_id}/access-report` | `team:members:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/members/{member_id}/erase` | team role owner | config: organization settings | yes | Owner |
@@ -102,14 +102,14 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/permissions` | `team:roles:read` | system: permission catalog |  | Owner, Administrator, Member, Viewer, Auditor |
 | GET | `/api/v1/permissions/modules` | `team:roles:read` | system: permission catalog |  | Owner, Administrator, Member, Viewer, Auditor |
 | GET | `/api/v1/roles` | `team:roles:read` | config: roles |  | Owner, Administrator, Member, Viewer, Auditor |
-| POST | `/api/v1/roles` | `team:roles:write` | config: roles | yes | Owner, Administrator |
+| POST | `/api/v1/roles` | `team:roles:write` | config: roles |  | Owner, Administrator |
 | GET | `/api/v1/roles/templates` | `team:roles:read` | config: roles |  | Owner, Administrator, Member, Viewer, Auditor |
-| DELETE | `/api/v1/roles/{roleId}` | `team:roles:delete` | config: roles | yes | Owner, Administrator |
+| DELETE | `/api/v1/roles/{roleId}` | `team:roles:delete` | config: roles |  | Owner, Administrator |
 | GET | `/api/v1/roles/{roleId}` | `team:roles:read` | config: roles |  | Owner, Administrator, Member, Viewer, Auditor |
-| PUT | `/api/v1/roles/{roleId}` | `team:roles:write` | config: roles | yes | Owner, Administrator |
+| PUT | `/api/v1/roles/{roleId}` | `team:roles:write` | config: roles |  | Owner, Administrator |
 | GET | `/api/v1/roles/{roleId}/members` | `team:roles:read` | config: roles |  | Owner, Administrator, Member, Viewer, Auditor |
-| POST | `/api/v1/roles/{roleId}/members/bulk` | `team:roles:assign` | config: roles | yes | Owner, Administrator |
-| POST | `/api/v1/roles/{roleId}/template/apply` | `team:roles:write` | config: roles | yes | Owner, Administrator |
+| POST | `/api/v1/roles/{roleId}/members/bulk` | `team:roles:assign` | config: roles |  | Owner, Administrator |
+| POST | `/api/v1/roles/{roleId}/template/apply` | `team:roles:write` | config: roles |  | Owner, Administrator |
 | GET | `/api/v1/scim-tokens` | team role admin | config: SCIM tokens |  | Owner, Administrator |
 | POST | `/api/v1/scim-tokens` | team role owner | config: SCIM tokens | yes | Owner |
 | GET | `/api/v1/scim-tokens/group-mappings` | team role admin | config: SCIM tokens |  | Owner, Administrator |
@@ -118,13 +118,13 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/scim-tokens/{id}/rotate` | team role owner | config: SCIM tokens | yes | Owner |
 | GET | `/api/v1/service-accounts` | `team:members:read` | config: service accounts (organization identities for integrations) |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, Scan operator, Validation engineer, Validation lead, Detection engineer, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor |
 | POST | `/api/v1/service-accounts` | `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
-| DELETE | `/api/v1/service-accounts/{id}` | `service_accounts:manage` | config: service accounts (organization identities for integrations) | yes | Owner, Administrator |
+| DELETE | `/api/v1/service-accounts/{id}` | `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | GET | `/api/v1/service-accounts/{id}/api-keys` | `integrations:api_keys:read`, `team:members:read` + team role admin | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | POST | `/api/v1/service-accounts/{id}/api-keys` | `integrations:api_keys:write`, `service_accounts:manage` | config: service accounts (organization identities for integrations) | yes | Owner, Administrator |
-| DELETE | `/api/v1/service-accounts/{id}/api-keys/{key_id}` | `integrations:api_keys:delete`, `service_accounts:manage` | config: service accounts (organization identities for integrations) | yes | Owner, Administrator |
+| DELETE | `/api/v1/service-accounts/{id}/api-keys/{key_id}` | `integrations:api_keys:delete`, `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | GET | `/api/v1/users/{userId}/roles` | `team:roles:read` | system: the caller's own account |  | Owner, Administrator, Member, Viewer, Auditor |
-| POST | `/api/v1/users/{userId}/roles` | `team:roles:assign` | system: the caller's own account | yes | Owner, Administrator |
-| PUT | `/api/v1/users/{userId}/roles` | `team:roles:assign` | system: the caller's own account | yes | Owner, Administrator |
+| POST | `/api/v1/users/{userId}/roles` | `team:roles:assign` | system: the caller's own account |  | Owner, Administrator |
+| PUT | `/api/v1/users/{userId}/roles` | `team:roles:assign` | system: the caller's own account |  | Owner, Administrator |
 | DELETE | `/api/v1/users/{userId}/roles/{roleId}` | `team:roles:assign` | system: the caller's own account |  | Owner, Administrator |
 | GET | `/api/v1/users/{userId}/team-access` | `team:groups:read`, `team:roles:read` | system: the caller's own account |  | Owner, Administrator, Member, Viewer, Auditor |
 | GET | `/scim/v2/Groups` | no permission: SCIM per-tenant bearer token auth (routes live at /scim/v2, not /api/v1) | system: SCIM provisioning (per-tenant bearer) |  | see Requires |

@@ -120,6 +120,9 @@ scanner and import APIs, webhooks and chat, sign-in providers, and the vulnerabi
 updates. E-mail is not affected: it goes directly to the mail server. Sensors have their own
 proxies ([Sensor proxies](../sensors/proxies.md)).
 
+![The Outbound connections page with Through a proxy chosen: the proxy address and sign-in, Advanced, and the status of each type of connection with Test]({{ site.baseurl }}/assets/images/console/outbound-connections.png)
+*Figure: Settings, Outbound connections.*
+
 **How this server reaches the internet** offers three choices:
 
 - **Server settings** (the default) uses the proxy set on the server:

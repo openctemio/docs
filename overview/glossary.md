@@ -57,10 +57,10 @@ adds the API, database and code names and the Vietnamese console wording.
 | **Scan workflow** | A reusable graph of steps (which tools run, in which order) that scans use. |
 | **Scan zone** | A set of address ranges plus the sensors that can reach them. Network scans go to the narrowest matching zone, whose sensors share the work. |
 | **Scope** | What an organization may test: targets and exclusions, checked whenever a scan is triggered. |
-| **Sensor** | Software run in your networks that connects out to the platform with its own key, claims tasks and reports results. Roles: scanner (assesses other hosts), collector (pushes data from systems inside your network), AI worker (runs AI agents), and endpoint (planned: reports about its own host). |
+| **Sensor** | Software run in your networks that connects out to the platform with its own key, claims tasks and reports results. Roles: scanner (assesses other hosts), collector (pushes data from systems inside your network), and, planned, AI worker (runs AI agents) and endpoint (reports about its own host). |
 | **Sensor key** | A sensor's credential, `octs_...`. Bound to one organization (or to the platform for platform sensors). |
 | **Severity** | The impact of a finding as rated by its source (critical, high, medium, low, info). Not the same as priority. |
-| **Shared sensor** | A sensor the operator runs for every organization, for public targets; organizations use it through scans but never see it. An owner can opt the organization out. |
+| **Shared sensor** | A sensor the operator runs for every organization, for public targets; organizations use it through scans but never see it. An owner can opt the organization out. Not available yet. |
 | **Sign-in method link** | A Google, GitHub or Microsoft sign-in attached to an existing account. Never made automatically: each link and unlink needs a typed authenticator code (or the password when two-factor is off). See [Linking a provider](../identity/social-login.md#linking-a-provider-to-your-account). |
 | **Sign-up mode** | The operator's ceiling for public account creation, `SIGNUP_MODE`: `disabled` (the default), `domain` (only addresses on an organization's verified domain, who join that organization) or `open` (anyone, and they may create an organization). |
 | **SLA** | A remediation deadline per priority or severity, with warnings before a breach. |

@@ -14,8 +14,8 @@ the same pinned tools. Container images remain the main supported install
 ([Docker Compose](docker-compose.md), [Kubernetes](kubernetes.md),
 [Ansible](ansible.md)); this page is the non-container one.
 
-Release pages list the archives. A release without them has container images
-only. The commands below use `vX.Y.Z` for the release you install.
+Release pages list the archives. Archives of v0.35.0 and earlier are not offered
+any more ([Releases before v0.35.1](../operations/upgrade.md#releases-before-v0351)). The commands below use `vX.Y.Z` for the release you install.
 
 1. TOC
 {:toc}

@@ -24,7 +24,7 @@ It needs the **Attack surface** module. The pages are under
 [user guide](../user-guide/04-discovery.md#attack-surface) describes each page.
 Only your own attack surface is covered, under your own scope.
 
-![The Overview tab of Attack surface: the figure strip, the posture grade, what to fix first and discovery]({{ site.baseurl }}/assets/images/scanning/easm-overview.png)
+![The Overview tab of Attack surface: the figure strip, the posture grade with what to fix to raise it, what to fix first and discovery]({{ site.baseurl }}/assets/images/scanning/easm-overview.png)
 *Figure: Discovery, Attack surface, Overview.*
 
 The overview opens with five tiles (**Surface assets**, **Internet-facing
@@ -556,7 +556,7 @@ API: `/api/v1/content-rules`.
 your own web services and tells you when they change, for example when a sign-in page starts loading
 a script from a new host.
 
-![The Page changes tab of Attack surface: the change list, empty until a page is checked a second time, and the watched pages]({{ site.baseurl }}/assets/images/scanning/page-changes.png)
+![The Page changes tab of Attack surface: a change of a checkout page with a new third-party script, a smaller change of a sign-in page, and the watched pages below]({{ site.baseurl }}/assets/images/scanning/page-changes.png)
 *Figure: Attack surface, Changes, Page changes.*
 
 - **Watched pages.** **Watch** a URL of one of your web services and choose **What to follow**:

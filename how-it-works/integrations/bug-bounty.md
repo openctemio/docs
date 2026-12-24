@@ -97,7 +97,8 @@ sequenceDiagram
    asks for re-verification on sensitive actions. Your acceptance of
    the program's terms (link, rules, scope) takes the place of a second
    approver; changed terms need a new acceptance.
-2. A followed public program comes from a signed feed. Narrowing applies at
+2. A followed public program comes from a signed feed, which has
+   [no release yet](../../operations/feeds.md#status). Narrowing applies at
    once; widening waits until a member accepts the new terms.
    A program's in-scope items must be public internet targets. Preview, import,
    re-import, accepting a changed scope and confirming a suggested target answer

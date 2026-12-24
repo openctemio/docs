@@ -41,30 +41,21 @@ Two rules keep this safe:
 
 ## 1. Prepare the OpenCTEM account in Jira
 
-Use a dedicated Atlassian account (for example "OpenCTEM integration"), not a
-person's.
+Create the account and its token as in
+[The Jira account for OpenCTEM](../user-guide/connect-jira.md#the-jira-account-for-openctem):
+what it is, the rights with the reason for each, the traps, and a text for your
+Jira administrator.
 
-1. Add it to the CTEM space's **Security verdicts** role. Do not make it a
-   Jira or site administrator.
-2. Sign in as that account and create an API token (**Account settings >
-   Security > API tokens > Create API token**). OpenCTEM signs in with the
-   account's e-mail and this token; use a token without scopes.
-3. Turn off e-mail notifications in the account's own profile.
+In the CTEM space, add it to the **Security verdicts** role. The role gives it
+every right this guide needs, and the verdict transitions are limited to it:
 
-The Jira permissions it needs, all through Security verdicts:
+- **Browse Projects** and **Create Issues**;
+- **Transition Issues**, **Add Comments** and **Resolve Issues**, because the
+  mapping on this page moves issues and sets a resolution;
+- **Schedule Issues**, because the mapping fills Due date.
 
-| Jira permission | Why | Needed |
-|---|---|---|
-| Browse Projects | Read the space, its types, fields, statuses and issues; look for its own marker before creating | always |
-| Create Issues | Create findings, remediation task issues and campaign epics | always |
-| Transition Issues | Move issues when a finding's state changes | always |
-| Add Comments | The note sent with each move, and notes when a fix is confirmed, did not hold, or a finding comes back | always |
-| Resolve Issues | Set the resolution when it ends an issue | always |
-| Schedule Issues | Set the Due date | if you map the due date |
-| Set Issue Security | Set a security level | only if you map one |
-
-It does not need Edit Issues, Delete Issues, Move Issues or any administrator
-permission: OpenCTEM writes fields only when it creates an issue.
+The role is shared with the security team, so it also holds rights OpenCTEM does
+not use, such as Edit Issues and Assign Issues.
 
 Because it is in Security verdicts, the account sees Restricted and
 Confidential issues. It does not need the Exception level.
@@ -163,9 +154,11 @@ only**. OpenCTEM writes fields when it creates the issue and does not update
 them later; field edits made in Jira do not come back. The other choices in
 the editor do not update issues today.
 
-Do not map **Assignee**. OpenCTEM cannot match its users to Jira accounts
-today, so Security assigns the fixer in Jira at Triage (or, in Full, the
-system table rule fills the delivery lead).
+Remove the preset's **Assignee** row. OpenCTEM cannot match its users to Jira
+accounts today, so the row leaves the issue unassigned. Only its **Fallback
+account id** has an effect: it gives every new issue to that one Jira account.
+Security assigns the fixer in Jira at Triage (or, in Full, the system table rule
+fills the delivery lead).
 
 **Data sent** limits how much of a finding leaves OpenCTEM: **Title only**,
 **Summary** or **Full**. Choose the smallest level your fixers can work with.

@@ -72,7 +72,7 @@ the gateway's own certificate authority). The installer prints its plan and asks
 then checks the host, writes `.env` with generated secrets, verifies the signature of every image,
 pulls, starts the stack and waits until it is healthy. On a fast network this takes 2 to 6 minutes.
 
-From v0.32.0 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
+From v0.35.2 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
 where to write the recovery kit, then writes the kit once the stack is healthy: one encrypted file
 with the keys a restore needs besides the database. It shows a 6-character check code and asks you
 to type it back. Copy the kit off the server and keep the passphrase apart from it
@@ -142,7 +142,7 @@ organization requires two-step verification for its owner and administrators: sc
 your authenticator app (a second entry, for this account), type the code and save the recovery codes.
 You land on the dashboard of your organization; its lists stay empty until the first scan.
 
-![The CTEM dashboard: what would cut exposure most, then the exposure flow from the sources to the outcomes]({{ site.baseurl }}/assets/images/overview/dashboard.png)
+![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
 
 *Figure: the dashboard, here for an organization that already has scan results.*
 
@@ -236,7 +236,7 @@ see which steps did not finish and why. Details: [Scans and scan runs](scanning/
 - **Discovery > Exposures**: attack-surface changes such as new subdomains, open ports or expiring
   certificates.
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, Practice and State, and one finding with its priority, location, signals and status]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title, location, status and due date]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 
 *Figure: the findings list after the first scans.*
 
@@ -251,6 +251,7 @@ Details: [Exposures and findings](user-guide/05-exposures-and-findings.md),
 - Schedule the scan, and scan code in CI with
   [CI integration](scanning/ci-integration.md).
 - Add business context and run the loop as CTEM cycles: [User guide](user-guide/index.md).
-- Before production: [going live](install/production-go-live.md), [email](configuration/email.md),
+- Before production: [accounts and rights to request](install/accounts-and-rights.md),
+  [going live](install/production-go-live.md), [email](configuration/email.md),
   [backups](operations/backup-restore.md),
   [monitoring](operations/monitoring.md) and [hardening](security/hardening.md).

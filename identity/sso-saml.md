@@ -63,6 +63,9 @@ has an owner, every saved change waits for that owner's approval.
 In the console: **Organizations >** the organization **> Single sign-on**. Everything is on this one
 page.
 
+![The Single sign-on tab with Microsoft Entra ID chosen: the numbered steps to add OpenCTEM to Entra, paste the metadata URL, test sign-in and turn on]({{ site.baseurl }}/assets/images/identity/saml-setup.png)
+*Figure: Platform console, organization, Single sign-on with SAML.*
+
 1. Pick the provider: **Microsoft Entra ID**, **Okta**, **Google Workspace** or **Other SAML**.
    Picking it creates the organization's sign-in address (audited).
 2. Work through the four steps below.

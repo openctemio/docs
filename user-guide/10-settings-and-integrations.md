@@ -318,7 +318,7 @@ it. Sending one always answers `202 Accepted` with a pending request, shown
 under **Request sent** with the domain you asked for; the other organization's
 name appears only after it accepts (v0.29.0 and later; before it, the answer
 told whether the domain was managed, and by whom: see
-[the advisory](https://github.com/openctemio/openctem/security/advisories/GHSA-45fh-5cpg-27qr)).
+[the advisory](https://github.com/openctemio/openctem/security/advisories/GHSA-8g7j-gwp3-gf5r)).
 When the other organization declines, the request stays pending on your side.
 An organization can send at most 10 requests in 24 hours, withdrawn ones
 included (`429` above that), and the other organization hears about requests
@@ -640,7 +640,7 @@ release and **unsupported** below the minimum. Without a recorded release, such
 a sensor shows only whether its SDK is current. Products your sensors report
 but that are not recorded yet are suggested above the list.
 
-![The Sensor products page with Add product, before any product is recorded]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
+![The Sensor products page with Add product and one product with its latest and minimum release]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
 *Figure: Organization settings, Tools and sensors, Sensor products.*
 
 Every member who can read sensors sees the list; adding, changing or removing a
@@ -677,7 +677,7 @@ creating a break-glass ask for a recent sign-in. See
 [CI/CD quickstart](../scanning/ci-quickstart.md) and
 [CI integration](../scanning/ci-integration.md).
 
-![The Connections tab of CI/CD: the GitHub Actions and GitLab CI trusts with their last accepted job, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci-trust.png)
+![The Connections tab of CI/CD: the GitHub Actions and GitLab CI trusts with their last accepted job, the tokens refused before verification, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci-trust.png)
 *Figure: Discovery, CI/CD.*
 
 - **Connect a CI provider** (button in the page header on every tab, for owners
@@ -888,7 +888,9 @@ Step by step, with the permissions, the webhook and troubleshooting:
 1. Click **Connect Jira**. Enter a **Connection name**, the **Jira base URL**
    (for example `https://jira.example.com`), the **Atlassian account
    email**, an optional **Default project key** (for example `SEC`) and an **API
-   token**. The connection is tested when you create it.
+   token**. The connection is tested when you create it. In v0.35.2 and earlier
+   a good test does not prove the token or its rights: see
+   [Check that the rights are right](connect-jira.md#check-that-the-rights-are-right).
 2. **Configure** the connection:
    - the **Default project**;
    - **Bidirectional status sync**: when a finding's status changes, move the

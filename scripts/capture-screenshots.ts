@@ -33,7 +33,7 @@ const log = (...a: unknown[]) => console.log('[capture]', ...a)
 // ---------------------------------------------------------------------------
 
 // Hides toasts and animations; blurs anything that looks like a secret.
-async function prepare(page: Page) {
+async function prepare(page: Page, consolePage = false) {
   await page.addStyleTag({
     content: `
       [data-sonner-toaster], [data-sonner-toast], .Toastify, [role="status"][aria-live="polite"]:empty,
@@ -47,6 +47,10 @@ async function prepare(page: Page) {
   await page.evaluate((origins) => {
     // No named functions in here: tsx would wrap them in a helper the page does not have.
     const pub = 'https://ctem.example.com'
+    // An address with break opportunities is several nodes: join them in the
+    // innermost element that holds the whole address.
+    for (const el of Array.from(document.querySelectorAll('main *')))
+      if (el.children.length && origins.some((o) => el.textContent?.includes(o) && !Array.from(el.childNodes).some((c) => c.textContent?.includes(o)))) el.textContent = el.textContent
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode())
       for (const o of origins) if (n.textContent?.includes(o)) n.textContent = n.textContent.split(o).join(o.includes('://') ? pub : new URL(pub).host)
@@ -54,16 +58,17 @@ async function prepare(page: Page) {
       for (const o of origins) if (el.value?.includes(o)) el.value = el.value.split(o).join(o.includes('://') ? pub : new URL(pub).host)
   }, [new URL(WEB).origin, new URL(CONSOLE).origin, new URL(API).origin, WEB.replace('localhost', '127.0.0.1'), CONSOLE.replace('localhost', '127.0.0.1'), new URL(WEB).host, new URL(CONSOLE).host])
   // A request that came from the Docker bridge shows a private address: show a documentation address instead.
-  await page.evaluate(() => {
-    const priv = /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
+  // The console and the sensor approval page show the caller's address: there, loopback too.
+  await page.evaluate((loopback) => {
+    const priv = loopback ? /\b127\.0\.0\.1\b/g : /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if (priv.test(n.textContent ?? '')) n.textContent = (n.textContent ?? '').replace(priv, '192.0.2.45')
-  })
+  }, consolePage)
   await page.evaluate(() => {
     // API keys, sensor keys, JWTs, TOTP URIs and secrets (also in groups of
     // four), pairing codes, PEM blocks, webhook URLs, AWS key IDs.
     const secret =
-      /(oct[sak]?_[A-Za-z0-9]{3,}|rda_[A-Za-z0-9]{3,}|eyJ[A-Za-z0-9_-]{8,}|otpauth:\/\/|\b(?=[0-9]*[A-Z])[A-Z0-9]{4}-(?=[0-9]*[A-Z])[A-Z0-9]{4}\b|\b[A-Z2-7]{16,}\b|\b([A-Z2-7]{4} ){3,}[A-Z2-7]{4}\b|-----BEGIN|hooks\.slack\.com\/services\/\S+|client_secret|AKIA[0-9A-Z*]{4,})/
+      /(oct[sak]?_[A-Za-z0-9_-]{3,}|rda_[A-Za-z0-9]{3,}|eyJ[A-Za-z0-9_-]{8,}|otpauth:\/\/|\b(?=[0-9]*[A-Z])[A-Z0-9]{4}-(?=[0-9]*[A-Z])[A-Z0-9]{4}\b|\b[A-Z2-7]{16,}\b|\b([A-Z2-7]{4} ){3,}[A-Z2-7]{4}\b|-----BEGIN|hooks\.slack\.com\/services\/\S+|client_secret|AKIA[0-9A-Z*]{4,})/
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (secret.test(n.textContent ?? '')) n.parentElement?.classList.add('docs-mask')
@@ -124,6 +129,9 @@ interface Shot {
   authCard?: boolean
   // Keep the pointer where open() left it (a submenu that hover opened).
   keepPointer?: boolean
+  // Show the page as on an installation that can send email (the scratch
+  // stack cannot: the seed reads the set-password links from the API).
+  withEmail?: boolean
   dark?: boolean
   as?: 'alex' | 'admin' | 'adminro' | 'anon'
   height?: number
@@ -145,6 +153,11 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
   refresh()
   const page = await ctx.newPage()
   if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
+  if (shot.withEmail)
+    await page.route('**/auth/providers*', async (route) => {
+      const res = await route.fetch()
+      await route.fulfill({ response: res, json: { ...(await res.json()), email_delivery: true } })
+    })
   try {
     const route = typeof shot.route === 'function' ? shot.route() : shot.route
     if (typeof shot.route === 'function' && !route) throw new Error('no record to open')
@@ -161,8 +174,10 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
       await page.mouse.move(0, (page.viewportSize()?.height ?? 900) - 1)
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {})
     }
-    await prepare(page)
+    await prepare(page, isConsole(shot) || shot.name === 'pair-dialog')
     await page.waitForTimeout(300)
+    // Once more: a page that refreshed meanwhile has drawn its text again.
+    await prepare(page, isConsole(shot) || shot.name === 'pair-dialog')
     let buf: Buffer
     if (shot.authCard) {
       const form = await page.locator('main form').first().boundingBox()
@@ -286,6 +301,7 @@ const campaigns = rows(await get('/api/v1/remediation/campaigns?per_page=20').ca
 const pentestCampaigns = rows(await get('/api/v1/pentest/campaigns?per_page=20').catch(() => ({ data: [] })))
 const mappings = rows(await get('/api/v1/import-mappings?per_page=20').catch(() => ({ data: [] })))
 const pentestId = pentestCampaigns.find((c: any) => c.name === 'Q4 external penetration test')?.id
+const labsId = st.ids.labs
 const workflowId = workflows.find((w: any) => w.name === 'External attack surface')?.id
 // The blocked pull request run of demo-seed/sql/45-docs-extra.sql.
 const blockedRun = 'd0c5d0c5-0000-4000-8000-000000000001'
@@ -294,17 +310,19 @@ const blockedRun = 'd0c5d0c5-0000-4000-8000-000000000001'
 // code it prints. stopPairing() denies the request and removes the container.
 const pairing: { name?: string; code?: string } = {}
 async function startPairing(name: string): Promise<string> {
-  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.25.0'
+  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.44.0'
   const apiUrl = process.env.SENSOR_API_URL ?? 'http://127.0.0.1:18980'
-  const proc = spawn('docker', ['run', '--rm', '--name', `openctem-demo-pair-${name}`, '--network', 'host', '--hostname', name, image, 'pair', '-api-url', apiUrl, '-name', name, '-state-dir', '/tmp/state'])
+  // The installation has more than one organization: the console makes the code, which names it.
+  const expected: any = await call('POST', '/api/v1/sensor-pairings/expectations', { name }, alex.accessToken)
+  const proc = spawn('docker', ['run', '--rm', '--name', `openctem-demo-pair-${name}`, '--network', 'host', '--hostname', name, image, 'pair', '-api-url', apiUrl, '-name', name, '-state-dir', '/tmp/state', expected.code])
   let out = ''
   proc.stdout.on('data', (d) => (out += d))
   proc.stderr.on('data', (d) => (out += d))
   for (let i = 0; i < 40; i++) {
-    const m = /Code:\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(out)
-    if (m) {
-      Object.assign(pairing, { name, code: m[1] })
-      return m[1]
+    // The fingerprint line is printed once the sensor has attached to the code.
+    if (/fingerprint/i.test(out)) {
+      Object.assign(pairing, { name, code: expected.code })
+      return expected.code
     }
     await new Promise((r) => setTimeout(r, 500))
   }
@@ -351,6 +369,11 @@ const tab = (name: RegExp) => async (page: Page) => {
   await page.getByRole('tab', { name }).first().click()
   await page.waitForTimeout(800)
 }
+// The figures are a snapshot of up to an hour ago: compute them now.
+const refreshDashboard = async (page: Page) => {
+  await page.getByRole('button', { name: /^refresh/i }).first().click()
+  await page.waitForTimeout(5000)
+}
 const dialog = (page: Page) => page.getByRole('dialog').last()
 // The dialog surface is slightly translucent: hide the page behind it.
 const hideBehind = (page: Page) => page.addStyleTag({ content: 'main { visibility: hidden !important; }' })
@@ -395,22 +418,32 @@ const ciWizard = (step: number): Shot => ({
 
 const shots: Shot[] = [
   // Sign-in and overview
-  { section: 'install', name: 'sign-in', as: 'anon', route: '/login', authCard: true },
-  { section: 'overview', name: 'dashboard', route: '/' },
-  { section: 'overview', name: 'dashboard-dark', route: '/', dark: true },
+  { section: 'install', name: 'sign-in', as: 'anon', route: '/login', authCard: true, withEmail: true },
+  { section: 'overview', name: 'dashboard', route: '/', open: refreshDashboard },
+  { section: 'overview', name: 'dashboard-dark', route: '/', dark: true, open: refreshDashboard },
 
   // Scoping
   { section: 'scanning', name: 'scope-entries', route: '/scope' },
   { section: 'scanning', name: 'scope-approvals', route: '/scope?tab=approvals' },
-  { section: 'scanning', name: 'scope-domain-proof', route: '/scope/domain-proof' },
-  { section: 'user-guide', name: 'scoping-overview', route: '/scoping' },
+  {
+    // Scope policy, at its Proved domains section.
+    section: 'scanning', name: 'scope-domain-proof', route: '/scope/domain-proof',
+    open: async (page) => {
+      await page.getByRole('heading', { name: 'Proved domains' }).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => window.scrollBy(0, -96))
+    },
+  },
+  {
+    section: 'user-guide', name: 'scoping-overview', route: '/scoping',
+    open: (page) => page.getByRole('button', { name: /^checklist/i }).first().click(),
+  },
   { section: 'scanning', name: 'easm-overview', route: '/attack-surface' },
   { section: 'scanning', name: 'easm-certificates', route: '/attack-surface/certificates' },
   { section: 'scanning', name: 'page-changes', route: '/attack-surface/pages' },
 
   // Discovery
   { section: 'user-guide', name: 'assets-inventory', route: '/assets' },
-  { section: 'user-guide', name: 'asset-detail', route: () => assetId('app.example.com') && `/assets/${assetId('app.example.com')}` },
+  { section: 'user-guide', name: 'asset-detail', route: () => assetId('api.example.com') && `/assets/${assetId('api.example.com')}` },
   {
     section: 'user-guide', name: 'asset-drawer', route: '/assets',
     open: async (page) => {
@@ -452,6 +485,8 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'priority-rules', route: '/priority-rules' },
   { section: 'user-guide', name: 'threat-intel', route: '/threat-intel' },
   { section: 'user-guide', name: 'assets-needs-attention', route: '/assets/attention' },
+  { section: 'user-guide', name: 'owner-not-confirmed', route: '/assets/attention/owner-not-confirmed' },
+  { section: 'user-guide', name: 'emerging-threats', route: '/emerging-threats?state=all' },
   { section: 'user-guide', name: 'import-mappings', route: '/settings/integrations/import-mappings' },
   { section: 'user-guide', name: 'import-mapping-editor', route: () => mappings[0] && `/settings/integrations/import-mappings/${mappings[0].id}` },
 
@@ -471,11 +506,32 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'insights-executive', route: '/insights/executive' },
   { section: 'user-guide', name: 'program-health', route: '/insights/program-health' },
   { section: 'user-guide', name: 'dashboards', route: '/dashboards' },
+  {
+    // The ticket noise widgets at the end of the Operations dashboard, opened from the dashboard's name.
+    section: 'user-guide', name: 'ticket-noise', route: '/',
+    clip: { x: 256, y: 570, width: 1184, height: 322 },
+    open: async (page) => {
+      await page.getByRole('button', { name: /^switch dashboard/i }).first().click()
+      await page.getByRole('menuitem', { name: /Operations/ }).or(page.getByRole('option', { name: /Operations/ })).first().click()
+      await settle(page)
+      await page.getByText('Tickets per team per week').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => window.scrollBy(0, -120))
+    },
+  },
+  { section: 'user-guide', name: 'phone-findings', route: '/findings', width: 390, height: 844 },
   { section: 'user-guide', name: 'reports', route: '/reports' },
 
   // Scanning
   { section: 'scanning', name: 'scans-list', route: '/scans' },
   { section: 'scanning', name: 'scan-runs', route: '/scans/runs' },
+  {
+    // The hours around the last finished run, so the answer is "yes".
+    section: 'scanning', name: 'was-this-us',
+    route: () => {
+      const day = 86400e3
+      return `/scans/lookup?host=app.example.com&from=${new Date(Date.now() - 9 * day).toISOString()}&to=${new Date().toISOString()}`
+    },
+  },
   {
     section: 'scanning', name: 'scan-run', route: '/scans/runs',
     open: async (page) => {
@@ -495,12 +551,9 @@ const shots: Shot[] = [
   {
     section: 'scanning', name: 'workflow-builder', route: () => workflowId && `/scans/workflows/${workflowId}`,
     open: async (page) => {
-      // After the initial fit-to-view, zoom in so the steps are readable.
+      // The whole chain, as the initial fit-to-view shows it.
       await page.waitForTimeout(2000)
-      for (let i = 0; i < 2; i++) {
-        await page.locator('.react-flow__controls-zoomin').first().click().catch(() => {})
-        await page.waitForTimeout(300)
-      }
+      await page.locator('.react-flow__controls-fitview').first().click().catch(() => {})
     },
   },
   {
@@ -510,6 +563,9 @@ const shots: Shot[] = [
       await dialog(page).waitFor()
     },
   },
+
+  // Before the CI wizards, which fill the log with their own entries.
+  { section: 'security', name: 'audit-log', route: '/settings/audit-log' },
 
   // CI/CD
   { section: 'scanning', name: 'ci-pipelines', route: '/ci-cd' },
@@ -582,6 +638,7 @@ const shots: Shot[] = [
 
   // Sensors
   { section: 'sensors', name: 'sensors-list', route: '/sensors' },
+  { section: 'sensors', name: 'held-results', route: '/sensors?tab=held' },
   { section: 'sensors', name: 'scan-zones', route: '/sensors?tab=zones' },
   {
     // The approval page a person reaches from the sensor's printed link
@@ -615,10 +672,9 @@ const shots: Shot[] = [
   },
   { section: 'user-guide', name: 'notification-channels', route: '/settings/integrations/notifications' },
   { section: 'user-guide', name: 'settings-general', route: '/settings/general' },
-  { section: 'security', name: 'audit-log', route: '/settings/audit-log' },
 
   // The website (openctemio/website, src/assets/shots)
-  { section: 'website', name: 'dashboard-dark', route: '/', dark: true },
+  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, open: refreshDashboard },
   { section: 'website', name: 'scope-entries', route: '/scope' },
   { section: 'website', name: 'assets-domains', route: '/assets?types=domain,subdomain' },
   { section: 'website', name: 'exposure-chains', route: '/exposure-chains' },
@@ -634,28 +690,37 @@ const shots: Shot[] = [
   // Platform console (its own site). The session is elevated, as the banner in the pictures shows.
   { section: 'user-guide', name: 'admin-organizations', as: 'admin', route: '/organizations' },
   { section: 'identity', name: 'admin-organization-sso', as: 'admin', route: `/organizations/${alex.tenantId}?tab=sso` },
-  { section: 'user-guide', name: 'admin-administrators', as: 'admin', route: '/security/administrators' },
-  { section: 'operations', name: 'admin-system-logs', as: 'admin', route: '/security/activity' },
+  {
+    // The four SAML steps on one page, on an organization without single sign-on yet.
+    section: 'identity', name: 'saml-setup', as: 'admin', route: () => labsId && `/organizations/${labsId}?tab=sso`,
+    height: 1440,
+    open: async (page) => {
+      await page.getByTestId('sso-method-picker').getByText('Microsoft Entra ID').first().click()
+      await page.getByText(/^Set up Microsoft Entra ID/).first().waitFor({ timeout: 15000 })
+    },
+  },
   { section: 'console', name: 'overview', as: 'admin', route: '/' },
   { section: 'console', name: 'health', as: 'admin', route: '/health' },
   { section: 'console', name: 'organizations', as: 'admin', route: '/organizations' },
-  { section: 'console', name: 'organization-detail', as: 'admin', route: `/organizations/${alex.tenantId}` },
   { section: 'console', name: 'users', as: 'admin', route: '/users' },
-  { section: 'console', name: 'access-requests', as: 'admin', route: '/requests' },
   { section: 'console', name: 'signups', as: 'admin', route: '/requests/sign-ups' },
   { section: 'console', name: 'platform-scanning', as: 'admin', route: '/scanning/platform' },
   { section: 'console', name: 'platform-sensors', as: 'admin', route: '/sensors' },
   { section: 'console', name: 'content-catalog', as: 'admin', route: '/scanning/content-catalog' },
   { section: 'console', name: 'administrators', as: 'admin', route: '/security/administrators' },
   { section: 'console', name: 'activity', as: 'admin', route: '/security/activity' },
-  { section: 'console', name: 'sessions', as: 'admin', route: '/security/sessions' },
   { section: 'console', name: 'approvals-approver', as: 'admin', route: '/security/approvals' },
-  { section: 'console', name: 'ai-provider', as: 'admin', route: '/system/ai-provider' },
   { section: 'console', name: 'alerts', as: 'admin', route: '/system/alerts' },
-  { section: 'console', name: 'captcha', as: 'admin', route: '/system/captcha' },
   { section: 'console', name: 'configuration', as: 'admin', route: '/system/configuration' },
+  {
+    // Filled in, not saved: the scratch stack has no proxy.
+    section: 'console', name: 'outbound-connections', as: 'admin', route: '/system/outbound-connections',
+    open: async (page) => {
+      await page.getByRole('radio', { name: /through a proxy/i }).click()
+      await page.getByLabel(/proxy address/i).first().fill('http://proxy.example.com:3128')
+    },
+  },
   { section: 'console', name: 'limits', as: 'admin', route: '/system/limits' },
-  { section: 'console', name: 'software-updates', as: 'admin', route: '/system/software-updates' },
   { section: 'identity', name: 'admin-system-signup', as: 'admin', route: '/system/sign-up' },
   {
     section: 'console', name: 'elevate', as: 'adminro', route: '/',

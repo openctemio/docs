@@ -21,7 +21,7 @@ an AppSec team can run the gate without being administrators.
 {:toc}
 
 ![The Gate policy tab: the always-on rules, the organization policy and a repository policy in warn mode]({{ site.baseurl }}/assets/images/scanning/ci/ci-gate-policy.png)
-*Figure: Gate policies of example-org.*
+*Figure: Gate policies of example-corp.*
 
 ## Always on
 
