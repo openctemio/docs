@@ -133,7 +133,8 @@ invitation or in a directory group mapping. Nobody gets them by the upgrade.
 - **Fix lead** also assigns findings and plans remediation tasks, in the same
   data.
 
-A fixer without access to dashboards lands on **My work** after signing in. See
+A fixer without access to dashboards lands on **My work** after signing in. Send them
+[Fixing findings](../start/fixer.md), a one-page introduction. See
 [Built-in roles](../identity/roles-and-permissions.md#built-in-roles).
 
 ### Transfer ownership
