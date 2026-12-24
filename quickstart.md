@@ -113,7 +113,7 @@ To open the console without a tunnel, publish it on a private or VPN address of 
 4. Sign in again with your e-mail, the new password and a code.
 
 The console opens on **Overview**. On a new install it lists a few things under **Needs attention**;
-an emergency-access test reminder and a backup reminder there are expected on the first day.
+a backup reminder there is expected on the first day.
 
 Full guide: [First administrator](install/first-admin.md) and
 [Platform administration](user-guide/11-platform-administration.md).
