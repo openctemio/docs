@@ -30,10 +30,14 @@ never shares a process with the keys.
 
 ## Install
 
-1. In OpenCTEM, **Discovery > Sensors > Add sensor**, pick where it will run: the command the console shows carries a single-use pairing code. The Tenable.sc connector uses that code (`SENSOR_PAIRING_CODE`), so copy the code from it. (The
-   connector settings dialog under **Organization settings > Integrations > Vulnerability
-   scanners > Connect Tenable.sc** also shows the install command, under
-   **No connector yet? Run it next to Tenable.sc**.)
+1. Decide how the connector pairs. Started without a code, it prints its own
+   code, which you type into **Discovery > Sensors > Add sensor**. To make the
+   code first (needed on an installation with several organizations), call
+   `POST /api/v1/sensor-pairings/expectations` and set `SENSOR_PAIRING_CODE`
+   ([Pairing](pairing.md#start-from-a-code-made-first-automation)). The
+   connector settings dialog under **Organization settings > Integrations >
+   Vulnerability scanners > Connect Tenable.sc** also shows a run command,
+   under **No connector yet? Run it next to Tenable.sc**.
 2. Create a least-privilege Tenable.sc user for OpenCTEM (view on the
    repositories you want pulled; for scans, "create scans" with the allowed
    policies shared to it) and save its API keys in two files.
@@ -60,14 +64,13 @@ never shares a process with the keys.
    docker run -d --name connector-tenable --restart unless-stopped \
      --read-only --cap-drop ALL --security-opt no-new-privileges:true \
      -e SENSOR_API_URL=https://openctem.example.com \
-     -e SENSOR_PAIRING_CODE=XXXX-XXXX \
      -v connector-tenable-data:/var/lib/openctem \
      -v /etc/openctem/connectors:/etc/openctem/connectors:ro \
      -v /run/secrets/tenable-sc:/run/secrets/tenable-sc:ro \
      ghcr.io/openctemio/connector-tenable:{{ site.data.versions.connector_tenable }}
    ```
 
-5. Approve the pairing in OpenCTEM (check the fingerprint in
+5. Approve the pairing in OpenCTEM (check the code and the fingerprint in
    `docker logs connector-tenable`) and choose the **Scanner connector**
    profile under **What it may do** (tool `tenable_sc`). A new sensor is at trust level **New**:
    it receives syncs only. Trust it before you launch scans.
@@ -142,6 +145,12 @@ If the organization is created after the install, run the installer, the playboo
 | Sync | when (schedule, Sync now), incremental or full, minimum severity, a subset of repositories | which repositories may be read at all |
 | Scans | targets (after the scope gate), policy, repository, zone, maximum duration | whether scans are allowed, which policies, repositories and zones, the most targets and the longest scan |
 | Licence rotation | batch size and timing | whether the rotation repository may be recycled (`recycle`, off by default) |
+
+From v0.36.1 a sync also reads the scan definitions, asset lists, repositories
+and scan zones that the connector may see, when the connector supports it.
+`GET /api/v1/integrations/{id}/scope-objects` lists them (`integrations:read`).
+It authorizes no scan and changes no scope entry. What the API key cannot read
+is named per kind, and a read that did not arrive completely changes nothing.
 
 The platform never sends a URL, a header or a free-form filter, and can only
 narrow what you allowed. The full configuration reference, TLS pinning, limits

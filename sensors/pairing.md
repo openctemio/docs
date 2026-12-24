@@ -60,36 +60,46 @@ Owners and administrators hold all of them.
 
 ## Add a sensor: one command, one approval
 
-Add sensor offers one path. The command carries a single-use code, so the
-console finds the sensor by itself, and the sensor prints the same code, a
-link to approve it on and its fingerprint.
+Add sensor shows one command to run on the host and a field for the code the
+host prints. Nothing is asked first.
 
 ![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Approving a sensor.*
 
-1. In the console open **Discovery > Sensors > Add sensor**. It first asks
-   **What will this sensor scan?**
-   - **Internet-facing** (the default): public domains and addresses. The
-     command never lets the sensor reach private networks.
-   - **Internal networks**: the private networks the host reaches, such as
-     `10.0.0.0/16`. The command adds `SENSOR_ALLOW_PRIVATE_TARGETS=1` with a
-     comment that explains it: running the command is the host owner's
-     consent to scan private addresses. Tick **Also restrict this host to
-     these networks** to add `SENSOR_ALLOWED_RANGES` as well; the sensor then
-     refuses every target outside them.
-   - **Both**: internal networks and internet-facing targets (the private
-     switch, never a range restriction).
+1. In the console open **Discovery > Sensors > Add sensor**. Under **Run this
+   on the host**, copy the command and run it on a Docker host:
 
-   Under **Where will it run?** pick Docker, Docker Compose, Kubernetes or a
-   Linux service.
-   The dialog shows **Run this command on the host**: copy it and paste it on
-   the host. A platform behind a private certificate authority gets a command
-   that pins that authority (the dialog names its SHA-256). The Docker command
-   uses `sudo` to write `/etc/openctem` (the seccomp profile, the CA, the host
-   owner's policy file and kill switch); on a host without `sudo` or with a
-   read-only `/etc`, pick Docker Compose, which keeps its files in the
-   current directory. Every form, as the release renders it, is on
-   [Run the sensor](run-the-sensor.md#start-the-sensor).
+   ```sh
+   docker run --rm <image>@sha256:<digest> install <platform-url> --join <value> | sh
+   ```
+
+   The first part checks from a container that the host reaches the platform
+   and prints a script. The script runs on the host with the Docker rights of
+   the person who runs it, and starts one locked-down container that keeps its
+   identity in one volume. **What this command does** in the dialog says the
+   same. The command holds no secret, so you can use it on more hosts.
+   - **Show every step** shows the Docker command written out, and **Other
+     ways to install** offers Docker Compose, Kubernetes, a Linux service and
+     several sensors on one host. Every form, as the release renders it, is on
+     [Run the sensor](run-the-sensor.md#start-the-sensor).
+   - `--join` (in the other forms, `SENSOR_JOIN`,
+     [setting](settings.md#SENSOR_JOIN)) names your organization and the
+     platform's public fingerprints, so only your organization can approve the
+     sensor. A damaged or contradicting value stops the sensor with one
+     sentence.
+   - The command does not let the sensor reach private networks. That is the
+     host owner's choice: set `SENSOR_ALLOW_PRIVATE_TARGETS=1` on the host,
+     or follow the fix the [setup checklist](#ready-to-scan)
+     shows.
+   - A platform behind a private certificate authority gets a command that
+     pins that authority.
+
+   An organization turns the one-line command off under **Organization
+   settings > Scanning > Sensor job safety**, or with
+   `short_install_allowed` set to `false` in
+   `PUT /api/v1/sensors/identity-policy` (`sensors:grant:narrow`; turning it on
+   again needs `sensors:grant:widen`). The dialog then shows the written-out
+   steps.
 2. The sensor starts, creates its key and prints:
 
    ```
@@ -104,12 +114,10 @@ link to approve it on and its fingerprint.
    `kubectl logs`. The line with the link needs `APP_URL` to be set on the
    platform; without it the sensor prints the code and you enter it on the
    approve page.
-3. The Add sensor dialog shows **Waiting for the sensor** and moves to the
-   approval by itself (it checks every 3 seconds; **Check now** checks at
-   once). Or open the link the sensor printed. The link opens **/activate**
+3. Type the code under **Enter the code the host shows** and choose **Find
+   sensor**. Or open the link the sensor printed. The link opens **/activate**
    (**Approve a sensor**), which takes the code out of the address bar and
-   never approves when it loads. Without a code in the link, type the code
-   the sensor printed.
+   never approves when it loads.
 4. The review names the organization the sensor joins ("The sensor joins
    *name*") and shows the host name, system, product, sensor and SDK version,
    the address the request came from with its network class (private network
@@ -124,8 +132,7 @@ link to approve it on and its fingerprint.
    audited at high severity and notifies every administrator; the sensor then
    shows a new code and link.
 6. **Set it up for scanning** (shown when it applies):
-   - **Networks it scans**: the private ranges, prefilled from the first
-     question. The sensor joins the scan zone with exactly these ranges, or a
+   - **Networks it scans**: the private ranges. The sensor joins the scan zone with exactly these ranges, or a
      new zone named after it is created, in the same step (needs the
      permission to manage scan zones).
    - **Also add these networks to scope**: after the approval the console
@@ -143,6 +150,9 @@ link to approve it on and its fingerprint.
    profile, below) and existing scan zones, then **Approve into** the
    organization, re-authenticating (your authenticator code, or your password;
    no prompt if you signed in recently).
+   The code or password you give here counts as a
+   re-authentication for 10 minutes, so allowing active scanning right after
+   does not ask again.
 8. The dialog ends on **Ready to scan?**, the sensor's readiness checklist
    (below).
 
@@ -374,7 +384,7 @@ action:
 |---|---|
 | Online | Run the install command, or check the sensor reaches the platform |
 | Trusted for active scanning | **Trust this sensor** (needs the permission to widen grants) |
-| Host allows private networks | The host owner sets `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restarts the sensor |
+| Host allows private networks | The host owner sets `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restarts the sensor. From v0.36.1, a sensor that sees the host's `/etc/openctem` shows `sudo touch /etc/openctem/allow-private` instead, which takes effect at once |
 | Host kill switch off | The host owner removes `/etc/openctem/STOP` |
 | Networks assigned | **Assign networks** (scan zones) |
 | Networks in scope | **Add to scope**, or wait for the approval someone else gives |
