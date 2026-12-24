@@ -63,6 +63,9 @@ flowchart TD
    **Review first** proposes every close, **Off** closes nothing.
 8. A closed finding that a later scan reports again reopens.
 
+From v0.36.2 a repository scan (CI run or sensor scan) also needs the rules it
+ran: see [what counts as a covered scan](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan).
+
 {: .note }
 > A passing [retest](retest.md) and a source that reports an issue as mitigated
 > follow the closing mode too. Tenable.sc findings need more: a

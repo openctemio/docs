@@ -135,7 +135,10 @@ flowchart TD
     repository and dropped nothing, no scanner failed and every upload was
     applied;
   - the finding was last seen by the same tool in the same pipeline, and
-    nothing saw it since.
+    nothing saw it since;
+  - from v0.36.2, the run ran the same rules as the one that reported it. A
+    changed rule set or tool version leaves the finding open
+    ([covered scans](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan)).
 
   A run that would close more than 100 findings and more than half of the
   tool's open findings closes nothing: the findings wait in **Ready to

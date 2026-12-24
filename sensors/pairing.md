@@ -518,6 +518,13 @@ has:
 - an optional **Approve each sensor**: sensors then wait under **Waiting for
   approval** until you compare the fingerprint and approve them.
 
+From v0.36.2 a sensor whose first answer from the platform got lost may repeat
+the step with the same token and the same key (keep its data volume). The repeat
+replaces its open request, counts no second use and does not extend the 10
+minutes. An approval dialog that is open shows the new fingerprints and says
+**The sensor asked again. Check the new code.**; check the new code before you
+approve. Revoking a token also closes the requests it opened that nobody approved.
+
 The token is shown once. Put it in a root-only file or a Kubernetes Secret
 and point the sensor at it with
 [`SENSOR_ENROLLMENT_TOKEN_FILE`](settings.md#SENSOR_ENROLLMENT_TOKEN_FILE)

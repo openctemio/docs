@@ -203,6 +203,17 @@ memory, backups and more) are in the
 [full guide](https://github.com/openctemio/openctem/blob/develop/server/docs/operations/monitoring.md).
 On Kubernetes the chart ships the same rules for the API (see above).
 
+## The server clock ran ahead
+
+From v0.36.2 background jobs (sensor health, coverage, dashboards, vulnerability
+matching, ticket sync, threat alerts and others) go on at once after the server
+clock ran ahead and was set back; before, they waited until the clock reached the
+stored time again. The API log then says `background job lease lay in the future
+and was taken over`, with the job and how far ahead the time was. Check the time
+service of the database host. Work queued while the clock was ahead, such as an
+import or a notification, can still wait until its stored time. Sign-in lockouts
+do not change.
+
 ## What to watch first
 
 - `/health` from outside, and certificate expiry of the public URL.
