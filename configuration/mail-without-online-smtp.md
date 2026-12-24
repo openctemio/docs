@@ -47,8 +47,8 @@ delivers the message.
    *Send As* on that address; on Postfix, add the login to the sender login maps.
 2. **Pick how OpenCTEM is allowed in.**
    - *Authenticated submission* (recommended): port 587 with STARTTLS and the
-     account from step 1. The server must offer the sign-in method **PLAIN**. If it
-     offers only LOGIN, as Microsoft 365 does, use the next way
+     account from step 1. The server must offer the sign-in method **PLAIN** or
+     **LOGIN** (before v0.36.1, only PLAIN works)
      ([how to check](email.md#which-mail-servers-work)).
    - *By address*: a receive connector (Exchange) or `mynetworks` entry (Postfix)
      that relays for OpenCTEM's address only, never for a whole network. Leave the
@@ -185,7 +185,7 @@ A failure says what to fix:
 | The certificate is not issued for the server name | You entered a name that is not on the certificate | Use the name on the certificate (for the kit's relay: `mail-relay`). |
 | The certificate is expired or not valid yet | Certificate expired, or the server clock is wrong | Renew it; check the clock. |
 | The secure connection failed | Wrong port, or STARTTLS is on for a port that expects implicit TLS (465), or the server only speaks old TLS | Use 587 with STARTTLS; TLS 1.2 or later is required. |
-| The mail server refused the user name or password | Authentication failed | Check the account; some servers want the full address as the user name. The server must offer PLAIN or LOGIN (PLAIN only before v0.36.0) ([Which mail servers work](email.md#which-mail-servers-work)). |
+| The mail server refused the user name or password | Authentication failed | Check the account; some servers want the full address as the user name. The server must offer PLAIN or LOGIN (PLAIN only before v0.36.1) ([Which mail servers work](email.md#which-mail-servers-work)). |
 | The mail server wants you to sign in | The relay requires authentication | Enter a user name and password, or allow OpenCTEM's address on the server. |
 | The mail server refused to relay | Relay denied: the server does not relay for this client or domain | Authenticate, or add OpenCTEM's address to the server's relay rules. |
 | The mail server refused the sender address | The account may not send as this address | Grant send-as rights, or change the sender address. |

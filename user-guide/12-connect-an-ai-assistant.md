@@ -209,7 +209,7 @@ The consent screen is the one place where you decide. Read it before you choose 
 
 | On the screen | What it tells you |
 |---|---|
-| **Connect {application} to OpenCTEM?** | The name the application gave itself. A name is not proof of who it is: look at the next line. |
+| **Connect {application} to OpenCTEM?** | The name the application gave itself. A name is not proof of who it is: look at the next line. From v0.36.1 an application whose name starts with the product's name is refused, unless your organization registered it or the platform operator trusts its publisher. |
 | **Published by {host}** | The application's identity document is published on that host, and your organization (or the platform) trusts that host. This is the line to check: `claude.ai` for Claude on the web. |
 | **Registered by your organization** | An administrator registered this application in OpenCTEM. |
 | **Unverified: registered itself** with an **Unverified** badge | Nobody vouches for the name. See [Unverified applications](#unverified-applications). |
@@ -427,6 +427,10 @@ unless noted):
 | `mcp_client.registered` / `mcp_client.deleted` | An organization application was registered or deleted. |
 | `mcp_action.requested`, `mcp_action.confirmed`, `mcp_action.refused` | An assistant asked to add a comment, and the person confirmed or refused it. |
 
+From v0.36.1, what an AI application or an API key changes is also labelled with which one did it
+and for whom. The label is in the audit entry and in the API (`via`); it cannot be changed or
+removed.
+
 Every individual tool call is also logged with the tool name, the connection, the outcome and a
 sanitized summary of its arguments (never free-text search terms or results).
 
@@ -495,7 +499,7 @@ persuaded, so use the assistant in a way that limits the damage.
 | `401 Invalid credentials` from the MCP endpoint | The token is wrong, expired, revoked, the membership ended, or a required DPoP proof is missing or invalid. | Reconnect. A `WWW-Authenticate: DPoP` header names the accepted algorithms. |
 | `403 Your organization does not allow API keys on the MCP server` | **API keys on the MCP server** is off. | Use OAuth, or ask an administrator. |
 | `403 IP_NOT_ALLOWED` | The organization's IP allowlist applies to MCP like the REST API. | Connect from an allowed network. |
-| `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. | Wait; reduce automated polling. |
+| `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. From v0.36.1 one person also has 3600 per hour over all their connections. | Wait; reduce automated polling. |
 | `campaign_restricted` from a pentest tool | The campaign is above the organization's TLP limit, or its lead excluded it. | Ask an administrator (limit) or the campaign lead. |
 | A tool answers `not_found` for something you know exists | You cannot read it with your access (the same answer is given for "does not exist"). | Check your campaign membership and data scope. |
 | An administrator cannot see a campaign through the assistant | Assistants never use the administrator bypass; pentest tools need campaign membership. | Be added to the campaign. |
@@ -545,7 +549,7 @@ For security reviewers.
   a severity or a status by itself.
 - **Network and abuse controls.** The browser-origin guard, the organization's IP allowlist and a
   per-address rate limit run before authentication; each connection is limited to 3600 requests per
-  hour. List tools return at most 100 rows per page and say whether there are more (`has_more`,
+  hour, and so is each person over all their connections. List tools return at most 100 rows per page and say whether there are more (`has_more`,
   `next_page`).
 - **Policy is live.** Changing the policy applies at consent, token issue, refresh and every MCP
   request, so turning access off or removing a host takes effect immediately.

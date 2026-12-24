@@ -152,7 +152,7 @@ There are two ways to link:
   account. Sign in to that account the usual way; the app asks **Link Google to your account?** with
   the code (or password) field. **Link** links it and signs out your other sessions; **Not now**
   forgets it. The offer lasts 10 minutes and works once, in the same browser.
-- **From your settings.** Open **Account settings > Security > Connected sign-in methods**, click **Link**
+- **From your settings.** Open **Account settings > Security > Sign-in methods**, click **Link**
   next to Google, GitHub or Microsoft, enter the code (or password), sign in at the provider, and come
   back with the provider linked. The provider account does not need the same email address. The link
   starts on the web server: its one-time browser binding stays in an HttpOnly cookie and never

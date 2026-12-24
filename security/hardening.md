@@ -252,7 +252,7 @@ whenever `DB_MIGRATE_USER` is set (the production `.env.example` sets it). If `D
 unset, everything connects as `DB_USER`. For an external database, run the script once as a
 superuser. Re-run the script after every upgrade (the Compose `db-grants` step and the chart do
 it): releases add console tables and grants to it, and with `DB_ADMIN_USER` the console fails until
-it is re-run (for example, console passkey and recovery-code sign-in fails, and the console answers
+it is re-run (for example, console passkey and backup-code sign-in fails, and the console answers
 503 for the platform role tables). In production the API refuses to start while its app role can
 write the console's identity or factor tables. The guide with the migration path for existing
 installations is

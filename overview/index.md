@@ -152,7 +152,7 @@ The design documents (RFCs) and the roadmap live in the
 ## Read next
 
 - [Quickstart](../quickstart.md): install, pair a sensor and run a first scan
-  in about 15 minutes.
+  in about an hour.
 - [Works with](works-with.md): scanners, CI systems, trackers, chat, sign-in, AI
   and ways to install.
 - [Architecture](architecture.md): the components and how data flows.

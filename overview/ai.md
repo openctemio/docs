@@ -24,7 +24,7 @@ remediation work without it.
 |---|---|---|
 | [AI triage](../user-guide/ai-suggestions-and-approval.md) | A second opinion on one finding: severity, how likely it is a false positive, steps to fix. It can also run on new findings by itself. | Off |
 | [AI agents](../user-guide/ai-agents.md) | An account of its own that analyzes a finding, comments on it and asks people for a decision. Named owners answer for it. | None exists |
-| [Assistant](../api/assistant.md) (from v0.36.0) | Answers questions from the data you can read. Used through the API; the console has no screen for it yet. | Off |
+| [Assistant](../api/assistant.md) (from v0.36.1) | Answers questions from the data you can read. Used through the API; the console has no screen for it yet. | Off |
 | [Your own assistant](../user-guide/12-connect-an-ai-assistant.md) | Claude or another MCP client reads your data with your rights and uses its own model. | On for approved applications; nothing connects until a person allows it |
 
 The first three use the language model your installation or organization chooses. The last one
@@ -71,7 +71,7 @@ To keep everything in your own network:
    and turns on **Allow private addresses** ([console settings](../console/settings.md)). An
    organization's own provider must be a public https address.
 2. Organizations choose **Platform AI**.
-3. Optional, from v0.36.0: the administrator marks the model as internal, and each organization may
+3. Optional, from v0.36.1: the administrator marks the model as internal, and each organization may
    then [send it real data](../user-guide/ai-data-masking.md#real-data-for-a-model-you-control).
 4. Do not connect assistants that use a model outside your network, or turn them off.
 

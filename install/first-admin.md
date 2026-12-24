@@ -172,7 +172,7 @@ The platform console is read-only until you elevate: **Organizations** shows
 
 ### Replace an administrator
 
-From v0.36.0 `-force` replaces the administrator entry and keeps the account. The command says
+From v0.36.1 `-force` replaces the administrator entry and keeps the account. The command says
 what it replaces and keeps before it asks you to confirm.
 
 | The administrator's account | Replaced | Kept |

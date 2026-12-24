@@ -6,7 +6,7 @@ nav_order: 10
 
 # Assistant API
 
-From v0.36.0 the assistant answers a question from the data the asking person can read, or from the
+From v0.36.1 the assistant answers a question from the data the asking person can read, or from the
 product documentation. It is used through the API; the console has no screen for it yet. It reads
 with that person's current access and changes nothing.
 

@@ -34,7 +34,7 @@ Turning 2FA on signs out every other session of your account.
 
 **Turning 2FA off** (Account settings > Security) is refused with `409 MFA_REQUIRED_BY_POLICY` while an
 organization you belong to, or the platform's two-factor floor (also during its grace period),
-requires it; the page names who requires it. The refusal is audited and never spends a recovery
+requires it; the page names who requires it. The refusal is audited and never spends a backup
 code. When it is allowed, turning off signs out every other session of your account.
 
 **Replace authenticator** moves 2FA to a new phone (`POST /api/v1/me/2fa/replacement/start`, then
@@ -127,7 +127,7 @@ The platform sets the lowest two-factor requirement every organization is held t
   install. An installation that already had users when the floor shipped keeps `none`, so an
   upgrade locks nobody out; the console then recommends raising it. The server
   default is `AUTH_MFA_FLOOR`; a value a platform owner stores wins.
-- **Who changes it.** A platform owner, in the platform console under **Settings > Two-factor** (see
+- **Who changes it.** A platform owner, in the platform console under **Settings > Organizations > Two-factor** (see
   [Console settings](../console/settings.md#two-factor-floor)).
 - **Grace.** People the floor newly covers keep signing in without two-factor for a while: 14 days
   from the floor taking effect for existing members, 7 days from account creation for new accounts,
@@ -256,7 +256,8 @@ tokens, the secret store, content sources, storage settings, CI and code host se
 apps, scope, scan and retest approvals, audit export, deleting a service account or a key, and
 leaving an organization. It also covers the actions that were already sensitive: governance
 settings, finding approvals and closing several findings at once. Approving a new sensor's pairing
-is the exception: it always takes your code or password in its own form. See the
+is the exception: it always takes your code or password in its own form. From v0.36.1 that proof
+also counts as a re-verification of your session for 10 minutes. See the
 [re-verification policy](#re-verification-policy) below for when they ask.
 
 ### Re-verification policy

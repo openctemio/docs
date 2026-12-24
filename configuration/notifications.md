@@ -13,7 +13,9 @@ Notification channels send an organization's events (new findings, SLA
 breaches, approvals, offline sensors and more) to Slack, Microsoft Teams,
 Telegram, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
 in the web console; the operator needs no environment variables for them beyond
-a working [encryption key](environment-variables.md#encryption-keys).
+a working [encryption key](environment-variables.md#encryption-keys). A Splunk
+event collector is added on its own page, **Organization settings >
+Integrations > Event forwarding**.
 
 Users also get in-app notifications in the console; those need no setup.
 
@@ -150,7 +152,7 @@ control characters are removed and lengths are capped before sending).
 
 ## When a destination changes
 
-From v0.36.0, when someone adds a notification channel, webhook, event forwarding or ticketing
+From v0.36.1, when someone adds a notification channel, webhook, event forwarding or ticketing
 integration, or changes where it sends data, the organization's other active owners and
 administrators get an in-app notice: who, which integration and the new host (never a full
 address, token, chat id or recipient). Changes by one person within ten minutes are one notice. A
@@ -188,14 +190,6 @@ kept in the history.
 
 Events about assets that only private bug-bounty
 programs list go only to the channels attached to those programs.
-
-## Changes of destination
-
-From v0.36.0 the organization's other active owners and administrators get an in-app notice when a
-notification channel, webhook, event-forwarding (Splunk HEC) or ticketing integration is added or
-starts to send somewhere else. It says who changed it, which integration and the new host. It
-never shows a full address, path, token or recipient. Several changes by one person within ten
-minutes make one notice. Changing a name, severity or template sends nothing.
 
 ## Delivery
 

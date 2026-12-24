@@ -130,7 +130,7 @@ them to the API):
   (`octm_rt_...`) rotate on every use; presenting a used one again revokes the connection. An unused
   refresh token lasts 14 days, and a connection ends at the policy's **Connections last (days)**
   limit (1 to 90, default 90).
-- **Requests.** Each connection may send 3,600 requests an hour. From v0.36.0 all applications that
+- **Requests.** Each connection may send 3,600 requests an hour. From v0.36.1 all applications that
   one person connected also share 3,600 requests an hour, over every organization. Over the limit
   the answer is `429` with `Retry-After`.
 - **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
@@ -165,6 +165,9 @@ them to the API):
   connections last, the TLP limit) is checked at consent, at every token issue and refresh, and on
   every request, so a change applies to existing connections at once. The platform operator can add
   hosts that every organization treats as verified with `MCP_OAUTH_TRUSTED_CLIENT_HOSTS`.
+- **Names.** From v0.36.1 an application whose name starts with the product's name cannot ask for
+  access, unless your organization registered it or the operator trusts its publisher. Existing
+  connections keep working.
 
 The person-facing steps and the administrator screens are in
 [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).

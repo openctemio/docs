@@ -259,15 +259,15 @@ its address gets "not found".
 ### The campaign list
 
 Test campaigns are listed with fix campaigns on [Campaigns](campaigns.md)
-(`/campaigns`). The old address `/pentest/campaigns` opens that page filtered
-to test campaigns, and a link to `/pentest/campaigns?id={id}` opens that
-campaign.
+(`/campaigns`). From v0.36.1 every campaign opens at `/campaigns/{id}`. The old
+addresses still work: `/pentest/campaigns` opens the list filtered to test
+campaigns, and `/pentest/campaigns/{id}` or `?id={id}` opens that campaign.
 
 ### Create a campaign
 
 **New campaign** on [Campaigns](campaigns.md) asks for the type, a name, what is
 tested and the dates, then opens the new campaign's page. Fill in the client,
-scope, rules of engagement and team there. From v0.36.0 the default checklists
+scope, rules of engagement and team there. From v0.36.1 the default checklists
 of what is tested are added; in v0.35.x none are, so choose **Add checklist** on
 the **Checklist** tab.
 
@@ -313,7 +313,7 @@ holds the profile, which the lead can edit:
 
 ### The campaign page
 
-A campaign's page (`/pentest/campaigns/{id}`) has the tabs **Overview**,
+A campaign's page (`/campaigns/{id}`) has the tabs **Overview**,
 **Findings**, **Retests**, **Report**, **Scope**, **Team**, **Checklist** and
 **Rules**. The header carries the phase actions (the next step first, for
 example **Finish testing**), **Export** and **Import**.

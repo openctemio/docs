@@ -149,7 +149,7 @@ Open an organization for its tabs:
 - **Limits**: caps for this organization, such as seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
   overrides the default storage quota). No limit applies unless one is set, except
-  **Open invitations** (from v0.36.0): an organization can have at most 500
+  **Open invitations** (from v0.36.1): an organization can have at most 500
   invitations waiting for an answer, unless you set another number here. A
   lower limit never removes anything: additions over it are refused. Changing a
   limit needs an operations admin or the Billing role and a confirmation, and is audited. From

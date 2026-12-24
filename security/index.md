@@ -149,13 +149,13 @@ integration, ask only when the organization turns that on (off by default). See
 
 Three layers apply to every organization request:
 
-1. **Roles and permissions**: built-in roles (owner, admin, member, viewer) and custom roles made of
-   185 permissions. Custom roles cannot hold more than their creator holds. The permissions that
+1. **Roles and permissions**: built-in roles (owner, admin, member, viewer and, from v0.36.1, Fix lead and Fixer) and custom
+   roles made of 186 permissions. Custom roles cannot hold more than their creator holds. The permissions that
    hand out or change sensor credentials, scan zones and CI trust configurations are reserved for the
    built-in owner and admin roles, and the owner role is never assigned through the Roles API: a
    system role reaches a person only through their membership. The audit log needs a role with full
    data access.
-2. **Data scope**: members and viewers see only the assets assigned to their teams or granted to them
+2. **Data scope**: people who are not owners or admins see only the assets assigned to their teams or granted to them
    directly, and the findings and other records linked to those assets. With no assignment they see
    nothing. Out-of-scope records answer `404`. Dashboards and suppressions follow the same scope.
 3. **Modules**: a disabled module answers `403 MODULE_NOT_ENABLED`. Modules are a product switch, not

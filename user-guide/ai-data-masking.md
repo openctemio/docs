@@ -7,7 +7,7 @@ nav_order: 10.6
 # Organization settings > Organization > AI: data masking
 
 Before OpenCTEM sends a finding to an AI model, it replaces your real hosts, addresses, people and
-other identifiers with typed placeholders (from v0.36.0 you can allow real data for
+other identifiers with typed placeholders (from v0.36.1 you can allow real data for
 [a model you control](#real-data-for-a-model-you-control)). The model reasons on `HOST_4K2QA` and
 `IP_PRIV_7M3XB`, and OpenCTEM turns the placeholders in its answer back into real values. The
 mapping never leaves the platform.
@@ -39,7 +39,7 @@ analysis or another organization, so placeholders cannot be linked across runs. 
 
 ## Secrets are never sent
 
-Unless you turn on **Secret values too** for [a model you control](#real-data-for-a-model-you-control) (from v0.36.0), a secret is replaced before anything is sent, is never stored in the mapping and is never turned
+Unless you turn on **Secret values too** for [a model you control](#real-data-for-a-model-you-control) (from v0.36.1), a secret is replaced before anything is sent, is never stored in the mapping and is never turned
 back, even if the model repeats the placeholder. The model only learns its type and length
 (`SECRET_1: API token, 40 chars`). A leaked-secret finding does not send its code snippet at all.
 
@@ -65,7 +65,7 @@ event, flagged when it makes masking looser; the term values themselves are neve
 
 ## Real data for a model you control
 
-From v0.36.0 one connection can get findings as they are: names, addresses, people and code.
+From v0.36.1 one connection can get findings as they are: names, addresses, people and code.
 Masking stays on for every other connection, and nothing changes until an owner or administrator
 turns this on. It is possible for two models only:
 

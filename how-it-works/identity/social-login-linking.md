@@ -80,7 +80,7 @@ sequenceDiagram
    is refused until two-factor is turned on.
 4. Linking ends every other session first.
 5. The same proof is asked to link a provider from **Account > Security >
-   Connected sign-in methods**, and to unlink one. The last sign-in method
+   Sign-in methods**, and to unlink one. The last sign-in method
    cannot be removed.
 
 ### Accounts that are bound without the link step

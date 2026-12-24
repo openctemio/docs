@@ -115,7 +115,7 @@ domains and public suffixes are refused. OpenCTEM checks the record every day: i
 the domain stops admitting new people and the owners and admins are alerted.
 
 Each verified domain has a **New people...** action: **Admit new people** (on or off) and the **Role**
-they join with (**Identity provider default**, **Viewer** or **Member**). Admitting more people or
+they join with (**Identity provider default**, **Viewer**, **Fixer** or **Member**). Admitting more people or
 with a higher role waits for an owner's approval; lowering applies at once. Administrators are
 never added this way.
 
@@ -192,7 +192,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
 3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
-   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.0, **Fixer** are the other choices. SSO never makes anyone an
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Fixer** are the other choices. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -259,12 +259,12 @@ open it and fill in:
 | Field | Value |
 |---|---|
 | **Display name** | The button label, for example `Sign in with Example Corp` |
-| **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations` and `consumers` are refused. From v0.36.0 the field is **Directory ID or domain**: you may type the directory's domain, the console shows the ID it belongs to, and the ID is saved. When the domain later moves to another directory, the console says so and changes nothing. Before v0.36.0, domain names are refused. |
+| **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations` and `consumers` are refused. From v0.36.1 the field is **Directory ID or domain**: you may type the directory's domain, the console shows the ID it belongs to, and the ID is saved. When the domain later moves to another directory, the console says so and changes nothing. Before v0.36.1, domain names are refused. |
 | **Client ID** | The Application (client) ID |
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional, comma-separated. Narrows which verified domains may sign in. |
 | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-| **Default role** | **Viewer**, **Member** or (from v0.36.0) **Fixer** for people who join that way |
+| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Fixer** for people who join that way |
 | **Status** | **Active** to offer the provider (shown when editing) |
 
 Click **Configure** (a new provider) or **Save changes**. The toast says "Microsoft Entra ID
@@ -284,7 +284,7 @@ tile in My Apps (it goes to the sign-on URL). You are sent to Microsoft, sign in
 organization. OpenCTEM accepts only sign-ins it started, within 5 minutes: a response that Entra
 sends on its own (IdP-initiated) is refused.
 
-**OIDC.** From v0.36.0, choose **Test sign-in** below the form before you save. Entra opens in a
+**OIDC.** From v0.36.1, choose **Test sign-in** below the form before you save. Entra opens in a
 pop-up; allow pop-ups for the console. Sign in with a real account of the directory. The console
 shows who signed in, or which setting to fix. A test saves nothing and signs nobody in to
 OpenCTEM. It works also while the connection is off or waits for the owner. The entry of the
@@ -370,7 +370,11 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
   (step 4), save, and have the owner approve. During a rollover keep both certificates (the import does this when Entra
   publishes both). See [Certificate expiry](sso-saml.md#certificate-expiry).
 - **OIDC client secret.** Create a new secret in Entra before the old one expires, paste it into
-  **Client secret** and save (the owner approves).
+  **Client secret** and save (the owner approves). From v0.36.1 the owners can be told 30, 7 and
+  1 day(s) before it expires and when it has expired, in the app and by email. For this, set the
+  day with the API field `client_secret_expires_on` (`YYYY-MM-DD`) on the identity provider. The
+  console has no field for it. A new secret without a date clears the old day. The same field
+  works for Okta and Google Workspace connections.
 
 ## No platform-wide Entra app
 

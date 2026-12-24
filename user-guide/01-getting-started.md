@@ -818,7 +818,7 @@ two-factor authentication is off, the page starts with the call to turn it on.
     **Authentication code**, and click **Turn on**. Turning it on signs out your
     other sessions. Save the backup codes it shows, tick **I have saved my
     backup codes** and click **Done**.
-  - When it is **On**, the card shows when you turned it on and how many recovery
+  - When it is **On**, the card shows when you turned it on and how many backup
     codes are left. **New backup codes** issues a fresh set (your old codes stop
     working); **Turn off** asks for your password and a code, signs out every
     other session of your account (the page says so), and you receive an email
@@ -876,6 +876,8 @@ sets the saved language before the first page).
 receive:
 
 - **In-app notifications**: **Show in-app notifications** on or off.
+- **Email me about my work**: email about your assignments, answers and
+  deadlines, when your organization sends such email.
 - **Severity filter**: the **Minimum severity** you are notified about.
 - **Notification types**: switches for new findings, assignments, status
   changes, comments, mentions, scan started, completed or failed, asset

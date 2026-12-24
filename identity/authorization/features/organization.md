@@ -111,6 +111,8 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | PUT | `/api/v1/organization/settings/shared-sensors` | team role owner | config: organization settings |  | Owner |
 | GET | `/api/v1/organization/settings/vuln-matching` | team role admin | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/vuln-matching` | team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/work-email` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
+| PUT | `/api/v1/organization/settings/work-email` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/support-access/active` | `team:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer, Validation lead, Detection engineer, External tester, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | GET | `/api/v1/organization/support-access/grants` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/support-access/grants` | team role owner | config: organization settings | yes | Owner |

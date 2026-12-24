@@ -27,7 +27,7 @@ under **Account settings** in the same menu, see
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
 | Tools and sensors | Tools, Tool defaults, Capabilities, Sensor products, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Source credentials, Tool source keys |
-| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.0), Import mappings, Notification channels, Event forwarding |
+| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.1), Import mappings, Notification channels, Event forwarding |
 
 The rail is grouped by the task a page serves, so a page sits next to the others
 you use for that task. Only the rail, the settings overview and the command
@@ -222,7 +222,7 @@ opens the right tab.
   removes it on demand. **Test connection** makes one small request with no
   finding data and answers with a fixed reason when it fails (key refused, rate
   limited, timeout, unreachable, address not allowed).
-- **Requests at the same time** (from v0.36.0, own provider): how many questions
+- **Requests at the same time** (from v0.36.1, own provider): how many questions
   the model gets at once, 1 to 100. Left empty, it is 5 for a cloud provider and
   2 for an OpenAI-compatible server. Others wait their turn, and people who ask
   something themselves come first.
@@ -454,8 +454,9 @@ many packages were flagged. Changing it needs `settings:write`.
 
 **Organization settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
 stale assets out of the active inventory automatically, so that you focus on
-fresh exposure. It needs the `team:update` permission; without it the page says
-**Insufficient permissions**.
+fresh exposure. Only owners and administrators can use it: the console asks for
+the `team:update` permission (without it the page says **Insufficient
+permissions**), and the server also asks for the owner or administrator role.
 
 - **Stale threshold (days)**: 3 to 365, default 14.
 - **Discovery grace (days)**: 0 to 90, default 3.
@@ -565,6 +566,9 @@ narrow what is sent.
 - **Refuse tools that skip TLS certificate verification**. The User-Agent and
   headers your scans send moved to **Organization settings > Scanning > Scan
   identification** ([Scan identification](../scanning/scan-identification.md)).
+- **One-line install command** (from v0.36.1): when it is off, **Add sensor**
+  shows every step, for organizations that do not allow a script piped to a
+  shell.
 - **Sensor keys and shared sensors**: the key-bound sensor identity and key
   binding requirements and the shared sensors opt-out. Each of these switches
   applies as soon as you change it.
@@ -819,6 +823,11 @@ Expired, Disabled), last sync and **Manage**. Start from a category card to
 connect your first tool. Integrations are configured per organization, with the
 organization's own credentials.
 
+From v0.36.1, when a notification channel, webhook, event-forwarding or
+ticketing integration is added, or sends somewhere else, the other active owners
+and administrators get a notice in the console. It names who changed it, which
+integration and the new host, never a full address or a token.
+
 Connecting, changing, disabling or deleting an integration, creating a
 notification channel or changing a channel's settings asks you to confirm your
 identity again (a recent sign-in or an authenticator code), because these change
@@ -906,7 +915,7 @@ Step by step, with the permissions, the webhook and troubleshooting:
    - the Jira status names used for outbound changes, and an **inbound status
      mapping** from Jira statuses to finding statuses (confirmed, in progress or
      fix applied).
-3. From v0.36.0, **Changes to Jira** (row menu) says whether tickets move with
+3. From v0.36.1, **Changes to Jira** (row menu) says whether tickets move with
    their findings and get check results as comments, and **Changes from Jira**
    (bottom of the page) lets ticket moves reach findings, with or without a
    webhook. See [Connect Jira](connect-jira.md#5-bring-jira-status-changes-back).
@@ -914,18 +923,18 @@ Step by step, with the permissions, the webhook and troubleshooting:
    **Ticket field mapping**) maps
    OpenCTEM attributes to Jira fields, the Jira fields that come back and the
    status mapping, per project and issue type. Without a mapping, tickets use
-   the built-in fields: summary, description, priority (from v0.36.0 from the
+   the built-in fields: summary, description, priority (from v0.36.1 from the
    priority class, P0 to P3; see [Map fields](connect-jira.md#3-map-fields-optional)) and labels.
 5. **Routing rules** send tickets to different projects by severity, asset scope,
    asset criticality or finding tags. Rules are checked top to bottom and the
    first match wins; otherwise the default project is used.
 
-From v0.36.0 the list says whether each connection works (**Working**, **Needs
+From v0.36.1 the list says whether each connection works (**Working**, **Needs
 attention**, **Not working**, **Disconnected**, or not checked), with the cause.
 See [Whether a connection works](connect-jira.md#whether-a-connection-works).
 
-A row's menu also has **Test connection** (when not connected), **Sync now**
-(re-checks the connection), **Disconnect and keep history** and **Delete**. A
+A row's menu also has **Test connection** (only when the connection is not
+connected), **Sync now** (on a connected one; it runs the same test again), **Disconnect and keep history** and **Delete**. A
 connection that has linked issues cannot be deleted, since that would remove
 the issue links from your findings: **Disconnect and keep history** stops it
 for good, removes its saved token and webhook secret, and keeps every link
@@ -948,10 +957,12 @@ check, for Jira and GitHub Issues alike:
   stop. The limit is the pentest setting `ticket_max_tlp`
   (`PATCH /api/v1/tenants/{tenant}/settings/pentest`, owners and
   administrators): `clear`, `green`, `amber` (default) or `amber_strict`.
-- **Secret findings** send the location only: never the value, its masked
-  preview, the code snippet or the fingerprint.
-- **Findings that expose data** (a data exposure risk above none) send the
-  severity, status and location only, under the title "Data exposure finding".
+- **Secret findings** never send the value, its masked preview, the code
+  snippet, the fingerprint or the description. The title, severity, status and
+  location are sent.
+- **Findings that expose data** (a data exposure risk above none) never send
+  their title, description or fix guidance; the title becomes "Data exposure
+  finding".
 
 **Link an existing issue** on a finding needs the fix-claim permission
 (`findings:fix_apply`) as well as `findings:write`: moving a linked issue to
@@ -986,6 +997,12 @@ notifications are set under
 **Queue** shows notifications waiting to be delivered or retried, where failed
 entries can be retried. Both need the integrations manage permission. See
 [Notification channels](../configuration/notifications.md).
+
+From v0.36.1 the same page has **Personal email** (under **People**): people get
+an e-mail when work is assigned to them, answered or due. It is on for new
+organizations and off for existing ones until an owner or administrator turns
+it on. See
+[Personal email](../how-it-works/remediation/notifications.md#personal-email).
 
 ### Event forwarding
 

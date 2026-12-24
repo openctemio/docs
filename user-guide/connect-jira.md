@@ -29,7 +29,7 @@ moves the other.
 
 | Task | Permission |
 |---|---|
-| Connect Jira, configure it, set **When to create issues**, the **Inbound webhook** ticket field mappings, and the two change switches | `integrations:manage` (owners and administrators) |
+| Connect Jira, configure it, set **When to create issues**, the **Inbound webhook**, ticket field mappings, and the two change switches | `integrations:manage` (owners and administrators) |
 | See the connections | `integrations:read` |
 | Create a Jira ticket from a finding | `findings:write`, and the finding in your data scope |
 | Link an existing Jira issue to a finding | `findings:write` and `findings:fix_apply` |
@@ -45,7 +45,7 @@ two-factor authentication on your account.
   administrator a few minutes: see
   [The Jira account for OpenCTEM](#the-jira-account-for-openctem).
 - The key of the project where issues land by default, for example `SEC`.
-- Nothing has to be reachable from the internet. From v0.36.0 OpenCTEM can ask
+- Nothing has to be reachable from the internet. From v0.36.1 OpenCTEM can ask
   Jira for changes itself; a webhook is optional (step 5). In v0.35.x Jira
   changes come back only through a webhook.
 
@@ -66,19 +66,19 @@ connection name). If Jira refuses the e-mail or token, the connection is saved
 but not connected: fix the cause, then use **Test connection** in the row's
 menu, or **Update API token** to enter a new token (**Save and test**).
 
-From v0.36.0 the test proves the login: it asks Jira who the account is. With a
+From v0.36.1 the test proves the login: it asks Jira who the account is. With a
 default project set, it also checks that the account can see the project,
 create issues, add comments and move issues, and names a missing right. If Jira
 does not answer, the connection says "Not checked yet, Jira did not answer" and
 is tested again by itself.
 
 {: .warning }
-> **After you upgrade to v0.36.0, choose Test connection once on each Jira
+> **After you upgrade to v0.36.1, choose Test connection once on each Jira
 > connection.** An earlier "connected" did not prove the e-mail or token.
 
 ### Whether a connection works
 
-From v0.36.0 the list shows one state for each connection, with the cause under
+From v0.36.1 the list shows one state for each connection, with the cause under
 it when something is wrong:
 
 | State | What it means | Do this |
@@ -110,7 +110,7 @@ Open the row's menu and choose **Configure**:
    fields until the next ticket succeeds.
 3. **Ticket defaults & mapping**: the **Default priority** and the
    **Severity → Jira priority** grid. By default Critical is Highest, High is
-   High, Medium is Medium, Low is Low and Info is Lowest. From v0.36.0 a new
+   High, Medium is Medium, Low is Low and Info is Lowest. From v0.36.1 a new
    ticket takes its priority from the finding's priority class while this grid
    and the default are unchanged (see [Map fields](#3-map-fields-optional)).
 4. **Outbound status names**: the Jira status each finding status moves the
@@ -125,7 +125,7 @@ Open the row's menu and choose **Configure**:
 
 ### What OpenCTEM writes to existing tickets
 
-From v0.36.0 the row's menu has **Changes to Jira**, with two switches that
+From v0.36.1 the row's menu has **Changes to Jira**, with two switches that
 count for every project of the connection. Both are off until you turn them on.
 
 - **Finding moves, ticket follows**: a ticket moves when its finding moves, as
@@ -134,7 +134,7 @@ count for every project of the connection. Both are off until you turn them on.
 - **Check results as comments**: comments when a retest or a scan finds the
   finding fixed, or sees it again.
 
-On a connection from before v0.36.0, the upgrade keeps what happened before.
+On a connection from before v0.36.1, the upgrade keeps what happened before.
 If tickets moved only in projects with a field mapping, the dialog says so, and
 **Same everywhere** makes the other projects follow too. In v0.35.x the
 matching setting is **Bidirectional status sync** under **Configure**.
@@ -155,7 +155,7 @@ uses is left out.
 
 Without a mapping, an issue gets the built-in fields: summary, description,
 priority from severity, and the labels `openctem`, `security` and the
-severity. From v0.36.0 the priority comes from the finding's priority class
+severity. From v0.36.1 the priority comes from the finding's priority class
 (P0 Highest, P1 High, P2 Medium, P3 Low) while the **Severity → Jira priority**
 grid and **Default priority** are unchanged; if you edited them, or the finding
 has no priority class, the grid is used. Tickets that exist are not touched.
@@ -261,7 +261,7 @@ campaigns and remediation tasks are always created when someone asks for them.
 
 ## 5. Bring Jira status changes back
 
-From v0.36.0 there are two ways, and you can use both.
+From v0.36.1 there are two ways, and you can use both.
 
 **Without a webhook.** At the bottom of the **Ticketing** page, in **Changes
 from Jira**, turn on the switch for the connection and confirm **Turn on**.
@@ -294,7 +294,7 @@ never closes a finding. Moves that OpenCTEM made itself are not applied again.
 
 ## 6. Create a ticket
 
-On a finding, choose **Create ticket**. From v0.36.0 the **Create Jira ticket**
+On a finding, choose **Create ticket**. From v0.36.1 the **Create Jira ticket**
 dialog opens with the project and issue type your rules choose, lists only the
 projects that tickets go to, and shows what Jira receives (**Title only**, **Key
 facts** or **Full text**). Click **Create ticket**: one click is enough, also for
@@ -307,7 +307,7 @@ rule, or type a project key, and confirm **Create anyway** for a finding below
 the policy.
 
 When it worked, the toast says "Created SEC-123" and the issue is listed under
-the finding's tickets. From v0.36.0 a finding that already has a ticket in a
+the finding's tickets. From v0.36.1 a finding that already has a ticket in a
 project still used for tickets gets that ticket back, also after you change the
 default project.
 
@@ -350,7 +350,7 @@ only when you use the feature.
 These need no further right:
 
 - **Status changes and comments made in Jira.** They arrive through the
-  webhook, or, from v0.36.0 with **Changes from Jira** on, the account reads
+  webhook, or, from v0.36.1 with **Changes from Jira** on, the account reads
   them. **Browse spaces** is enough.
 - **Linking an existing ticket.** OpenCTEM only reads that ticket. It does not
   create Jira links, so **Link work items** is not needed.
@@ -446,7 +446,7 @@ No app is installed, and no other project changes.
 
 ### Check that the rights are right
 
-From v0.36.0, **Test connection** proves the token and checks the rights in the
+From v0.36.1, **Test connection** proves the token and checks the rights in the
 default project. For everything else (and on v0.35.x, where a connected state
 only says that the Jira site answered), check these in order:
 
@@ -481,9 +481,12 @@ only says that the Jira site answered), check these in order:
 - The API token is stored encrypted and never shown again. It can do what its
   Jira account can do, so
   [keep that account small](#the-jira-account-for-openctem).
-- Every issue passes an outbound check: secrets are never sent (only their
-  location), findings that expose data send only severity, status and
-  location, and pentest findings follow the campaign's TLP.
+- Every issue passes an outbound check. A leaked secret never sends its value,
+  masked preview, snippet, fingerprint or description. A finding that exposes
+  data never sends its title, description or fix guidance, and is titled "Data
+  exposure finding". Other facts such as severity, status, asset and location,
+  and fields a field mapping names, are still sent. Pentest findings follow the
+  campaign's TLP.
 - Each connection has its own webhook URL and secret. Deliveries without a
   valid signature, replays and deliveries more than an hour old are refused.
 - A Jira status can claim a fix or start work; it can never resolve a

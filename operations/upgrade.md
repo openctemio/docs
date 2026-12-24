@@ -75,7 +75,7 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
-| v0.35.2 | v0.36.0 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups and a few scripts behave differently. |
+| v0.35.2 | v0.36.1 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups, out-of-scope counts and a few scripts behave differently. There is no v0.36.0 to install. |
 | v0.35.1 | v0.35.2 | A patch release, no database migration; the API does not need to stop. The bundled sensor stays v0.44.1. **Do you name an AI model yourself?** (`AI_PLATFORM_MODEL`, the platform console, or **Settings > AI** of an organization): your value is kept, so check that the provider still has it. `claude-sonnet-4-20250514`, the former default, no longer works: remove the variable to use the new default, or name a current model, then restart the API. **After you upgrade** a Docker Compose install, make the [recovery kit](backup-restore.md#recovery-kit) with `./openctem recovery-kit create` and keep it off the server: the images of v0.32.0 to v0.35.1 did not have this command. **Tenable.sc:** the Compose install now runs connector v0.4.0 by default; before, it ran v0.3.0. If `.env` sets `TENABLE_CONNECTOR_VERSION`, that version still wins: set it to v0.4.0 or later, or remove it. Fixed: AI features work with the current models of Anthropic, OpenAI and Google. Every change: {% include release-link.html v="v0.35.2" %}. |
 | v0.35.0 | v0.35.1 | A patch release with two small migrations (two columns with a constant default, and one replaced function), which the `migrate` service applies before the API starts; the API does not need to stop. The bundled sensor of the Compose install is v0.44.1. **Check your Jira routing rules:** saving them in the console before this version removed the **Asset groups** condition, so a rule meant for one asset group matches findings of every group. Add the group again where it is missing; the earlier rules are in the audit log, in the events `integration.updated`. **Mirrors:** the installer now checks signatures with `ghcr.io/sigstore/cosign/cosign:v3.1.7`. Mirror it, or name your own with `OPENCTEM_COSIGN_IMAGE`. **AI connections with an API key:** a key limited to assets or campaigns now needs `findings:read` or `pentest:findings:read` as well to return findings. **CI without the GitHub App or a GitLab connection:** a secret found on a pull request opens no "Rotate" task any more until a branch of the repository has it. Fixed: tickets on Jira Cloud and Teams Workflows webhooks work. Every change: {% include release-link.html v="v0.35.1" %}. |
 | v0.34.0 | v0.35.0 | 30 migrations, which the `migrate` service applies before the API starts; the API does not need to stop. They add tables, columns and indexes, and checks that are added without a scan and validated later. A task that a sensor holds without a lease goes back to the queue (none is expected). After the upgrade a background job sorts operating system readings into the category **Operating systems** and links them to their software; it deletes nothing. An installation with `DB_ADMIN_USER` runs this release's `least-privilege-roles.sql` again after the migrations. **Before you upgrade:** (1) The API now sends its own outbound requests through `HTTPS_PROXY` (with `NO_PROXY`) when `OPENCTEM_EGRESS_PROXY` is not set, and a malformed value stops the start: check whether the API container has one ([Outbound connections](/console/settings/#outbound-connections)). `OPENCTEM_HTTPSEC_FEED_PROXY` still works and is deprecated. (2) The console service reads `NEXT_PUBLIC_APP_URL`, the same value as the API's `APP_URL`, for the sign-in test. The Compose file sets it; set it yourself if you run your own manifests. **After you upgrade:** update the Tenable.sc connector to v0.4.0 or later ([Upgrading](/sensors/connector-tenable/#upgrading)); with an older one no Tenable.sc finding closes by itself. Update your sensors to v0.44.0 or later: **Was this us?** can answer "No" only for tasks that ran on such a sensor. **Behaviour changes:** a Tenable.sc finding closes only when a check of the same machine proves the fix, which connector v0.4.0 or later reports; accepting the risk of a pentest finding is an exception request with an end date; a ticketing connection with issue links cannot be deleted, use **Disconnect and keep history**; changing the criticality of a business unit or service now needs the permission for priority rules. Only CI runs of a repository's default branch update its package list: for a repository whose default branch is not `main`, check that OpenCTEM knows it (**Default branch** on its CI/CD connection). A scan that targets a group with a rule asks for approval once more where scan approval is on. Owners of key assets are asked to confirm them; turn it off under **Organization settings > Findings and assets > Asset lifecycle**. **Optional:** let your Jira webhook also send the events issue deleted, comment created and comment updated ([Jira](../user-guide/connect-jira.md)); a deleted issue is otherwise found by a daily check. **Removed:** `POST /api/v1/assets/{id}/scan`, which never started a scan. **Known issue:** creating tickets on Jira Cloud fails in this release and earlier ones, because Jira Cloud removed an address OpenCTEM used; upgrade to v0.35.1. Every change: {% include release-link.html v="v0.35.0" %}. |
@@ -152,6 +152,15 @@ See [Ingesting results](../api/ingest.md).
 
 ### From v0.35 to v0.36
 
+Go from v0.35.2 straight to v0.36.1. v0.36.0 has a tag but no images were published for it.
+v0.36.1 contains all of v0.36.0, so everything in this section applies.
+
+**Before you upgrade with Docker Compose,** look in `.env` for `INGEST_*`, `DB_MAX_OPEN_CONNS`,
+`DB_MAX_IDLE_CONNS` and `DB_INGEST_MAX_CONNS`. They now reach the API. A value that had no effect
+until now takes effect, and the API does not start on a value it cannot read, such as
+`INGEST_WORKERS=four`. `INGEST_COVERAGE_AUTO_RESOLVE`, `INGEST_SOURCE_RESOLVE` and `INGEST_VEX`
+decide what scan results may close.
+
 Upgrade as usual ([Docker Compose](#docker-compose)). The migrations add tables, columns and
 indexes. Indexes of large tables are built without blocking writes, and the API can stay up. If
 the upgrade reports a lock timeout, run it again when the installation is less busy. If the API
@@ -163,8 +172,11 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 
 **Behaviour that changes**
 
-| What | From v0.36.0 | What to do |
+| What | From v0.36.1 | What to do |
 |---|---|---|
+| Out-of-scope assets and findings | Lists and counts leave out assets that are not yours, retired or archived, and their findings. The page says how many are hidden. An asset that only must not be scanned stays, marked **Do not scan**. Totals and fixed counts on dashboards can go down, although no finding changed. | Nothing in the console: choose **Show** to see them. |
+| API clients that read assets or findings | `GET /api/v1/assets` and the findings endpoints leave out-of-scope items out by default. | Send `out_of_scope=include` for the old result. A client that asks for changes (`updated_at_gte`) must send it. |
+| Who verifies a fix | A person verifies a fix only when another person marked it applied. A retest or a scan can still confirm it. | Nothing. |
 | GitHub issues created by workflows | They follow a create policy, as Jira does. By default a finding below Medium severity and below P2 gets no issue (known exploited ones always do), and at most 200 issues a day are filed per connection. | To file more, choose **When to create issues** in the menu of the GitHub connection (**Organization settings > Integrations > Source control**) and lower the severity or raise the daily limit. |
 | Jira connections | A good connection test now proves the login. Before, a connection with a wrong e-mail or token could show as connected. | Choose **Test connection** once for each Jira connection. |
 | Jira connections | **Changes to Jira** has two switches: finding moves move the ticket, and check results are posted as comments. The upgrade keeps what each connection does today. | Look at the switches of each connection and turn off what you do not want. |
@@ -182,7 +194,7 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 | Two-factor codes | Screens say **backup codes** instead of recovery codes. The codes are the same. | Nothing. |
 | Fixer and Fix lead | Two new built-in roles for people who fix findings. No member changes role. | Give them where they fit. |
 | CI gate | **Fail the job when the platform cannot be reached** needs a CI runner release newer than v0.7.1. | Update the runner before you turn it on. |
-| Scans with targets by tag or filter | Versions before v0.36.0 do not know the rule. | If you go back to an older release, set the targets of such scans again. |
+| Scans with targets by tag or filter | Versions before v0.36.1 do not know the rule. | If you go back to an older release, set the targets of such scans again. |
 | Open invitations | At most 500 per organization. | A platform administrator can change the limit under **Limits**. |
 
 **After the upgrade**
@@ -917,7 +929,7 @@ they apply. Then check:
   feed admin routes (`/api/v1/admin/program-feed`) are removed.
 - **Helm and Ansible.** Use the chart and kit release that names v0.11.0
   ([Kubernetes](../install/kubernetes.md), [Ansible](../install/ansible.md)); the
-  newest kit entry is {{ site.data.versions.platform }} and the newest chart is {{ site.data.versions.chart }}.
+  newest chart is {{ site.data.versions.chart }}.
 
 ### From v0.9 to v0.10
 

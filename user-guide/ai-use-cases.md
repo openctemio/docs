@@ -35,7 +35,8 @@ After you consent, a use case you have not touched is in **Suggest** mode.
 
 Auto-apply never applies a severity change, a risk-lowering change, or a result flagged for
 review. A higher severity stays a suggestion; a lower severity becomes a severity request; a
-false-positive verdict becomes an approval request. A person decides each of them. See
+false-positive verdict becomes an approval request. An [AI agent](ai-agents.md) writes remediation
+steps and summaries as comments in both modes. A person decides each request. See
 [AI suggestions and approval](ai-suggestions-and-approval.md#why-risk-lowering-always-needs-approval).
 
 **Most sensitive data sent** is the data class ceiling:

@@ -10,7 +10,7 @@ description: How a status change in Jira or GitHub moves the linked findings, ho
 {: .no_toc }
 
 Once a finding is linked to an issue, the two stay in step. A signed webhook
-from Jira or GitHub tells the platform that an issue moved (from v0.36.0 the
+from Jira or GitHub tells the platform that an issue moved (from v0.36.1 the
 platform can also ask Jira itself), and the platform
 moves the linked findings through the same rules as a person. In the other
 direction, a finding's status change moves the linked issue, when your
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ### Changes from Jira without a webhook
 
-From v0.36.0 each Jira connection has the switch **Changes from Jira**. When it
+From v0.36.1 each Jira connection has the switch **Changes from Jira**. When it
 is on, the platform asks Jira every 2 minutes which linked tickets changed, and
 handles each change by the same rules as a webhook message. With a working
 webhook it still asks every 15 minutes.
@@ -142,7 +142,7 @@ flowchart TD
 1. A status change on a linked finding queues a push in the same database
    transaction, so a push is never lost to a restart.
 2. **Jira** moves only when **Finding moves, ticket follows** is on for the
-   connection (**Changes to Jira**, off by default; from v0.36.0). A published
+   connection (**Changes to Jira**, off by default; from v0.36.1). A published
    field mapping decides the target in its project; other projects follow the
    default status names: To Do (new, confirmed), In Progress, and Done (fix
    applied, resolved). If the workflow has no transition to the target, the

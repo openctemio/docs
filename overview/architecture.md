@@ -254,16 +254,17 @@ findings, scans, sensors, integrations, users' memberships and audit log.
   the next request.
 - **Credentials are per organization**: each organization's integrations and
   identity providers use their own secrets, encrypted with `APP_ENCRYPTION_KEY`.
-- **Inside an organization**, roles decide what a user can do and access groups
+- **Inside an organization**, roles decide what a user can do and teams
   decide which assets (and their findings) a member can see. A member in no
-  group sees no assets.
-- **Platform administrators** are separate accounts that belong to no
-  organization. They create organizations and run shared sensors from the
-  platform console, and cannot read organization data.
+  team sees no assets.
+- **Platform administrators** create organizations and run shared sensors from the
+  platform console, which gives them no access to organization data. An administrator's
+  account may also be a member of organizations, where it has only its organization role.
 - **Shared sensors** are scanning capacity run by the operator for every
   organization, for public targets. An organization uses them through scans
   but never sees or manages them (an owner can opt the organization out), and
-  results are bound to the organization whose task the sensor ran.
+  results are bound to the organization whose task the sensor ran. Shared scanning is
+  [not available yet](../sensors/shared-sensors.md).
 
 **Planned:** PostgreSQL row-level security policies exist for the main tenant
 tables but are not enabled; they will be turned on table by table as a second

@@ -85,7 +85,8 @@ it. Nothing is guessed.
 
 ## 3. Keep the Labels field
 
-Every issue OpenCTEM creates carries a marker: a hidden issue property and
+Every issue OpenCTEM creates for a finding or a remediation task carries a
+marker: a hidden issue property and
 the label `openctem-ref-` followed by its own reference (from v0.35.0, a short
 reference line at the end of the description when the create screen has no
 Labels field). Before creating an
@@ -136,9 +137,9 @@ create one mapping for the site, project `CTEM`, issue type Finding, and
 | Severity | `finding.severity` | value table: critical to Critical, high to High, medium to Medium, low to Low, info to Informational |
 | Priority | `finding.severity` | value table: critical to Highest, high to High, medium to Medium, low to Low, info to Lowest |
 | Due date | `finding.sla_deadline` | the OpenCTEM SLA |
-| Affected system | `finding.asset_systems` | value table from the asset's `system:<code>` and `app:<name>` tags to your system codes; default "New system". Without such tags, use `finding.asset_name` |
+| Affected system | `finding.asset_systems` | value table from the asset's `system:<code>` and `app:<name>` tags to your system codes; default "New system". The codes arrive in lower case: a `system:` code without spaces, hyphens or underscores (`system:APP-012` arrives as `app012`), an `app:` name with punctuation turned into spaces. Write the left side of the value table that way. Without such tags, use `finding.asset_name` |
 | Environment | `finding.environment` | value table: production to Production, staging to Staging, test to UAT. It comes from the asset's environment property or its `env:` tag, so set one on every asset, and choose a default for assets without it |
-| Finding Source | `finding.source` | value table: pentest to Pentest, red_team to Red team, dast to VA scan, sast, sca, secret, iac and container to CI scan, easm to Attack surface review, cspm to Configuration review, bug_bounty to Bug bounty or external report, anything else to Other |
+| Finding Source | `finding.source` | value table: pentest to Pentest, red_team to Red team, va (network and host scanners such as Nessus or Tenable; add this row by hand) and dast to VA scan, sast, sca, secret, iac and container to CI scan, easm to Attack surface review, cspm to Configuration review, bug_bounty to Bug bounty or external report, anything else to Other |
 | Affected assets | `finding.asset_name` | attribute |
 | Location | `finding.location` | attribute |
 | Vulnerability ID | `finding.cve_ids` | join with ", " |
@@ -165,8 +166,8 @@ fills the delivery lead).
 **Data sent** limits how much of a finding leaves OpenCTEM: **Title only**,
 **Summary** or **Full**. Choose the smallest level your fixers can work with.
 Every issue also passes the outbound check: secrets are never sent (only
-their location), findings that expose personal data send only severity,
-status and location, and pentest findings follow their campaign's TLP. See
+their location), findings that expose personal data send no title,
+description or fix guidance, and pentest findings follow their campaign's TLP. See
 [What a ticket may contain](../user-guide/10-settings-and-integrations.md#what-a-ticket-may-contain).
 
 ## 6. Map the statuses
@@ -192,6 +193,9 @@ transitions that require a comment.
 | Verification failed, Regressed, Acceptance expired | leave empty | | not used today: a failed retest puts the finding back in progress, and a finding that comes back is reopened, so the rows above move the issue |
 
 In Full, Mitigated is never a target: OpenCTEM has no mitigated state.
+
+The **Status** tab also has **Label while verifying** and **Label when the SLA
+is breached**. They have no effect today: no label is added to the issue.
 
 ### Jira to OpenCTEM
 
@@ -236,8 +240,8 @@ publish a mapping.
    as a fix. Go on when it says "No problems found against the Jira project."
 2. **Preview** shows the issue a finding would create, field by field.
 3. **Dry run** (in the **More actions** menu) tries the mapping on real work:
-   issues are still created, with built-in fields only, and the mapping's
-   output goes to the server log.
+   issues are still created, with built-in fields only, and the server log
+   lists which fields the mapping would have sent.
 4. **Publish** (asks for a recent sign-in).
 5. After any change to fields, options or workflows in Jira, run **Check for
    Jira changes** (in the **More actions** menu), fix the rows and publish
@@ -293,12 +297,12 @@ record in Jira too, Security creates the Risk Exception by hand and links it.
 
 ## 10. Turn on status moves and changes from Jira
 
-1. From v0.36.0, open the connection's menu, **Changes to Jira**, and turn on
+1. From v0.36.1, open the connection's menu, **Changes to Jira**, and turn on
    **Finding moves, ticket follows** and **Check results as comments** (v0.35.x:
    **Bidirectional status sync** in **Configure**; a published mapping moves
    issues even with it off, but the comments need it). Leave **Outbound status
    names** and **Inbound status mapping** empty: the published mapping decides.
-2. From v0.36.0, turn on **Changes from Jira** at the bottom of the Ticketing
+2. From v0.36.1, turn on **Changes from Jira** at the bottom of the Ticketing
    page. If Jira can reach your OpenCTEM address, you can also add a webhook so
    changes arrive at once; in v0.35.x the webhook is required. For the webhook:
    open the connection's **Inbound webhook**, copy the **Webhook URL** and

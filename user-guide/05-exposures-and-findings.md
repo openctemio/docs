@@ -173,7 +173,7 @@ has no pin button.
 - **Export** as CSV or JSON (with the export permission; without it there is no
   **Export**). The server exports every matching finding in the list's sort
   order (up to 10,000 rows; narrow the filter for more; audit-logged). An export
-  carries 40 listed columns only: no evidence, scanner output, descriptions, fix
+  carries 48 listed columns only: no evidence, scanner output, descriptions, fix
   code or secret details. One export per person runs at a time.
 
 ### When the list is empty, or fails
@@ -209,7 +209,7 @@ are translated into English and Vietnamese.
 
 ### Columns and badges
 
-From v0.36.0 the default columns are **Priority**, the title, **Severity**,
+From v0.36.1 the default columns are **Priority**, the title, **Severity**,
 **Status**, **Due / SLA** and **Why**. **Why** says the first part of the reason
 for the priority; the whole reason is its tooltip. **Location** (the asset),
 **Signals and EPSS**, **Source** and **Created** are under **Display**, where
@@ -404,6 +404,7 @@ itself:
 | <kbd>R</kbd> | **Retest** |
 | <kbd>S</kbd> | **Skip** |
 | <kbd>E</kbd> | **Evidence** |
+| <kbd>Q</kbd> | Show or hide the queue |
 | <kbd>U</kbd> | **Undo last** (up to 10 decisions) |
 | <kbd>J</kbd> and <kbd>K</kbd> | **Next finding** and **Previous finding** |
 | <kbd>Enter</kbd> | **Full page** |

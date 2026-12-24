@@ -112,7 +112,7 @@ Installation details: [Docker Compose](../install/docker-compose.md),
    provider for administrators, the page also offers **Sign in with
    {provider}** (see [Admin sign-in](security.md#admin-sign-in)).
 2. Confirm it is you: **Use security key or passkey**, or enter the six-digit
-   **Verification code** from your authenticator app, or **Use a backup code** (before v0.36.0 the screens say recovery code).
+   **Verification code** from your authenticator app, or **Use a backup code** (before v0.36.1 the screens say recovery code).
    Two-step verification is required for every administrator. The first time,
    scan the QR code (or type the **Setup key**) and click **Verify and finish
    setup**. Backup codes are a factor of their own: from v0.32.0 they
