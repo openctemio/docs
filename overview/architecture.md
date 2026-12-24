@@ -125,6 +125,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant S as Sensor
     participant T as Target
+    Note over API,S: Every sensor request goes through the gateway
     U->>API: Trigger a scan
     API->>API: Check scope, scan windows, sensors and tools
     API->>DB: Create scan run, steps and tasks
