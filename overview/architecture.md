@@ -186,7 +186,7 @@ AI is optional and has three separate parts:
 | Part | What it is | What it may do |
 |---|---|---|
 | **Your own AI agents** | Assistants you already use, such as Claude, connected over [MCP](../api/mcp.md) | Read what the person who connected them may read (or what an API key allows). The few actions they offer need a confirmation in the web console or another person. |
-| **Built-in AI agents** | [AI agents](ai-agents.md) and AI triage inside the platform | Explain and sort findings, ask for a retest or a decision. People approve; an AI agent never does. |
+| **Built-in AI agents** | [AI agents](ai.md) and AI triage inside the platform | Explain and sort findings, ask for a retest or a decision. People approve; an AI agent never does. |
 | **The language model** | A provider with your own key, or a model you run yourself. Only the built-in part uses it | Nothing by itself: it receives the finding's text, with secrets masked first, and answers. |
 
 Without a language model the built-in part stays off, and MCP still works: an MCP client brings its

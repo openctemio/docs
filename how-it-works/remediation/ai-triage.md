@@ -51,8 +51,9 @@ sequenceDiagram
 
 1. The button needs the **Trigger AI Triage** permission
    (`ai_triage:trigger`) and the **Update Findings** permission
-   (`findings:write`). The finding must be in your data scope. An
-   organization may send about 10 triage requests a minute to each server.
+   (`findings:write`). The finding must be in your data scope. From v0.36.0
+   requests wait in a queue: at most 100 of yours and 1,000 of your
+   organization at a time.
 2. Nothing is sent until an organization owner or administrator turns AI on
    in **Organization settings > Organization > AI** (**Provider** tab). The source is **Platform AI**
    (the provider the platform administrator set up) or **Own provider** (your
@@ -88,8 +89,8 @@ sequenceDiagram
 | Your own provider is not allowed by the platform | 403 `AI_OWN_PROVIDER_NOT_ALLOWED` | Switch to Platform AI, or ask the platform administrator |
 | Triage is off in the Use cases tab | 403 `AI_USE_CASE_OFF` | An owner or administrator turns the triage use case on |
 | The finding is kept back by the AI data policy | 403 `AI_POLICY_RESTRICTED` | The campaign lead or an administrator changes the TLP or the opt-out |
-| A triage is already running for the finding | 409 | Wait for the result |
-| The monthly token allowance is used up | Failed: budget exhausted | Wait for next month, or ask the platform administrator for a higher limit |
+| A triage of the finding already waits or runs | From v0.36.0 you join it and get the same result; before, 409 | Wait for the result |
+| The monthly token allowance is used up | From v0.36.0 the request waits until there is allowance again; before, it failed | Wait for next month, or ask the platform administrator for a higher limit |
 | The provider no longer has the model (from v0.35.2) | Failed: the message names the model | An owner or administrator chooses another one in Settings > AI; for Platform AI, the platform administrator does it in the console |
 | The answer was cut off (from v0.35.2) | Failed: nothing was kept | Try again, or use another model |
 | The provider is away or overloaded | From v0.36.0 the request waits and is sent when the provider answers again; before, it was retried up to 3 times, then failed | Nothing; after 24 hours of waiting it ends and you request it again |

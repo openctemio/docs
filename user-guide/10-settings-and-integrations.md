@@ -189,6 +189,7 @@ opens the right tab.
 | Tab | What it holds |
 |---|---|
 | **Provider** | The consent to AI triage and the **AI source**, with its connection test. |
+| **Use cases** | What each AI result may do and how much data it may see ([use cases](ai-use-cases.md)), and the limits on changes without a person. |
 | **Features** | **Automatic triage** and **AI agents**. |
 | **Knowledge** | The sources AI agents cite, for people who may read them (`ai_knowledge:read`). |
 | **Limits and data** | **Use and limits** (this month's use against the monthly limit, and the highest TLP sent to AI, with a link to the policy) and **Data masking**. |
@@ -196,8 +197,10 @@ opens the right tab.
 
 
 - **What is sent** (folded away until you open it) lists the data of one analysis: the finding's title,
-  description, severity and score, source and tool, file path and code snippet,
-  CVE, CWE and OWASP ids, and whether the asset is internet-facing. Detected
+  description, severity and score, source and tool, file path and line,
+  CVE, CWE and OWASP ids, and whether the asset is internet-facing. The code
+  snippet is sent only when the use case allows **Restricted** data
+  ([use cases](ai-use-cases.md#settings-per-use-case)). Detected
   secrets are masked first. A pentest finding follows your AI data policy
   (**Organization settings › People and access › AI assistants (MCP)**, Policy): a campaign above your TLP limit
   for AI, or with AI turned off by its lead, is never sent.

@@ -12,11 +12,12 @@ other identifiers with typed placeholders (from v0.36.0 you can allow real data 
 `IP_PRIV_7M3XB`, and OpenCTEM turns the placeholders in its answer back into real values. The
 mapping never leaves the platform.
 
-An AI agent's analysis, AI triage and the preview below are masked this way. AI triage applies the
+An AI agent's analysis, AI triage, the [assistant](../api/assistant.md) and the preview below are
+masked this way. Applications connected over [MCP](../api/mcp.md) are not: they get the data itself,
+with secrets redacted, and send it to their own model. AI triage applies the
 same masking policy, and fields above the use case's data ceiling are withheld. The **Organization settings > Organization > AI** page (**Limits and data** tab, **Data masking**) has been in the console since v0.16.0. The policy is
 also read and changed through the API (`GET` and `PUT /api/v1/organization/settings/ai/masking`,
-and `POST .../masking/preview`). The AI worker, which will use the same
-masking at its tool boundary, is planned.
+and `POST .../masking/preview`).
 
 ## What is masked
 

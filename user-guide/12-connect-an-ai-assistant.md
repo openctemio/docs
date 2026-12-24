@@ -374,7 +374,7 @@ you need many unknown tools, leave this off and review requests one by one.
 
 ### The policy fields
 
-The **Policy** tab has one **Save policy** button. It applies to existing connections at once.
+On the **Policy** tab, **Save changes** saves the whole form. It applies to existing connections at once.
 
 | Section | Field | What it does | Default |
 |---|---|---|---|
@@ -388,7 +388,7 @@ The **Policy** tab has one **Save policy** button. It applies to existing connec
 | **Limits** | **API keys on the MCP server** | Whether `oct_` keys may call the MCP server. Keys still work on the REST API. | On |
 
 Publishers, requests and the unverified switch are on the **Applications** tab and are not changed
-by **Save policy**.
+by saving the policy.
 
 Every change to the policy is written to the audit log.
 

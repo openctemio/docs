@@ -14,7 +14,14 @@ with that person's current access and changes nothing.
 
 The assistant is off by default. An owner or administrator turns it on with
 `PUT /api/v1/organization/settings/ai/assistant`. It uses the organization's AI provider, masking
-rules and monthly AI budget.
+rules and monthly AI budget. The same request sets:
+
+- the most sensitive data sent, **Internal** by default. Code (**Restricted**) goes only to the
+  organization's own provider;
+- how long a conversation is kept after its last message: 30 days by default, 1 to 365;
+- the questions one person may ask: 30 an hour and 200 a day by default (0 means no limit).
+
+A question is at most 4,000 characters.
 
 ## Ask
 

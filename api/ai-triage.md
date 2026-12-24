@@ -55,7 +55,12 @@ an `oct_` key whose scopes include the permissions listed.
 | `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` and `ai_triage:read` |
 | `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): triage several findings; use the single-finding route | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| `POST /api/v1/findings/ai-triage` | from v0.36.0: request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/request` | from v0.36.0: take your own waiting request back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/ai-triage/requests` | from v0.36.0: take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/waiting` | from v0.36.0: cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
+| `GET` and `PUT /api/v1/organization/settings/ai/queue` | from v0.36.0: what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
+| `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): the old path of the request for several findings | as `POST /api/v1/findings/ai-triage` |
 
 Triage runs asynchronously. A request answers `202` with a job:
 
@@ -171,8 +176,12 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 ## Limits and data handling
 
-- Triage requests are limited to 10 per minute per organization, and by the organization's monthly
-  token limit (2,000,000 by default, `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
+- From v0.36.0 requests wait in a queue: at most 100 per person and 1,000 per organization. A
+  request over that is refused as a whole with `429` `AI_QUEUE_FULL_PERSON` or
+  `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
+  Before v0.36.0 the limit was 10 requests a minute per organization.
+- Use is limited by the organization's monthly token limit (2,000,000 by default,
+  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
   result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
 - When the provider does not have the configured model, the triage fails with `model_not_available`

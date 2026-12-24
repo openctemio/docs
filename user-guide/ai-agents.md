@@ -11,8 +11,10 @@ See how it works: [AI agents and approvals](../how-it-works/remediation/ai-agent
 An **AI agent** takes part in triage like a person, as its own service account. It calls
 the same finding commands a person calls, with its own role and data scope, and its
 changes go through the same approvals, audit log and notifications. People or teams answer
-for it, and it pauses on its own when nobody does. The concept is explained in
-[AI agents](../overview/ai-agents.md); this page is the console page where you manage them.
+for it, and it pauses on its own when nobody does. An AI agent has a role that names its work:
+analyst (the default), remediator, reporter, hunter or router. The role grants nothing;
+permissions come from the preset and from what its owners hold. See
+[AI in OpenCTEM](../overview/ai.md) for the whole picture.
 
 **Organization settings > Organization > AI** (`/settings/ai`), tab **Features**, has an **AI agents** section. Everyone who
 can use AI may read the list; creating and changing AI agents needs

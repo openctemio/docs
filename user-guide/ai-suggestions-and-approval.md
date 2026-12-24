@@ -33,9 +33,9 @@ provider and model, and:
 
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is
 ready. If it fails, the card says why in plain words: AI turned off, the monthly allowance used
-up, the organization's data policy keeping the finding away from AI, the provider refusing or
+up (before v0.36.0; from v0.36.0 the request waits), the organization's data policy keeping the finding away from AI, the provider refusing or
 timing out. An earlier result stays available in the finding's triage history. Only one analysis
-runs per finding at a time.
+runs per finding at a time; from v0.36.0 a second person who asks joins the one that waits or runs.
 
 The AI badge means the content was written by a model. Read it as advice and check the finding
 before you act. Text from the model is always shown as plain text.
@@ -63,8 +63,8 @@ on the AI's word alone.
 
 ### False-positive proposals
 
-When a completed AI triage rates a **medium or low** finding at least 0.9 likely to be a false
-positive, the platform opens a pending false-positive approval request. The console marks it
+When the triage [use case](ai-use-cases.md) is in **Auto-apply** and a completed AI triage rates a
+**medium or low** finding at least 0.9 likely to be a false positive, the platform opens a pending false-positive approval request. The console marks it
 **Proposed by AI triage** ("An AI suggestion, not a decision. Check the finding before you
 approve it."); a request written by an AI application on behalf of someone who cannot approve it
 is marked **Proposed by AI application**. Any approver may decide it, since no person requested

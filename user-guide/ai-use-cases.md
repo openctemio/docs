@@ -65,6 +65,14 @@ changes are recorded in the audit log (`ai_use_case.updated`) as critical events
 and administrator is told. Turning a use case off or back to **Suggest**, or lowering the ceiling,
 applies at once.
 
+## Changes without a person
+
+The same tab has the card **Changes without a person**. When a use case is on **Auto-apply**, an AI
+agent may confirm a finding by itself; lowering risk always waits for a person. An owner or
+administrator limits how many such changes happen (**At most per hour**, default 100, and **At most
+per 24 hours**, default 500) or stops them at once with **Pause now**. Beyond a limit, or while
+paused, the AI agent writes its verdict as a comment for a person.
+
 ## Automatic downgrade
 
 OpenCTEM watches how people treat each use case. It counts the decisions people made on the

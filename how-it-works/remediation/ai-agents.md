@@ -87,6 +87,10 @@ flowchart TD
    administrator can change the limits or pause such changes at once; a held
    change becomes a comment.
 
+An AI agent never connects to a target. To retest a finding it asks the platform, like a person
+pressing **Retest**: the platform checks scope and sends a signed job to a sensor. The agent never
+picks the target.
+
 ## When something fails
 
 | What happens | What you see | What to do |
