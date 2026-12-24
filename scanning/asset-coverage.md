@@ -58,8 +58,10 @@ Three of these have a switch of their own:
   only, on a confined sensor. It sends at most 300 requests per web service in
   30 days and 50,000 a day per organization (the platform operator's
   `PATH_DISCOVERY_REQUESTS_PER_ORIGIN` and `PATH_DISCOVERY_DAILY_REQUESTS`).
-  It is on by default; the switch is in the API only (`path_discovery` in
-  `PUT /api/v1/scope/settings`).
+  It is on by default. From v0.36.1 an owner or administrator with scope
+  approval turns it off or on in **Organization settings > Scanning > Scope
+  policy**, under **Advanced**, **Path discovery**; before, only in the API
+  (`path_discovery` in `PUT /api/v1/scope/settings`).
 - **Screenshots** are off by default. They need **Screenshots of web assets**
   in the attack surface [monitoring settings](easm.md#monitoring-settings) and
   a sensor of the `browser` image.

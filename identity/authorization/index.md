@@ -26,15 +26,15 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 221 |
+| [Findings](features/findings.md) | `ai_triage` | 228 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
-| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 158 |
+| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 159 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
-| [Scope](features/scope.md) | `scope_config` | 45 |
+| [Scope](features/scope.md) | `scope_config` | 46 |
 | [Bug-bounty programs](features/programs.md) | `scope_config` | 20 |
 | [CTEM program](features/ctem-program.md) | `attacker_profiles`, `business_services`, `business_units`, `compensating_controls`, `ctem_cycles`, `threat_model` | 46 |
 | [Prioritization and SLAs](features/prioritization.md) | `priority_rules` | 14 |
-| [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 96 |
+| [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 97 |
 | [Scans and workflows](features/scans.md) | `scan_workflows`, `scanner_templates`, `scans`, `template_sources` | 203 |
 | [Sensors and scan zones](features/sensors.md) |  | 120 |
 | [CI pipelines](features/ci.md) | `scans` | 51 |
@@ -43,12 +43,12 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Threat intelligence](features/threat-intel.md) | `iocs`, `threat_intel` | 25 |
 | [Compliance](features/compliance.md) | `compliance` | 12 |
 | [Dashboards and reports](features/dashboards-reports.md) | `reports` | 48 |
-| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 79 |
+| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 86 |
 | [Members, roles and teams](features/access.md) |  | 99 |
-| [Organization settings and audit](features/organization.md) | `priority_rules` | 125 |
+| [Organization settings and audit](features/organization.md) | `priority_rules` | 131 |
 | [MCP and AI clients](features/mcp.md) |  | 32 |
-| [Sign-in and own account](features/account.md) |  | 87 |
-| [Platform admin console](features/admin-console.md) |  | 253 |
+| [Sign-in and own account](features/account.md) |  | 94 |
+| [Platform admin console](features/admin-console.md) |  | 260 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes

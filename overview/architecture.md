@@ -125,6 +125,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant S as Sensor
     participant T as Target
+    Note over API,S: Every sensor request goes through the gateway
     U->>API: Trigger a scan
     API->>API: Check scope, scan windows, sensors and tools
     API->>DB: Create scan run, steps and tasks
@@ -186,7 +187,7 @@ AI is optional and has three separate parts:
 | Part | What it is | What it may do |
 |---|---|---|
 | **Your own AI agents** | Assistants you already use, such as Claude, connected over [MCP](../api/mcp.md) | Read what the person who connected them may read (or what an API key allows). The few actions they offer need a confirmation in the web console or another person. |
-| **Built-in AI agents** | [AI agents](ai-agents.md) and AI triage inside the platform | Explain and sort findings, ask for a retest or a decision. People approve; an AI agent never does. |
+| **Built-in AI agents** | [AI agents](ai.md) and AI triage inside the platform | Explain and sort findings, ask for a retest or a decision. People approve; an AI agent never does. |
 | **The language model** | A provider with your own key, or a model you run yourself. Only the built-in part uses it | Nothing by itself: it receives the finding's text, with secrets masked first, and answers. |
 
 Without a language model the built-in part stays off, and MCP still works: an MCP client brings its
@@ -254,16 +255,17 @@ findings, scans, sensors, integrations, users' memberships and audit log.
   the next request.
 - **Credentials are per organization**: each organization's integrations and
   identity providers use their own secrets, encrypted with `APP_ENCRYPTION_KEY`.
-- **Inside an organization**, roles decide what a user can do and access groups
+- **Inside an organization**, roles decide what a user can do and teams
   decide which assets (and their findings) a member can see. A member in no
-  group sees no assets.
-- **Platform administrators** are separate accounts that belong to no
-  organization. They create organizations and run shared sensors from the
-  platform console, and cannot read organization data.
+  team sees no assets.
+- **Platform administrators** create organizations and run shared sensors from the
+  platform console, which gives them no access to organization data. An administrator's
+  account may also be a member of organizations, where it has only its organization role.
 - **Shared sensors** are scanning capacity run by the operator for every
   organization, for public targets. An organization uses them through scans
   but never sees or manages them (an owner can opt the organization out), and
-  results are bound to the organization whose task the sensor ran.
+  results are bound to the organization whose task the sensor ran. Shared scanning is
+  [not available yet](../sensors/shared-sensors.md).
 
 **Planned:** PostgreSQL row-level security policies exist for the main tenant
 tables but are not enabled; they will be turned on table by table as a second

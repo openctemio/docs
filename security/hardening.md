@@ -158,16 +158,16 @@ What the console does for you, with no setting to change:
   of the administrator's account ends their console sessions.
 - **Second factor at every sign-in**, and step-up (a fresh code or a security key) for protected
   actions. Administrators can register **security keys and passkeys** (WebAuthn, user verification
-  required) and ten one-time recovery codes. A super admin can turn on **Security keys for administrators**
+  required) and ten one-time backup codes. A super admin can turn on **Security keys for administrators**
   (Security > Admin sign-in): it turns on only when the administrator has at least two keys and
-  recovery codes; other administrators then reach only the enrolment page until they comply (they
+  backup codes; other administrators then reach only the enrolment page until they comply (they
   keep the authenticator code for 7 days), the last two keys cannot be removed, and an administrator
   who holds a key can no longer use the authenticator code (break-glass accounts keep it).
 - **Write-ahead audit.** Before any state-changing console request runs, whatever the
   administrator's role, and before an elevation is granted, the API records it in the
   administrators' audit log. If that row cannot be written, the request is refused with
   `503 AUDIT_UNAVAILABLE` and nothing changes. Request bodies are redacted by key (`secret`,
-  `password`, `_key`, `_token`, `code`, `totp`, recovery codes), and address fields (`url`, `*url`,
+  `password`, `_key`, `_token`, `code`, `totp`, backup codes), and address fields (`url`, `*url`,
   `*webhook*`) keep only their scheme and host. Rows written before v0.16.0 may hold a full webhook
   address: rotate the alert webhook (and any webhook address entered in the console) after
   upgrading.
@@ -245,14 +245,14 @@ Run the API as a role that can only read and write rows, and migrations as a sep
 | `DB_SUPERUSER`, `DB_SUPERUSER_PASSWORD` | superuser | only used by the one-shot `db-roles` job |
 | `DB_MIGRATE_USER`, `DB_MIGRATE_PASSWORD` | `openctem_migrator` | owns the schema, runs migrations |
 | `DB_USER`, `DB_PASSWORD` | `openctem_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`; no DDL, no superuser, no `BYPASSRLS`, no server-file access; read-only on the migration tracking tables |
-| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD` (optional) | `admin_user` | the console's identity tables (administrators, console sessions, passkeys, recovery codes and ceremonies, platform roles, approvals); the app role has no privilege on them |
+| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD` (optional) | `admin_user` | the console's identity tables (administrators, console sessions, passkeys, backup codes and ceremonies, platform roles, approvals); the app role has no privilege on them |
 
 The compose file creates and repairs both roles with `deploy/postgres/least-privilege-roles.sql`
 whenever `DB_MIGRATE_USER` is set (the production `.env.example` sets it). If `DB_MIGRATE_USER` is
 unset, everything connects as `DB_USER`. For an external database, run the script once as a
 superuser. Re-run the script after every upgrade (the Compose `db-grants` step and the chart do
 it): releases add console tables and grants to it, and with `DB_ADMIN_USER` the console fails until
-it is re-run (for example, console passkey and recovery-code sign-in fails, and the console answers
+it is re-run (for example, console passkey and backup-code sign-in fails, and the console answers
 503 for the platform role tables). In production the API refuses to start while its app role can
 write the console's identity or factor tables. The guide with the migration path for existing
 installations is

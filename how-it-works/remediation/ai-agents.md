@@ -48,18 +48,23 @@ sequenceDiagram
   P-->>U: the run and what the agent did
 ```
 
-1. Asking for an analysis needs the **Trigger AI Triage** permission and a
-   finding you can see. The AI agent must also be able to see it.
+1. Asking for an analysis needs the **Trigger AI Triage** permission, the
+   permission to comment on findings (`findings:comment`, because the result is
+   written on the finding) and a finding you can see. The AI agent must also be
+   able to see it.
 2. An AI agent works only while it has an active accountable owner and its
    attestation is current (90 days). Otherwise it pauses itself and the run is
    refused.
 3. Its permissions are worked out at every run: its preset (**Suggest** or
-   **Triage**), cut down to what its accountable people hold, minus a fixed
-   deny list. An AI agent can never approve, delete, export, reveal, verify a
+   **Triage**), cut down to what the person who asked holds (for a run nobody
+   asked for, what its accountable people hold), minus a fixed deny list. You
+   are checked again before the answer is applied. An AI agent can never approve, delete, export, reveal, verify a
    fix or change settings.
 4. The data sent is masked: host names, addresses, e-mail addresses, people
    and ticket ids become placeholders, and secrets are removed for good. The
-   platform keeps the mapping and puts real values back in the answer.
+   platform keeps the mapping and puts real values back in the answer. An
+   organization can allow real data for a model it runs itself; see
+   [data masking](../../user-guide/ai-data-masking.md).
 5. Each suggestion becomes an action:
 
 ```mermaid
@@ -78,7 +83,9 @@ flowchart TD
 6. A risk-lowering result (lower severity, false positive) is always a
    request a person decides. When a person started the run, it stays a
    comment, so that person cannot approve the agent's request as the second
-   person.
+   person. A false positive or lower severity also needs a quote of the code
+   location and the same opinion when the model is asked a second time without
+   the finding's own text.
 7. Before each change the agent reads the finding again. If someone changed
    it since, the agent writes a comment instead and never overwrites a later
    decision.
@@ -86,6 +93,10 @@ flowchart TD
    limited per organization: 100 an hour and 500 a day by default. An
    administrator can change the limits or pause such changes at once; a held
    change becomes a comment.
+
+An AI agent never connects to a target. To retest a finding it asks the platform, like a person
+pressing **Retest**: the platform checks scope and sends a signed job to a sensor. The agent never
+picks the target.
 
 ## When something fails
 
@@ -102,7 +113,8 @@ flowchart TD
 ## Security
 
 - Every run is limited to your organization. The AI agent sees only what it
-  and at least one accountable person may see.
+  and the person who asked may see; a run nobody asked for, what it and at
+  least one accountable person may see.
 - The AI agent holds no password, no API key and no role of its own; it acts
   only through the platform, which works out its rights at each run.
 - What was sent and withheld, the provider, the model, the prompt template

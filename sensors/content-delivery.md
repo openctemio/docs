@@ -62,7 +62,7 @@ There are two kinds of packs:
 | Pack | Managed by | Where |
 |---|---|---|
 | **Organization pack** | People with `scans:content:write` (owners and administrators by default); a [sensitive action](../identity/two-factor.md#re-verification-policy) | API: `/api/v1/content-packs` (upload, list, download, revoke). Signed with the organization's content key. |
-| **Platform pack** | Platform super administrators, each change with a reason and a fresh authenticator code | Admin console, **Sensors and scanning > Content packs**: **Add pack** uploads an archive or imports a release by `https` URL with its expected digest. Each pack name has a `stable` and a `canary` channel. Signed with the platform content key. |
+| **Platform pack** | Platform super administrators, each change with a reason and a fresh authenticator code | Admin console, **Sensors and scanning > Content packs**: **Add pack** uploads an archive or imports a release by `https` URL with its expected digest. Each pack name has a `stable` and a `canary` channel. Signed with the platform content key. From v0.36.1, when feeds come through a relay sensor, a pack is uploaded, not imported from a URL. |
 
 Organizations read the platform packs and channels with `scans:content:read`
 (`/api/v1/platform-content-packs`). Revoking a platform pack moves every

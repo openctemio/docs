@@ -220,7 +220,7 @@ with test campaigns on [Campaigns](campaigns.md) (`/campaigns`); the old
 address `/remediation/campaigns` opens it filtered to fix campaigns. A
 campaign's status is one of **Draft**,
 **Active**, **Completed** or **Canceled**; open one
-(`/remediation/campaigns/{id}`) to see its progress, dates, owner, validator and
+(`/campaigns/{id}`) to see its progress, dates, owner, validator and
 findings, and to **Create Jira epic**.
 
 ![A campaign page: its state, priority, owner and due date, Add tasks and Complete, its progress and its tasks]({{ site.baseurl }}/assets/images/user-guide/remediation-campaign.png)
@@ -242,6 +242,13 @@ limit: see [Decide when automations file issues](connect-jira.md#4-decide-when-a
 A finding the policy holds back shows **Not sent to Jira** with the reason next to
 its tickets. Its issue is created later by itself, when the finding or the policy
 changes, and people who may create tickets can still choose **Create anyway**.
+
+From v0.36.1 a GitHub connection has the same policy, for the issues automations open
+on GitHub: **Organization settings → Integrations → Source control**, the connection's
+menu, **When to create issues**. Until you change it, the defaults apply, so a workflow
+that opened an issue for every finding now skips findings below Medium and P2 unless
+they are known exploited. A held GitHub issue is not created later by itself: the
+next run of the workflow decides again.
 
 ### The engineering ticket brief
 
@@ -355,9 +362,11 @@ assign it to a senior engineer, alert Slack and open a Jira ticket".
    optional description. The new automation starts with a manual trigger; then
    open the builder.
 
-An automation's **Create ticket** step follows the Jira connection's create policy
+An automation's **Create ticket** step follows the create policy of the Jira or
+GitHub connection it files through
 (see [Which findings become Jira issues automatically](#which-findings-become-jira-issues-automatically)):
-a finding below it is held instead of filed, and the run shows the step as held.
+a finding below it is held instead of filed, and the run shows the step as **Held**
+with the reason.
 To decide by severity, prefer the connection's policy to a severity filter on the
 trigger: a held finding is created later if it becomes more severe, while a finding
 the trigger skipped is not looked at again.
@@ -411,8 +420,8 @@ would send are listed as **Would send** and are never sent.
   | The automation | Going live needs |
   |---|---|
   | only tags findings | the publish permission |
-  | changes status, assigns, opens tickets, sends notifications or requests AI triage | the publish permission and a fresh sign-in |
-  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | a fresh sign-in; a second person with the publish permission also approves that exact version when the owner turns on **High-risk automations and AI knowledge need a second person** (off by default) |
+  | changes status, assigns, opens tickets, sends notifications or requests AI triage | the publish permission, and a recent sign-in when your organization asks for it |
+  | starts scans, requests false positives or risk acceptances, lets other automations trigger it, or allows more than 250 changes per run | the same; a second person with the publish permission also approves that exact version when the owner turns on **High-risk automations and AI knowledge need a second person** (off by default) |
 
 - A live automation keeps running its published version while you edit the
   draft; **Unpublished changes** shows until you publish again. **Versions**

@@ -72,7 +72,7 @@ email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
 join (**Organization settings › Sign-in and oversight › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
-them: choose a role (viewer or member, never administrator) and **Approve**
+them: choose a role (viewer, member or, from v0.36.1, Fixer; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
 
@@ -119,6 +119,23 @@ Protections:
   reset an administrator's or owner's two-factor authentication. Other
   administrators see these actions disabled with that explanation.
 
+### Fixer and Fix lead
+
+From v0.36.1 two built-in roles are for people who fix findings, such as
+developers and system owners. Choose them like any role: for a member, in an
+invitation or in a directory group mapping. Nobody gets them by the upgrade.
+
+- **Fixer** sees the findings assigned to them and those on assets they or
+  their team own. They comment, start a fix, mark it applied with a note, and
+  ask security for a false positive or a risk acceptance. They cannot close,
+  verify, dismiss, re-score, assign or delete a finding, and they have no access
+  to scans, sensors, integrations, members or settings.
+- **Fix lead** also assigns findings and plans remediation tasks, in the same
+  data.
+
+A fixer without access to dashboards lands on **My work** after signing in. See
+[Built-in roles](../identity/roles-and-permissions.md#built-in-roles).
+
 ### Transfer ownership
 
 An owner asks another active member to become the owner: **Transfer
@@ -154,7 +171,7 @@ the union of the permissions their roles grant. There are no deny rules.
 such as "Changes assets, findings and 2 more"), **Data access**, **Level** and
 **Created**.
 
-The four built-in **system roles**, from most to least powerful:
+The built-in **system roles**:
 
 | Role | Can do |
 |---|---|
@@ -162,6 +179,10 @@ The four built-in **system roles**, from most to least powerful:
 | **Admin** | Manage members, roles and most settings |
 | **Member** | Create and edit resources (assets, findings, scans, ...) |
 | **Viewer** | Read only |
+| **Fixer** | Work on the findings assigned to them or on their and their team's assets |
+| **Fix lead** | Fixer, plus assigning findings and planning remediation tasks |
+
+Fixer and Fix lead are new in v0.36.1 (see [Fixer and Fix lead](#fixer-and-fix-lead)).
 
 System roles cannot be edited or deleted.
 
@@ -375,7 +396,8 @@ tokens; administrators see them.
 
 The list shows each token's status (**Active**, **Expired**, **Revoked**), when it was created, last
 used and when it expires. Under **Group roles** a group of your identity provider gives its members
-the Admin, Member or Viewer role. See [SCIM](../identity/scim.md).
+the Admin, Member, Fix lead, Fixer or Viewer role (only the owner can map a
+group to Admin). See [SCIM](../identity/scim.md).
 
 ## API keys
 

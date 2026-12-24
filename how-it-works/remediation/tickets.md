@@ -32,7 +32,7 @@ sequenceDiagram
   end
   P->>F: create ticket for this finding
   F->>F: permission and data scope (out of scope is not found)
-  F->>F: Jira create policy: below it, a person confirms,<br/>an automation holds the finding
+  F->>F: create policy: below it, a person confirms,<br/>an automation holds the finding
   F->>F: one create per finding at a time
   F->>F: connection: the one named, else the default,<br/>credentials decrypted for this call only
   F->>F: outbound check: pentest, TLP, secret and data exposure rules
@@ -51,7 +51,7 @@ sequenceDiagram
 1. **Who may create.** Creating a ticket needs the `findings:write`
    permission, and the finding must be in your data scope (out of scope
    answers as not found). An automation runs as the member it runs for.
-2. **Create policy (Jira).** Each Jira connection has a policy under
+2. **Create policy.** Each Jira connection and each GitHub connection has a policy under
    **When to create issues**: a minimum severity, a minimum priority class,
    findings in the KEV catalog always pass, the finding status from which the
    issue is created (New by default, or Confirmed, or In progress), and a
@@ -59,7 +59,8 @@ sequenceDiagram
    and KEV signals passes and it has reached that status. A person's create below the
    policy asks for confirmation, and the confirmed create is audited. An
    automation's create below the policy, or over today's limit, holds the
-   finding instead of filing it. GitHub issues have no create policy yet.
+   finding instead of filing it. On GitHub an automation's held finding is
+   not kept on a list: the workflow's next run decides again.
 3. **One at a time.** Every create of the same finding on the same
    connection waits for the one before it, so a workflow and the hold
    release job never file two issues.
@@ -84,7 +85,9 @@ sequenceDiagram
    An organization can also save one [route table](#one-route-table-across-jira-sites)
    that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
-   (or that GitHub repository) returns the existing issue. Each issue the
+   (or that GitHub repository) returns the existing issue. From v0.36.0, when you
+   name no project, an issue in any project still used for tickets counts, so a
+   change of the default project does not open a second one. Each issue the
    platform files carries a marker: a Jira issue property and the label
    `openctem-ref-<id>` (from v0.35.0 also a short reference line in the
    description, for projects without a Labels field), or a hidden last line in a
@@ -94,7 +97,9 @@ sequenceDiagram
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
    used: summary, description, priority from severity (Critical to Highest
-   by default), and the labels `openctem`, `security` and the severity.
+   by default; from v0.36.0 from the priority class, while that table and the
+   default priority are unchanged), and the labels `openctem`, `security` and the
+   severity.
 9. **The link.** The issue is linked to the finding and shown under its
    tickets. Status changes then flow both ways; see
    [Ticket two-way sync](ticket-sync.md).

@@ -81,6 +81,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/integrations/ticket-mappings/{mapping_id}/versions` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | GET | `/api/v1/integrations/ticket-routes` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | PUT | `/api/v1/integrations/ticket-routes` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| GET | `/api/v1/integrations/ticketing-status` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | DELETE | `/api/v1/integrations/{id}` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/{id}` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | PUT | `/api/v1/integrations/{id}` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
@@ -96,10 +97,13 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/integrations/{id}/jira-webhook/secret/rotate` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/{id}/jira/issue-types` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | GET | `/api/v1/integrations/{id}/jira/metadata` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
+| GET | `/api/v1/integrations/{id}/jira/projects` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | PUT | `/api/v1/integrations/{id}/notification` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/{id}/notification-events` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/{id}/repositories` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | POST | `/api/v1/integrations/{id}/scans/run` | `scans:write` | scoped: scans assets by id through a connector: an asset outside the caller's data scope answers 404 (act scope) |  | Owner, Administrator, Member, Vulnerability manager, AppSec engineer, Scan operator, Validation engineer, Validation lead, Researcher |
+| GET | `/api/v1/integrations/{id}/scope-objects` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
+| GET | `/api/v1/integrations/{id}/scope-objects/{object_id}` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | GET | `/api/v1/integrations/{id}/signing-secret` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/{id}/signing-secret/rotate` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/{id}/sync` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
@@ -108,6 +112,9 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/integrations/{id}/ticket-create-policy` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | PUT | `/api/v1/integrations/{id}/ticket-create-policy` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/{id}/ticket-create-policy/preview` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| GET | `/api/v1/integrations/{id}/ticket-sync` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| PUT | `/api/v1/integrations/{id}/ticket-sync` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| GET | `/api/v1/integrations/{id}/ticketing-status` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | GET | `/api/v1/notification-outbox` | `integrations:manage`, `integrations:notifications:read` | config: delivery queue, channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/notification-outbox/stats` | `integrations:manage`, `integrations:notifications:read` | config: delivery queue, channel-manager only (L-03) |  | Owner, Administrator |
 | DELETE | `/api/v1/notification-outbox/{id}` | `integrations:manage`, `integrations:notifications:delete` | config: delivery queue, channel-manager only (L-03) |  | Owner, Administrator |

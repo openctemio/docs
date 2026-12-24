@@ -75,12 +75,12 @@ sequenceDiagram
 1. The pending link lives on the server for 10 minutes. The browser holds
    only its secret, in an HttpOnly cookie.
 2. The person must sign in the old way after the pending link was made.
-3. The proof is the current authenticator code; a recovery code is not
+3. The proof is the current authenticator code; a backup code is not
    accepted. Without two-factor the password is asked. With neither, linking
    is refused until two-factor is turned on.
 4. Linking ends every other session first.
 5. The same proof is asked to link a provider from **Account > Security >
-   Connected sign-in methods**, and to unlink one. The last sign-in method
+   Sign-in methods**, and to unlink one. The last sign-in method
    cannot be removed.
 
 ### Accounts that are bound without the link step

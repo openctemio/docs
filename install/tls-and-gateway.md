@@ -152,8 +152,10 @@ docker compose -f docker-compose.yml -f docker-compose.plain-http.yml up -d
   interface is `GATEWAY_BIND`, and the `.env` that `setup.sh` writes sets it to `0.0.0.0` (all
   interfaces). Set it to the address your proxy uses before you start the overlay, for example
   `127.0.0.1` for a proxy on the same host.
-- The overlay publishes no port for the platform console: give it its own DNS name
-  (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same port.
+- From v0.36.1 the overlay keeps the platform console's port (`OPENCTEM_ADMIN_BIND`, loopback by
+  default, and `OPENCTEM_ADMIN_PORT`). Up to v0.35.2 it publishes none: give the console its own
+  DNS name (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same
+  port.
 - Set `OPENCTEM_TRUSTED_PROXIES` to your proxy's address (space-separated CIDRs)
   so client addresses survive; without it the platform console refuses every request. A proxy on the same host reaches the port through
   Docker, so the gateway sees the Docker network's gateway address (`.1` of the
@@ -200,11 +202,11 @@ fails when the two disagree.
 
 | Request | Goes to |
 |---|---|
-| `/api/v2/sensor/*`, `/api/v3/sensor/*` | API: sensors (protocol v2, and the HTTPS transport of protocol v3) |
+| `/api/v2/sensor/*`, `/api/v3/sensor/*`, `/api/v1/agent/*`, `/api/v1/validation/evidence` | API: sensors (protocol v2, the HTTPS transport of protocol v3, and older sensor paths) |
 | `/hooks/*` and `/api/v1/webhooks/incoming/*` | API: inbound webhooks (Jira at `/hooks/jira-integrations/{id}`, GitHub at `/hooks/github-integrations/{id}`; HMAC-verified) |
 | `/scim/v2/*` | API: SCIM provisioning |
 | `/api/v1/mcp`, `/.well-known/oauth-*`, `/oauth/*` | API: MCP server (`oct_` API key, and its OAuth endpoints) |
-| `/api/v1/auth/saml/*`, `/api/v1/auth/backchannel-logout` | API: called by the identity provider |
+| `/api/v1/auth/saml/*`, `/api/v1/auth/sso-test/*`, `/api/v1/auth/backchannel-logout` | API: called by the identity provider, and the test sign-in of a provider |
 | `/api/v1/ws` | API: the browser's WebSocket (session cookie) |
 | `/api/v1/ci/oidc/exchange` | API: the CI runners' token exchange (its credential is in the request body, so it cannot go through the console's proxy; the other CI run endpoints reach the API by their bearer token) |
 | `/health`, `/openapi.yaml`, `/docs` | API: liveness and the API description (in production `/openapi.yaml` needs a sign-in and `/docs` is off) |

@@ -33,9 +33,9 @@ provider and model, and:
 
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is
 ready. If it fails, the card says why in plain words: AI turned off, the monthly allowance used
-up, the organization's data policy keeping the finding away from AI, the provider refusing or
+up (before v0.36.1; from v0.36.1 the request waits), the organization's data policy keeping the finding away from AI, the provider refusing or
 timing out. An earlier result stays available in the finding's triage history. Only one analysis
-runs per finding at a time.
+runs per finding at a time; from v0.36.1 a second person who asks joins the one that waits or runs.
 
 The AI badge means the content was written by a model. Read it as advice and check the finding
 before you act. Text from the model is always shown as plain text.
@@ -46,9 +46,9 @@ An [AI agent](ai-agents.md) runs the same analysis as its own identity. Its resu
 
 | Result | What happens |
 |---|---|
-| Remediation steps, a summary, a verdict that confirms the finding | Written as a comment by the AI agent, with the AI badge. In **Auto-apply** mode they are applied at once when they only add information and meet the minimum confidence. |
+| Remediation steps, a summary, a verdict that confirms the finding | Written as a comment by the AI agent, with the AI badge. In **Auto-apply** mode, a confirm verdict that meets the minimum confidence also moves a new finding to Confirmed (with the **Triage** preset). |
 | A higher severity | A comment. A severity never rises on the AI's word alone. |
-| A lower severity, or a likely false positive | An [approval request](05-exposures-and-findings.md#approval-requests) with the AI agent as the requester, decided by a person under your four-eyes rules. When a person started the analysis on demand it is left as a comment instead, because that person could otherwise approve it as the second person. |
+| A lower severity, or a likely false positive | An [approval request](05-exposures-and-findings.md#approval-requests) with the AI agent as the requester, decided by a person under your four-eyes rules. It is left as a comment instead when a person started the analysis on demand (they could otherwise approve it as the second person), or when it fails the [evidence checks](ai-agents.md#what-it-does-and-how-you-see-it). A severity request needs the **Triage** preset. |
 | Output without evidence, flagged for review, or under 0.5 confidence | A comment only. |
 
 Severity and priority never change without a person, in either direction. These rules are fixed;
@@ -63,14 +63,20 @@ on the AI's word alone.
 
 ### False-positive proposals
 
-When a completed AI triage rates a **medium or low** finding at least 0.9 likely to be a false
-positive, the platform opens a pending false-positive approval request. The console marks it
+When the triage [use case](ai-use-cases.md) is in **Auto-apply** and a completed AI triage rates a
+**medium or low** finding at least 0.9 likely to be a false positive, the platform opens a pending false-positive approval request. The console marks it
 **Proposed by AI triage** ("An AI suggestion, not a decision. Check the finding before you
 approve it."); a request written by an AI application on behalf of someone who cannot approve it
 is marked **Proposed by AI application**. Any approver may decide it, since no person requested
 it; it is never approved automatically, never made for critical or high findings, and not
 repeated while a request is pending or after a person rejected one. Nothing is proposed when the
 model's output needed correcting or the finding text looks like an attempt to steer the AI.
+
+Before the request is filed, the opinion must quote the code location or other evidence that a
+tool or the platform reported, and the model is asked a second time without the finding's own
+text. Both answers must agree, otherwise the result needs review and the finding's activity says
+why. Nothing is proposed for a pentest finding, or when the person who asked no longer has the
+right to ask.
 
 In [Triage mode](05-exposures-and-findings.md#triage-mode), the latest AI triage shows as an
 advisory card, "AI suggestion, advisory"; **Apply suggestion** only fills the false-positive
