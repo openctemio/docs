@@ -91,6 +91,7 @@ queue and get the same checks and receipt.
 | The queue is full | The sensor retries later; results arrive late | Nothing; if it persists, the operator adds ingest workers |
 | The task was taken back | The newer run's results are the record. The sensor that held the lost lease may send its results late: they are added as observations, audited as `sensor.late_results_applied`; items outside the task wait in the quarantine (reason `late_run`). Any other sender is refused | Review held items under the sensor's quarantine |
 | Applying keeps failing | The import or run shows the report as failed | Read the receipt errors; contact the operator |
+| A code scan could not be stored because the database could not be read (v0.36.1 and later) | Nothing at first: it is stored again. After five attempts the CI run shows as failed, and no finding opens or closes because of it | Run the job again; contact the operator if it repeats |
 | A tool reports asset types it should not | The report waits in the results quarantine | Review it under **Discovery > Sensors > Held results** |
 
 ## Security

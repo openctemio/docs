@@ -66,7 +66,9 @@ The panel starts with one summary line:
 | **Sensors that can take it: N (B busy). It should start shortly.** | A sensor can take it now. See [Other delays](#other-delays) if it still waits. |
 | **The organization has no sensor.** | Install and pair a sensor ([Sensors](../sensors/index.md)). |
 | **None of the N sensors can take it:** | Each sensor is ruled out; the list counts the reasons. Open **Each sensor** to see them one by one. |
-| **It waits for platform scanning.** | The task runs on a platform sensor, not one of yours. |
+| **It waits for a shared sensor.** | The task runs on a shared sensor, not one of yours. |
+| **The shared sensors are not available to this organization, so it waits for a sensor of its own.** | Add or fix one of your own sensors. |
+| **The shared sensors could take it, but this scan runs on the organization's own sensors only.** | Change the scan's **Sensor** setting, or wait for one of your sensors. |
 
 At most 100 sensors are checked; with more, the panel says **Only the first
 sensors by name were checked.**
@@ -74,7 +76,7 @@ sensors by name were checked.**
 **The last sensor that asked for work withheld this task:** followed by a
 reason appears when a sensor's own checks (grant, local policy, intensity)
 kept the task from it the last time it asked for work. It also shows for a
-task that waits for platform scanning or for shared sensors, whose sensors
+task that waits for a shared sensor. Shared sensors
 are never named: only the reason is shown. The API returns it as `withheld`
 with `withheld_at`.
 
@@ -86,6 +88,7 @@ with `withheld_at`.
 | Another task is scanning one of its hosts. | Nothing: it starts when that task is done with those hosts. See below. |
 | The sensor that took it is still scanning one of its hosts, so it handed the task back. | Nothing: it runs when that host is free on that sensor, or on another sensor. |
 | The task expired before a sensor took it. | Run the scan again. |
+| The job signer's rate limit was reached (v0.36.1 and later). | Nothing: the task goes out when the limit has refilled. If it happens often, spread large scans over time. The task is not failed for it. |
 
 ## Reasons that rule out one sensor
 
@@ -105,13 +108,22 @@ with `withheld_at`.
 | The sensor's grant does not allow it (*dimension*). | Widen the sensor's grant ([Grants and trust](../sensors/pairing.md#grants-and-trust)), or use another sensor. A sensor at trust level New gets passive work only. |
 | On this sensor the task probes harder than the scan's intensity. | Raise the scan's intensity, or use another sensor. |
 | The sensor's grant or policy could not be read, so nothing goes to it for now. | Retry shortly; if it lasts, an administrator checks the platform's logs. |
-| The task has private targets, and the sensor is set to require a local policy and has none (or its policy allows no target). | Install a local policy on the sensor ([Sensor-local policy](../sensors/network.md#sensor-local-policy)). |
+| The task has private targets, and the organization requires a sensor-local policy for them; this sensor has none. | Install a local policy on the sensor ([Sensor-local policy](../sensors/network.md#sensor-local-policy)). |
 | The task uses an option the organization has not enabled (callbacks or custom templates). | Enable the option for sensors, or change the scan. |
 | The sensor's local policy refuses the task. | The owner of the scanned network reviews the policy. |
 | The task's targets are limited to some ports or paths, and this sensor does not enforce scope limits (or the scope check could not run). | A sensor that enforces scope limits takes it. Update the sensor if none does; a failed check is tried again on the next claim. |
 | The program rules of its target (testing hours, identification or rate limits) cannot be honoured by the sensor now. | Nothing: it starts when the program allows it, or on a sensor that honours the program rules. |
 | The organization's tool settings do not fit the sensor's tool. | Update the tool on the sensor, or check the tool settings. |
 | The sensor runs as many scans as it can. | Nothing: it takes the task when a slot frees up. |
+| The sensor's host is overloaded (CPU, memory or disk stalls). | It resumes when the host recovers. Run the sensor on a host without other heavy programs. |
+| The sensor stopped claiming new jobs: its local storage is full. | Free disk space on the sensor host; the sensor drawer says what is full. |
+| The sensor's identity is in use on two hosts at once. | Stop the other copy and pair the sensor again on the host you keep. |
+| Every proxy of the pool this sensor scans through was taken out for failing. | Fix or replace the failing proxy, or add a second one ([Proxies](../sensors/proxies.md)). |
+| The task needs a proxy pool, but the sensor's owner set it to scan direct on its host. | Set the sensor's network path to **Inherit**, or change the direct-only setting on the sensor host. |
+| The organization stopped using this tool on the sensor as a source of findings. | Another sensor with the tool takes it, or use the source again in the retired sources. |
+| The task runs only the organization's templates, and this sensor does not support rule sources. | Upgrade the sensor. |
+| The task's tool needs a stronger isolation than the process sandbox, and this sensor does not report one. | No sensor offers it yet, so the task waits. |
+| Active scanning is not available for this organization. | Use passive intensity and passive tools. |
 
 ## Waiting for its hosts
 
