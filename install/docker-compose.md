@@ -45,7 +45,8 @@ The installer checks Docker Engine and the Compose plugin, the host's memory, di
 DNS and clock, and asks at most five questions with defaults: the host name or address, the e-mail
 for a Let's Encrypt certificate (asked only for a DNS name; empty keeps the gateway's own certificate
 authority), the first administrator, a break-glass administrator (a different e-mail) and the bundled
-sensor. It then asks the recovery passphrase and the kit's file name. It prints its plan and asks before it changes anything. Then it writes `.env` through
+sensor (it fetches the vulnerability feed and does not scan yet: to scan,
+[add a sensor](../quickstart.md#6-add-a-sensor)). It then asks the recovery passphrase and the kit's file name. It prints its plan and asks before it changes anything. Then it writes `.env` through
 `setup.sh`, verifies the keyless signature of every release image, runs the configuration check,
 starts the stack, waits until it is healthy, writes the [recovery kit](#recovery-kit), creates the two
 platform administrators and prints the addresses (the app, the platform console) and each
