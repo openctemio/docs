@@ -18,6 +18,8 @@ second factor at their provider.
 1. TOC
 {:toc}
 
+Backup codes are called recovery codes in v0.35.x.
+
 ## The flow
 
 ### Sign-in with a second factor
@@ -35,7 +37,7 @@ sequenceDiagram
     P->>P: password correct, a second factor is required now
     P-->>B: challenge token, single use, 5 minutes
     alt factor enrolled
-        U->>B: six-digit code or a recovery code
+        U->>B: six-digit code or a backup code
         B->>P: verify with the challenge token
         P->>P: code valid for this 30-second step, not used before
     else not enrolled, organization requires it
@@ -43,7 +45,7 @@ sequenceDiagram
         P-->>B: secret and QR code
         U->>B: first code from the app
         B->>P: confirm enrolment
-        P-->>B: 10 recovery codes, shown once
+        P-->>B: 10 backup codes, shown once
     end
     alt wrong code
         P-->>B: code invalid, failure counted, 5 tries per challenge
@@ -56,7 +58,7 @@ sequenceDiagram
    and only for 5 minutes, and is burned after 5 wrong codes.
 2. Codes are six digits, change every 30 seconds, and one step either side
    is accepted. A code that was already used is refused.
-3. A recovery code works once. Using one is audited and the person is
+3. A backup code works once. Using one is audited and the person is
    emailed.
 4. Turning two-factor on ends every other session of the person.
 
@@ -95,18 +97,18 @@ flowchart TD
 | The code is wrong | Code invalid | Check the time on your phone and try the next code. |
 | The challenge expired or was used | Challenge invalid | Sign in again. |
 | Too many wrong codes | The account is locked like after wrong passwords | Wait and try again. |
-| You lost your phone | | Use a recovery code, then replace the device under **Account > Security**. An owner or administrator can reset your two-factor. |
+| You lost your phone | | Use a backup code, then replace the device under **Account > Security**. An owner or administrator can reset your two-factor. |
 | You try to turn it off while it is required | Required by policy | It stays on while any of your organizations, or the floor, requires it. |
 | Your SSO token carries no MFA proof | MFA evidence required | Ask your identity provider administrator to require MFA. |
 
 ## Security
 
-- **At rest.** The TOTP secret is encrypted with AES-256-GCM. Recovery codes
+- **At rest.** The TOTP secret is encrypted with AES-256-GCM. Backup codes
   and challenge tokens are stored hashed.
 - **Replay.** Each 30-second step is accepted once per account.
 - **Organization isolation.** One organization's requirement never weakens
   another's. The strictest rule that applies wins.
-- **Audit.** Enrolling, disabling, resets, recovery code use and failed codes
+- **Audit.** Enrolling, disabling, resets, backup code use and failed codes
   are audited.
 
 ## Related

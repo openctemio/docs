@@ -133,7 +133,7 @@ Group membership in the identity provider can set a member's organization role:
 - A group whose display name is `member` or `viewer` (case-insensitive) maps its members to that role.
 - Any group can be mapped to a role under **Organization settings > People and access > Directory
   sync (SCIM)**, section **Group roles** (from v0.35.0): choose **Add group**, type the **Directory
-  group** as it is named in your identity provider, pick **Admin**, **Member** or **Viewer**, and
+  group** as it is named in your identity provider, pick **Admin**, **Member**, **Fix lead**, **Fixer** or **Viewer**, and
   save. Saving asks for a recent second factor.
 - The same over the API is `PUT /api/v1/scim-tokens/group-mappings`:
 
@@ -142,10 +142,13 @@ Group membership in the identity provider can set a member's organization role:
   ```
 
   Use an owner or admin session.
-- A member's role is the highest role among their mapped groups (`admin` > `member` > `viewer`). With
-  no mapped group nothing is raised: a provisioned person stays `viewer`, and only an administrator
-  falls back to `member` when they leave the admin group. To give SCIM users the member role, map a
-  group to `member`.
+- A member's role is the highest role among their mapped groups (`admin` > `member` > `fix_lead` > `fixer` > `viewer`). With
+  no mapped group nothing is raised: a provisioned person stays `viewer`. To give SCIM users the
+  member role, map a group to `member`.
+- From v0.36.1, a person who leaves the group that gave their role, and is in no other role group,
+  falls back to `viewer`. Before, only administrators were lowered, to `member`. A role given by
+  hand stays unless it is the same as the one the group gives. The owner is never changed. The
+  audit entry names the group that was left.
 - **Admin is the owner's decision.** Only an owner can add, change or remove a mapping to `admin`, and
   only an owner-configured mapping grants admin. SCIM never demotes an administrator who was
   appointed by hand until the owner has configured at least one admin mapping.

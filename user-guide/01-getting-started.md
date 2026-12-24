@@ -47,14 +47,15 @@ Open the console and go to **Sign in** (`/login`).
 
 If you have turned on two-factor authentication, a second step asks for the
 **Authentication code** (six digits from your authenticator app); click
-**Verify**. If you do not have your phone, choose **Use a recovery code instead**
-and enter one of your recovery codes (each code works once).
+**Verify**. If you do not have your phone, choose **Use a backup code instead**
+and enter one of your backup codes (each code works once; v0.35.x calls them
+recovery codes).
 
 If your organization **requires** two-factor authentication and you have not set
 it up yet, the second step is **Set up two-factor authentication**: scan the QR
 code with an authenticator app (or type the secret key), enter the code, click
-**Turn on and continue**, then save the recovery codes it shows (**Copy** or
-**Download**), tick **I have saved my recovery codes** and click **Continue**.
+**Turn on and continue**, then save the backup codes it shows (**Copy** or
+**Download**), tick **I have saved my backup codes** and click **Continue**.
 
 ### Google sign-in for an existing account
 
@@ -783,65 +784,68 @@ connected applications) is under **Organization settings › Your membership**.
 
 ### Profile
 
-**Profile** (`/account`) holds your **Full name** and **Phone number**; click
-**Save changes** (enabled only when something changed). **Email** is read-only and
-shows **Verified** or **Unverified**; for SSO accounts it says it is managed by
-your identity provider. Your avatar comes from your identity provider, or shows
-your initials. **Account details** shows the user ID, the sign-in method
-and the creation and update dates.
+**Profile** (`/account`) shows your name, phone number and email as rows. Choose
+**Edit** on a row, change it and save (Enter saves, Escape cancels). **Email** is
+read-only and shows **Verified** or **Unverified**. **Delete account** is the last
+row: you confirm by typing your email address; it signs you out everywhere,
+revokes your API keys and schedules the deletion in 14 days. Signing in again
+within 14 days cancels it; after that your account leaves every organization and
+your personal data is erased. It is refused while you are the only owner of an
+organization: transfer ownership or delete the organization first.
+
+(In v0.35.x the fields are a form with **Save changes**, and **Delete account**
+is on the Security page.)
+
+**Preferences** apply as soon as you change them. **Organizations** lists your
+invitations first, then your organizations, each with **Open** and **Leave**.
 
 ### Security
 
-**Security** (`/account/security`) has five sections.
+**Security** (`/account/security`) shows whether your account is protected. While
+two-factor authentication is off, the page starts with the call to turn it on.
 
 ![The Set up two-factor authentication dialog with the QR code blurred]({{ site.baseurl }}/assets/images/identity/two-factor-setup.png)
 *Figure: Setting up two-factor authentication (the QR code and key are blurred here).*
 
-- **Password** (password accounts): **Change password** opens a dialog for the
-  **Current password**, the **New password** and its confirmation. Changing your
-  password signs out every other session. The new password must meet the
-  platform's password policy (12 characters minimum by default). SSO accounts
-  change their password at their identity provider instead.
+- **Password** and sign-in methods are in one group. **Change password** opens a
+  dialog for the **Current password**, the **New password** and its confirmation.
+  Changing your password signs out every other session. The new password must
+  meet the platform's password policy (12 characters minimum by default). SSO
+  accounts change their password at their identity provider instead.
 - **Two-factor authentication** (password accounts):
   - When it is **Off**, click **Set up**: scan the QR code (or type the secret)
     in an authenticator app, enter your **Current password** and the
     **Authentication code**, and click **Turn on**. Turning it on signs out your
-    other sessions. Save the recovery codes it shows, tick **I have saved my
-    recovery codes** and click **Done**.
-  - When it is **On**, the card shows when you turned it on and how many recovery
-    codes are left. **New recovery codes** issues a fresh set (your old codes stop
+    other sessions. Save the backup codes it shows, tick **I have saved my
+    backup codes** and click **Done**.
+  - When it is **On**, the card shows when you turned it on and how many backup
+    codes are left. **New backup codes** issues a fresh set (your old codes stop
     working); **Turn off** asks for your password and a code, signs out every
     other session of your account (the page says so), and you receive an email
     about the change.
   - **Replace authenticator** moves two-factor to a new phone: confirm with your
-    password and a current or recovery code, scan the new QR code and enter the
+    password and a current or backup code, scan the new QR code and enter the
     code it shows within 15 minutes. The current app keeps working until the new
-    one is confirmed; then every recovery code is replaced and your other
+    one is confirmed; then every backup code is replaced and your other
     sessions are signed out.
   - **Required by** an organization or **Required by the platform** means you
     cannot turn two-factor off: it is refused (`MFA_REQUIRED_BY_POLICY`) while an
     organization you belong to, or the platform's two-factor floor (also during
     its grace period), requires it, and the page names who requires it. The
-    refusal is audited and never spends a recovery code.
+    refusal is audited and never spends a backup code.
   - SSO accounts use their identity provider's two-factor settings.
 - **Connected sign-in methods** (when the platform offers Google, GitHub or
   Microsoft sign-in): your password and each provider, **Linked** or **Not
   linked**. **Link** asks for the code from your authenticator app (or your
-  password, if two-factor authentication is off; a recovery code does not work),
+  password, if two-factor authentication is off; a backup code does not work),
   then sends you to the provider and back. **Unlink** asks for the same; your
   only way to sign in cannot be removed. An account without a password or
   authenticator app turns on two-factor authentication first. Organization single sign-on is shown as managed by
   your organization. You receive an email for every change.
-- **Sessions** lists the devices signed in to your account (browser and system,
-  IP address, sign-in time, last activity); your current one is marked **This
-  device**. Sign out a single session, or click **Sign out others**. Both ask
-  for confirmation.
-- **Delete account**: **Delete my account** (you confirm by typing your email
-  address) signs you out everywhere, revokes your API keys and schedules the
-  deletion in 14 days. Signing in again within 14 days cancels it; after that your
-  account leaves every organization and your personal data is erased. It is
-  refused while you are the only owner of an organization: transfer ownership or
-  delete the organization first.
+- **Devices**: **This device** first, then the others grouped by browser, system
+  and IP address. Open a group to sign out one session, or choose **Sign out
+  other devices**. Both ask for confirmation.
+
 
 See also [Two-factor authentication](../identity/two-factor.md).
 
@@ -872,6 +876,8 @@ sets the saved language before the first page).
 receive:
 
 - **In-app notifications**: **Show in-app notifications** on or off.
+- **Email me about my work**: email about your assignments, answers and
+  deadlines, when your organization sends such email.
 - **Severity filter**: the **Minimum severity** you are notified about.
 - **Notification types**: switches for new findings, assignments, status
   changes, comments, mentions, scan started, completed or failed, asset

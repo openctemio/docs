@@ -125,7 +125,7 @@ Scans skip assets that no active mapping covers.
 
 **Content packs** are the templates, rules and wordlists the platform ships to
 sensors. **Add pack** (upload an archive, tar or tar.gz up to 128 MiB, or import
-from a URL with its expected digest) lints the files, leaves out the ones that
+from a URL with its expected digest; from v0.36.1 upload only when feeds come through a relay sensor) lints the files, leaves out the ones that
 fail, flags suspected secrets for your acknowledgement, classifies the pack and
 signs it; sensors run only signed packs. A pack is delivered through a
 **channel**: **Point {channel} here** rolls a version out to the sensors on that

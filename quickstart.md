@@ -139,7 +139,7 @@ shows no button at first.
 
 Open the set-password link, choose a password, and sign in at `https://ctem.example.com/login`. A new
 organization requires two-step verification for its owner and administrators: scan the QR code with
-your authenticator app (a second entry, for this account), type the code and save the recovery codes.
+your authenticator app (a second entry, for this account), type the code and save the backup codes.
 You land on the dashboard of your organization; its lists stay empty until the first scan.
 
 ![The CTEM dashboard: the key figures, the five stages of the CTEM loop with their state, what to fix next, and new against fixed findings]({{ site.baseurl }}/assets/images/overview/dashboard.png)
@@ -166,43 +166,30 @@ Details: [Scope and authorization to scan](scanning/scope.md).
 The sensor runs in the network you want to scan and connects out to the platform. The console gives
 you one command for it; nothing is copied between hosts by hand.
 
-1. Open **Discovery > Sensors > Add sensor**. Answer **What will this sensor scan?**:
-   **Internet-facing** (public names and addresses only), **Internal networks** or **Both**.
-2. Under **Where will it run?** pick **Docker** (or **Docker Compose**, **Kubernetes**, a
-   **Linux service**, or **Several on one host**) and choose **Show the command**, then **Copy**.
-3. Paste it on the sensor host. For an internet-facing sensor on a platform with a public certificate
-   it looks like this (your console fills in your platform's address and a fresh single-use code):
+1. Open **Discovery > Sensors > Add sensor**. The dialog shows one command under **Run this on the
+   host**. Copy it.
+2. Paste it on the sensor host (it needs Docker). It first checks that the host reaches the
+   platform, then starts one container. The command holds no secret.
+3. The sensor prints a link, its pairing code and a fingerprint (three digits and three words):
 
-```bash
-{% include generated/snippets/sensor/console/internet/docker.sh %}
-```
+   ```
+   Pair this sensor: open https://ctem.example.com/activate?code=ABCD-2345
+     Code:        ABCD-2345
+     Fingerprint: 821 · melon · basil · bagel    (expires 10:42)
+   ```
 
-For **Internal networks** the command also carries `SENSOR_ALLOW_PRIVATE_TARGETS=1`, with a comment
-that explains it: running the command is the host owner's consent to scan private addresses. When the
-platform uses its own certificate authority (an install on an IP address), the command also writes
-that CA on the host and pins it (`SENSOR_CA_SHA256`), so you never copy the CA file. Every variant is
-on [Run the sensor](sensors/run-the-sensor.md).
+4. In the dialog, type the code under **Enter the code the host shows** (or open the link). Check
+   the organization the sensor joins and the address the request came from. Under **Which
+   fingerprint does the host show?** pick the one your terminal shows among the three offered: a
+   wrong pick closes the request and alerts every administrator.
+5. Re-authenticate and approve. The sensor is online within seconds.
+6. The new sensor gets passive work only. Open it, choose **Promote to Trusted**, then **Promote**;
+   the readiness list (**Ready to scan?**) turns green.
 
-The command ends by following the sensor's log until it is paired. The sensor prints a link, its
-pairing code and a fingerprint (three digits and three words):
-
-```
-Pair this sensor: open https://ctem.example.com/activate?code=ABCD-2345
-  Code:        ABCD-2345
-  Fingerprint: 821 · melon · basil · bagel    (expires 10:42)
-```
-
-{: start="4"}
-4. The **Add sensor** dialog shows **Waiting for the sensor** and moves to the approval by itself
-   (or open the link the sensor printed). Check the organization the sensor joins and the address the
-   request came from. Under **Which fingerprint does the host show?** pick the one your terminal
-   shows among the three offered: a wrong pick closes the request and alerts every administrator.
-5. Re-authenticate and approve (**Approve into** your organization). The sensor is online within
-   seconds.
-6. From v0.33.1 the approve page ticks **Trusted: it may run active checks now** (under **Set it up for scanning**)
-   by default, so the sensor may run active checks at once. If you unticked it, the sensor gets passive
-   work only: open it and choose **Trust this sensor**, then **Promote**; the readiness list
-   (**Ready to scan?**) turns green.
+For a sensor that scans internal networks, or for Docker Compose, Kubernetes, a Linux service or
+several sensors on one host, choose **Show every step** in the dialog. There you answer **What will
+this sensor scan?** and the command is built for your answer. Every variant is on
+[Run the sensor](sensors/run-the-sensor.md).
 
 A new sensor may show **Degraded** for a minute while it refreshes the scanner content baked into its
 image; it clears by itself.

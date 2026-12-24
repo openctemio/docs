@@ -224,11 +224,20 @@ more findings, use the [by-filter routes](#bulk-change-by-filter). Bulk dismiss 
 The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 (`application/problem+json`) instead.
 
+## Changes made by AI agents and API keys
+
+From v0.36.1 the answer says who acted through an AI agent or an API key, in the field `via`: on a
+finding's timeline, comments, approval, severity and retest requests, scan approval requests, scan
+runs, remediation tasks and their history. Findings, a finding's timeline, approvals, scan
+approvals, scan runs, remediation tasks and the audit log take the filter `via` (`any` for every AI
+agent, or one label's id), as do the findings and audit exports.
+
 ## Idempotency
 
 Most of the tenant API does not read an `Idempotency-Key` header. The exceptions are the file import
 (`POST /api/v1/findings/imports`, see [Ingesting results](ingest.md#upload-a-report-another-tool-exported))
-and the CI results upload. For the rest, make retries safe yourself: `GET`, `PUT`
+and the CI results upload. From v0.36.1, `POST /api/v1/scans/{id}/trigger` and
+`POST /api/v1/scans/quick` read it too. For the rest, make retries safe yourself: `GET`, `PUT`
 and `DELETE` are idempotent; before retrying a `POST` that may have succeeded, check whether the
 object exists.
 
@@ -245,10 +254,11 @@ Several limits apply; the first one a request hits answers `429`.
 | Global | 100 requests/s, burst 200 (`RATE_LIMIT_RPS`, `RATE_LIMIT_BURST`) | client address |
 | Authenticated reads (`GET` on tenant routes) | 120 requests/min (`RATE_LIMIT_READ_PER_MIN`) | user |
 | API key or MCP connection | the key's `rate_limit` per hour, if set; at most 60 requests at once (burst 60) | key |
+| AI applications of one person (from v0.36.1) | 3,600 requests an hour, shared by all of them | person |
 | Sign-in, password reset, second factor | stricter fixed limits | client address, account |
 | Finding import | 6 per minute, burst 3 | organization |
 | Asset CSV import | 10 per minute, burst 3 | client address |
-| AI triage requests | 10 per minute | organization |
+| AI analysis (`POST /api/v1/findings/{id}/ai/analyze`) | 10 per minute | organization |
 
 Responses from the limiters carry:
 

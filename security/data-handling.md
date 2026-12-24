@@ -33,7 +33,7 @@ leaks, user names in findings).
 | In transit | TLS at the gateway or ingress; TLS to PostgreSQL and Redis in the production deployment |
 | Integration credentials, webhook secrets, SSO client secrets, TOTP secrets, file-storage credentials, AI provider keys, the secret store, leaked-credential values kept as evidence | AES-256-GCM with `APP_ENCRYPTION_KEY` |
 | Passwords | bcrypt, cost 12 |
-| 2FA recovery codes | bcrypt, cost 10 |
+| 2FA backup codes | bcrypt, cost 10 |
 | Sensor report segments waiting in the ingest queue | Sealed with AES-256-GCM under a per-organization key derived from `APP_ENCRYPTION_KEY`, bound to the organization, job, report, segment and content hash; emptied as soon as the segment is applied |
 | Request/responses recorded on pentest findings | Stored masked in the finding's evidence; the secret values (cookies, tokens, keys, passwords) encrypted apart with `APP_ENCRYPTION_KEY` and readable only through the audited reveal |
 | Placeholder maps of AI context masking | Encrypted with `APP_ENCRYPTION_KEY`, scoped to the organization |

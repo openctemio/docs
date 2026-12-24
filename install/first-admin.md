@@ -163,19 +163,29 @@ The platform console is read-only until you elevate: **Organizations** shows
 | `-org-slug` | `ORG_SLUG` | URL slug of the organization (default: derived from the name). |
 | `-org-owner-email` | `ORG_OWNER_EMAIL` | Owner of the organization. An existing account keeps its credentials; a new one gets the set-password link. |
 | `-org-owner-name` | `ORG_OWNER_NAME` | Owner's display name for a new account. |
-| `-force` | | Delete and re-create an existing administrator with the same email. Asks you to type the email back. |
+| `-force` | | Replace an existing administrator with the same email. Asks you to type the email back. See [Replace an administrator](#replace-an-administrator). |
 | `-force-backup` | | The same for the break-glass administrator. |
 | `-yes` | | Confirms `-force` and `-force-backup` without typing the email, for runs without a terminal. |
 | `-print-secrets` | | Print the temporary passwords and the set-password link even when stdout is not a terminal (they then reach a file, a pipe or a log). |
 | `-link` | | Link an administrator created by v0.8.0 or earlier to a sign-in account, keeping its role and authenticator. |
 | `-db` | `DATABASE_URL` | Database URL. Default: built from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSLMODE`. |
 
+### Replace an administrator
+
+From v0.36.1 `-force` replaces the administrator entry and keeps the account. The command says
+what it replaces and keeps before it asks you to confirm.
+
+| The administrator's account | Replaced | Kept |
+|---|---|---|
+| A person's own: belongs or belonged to an organization, or was promoted | The administrator entry and its console second factor | Password, two-step sign-in, sessions, memberships and records |
+| Used only for the console | The entry, the password (a temporary one is shown), second factors, linked identities, sessions and a waiting reset link | The account and every record that names it |
+
 {: .warning }
-> **Do not use `-force` for an administrator who is also a member of an organization.** This is
-> somebody who accepted the role with their own account (`bootstrap-admin promote`, or **Promote
-> existing account** in the console). `-force` deletes that account together with its memberships
-> and the comments it wrote. If they lost their console second factor, another super admin resets
-> it in the console. If they lost their password, they use **Forgot password**.
+> **Up to v0.35.2, do not use `-force` for an administrator who is also a member of an
+> organization** (somebody who accepted the role with their own account). It deletes that account
+> with its memberships and the comments it wrote. If they lost their console second factor,
+> another super admin resets it in the console. If they lost their password, they use
+> **Forgot password**.
 
 Six subcommands share the binary: `bootstrap-admin sensor-token -from-env
 SENSOR_INSTANCE_ENROLLMENT_TOKEN` (the bundled sensor's enrollment job),

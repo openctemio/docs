@@ -35,8 +35,11 @@ The tabs split the list by stage:
 ![The Campaigns page: the Active, Planned and Closed tabs, the Kind and Type filters, and test and fix campaigns with their stage, dates and progress]({{ site.baseurl }}/assets/images/user-guide/campaigns.png)
 *Figure: Campaigns.*
 
-Each row shows the name, the kind, the stage, the lead, the dates and the
-progress. A late campaign says so next to its end date.
+Each row shows the name, the stage, the lead, the dates and the progress, with
+the type in its own column (**Kind** can be turned on under **Display**). A late
+campaign says so next to its end date. A window across two years shows both
+years; an end before the start reads "(check dates)". From v0.36.1 a fix
+campaign's due date cannot be before its start date.
 
 Narrow the list with the search box (name), **Kind** and **Type**. The tab,
 kind and type are kept in the address, so a filtered list can be shared or
@@ -50,10 +53,15 @@ test campaigns, and `/remediation/campaigns` filtered to fix campaigns.
 Each campaign has a type. The type is a label that you can filter by; it does
 not change who can see the campaign or which checklists it runs.
 
-| Kind | Types |
+| Kind | Types offered for a new campaign |
 |---|---|
-| Test | Pentest, Red team, Vulnerability assessment, Automated testing, Cloud review, Bug bounty window, Third-party review, Due diligence |
+| Test | Pentest, Red team, Vulnerability assessment, Cloud review |
 | Fix | Fix campaign, Emergency response |
+
+From v0.36.1 the dialog offers these. The other types (Automated testing, Bug
+bounty window, Third-party review, Due diligence) stay on existing campaigns, in
+the list filter and in the API. A campaign's page shows its type, and
+**Duplicate** keeps it.
 
 A campaign created before types existed is a **Pentest** (test) or a **Fix
 campaign** (fix).
@@ -61,11 +69,14 @@ campaign** (fix).
 ## Create a campaign
 
 **New campaign** asks what you want to do (**Test** or **Fix**), the type, a
-name and the dates. Everything else (scope, people, rules) starts with the
-defaults and is changed on the campaign page, which opens after **Create**.
+name and the dates. For a test campaign it also asks what is tested, from your
+organization's target list: the campaign starts with the default methodology
+checklists of those targets, and none when you pick nothing. A **Starts with**
+line names them and the sharing level (TLP:AMBER). Everything else (scope,
+people, rules) is changed on the campaign page, which opens after **Create**.
 
-A test campaign made this way has no methodology checklist in v0.35.2 and
-earlier. Add one on its **Checklist** tab:
+In v0.35.x the dialog does not ask what is tested, so no checklist is added:
+add one on the campaign's **Checklist** tab,
 [Checklists in a campaign](../pentest/checklists.md#checklists-in-a-campaign).
 
 You see only the kinds you may create: test campaigns need the campaign write

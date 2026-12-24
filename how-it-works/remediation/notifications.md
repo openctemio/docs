@@ -128,8 +128,30 @@ flowchart LR
 - The live push goes only to the person's own connections, on a channel
   bound to that person and organization. Notices on one finding within 10
   minutes are folded into one.
-- In-app notices are not e-mailed. The e-mail digest setting is used by one
-  digest today: the [emerging threats digest](../vulnerability-intel/emerging-threat-alerts.md#score-and-who-is-told).
+- In-app notices are not e-mailed one by one. People get e-mail about their
+  own work through [Personal email](#personal-email), and the e-mail digest
+  setting is used by the [emerging threats digest](../vulnerability-intel/emerging-threat-alerts.md#score-and-who-is-told).
+
+### Personal email
+
+From v0.36.1 people can get an e-mail when work is assigned to them, their
+request is decided, a fix of theirs is verified or needs more work, a finding
+they fixed comes back, or something of theirs is due within 3 days or overdue.
+
+- **What it holds:** what happened and how often, up to 10 links that need a
+  sign-in, and a link to My work. No titles, severities, asset names, CVEs or
+  comments.
+- **Who gets it:** the organization has it on (**Organization settings >
+  Integrations > Notification channels**, **Personal email**) and the person has
+  not switched it off (**Organization settings > Your membership >
+  Notifications**, **Email me about my work**). Only people who can still open
+  the item get it, and never the person who did it.
+- **How often:** events within 5 minutes come as one e-mail; at most one every
+  30 minutes and 8 a day per person.
+- **Default:** on for new organizations. An organization created before the
+  upgrade starts off, and its administrators see one notice with a **Turn on**
+  button. Only what happens after that is e-mailed.
+- It needs a mail server on the installation.
 
 ## When something fails
 

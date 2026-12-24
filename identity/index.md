@@ -16,7 +16,7 @@ can do there.
   account can belong to several organizations.
 - An **organization** (a tenant) holds assets, findings, scans, sensors and settings. Everything an
   organization owns is isolated from every other organization.
-- A **membership** links an account to an organization with a role (owner, admin, member or viewer,
+- A **membership** links an account to an organization with a role (owner, admin, member or viewer; from v0.36.1 also Fixer or Fix lead,
   plus optional custom roles). See [Roles, groups and permissions](roles-and-permissions.md).
 
 Signing in proves who you are and gives you a session for your account. The session is then
@@ -73,7 +73,7 @@ sequenceDiagram
         API->>API: sign in the existing account
     else new person, JIT conditions hold
         Note over API: auto-provision on, email domain verified for SSO<br/>by this organization, inside the allowed domains
-        API->>API: create the account and the membership<br/>(provider default role: member or viewer)
+        API->>API: create the account and the membership<br/>(provider default role)
     else otherwise
         API-->>W: refused (not a member: invite the person)
     end
@@ -98,7 +98,7 @@ another browser or a forged state is refused. Details:
 | Account created by an organization admin (with a one-time set-password link) | organization owners and admins |
 | Just-in-time provisioning at the first SSO sign-in, for email domains the organization has proven with DNS | platform administrator (SSO) and organization owner (approval) |
 | SCIM 2.0 provisioning from the identity provider | organization owner (token), identity provider admin |
-| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (console **Settings › Sign-up**) |
+| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (console **Settings > Sign-in and sign-up > Sign-up**) |
 
 See [Sign-up and invitations](sign-up-and-invitations.md) and [SCIM provisioning](scim.md).
 
@@ -110,7 +110,7 @@ OpenCTEM separates two kinds of administrator:
 |---|---|---|
 | Purpose | Runs the installation: creates organizations and their first owner, configures organization SSO, verified SSO domains, sign-up policy, limits, platform sensors, threat-intel feeds | Runs one organization: members, roles, teams, scope, scans, integrations, organization security settings |
 | Account | A normal account linked to a platform admin record with platform roles (owner, admin or read-only, plus operator, support, security auditor or billing). The same account may also be an ordinary member of organizations; the platform roles count only in the console | A member of the organization with the owner or admin role |
-| Sign-in | The console's own sign-in page, on the console's own site (its own port or host name, not a path of the main app), with a second step every time: an authenticator code, a recovery code or a registered security key. Optionally through a platform identity provider (generic OIDC; the second step still follows). An organization's SSO can never sign in a platform administrator. | Any method the organization allows |
+| Sign-in | The console's own sign-in page, on the console's own site (its own port or host name, not a path of the main app), with a second step every time: an authenticator code, a backup code or a registered security key. Optionally through a platform identity provider (generic OIDC; the second step still follows). An organization's SSO can never sign in a platform administrator. | Any method the organization allows |
 | API | `/api/v1/admin/*` on the console site with the console session only; no API keys | `/api/v1/*` with an access token or an organization API key |
 
 The first platform administrator is created with the `bootstrap-admin` command during installation
