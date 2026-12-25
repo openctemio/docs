@@ -124,7 +124,9 @@ Alerts reach the active platform administrators by e-mail (which needs the platf
 - Only a platform owner changes it, with a fresh confirmation and a reason. The change is a critical
   entry in the administrators' audit log and notifies every administrator.
 - Without e-mail and without a webhook, the WARN log lines (`alert=system_storage`,
-  `system_backup`, `system_cert`, `signup_burst`) and the metrics are the alert. A failed webhook
+  `system_backup`, `system_cert`, `signup_burst`, and from v0.36.3 `system_service`, `system_backup_run`,
+  `system_unreadable`, `audit_chain_break`) and the metrics are the alert. While the database is down the
+  platform can tell nobody: watch `/ready` from outside. A failed webhook
   delivery logs `alert=alert_webhook_failed`.
 
 The Alertmanager receivers of the monitoring stack below are separate: they carry the Prometheus
@@ -202,6 +204,17 @@ schema behind or dirty, sensors offline, stuck queues, audit chain breaks, disk,
 memory, backups and more) are in the
 [full guide](https://github.com/openctemio/openctem/blob/develop/server/docs/operations/monitoring.md).
 On Kubernetes the chart ships the same rules for the API (see above).
+
+## The server clock ran ahead
+
+From v0.36.2 background jobs (sensor health, coverage, dashboards, vulnerability
+matching, ticket sync, threat alerts and others) go on at once after the server
+clock ran ahead and was set back; before, they waited until the clock reached the
+stored time again. The API log then says `background job lease lay in the future
+and was taken over`, with the job and how far ahead the time was. Check the time
+service of the database host. Work queued while the clock was ahead, such as an
+import or a notification, can still wait until its stored time. Sign-in lockouts
+do not change.
 
 ## What to watch first
 

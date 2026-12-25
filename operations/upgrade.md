@@ -31,6 +31,75 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.36.2 to v0.36.3
+
+No new required setting. Back up first: the `migrate` step **removes two unused tables**,
+`taxonomy_entries` and `vulnerability_report_content_archive`. No page, API or report used them.
+To keep the old CVE text of the second one, export it before the upgrade, in the `deploy` directory,
+or keep your backup:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "COPY vulnerability_report_content_archive TO STDOUT WITH CSV HEADER"' > cve-text.csv
+```
+
+Going back one version brings both tables back empty. The full list of changes is in the
+[v0.36.3 changes](#every-change-of-a-release).
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| use automations with a condition | They may act differently, mostly doing less. Open each one, run **Preview** and compare it with the steps of its latest runs. A step that should always run belongs before the condition, or on its own line from the trigger. Run Preview again after the upgrade. See [Automations](../how-it-works/remediation/automations.md). |
+| run behind your own proxy with `OPENCTEM_TLS_MODE=http` and `OPENCTEM_ADMIN_SITE=port` | Check that the name administrators type is `OPENCTEM_HOSTNAME`, or set `OPENCTEM_ADMIN_PUBLIC_URL` to it. Any other name now gets `421`. See [TLS and the gateway](../install/tls-and-gateway.md#the-platform-consoles-site). |
+| turned on **Dependency and image vulnerabilities block only when a fix exists** | Merge requests may start to fail, because more vulnerabilities count as having a fix. Set the gate to warn while you work the list off. |
+| have repositories with two default branches, or none | Set the default branch of the repository. Until then nothing closes there. |
+| use a GitHub webhook and want a renamed default branch picked up at once | Add the `repository` event besides `push`. |
+| change the scope with an API key | A wide target or a closing exclusion can now be `pending`: approve it in the console. A key can no longer change wider entries, networks or scope settings. See [Members who see only part of the assets](../scanning/scope.md#members-who-see-only-part-of-the-assets). |
+| use the **Standard** or **Strict** scan approval preset | The rule reads only the tags `production` and `prod`. Tag your production assets. |
+| use `{% raw %}{{.trigger.finding}}{% endraw %}` in the text of a notification step | An object now prints its fields as `title: ..., severity: ...`, and `{% raw %}{{.trigger.assets}}{% endraw %}` lists the names. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Results of dependency scans on branches and merge requests are stored again. Results that were refused are not stored afterwards. | Run the pipeline again for open merge requests and for the branches you follow. |
+| Findings of another branch may count again, and closed ones that are still reported reopen, in repositories that had no known default branch or two. | Nothing. Check the default branch of each repository. |
+| A scan closes a finding only with the same settings, address, port and, for internal addresses, scan zone as the scan that last saw it. | Retest, or scan with the earlier settings. The finding's timeline says why it stayed open. |
+| Content catalog, wordlists and detection rules follow the **Scanner Templates** module. Organizations without it no longer see them. | Turn the module on in **Settings > Modules** to see them. |
+| Audit chain breaks that already exist are told to the platform administrators once, and a warning of the system watch that already stands is sent once more. | Look at the **Audit chain** tab of the organization in the console. |
+| The retest queue counts only fixes that wait for a retest, so its number can be lower. | Nothing. |
+| The ClamAV example for Kubernetes runs without root. | Apply `clamav.yaml` again. If you replaced the signatures volume, group 101 must be able to write to it. |
+
+### Before you go back to v0.36.2
+
+Earlier versions do not know about the new waiting states. First approve or reject the scope targets
+and exclusions that wait on the Scope page: an earlier version puts them into effect. Switch off
+the Tenable.sc connectors that wait for the scope confirmation.
+
+## From v0.36.1 to v0.36.2
+
+No configuration change. Back up first; the migrations in the `migrate` step add columns and
+allowed values, drop one unused index and make one column longer. None changes stored rows. The full
+list is in the [v0.36.2 changes](#every-change-of-a-release).
+
+| What behaves differently | What to do |
+|---|---|
+| A repository scan leaves a finding open when the scanner's rules or version changed since it was last reported. This also happens on the first scan after the upgrade where the rules were not recorded before. | Close by hand what was fixed at the same time: filter the findings list by **Observation**, **Not seen recently**. |
+| A false positive may come back once, linked to its old decision, when a scanner says for the first time exactly what it is about. | If it is the same problem, make the same decision again on the new finding. |
+| A bulk change stops when its author loses the access it needs. What was changed stays. | Nothing. The result says how many findings were not reached. |
+| Values that look like credentials are masked in lines of code, also in findings already stored. A value with an unusual form or without a name may still be visible. | Nothing. |
+| Ticket text follows one masking rule. Existing tickets keep their text. | Nothing. |
+| API: `POST /api/v1/admin/settings/ai/test` answers 200 with details instead of 204. `POST /api/v1/organization/settings/ai/masking/real-data` and `.../real-data/secrets` need `version`. A bulk operation can end as `stopped`. | Change the scripts that use these routes. |
+
+After the upgrade:
+
+- If an import of a new scan did not close findings that were fixed, import a new scan of that host.
+- If `install.sh` stopped right after it wrote `.env`, run it again.
+
+Going back: a server before v0.36.2 does not know the new AI provider kinds and calls your AI server
+without the extra headers. Before you go back, choose another provider, remove the headers or turn
+the connection off.
+
 ## Releases before v0.35.1
 
 The repository [openctemio/openctem](https://github.com/openctemio/openctem) was created again on
@@ -75,6 +144,7 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.36.1 | v0.36.2 | Back up first. Read [From v0.36.1 to v0.36.2](#from-v0361-to-v0362). |
 | v0.35.2 | v0.36.1 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups, out-of-scope counts and a few scripts behave differently. There is no v0.36.0 to install. |
 | v0.35.1 | v0.35.2 | A patch release, no database migration; the API does not need to stop. The bundled sensor stays v0.44.1. **Do you name an AI model yourself?** (`AI_PLATFORM_MODEL`, the platform console, or **Settings > AI** of an organization): your value is kept, so check that the provider still has it. `claude-sonnet-4-20250514`, the former default, no longer works: remove the variable to use the new default, or name a current model, then restart the API. **After you upgrade** a Docker Compose install, make the [recovery kit](backup-restore.md#recovery-kit) with `./openctem recovery-kit create` and keep it off the server: the images of v0.32.0 to v0.35.1 did not have this command. **Tenable.sc:** the Compose install now runs connector v0.4.0 by default; before, it ran v0.3.0. If `.env` sets `TENABLE_CONNECTOR_VERSION`, that version still wins: set it to v0.4.0 or later, or remove it. Fixed: AI features work with the current models of Anthropic, OpenAI and Google. Every change: {% include release-link.html v="v0.35.2" %}. |
 | v0.35.0 | v0.35.1 | A patch release with two small migrations (two columns with a constant default, and one replaced function), which the `migrate` service applies before the API starts; the API does not need to stop. The bundled sensor of the Compose install is v0.44.1. **Check your Jira routing rules:** saving them in the console before this version removed the **Asset groups** condition, so a rule meant for one asset group matches findings of every group. Add the group again where it is missing; the earlier rules are in the audit log, in the events `integration.updated`. **Mirrors:** the installer now checks signatures with `ghcr.io/sigstore/cosign/cosign:v3.1.7`. Mirror it, or name your own with `OPENCTEM_COSIGN_IMAGE`. **AI connections with an API key:** a key limited to assets or campaigns now needs `findings:read` or `pentest:findings:read` as well to return findings. **CI without the GitHub App or a GitLab connection:** a secret found on a pull request opens no "Rotate" task any more until a branch of the repository has it. Fixed: tickets on Jira Cloud and Teams Workflows webhooks work. Every change: {% include release-link.html v="v0.35.1" %}. |
@@ -153,7 +223,8 @@ See [Ingesting results](../api/ingest.md).
 ### From v0.35 to v0.36
 
 Go from v0.35.2 straight to v0.36.1. v0.36.0 has a tag but no images were published for it.
-v0.36.1 contains all of v0.36.0, so everything in this section applies.
+v0.36.1 contains all of v0.36.0, so everything in this section applies. From v0.35.2 you can also go
+straight to v0.36.2: then read [From v0.36.1 to v0.36.2](#from-v0361-to-v0362) too.
 
 **Before you upgrade with Docker Compose,** look in `.env` for `INGEST_*`, `DB_MAX_OPEN_CONNS`,
 `DB_MAX_IDLE_CONNS` and `DB_INGEST_MAX_CONNS`. They now reach the API. A value that had no effect

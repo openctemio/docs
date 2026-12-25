@@ -241,7 +241,13 @@ gateway serves on a site of its own, never under the main address.
 - `off`: no console site.
 
 The site answers only clients in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (loopback and
-private networks by default) and the console's own routes
+private networks by default) and (from v0.36.3) only its own name and, in `port`
+mode, `localhost` for an SSH tunnel (`https://localhost:8443`); any other host name
+gets `421`. With `OPENCTEM_TLS_MODE=http` and port mode, set `OPENCTEM_HOSTNAME` or
+`OPENCTEM_ADMIN_PUBLIC_URL` to the name administrators type, and let your proxy pass
+it in `Host` (or `X-Forwarded-Host`, with the proxy in `OPENCTEM_TRUSTED_PROXIES`).
+With neither name set, the console answers every name and the gateway warns.
+It also serves only the console's own routes
 (`/login`, `/api/v1/admin/*` through the console app); the main site answers
 404 for `/api/v1/admin/*`. The console site sends HSTS. A request that comes
 through a proxy or tunnel is refused with 403 unless `OPENCTEM_TRUSTED_PROXIES`

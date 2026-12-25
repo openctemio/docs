@@ -209,23 +209,28 @@ opens the right tab.
   | Source | What it does |
   |---|---|
   | **Platform AI** | The provider your platform administrator set up. It counts toward your monthly allowance. |
-  | **Own provider** | Your own account with a provider or a server you run: **Anthropic Claude**, **OpenAI**, **Google Gemini** or an **OpenAI-compatible server** (for example Azure OpenAI, vLLM, Ollama, LiteLLM or OpenRouter). Finding content goes to that provider. The platform stores your key encrypted and uses it on the server; the console never shows it again. |
+  | **Own provider** | Your own account with a provider or a server you run: **Anthropic Claude**, **OpenAI**, **Google Gemini** or [a server or gateway of your own](#ai-server-of-your-own). Finding content goes to that provider. The platform stores your key encrypted and uses it on the server; the console never shows it again. |
   | **Off** | No AI triage, even when it is turned on above. |
 
-- **Own provider** takes a **Provider**, a **Model** and an **API key**. An
-  OpenAI-compatible server also needs a **Base URL**, which must be a public
+- **Own provider** takes a **Provider**, a **Model** and an **API key**. A
+  server at your own address also needs a **Base URL**, which must be a public
   https address (private network, loopback and link-local addresses are refused);
   its key is optional. The key is **write-only**: the page shows only that a key
   is set, its last four characters and when it was set, and leaving the field
   empty keeps the saved key. A saved key is sent only to the provider and address
   it was entered for: changing either removes it, and **Remove the saved key**
-  removes it on demand. **Test connection** makes one small request with no
-  finding data and answers with a fixed reason when it fails (key refused, rate
-  limited, timeout, unreachable, address not allowed).
+  removes it on demand. **Test connection** makes a small request with no
+  finding data and answers with a fixed reason when it fails. From v0.36.2 it
+  tests the values on the page before you save, and the reason says what to do:
+  key refused, no permission, quota used up, wrong address, a base URL without
+  `/v1`, model not found, certificate not trusted, no answer in time, too many
+  requests, model still loading, or an answer in another format.
 - **Requests at the same time** (from v0.36.1, own provider): how many questions
-  the model gets at once, 1 to 100. Left empty, it is 5 for a cloud provider and
-  2 for an OpenAI-compatible server. Others wait their turn, and people who ask
-  something themselves come first.
+  the model gets at once, 1 to 100 (from v0.36.2 under **Advanced**). Left empty,
+  v0.36.1 uses 5 for a cloud provider and 2 for a server at your own address.
+  From v0.36.2 the connection starts there, tries up to 16 while requests wait,
+  and uses fewer after late answers. A number you enter is a hard limit. Others
+  wait their turn, and people who ask something themselves come first.
 - **Use and limits** (**Limits and data** tab) shows the tokens AI triage used
   this month against the monthly limit ("N of M tokens used this month", or
   "No monthly limit is set"). The limit is set by the platform administrator
@@ -249,6 +254,47 @@ opens the right tab.
   the platform key by itself.
 - Saving fails with a message when someone else saved a change in the meantime;
   reload and apply yours again.
+
+#### A server or gateway of your own
+{: #ai-server-of-your-own }
+
+From v0.36.2 the **Provider** list has four kinds for a server at an address you
+enter. Before v0.36.2 there is only the first.
+
+| Provider | For a server that speaks |
+|---|---|
+| **OpenAI-compatible server** | OpenAI chat completions: for example Azure OpenAI, vLLM, Ollama, llama.cpp, LM Studio or LiteLLM |
+| **Anthropic-compatible server** | Anthropic Messages |
+| **OpenAI Responses server** | OpenAI Responses. Every request asks the provider not to store it; a server that refuses this gets no question |
+| **Gemini-compatible server** | Google Gemini |
+
+The list also offers **Azure OpenAI**, **Amazon Bedrock**, **Claude on Amazon
+Bedrock**, **Vertex AI**, **Mistral**, **Cohere**, **DeepSeek**, **Groq** and
+**OpenRouter**, which fill in the address, the format and the sign-in. Azure asks
+for the resource name and Bedrock for the AWS region. Amazon Bedrock and Vertex
+AI work with an API key only, and such a key can expire.
+
+Under **Advanced**:
+
+- **Sign-in**: where the key goes (`Authorization: Bearer`, another header, or no
+  key).
+- **Extra headers**: up to 10, for a gateway that wants a key of its own. The
+  values are stored encrypted and never shown again.
+- **Certificate authority**: the certificate (PEM) of the private authority that
+  issued your server's certificate, at most 20 certificates and 64 KB. It is
+  trusted for this connection only; the name and the dates are still checked, and
+  private addresses stay refused. Never paste a private key.
+- **Requests a minute** and **Time for an answer, in seconds** (10 to 600, for a
+  slow model).
+
+Another address, provider, sign-in, certificate authority or set of headers needs
+the API key again. Any of these, or another model at your own address, ends the
+choice to [send it real data](ai-data-masking.md#real-data-for-a-model-you-control).
+
+**Test connection** also reads which models the server has and offers their names,
+so you can test before you choose a model. It says when a typical finding does not
+fit the model's context length. When the server answers in another of the four
+formats, the test selects that provider and asks you to test again.
 
 **AI agents** and **Data masking** are described in
 [Organization settings > Organization > AI: AI agents](ai-agents.md) and
@@ -453,7 +499,9 @@ many packages were flagged. Changing it needs `settings:write`.
 ### Asset lifecycle
 
 **Organization settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
-stale assets out of the active inventory automatically, so that you focus on
+stale assets out of the active inventory automatically (from v0.36.3 an asset that a
+person set active again is left alone for 30 days, or **Keep a reactivated asset active
+(days)**), so that you focus on
 fresh exposure. Only owners and administrators can use it: the console asks for
 the `team:update` permission (without it the page says **Insufficient
 permissions**), and the server also asks for the owner or administrator role.
@@ -1006,7 +1054,7 @@ it on. See
 
 ### Event forwarding
 
-**Event forwarding** (`/settings/integrations/siem`, called SIEM before) forwards findings, exposures, scans and
+**Event forwarding** (`/settings/integrations/siem`, called SIEM before) forwards findings, exposures and
 SLA breaches to **Splunk** through the HTTP Event Collector (HEC).
 
 1. Click **Add Splunk event collector**.

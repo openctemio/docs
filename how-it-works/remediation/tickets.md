@@ -85,7 +85,12 @@ sequenceDiagram
    - a leaked secret never sends the value, its masked preview, the snippet,
      the fingerprint or the description;
    - a finding that exposes data never sends its title, description or fix
-     guidance, and is titled "Data exposure finding".
+     guidance, and is titled "Data exposure finding";
+   - from v0.36.2 one masking rule holds everywhere text goes out: the ticket,
+     mapped fields, a remediation task's title, description and findings table,
+     comments and GitHub issues. For secret and data exposure findings it also
+     covers phone, identity and card numbers. It recognizes patterns, not names,
+     postal addresses or birth dates. Tickets that already exist are not changed.
 6. **Where it goes (Jira).** The project named in the request, else the
    first routing rule that matches the finding (severity, tag, asset scope,
    asset criticality, asset group), else the connection's default project. With
@@ -103,6 +108,10 @@ sequenceDiagram
    GitHub issue body. Before
    creating, the platform looks for that marker and adopts the issue it
    finds, so a create whose answer was lost is not filed twice.
+   From v0.36.3 closing one finding, or claiming its fix, does not close an
+   issue that another finding still needs. The issue moves when the last one is
+   done. A new ticket or GitHub issue for a code finding also shows its data
+   flow, step by step.
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
    used: summary, description, priority from severity (Critical to Highest

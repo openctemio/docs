@@ -104,7 +104,7 @@ That is the most important workflow in the product; it is covered first in
    [AI suggestions and approval](ai-suggestions-and-approval.md): what AI triage
    shows, what an AI agent may change, and why risk-lowering needs a person.
    [AI agents](ai-agents.md), [knowledge sources](ai-knowledge-sources.md), [AI use cases](ai-use-cases.md) and
-   [AI data masking](ai-data-masking.md): the Settings pages that decide who may
+   [AI data masking](ai-data-masking.md), [AI check of many findings](ai-check.md): the Settings pages that decide who may
    act on findings as an AI agent, what applies on its own and what the model is
    shown.
 6. [Prioritization](06-prioritization.md): priority classes, exposure chains and

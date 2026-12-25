@@ -77,6 +77,11 @@ assign the repository to your team.
 | Too many findings to judge | The run reported more than 100,000 findings, more than the gate judges. The findings are still stored | Fix or exclude the noisy rule, then re-run |
 | Break-glass | An administrator let this commit through (a note) | Nothing; the reason is recorded |
 
+From v0.36.3 a library takes one line in the job log, the comment and the run: its installed version,
+how many vulnerabilities, the worst severity and the version to move to. What the change adds comes
+first. When not everything fits, they say how many findings are not shown, how many of them block, and
+link to the list. A script that reads one finding for each reason must read `count`.
+
 A finding whose accepted risk has ended counts again under its usual reason.
 Fix it, or ask for the acceptance to be renewed.
 

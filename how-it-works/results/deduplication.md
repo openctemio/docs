@@ -64,6 +64,35 @@ Which templates test the same thing is a curated list that ships with the
 platform and is updated without a release. You can unlink two findings from
 either finding's page; they are not linked again.
 
+## When a decision stays with its finding
+
+A false positive, an accepted risk or a duplicate is a decision about one
+problem. From v0.36.2 it does not move to another one:
+
+- a code finding keeps the decision for its own code only; a problem later
+  reported on the same line without its code is a new, open finding;
+- a decision made on a finding without code does not move to the first code a
+  scanner reports on that line;
+- a decision made on a secret known by its mask only does not move to a secret
+  identified by a keyed hash, and the other way round;
+- two weak parameters of one web address are two findings, and a decision on an
+  address with several parameters does not cover a result that names one of them.
+
+The decided finding keeps its decision and history, and the timelines of the two
+name each other. After the upgrade a false positive may come back once for this
+reason: if it is the same problem, decide the new finding the same way.
+
+## Long values
+
+From v0.36.2 a finding is not left out because a value is too long. A web address
+up to 16 KB is stored complete; a longer one is stored with its first 16 KB and a
+hash of the complete address. A rule id, tool name, branch, correlation id or
+resource name that is too long is stored shortened with a hash, and a link that is
+too long is left empty; the complete rule id, correlation id, resource name and
+link are in the finding's source data, up to 4,096 characters each. A title or a
+rule name is cut at 500 characters and no complete copy is kept. The import result
+counts the findings stored with a shortened value.
+
 ## When something fails
 
 | What happens | What you see | What to do |

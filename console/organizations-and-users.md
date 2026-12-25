@@ -146,7 +146,7 @@ Open an organization for its tabs:
   use **Recover ownership**: it creates a new owner account and the set-password
   link goes to that person by email only. Other members are added by the organization's owners and
   administrators, not from the console.
-- **Limits**: caps for this organization, such as seats, assets, findings,
+- **Limits**: caps for this organization, such as (from v0.36.3) monthly AI tokens, seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
   overrides the default storage quota). No limit applies unless one is set, except
   **Open invitations** (from v0.36.1): an organization can have at most 500
@@ -228,7 +228,7 @@ are kept without a link to the organization.
   an owner uses **Organization settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
-  active owner can open the sign-in page, sign in and choose **Cancel deletion**;
+  active owner can open the sign-in page, sign in (from v0.36.3 with any sign-in method) and choose **Cancel deletion**;
   everything works again as before. When the 14 days end, the
   `organization-delete` background job deletes it.
 - **A super admin deletes it now.** **Delete now** in the **Danger zone** of the organization's Overview tab (any

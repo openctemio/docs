@@ -82,6 +82,13 @@ profile, with a read-only root filesystem and no capabilities; it listens on
 no port. Keep `/var/lib/openctem` on a volume: it holds the identity and the
 outbox of results not yet delivered.
 
+{: #scope-confirmation }
+**Members who see only part of the assets** (from v0.36.3). When such a member creates a
+Tenable.sc connector, or changes its address, credentials or filters, the names and addresses it
+syncs are not added to the scope until someone with access to all assets confirms the connector once,
+on its card. Syncs, assets and findings go on as before, and what was synced meanwhile is added after
+the confirmation. Connectors that existed before the upgrade go on as before.
+
 ## Where the connector runs
 
 {: .note }

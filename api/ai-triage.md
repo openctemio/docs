@@ -24,7 +24,7 @@ approval. See [AI suggestions and approval](../user-guide/ai-suggestions-and-app
 
 An organization chooses the **AI source** in **Organization settings > Organization > AI** (see
 [AI](../user-guide/10-settings-and-integrations.md#ai)): the platform's provider, its own provider
-(Claude, OpenAI, Gemini or an OpenAI-compatible server at a public https base URL, with a write-only
+(Claude, OpenAI, Gemini or a server at your own public https base URL, with a write-only
 key) or off. `GET` and `PUT /api/v1/organization/settings/ai` read and change it (the `PUT` is a
 partial change and answers `409` when another change was saved first), and
 `POST /api/v1/organization/settings/ai/test` checks the connection with one tiny prompt that carries no
@@ -96,6 +96,12 @@ Then read the result. `status` moves from `pending` to `processing` to `complete
 ```
 
 Real-time progress is also pushed to the console over its WebSocket.
+
+From v0.36.3 `GET /api/v1/findings/{id}/ai-triage` also returns `last_answer` while the newest run is
+not completed.
+
+The [AI check of many findings](../user-guide/ai-check.md) has its own endpoints under
+`/api/v1/findings/ai-checks`.
 
 ## False-positive proposals
 
@@ -175,6 +181,12 @@ The organization's masking policy is read and changed with
 sign-in, audited), and `POST .../masking/preview` returns the exact masked context of one finding
 (see [data masking](../user-guide/ai-data-masking.md)).
 
+From v0.36.2 `POST .../masking/real-data` and `.../real-data/secrets` need `version`, the value of
+`connection.version` from `GET .../masking`; without it, or after the connection changed, they answer
+409. The connection test (`POST .../settings/ai/test`) answers with `models`, `model`, `window` and
+`format`; the platform's (`POST /api/v1/admin/settings/ai/test`) takes the fields of the settings, or
+no body for the saved ones, and answers 200 instead of 204.
+
 AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 ## Limits and data handling
@@ -184,7 +196,9 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
   `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
   Before v0.36.1 the limit was 10 requests a minute per organization.
 - Use is limited by the organization's monthly token limit (2,000,000 by default,
-  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
+  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`). From v0.36.3 a platform administrator can set another limit
+  for one organization. When the monthly count cannot be read, automatic triage waits and an AI
+  agent's own run is refused (`budget_unavailable`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
   result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
 - When the provider does not have the configured model, the triage fails with `model_not_available`

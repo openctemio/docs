@@ -14,6 +14,7 @@ for that role in the order you will need it, sorted by the kind of page.
 |---|---|---|
 | **Operator** | Install OpenCTEM, keep it running, upgrade it, place sensors | [Operator](operator.md) |
 | **Security analyst** | Find, rank, prove and close exposures day to day | [Security analyst](analyst.md) |
+| **Developer or system owner** | Fix the findings you were given | [Fixing findings](fixer.md) |
 | **Organization administrator** | Set up sign-in, roles, scope, integrations and policies for one organization | [Organization administrator](admin.md) |
 | **Developer** | Automate with the API, gate CI pipelines, write a tool, contribute | [Developer](developer.md) |
 

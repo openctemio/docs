@@ -63,6 +63,22 @@ flowchart TD
    **Review first** proposes every close, **Off** closes nothing.
 8. A closed finding that a later scan reports again reopens.
 
+From v0.36.3 the two scans must also match:
+
+- the settings (checks, severities, tags, own templates, excluded paths,
+  intensity, depth), the address and the port. Pace settings may differ;
+- the timeout and the retries: the same or higher;
+- for an internal address, the scan zone (both in the same one, or both in none).
+
+Otherwise the finding stays open, and its timeline says why. A retest, or a
+scan with the earlier settings, settles it. A repository scan closes only
+findings of the branch it scanned, and nothing closes while a repository has no
+default branch or several. Results of an older commit add findings but close and
+reopen nothing (GitHub and GitLab).
+
+From v0.36.2 a repository scan (CI run or sensor scan) also needs the rules it
+ran: see [what counts as a covered scan](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan).
+
 {: .note }
 > A passing [retest](retest.md) and a source that reports an issue as mitigated
 > follow the closing mode too. Tenable.sc findings need more: a

@@ -67,7 +67,7 @@ in [the assistant policy](../user-guide/12-connect-an-ai-assistant.md#the-policy
 
 To keep everything in your own network:
 
-1. The platform administrator sets the platform AI provider to your own OpenAI-compatible server
+1. The platform administrator sets the platform AI provider to a server of your own
    and turns on **Allow private addresses** ([console settings](../console/settings.md)). An
    organization's own provider must be a public https address.
 2. Organizations choose **Platform AI**.
@@ -77,9 +77,13 @@ To keep everything in your own network:
 
 ## Providers
 
-Anthropic Claude, OpenAI, Google Gemini, or a server with an OpenAI-compatible API (for example
-vLLM, Ollama or LiteLLM). The platform administrator sets one for everybody; an organization may use
-its own key if the administrator allows it.
+Anthropic Claude, OpenAI, Google Gemini, or a server or gateway at your own address. From v0.36.2
+that server can speak the OpenAI chat completions, OpenAI Responses, Anthropic Messages or Gemini
+format (before v0.36.2 OpenAI chat completions only), and Azure OpenAI, Amazon Bedrock, Vertex AI,
+Mistral, Cohere, DeepSeek, Groq and OpenRouter can be chosen by name. Models that think before they
+answer work too. See [a server or gateway of your own](../user-guide/10-settings-and-integrations.md#ai-server-of-your-own).
+The platform administrator sets one provider for everybody; an organization may use its own key if
+the administrator allows it.
 
 ## How to start
 

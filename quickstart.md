@@ -65,7 +65,8 @@ The installer then asks four questions, each with a default (Enter accepts it):
 2. the first platform administrator's e-mail;
 3. a break-glass administrator's e-mail (a different address: the account you use when the first
    one is locked out);
-4. whether to run the bundled shared sensor (default no for an IP address, yes for a DNS name).
+4. whether to run the bundled sensor (default no for an IP address, yes for a DNS name). It fetches
+   the vulnerability feed and does not scan yet: [step 6](#6-add-a-sensor) adds the sensor that scans.
 
 A DNS name adds a fifth question: the e-mail for a Let's Encrypt certificate (leave it empty to use
 the gateway's own certificate authority). The installer prints its plan and asks **Install now?**,

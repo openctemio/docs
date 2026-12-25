@@ -123,6 +123,10 @@ Formats (detected from the content, not from the file name):
 | SBOM and advisories | CycloneDX (SBOM, VDR, VEX), SPDX, CSAF 2.0, OpenVEX |
 | Other platforms | CTIS 2.x, DefectDojo Generic Findings JSON, bug-bounty reports (`bounty_report`, JSON or CSV; from v0.35.0 they become `bug_bounty` findings) |
 
+From v0.36.2 an import or scan of SARIF keeps the rule's long description, its advice on the fix and
+the scanner's message about the place. Findings already stored get the text with the next import or
+scan of the same tool. Fix advice is updated by a later report; text that a person wrote stays.
+
 The mapping of each format is documented in
 [ctis docs/importers](https://github.com/openctemio/ctis/tree/main/docs/importers) and
 [docs/interop.md](https://github.com/openctemio/ctis/blob/main/docs/interop.md). The standard formats

@@ -7,7 +7,8 @@ nav_order: 4
 # Developer
 
 You automate OpenCTEM, send it results from your pipelines, plug in your own scanner,
-or work on the platform itself.
+or work on the platform itself. To fix a finding you were given, read
+[Fixing findings](fixer.md).
 
 ## Tutorials
 

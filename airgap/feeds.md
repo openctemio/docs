@@ -56,7 +56,7 @@ access can relay the signed vulnerability feed and the release feed: see
 | Sensor scanner content (nuclei, Trivy, opengrep) | A local mirror reachable by the sensor | Sensor-side local mirror or directory | not stated | Sensor health shows stale content |
 | Release feed and version check | `VERSION_CHECK_URL`, `VERSION_CHECK_ENABLED` | Admin import: `POST /api/v1/admin/version-check/import`, or the feed relay | On import | Newer versions are not learned |
 | CISA KEV and EPSS | The vulnerability feed (the platform never calls CISA or FIRST) | Carried as signed side files of each vulnerability release: they arrive with the bundles from `VULNFEED_BUNDLE_DIR`, a mirror or the relay | With each vulnerability release; out of date after 12 hours (KEV) and 36 hours (EPSS) | No KEV flags and no EPSS scores |
-| AI triage | An AI provider | A model on your own network: an **OpenAI-compatible server** as the [platform AI provider](../console/settings.md#ai-provider), with **Allow private addresses** on | | AI triage unavailable |
+| AI triage | An AI provider | A model on your own network: a server at your own address (for example an **OpenAI-compatible server**) as the [platform AI provider](../console/settings.md#ai-provider), with **Allow private addresses** on | | AI triage unavailable |
 | Certificate transparency and RIPEstat (EASM) | Internet | **None**: internet-facing by nature | | Those EASM checks stop |
 | SMTP, Jira, chat, webhooks | Internal targets | Internal targets work (private-range allowlist) | | |
 | API reference page | Loads its script from a CDN | **None** | | The API reference page does not load |

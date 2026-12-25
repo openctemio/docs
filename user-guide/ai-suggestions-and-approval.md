@@ -31,6 +31,12 @@ provider and model, and:
 - a **Priority** and the business impact;
 - recommended remediation steps, each with an effort (Low, Medium or High).
 
+From v0.36.3 the result also says **Real**, **Likely false positive** or **Cannot tell**, with the
+quotes it rests on, and names what was too long to send whole. For a web, network or cloud finding a
+person files the false-positive request. A failed analysis no longer hides the last answer: the page
+keeps it and offers **Try again**. To ask about many findings at once, use the
+[AI check](ai-check.md).
+
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is
 ready. If it fails, the card says why in plain words: AI turned off, the monthly allowance used
 up (before v0.36.1; from v0.36.1 the request waits), the organization's data policy keeping the finding away from AI, the provider refusing or
@@ -71,6 +77,12 @@ is marked **Proposed by AI application**. Any approver may decide it, since no p
 it; it is never approved automatically, never made for critical or high findings, and not
 repeated while a request is pending or after a person rejected one. Nothing is proposed when the
 model's output needed correcting or the finding text looks like an attempt to steer the AI.
+
+From v0.36.3 a request is filed only when the AI also quotes the evidence that shows the false
+positive; without a quote the result stays a suggestion. A web, network or cloud finding can be a
+likely false positive only when the connection may read
+[what the scanner recorded](ai-data-masking.md#what-the-scanner-recorded). Automatic triage covers
+findings added one by one, by hand or over the API, not findings from scans, imports or pipelines.
 
 Before the request is filed, the opinion must quote the code location or other evidence that a
 tool or the platform reported, and the model is asked a second time without the finding's own
