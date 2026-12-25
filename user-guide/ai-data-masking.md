@@ -106,6 +106,22 @@ findings that are already stored. The server does it, so sensors and CI jobs nee
 
 A value with an unusual form, or without a name, can still be visible. Keep credentials out of code.
 
+## What the scanner recorded
+
+From v0.36.3 one connection can read the request and answer, the output of the tool and the package
+versions of a finding, so that AI can tell a real finding from a false positive. It is off until an
+owner or administrator turns on **Send what scanners recorded**, after a recent sign-in. Another
+provider, address, model or sign-in turns it off.
+
+Cookies, tokens, passwords and the bodies of a sign-in are removed first, for every model. What
+cannot be cleaned safely is left out, and a leaked secret never sends any of it. A long text keeps
+the part the check matched.
+
+From v0.36.3 AI also reads the scanner's message about a finding in code (when the organization lets
+lines of code be sent) and the advice on the fix. In lines of code, names such as `req.query.name`
+are no longer taken for hosts; your own names, and text in strings, comments and configuration files,
+are masked as before.
+
 ## Preview
 
 **Preview** takes a **Finding id** (a finding you can read) and shows **What the model gets**, as

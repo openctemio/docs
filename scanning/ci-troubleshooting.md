@@ -202,6 +202,7 @@ capability (`sast`, `sca`, `secrets`, `iac`, `container`).
 | The job scans but never uploads | `OPENCTEM_TENANT_ID` / `tenant-id` is unset, the change comes from a fork, or there is no token and `OPENCTEM_ENFORCE` is `false`. With a tenant id and no `id-token: write` (GitHub) the job fails with exit 2 and says how to fix it. |
 | GitHub: "The nested job 'scan' is requesting 'security-events: write', but is only allowed 'none'" | The reusable workflow's scan job asks for it even without `upload-sarif`. Grant `security-events: write` to the calling job ([Quickstart](ci-quickstart.md#github-actions)). |
 | `403 STEP_UP_REQUIRED` on a trust or CI settings change in the API | Your organization re-verifies [sensitive actions](ci-integration.md#who-sees-what). The console asks for your second factor and retries; an API client must confirm first. |
+| `x509: certificate signed by unknown authority` | OpenCTEM, or a TLS inspecting proxy, uses a certificate from a private authority. Set `SSL_CERT_FILE` to a PEM bundle with that authority and the public roots (in GitLab, a group variable of type **File**). |
 | Every finding counts as new | The default branch, or the release branch the pull request targets, was never scanned. Run the pipeline on it once. |
 | The check stays red after a break-glass | The override applies to the next run: re-run the pipeline on that commit. |
 | A break-glass does not apply | It must name the full commit id, and the provider must have signed the commit. |

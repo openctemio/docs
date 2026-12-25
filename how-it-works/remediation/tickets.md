@@ -108,6 +108,10 @@ sequenceDiagram
    GitHub issue body. Before
    creating, the platform looks for that marker and adopts the issue it
    finds, so a create whose answer was lost is not filed twice.
+   From v0.36.3 closing one finding, or claiming its fix, does not close an
+   issue that another finding still needs. The issue moves when the last one is
+   done. A new ticket or GitHub issue for a code finding also shows its data
+   flow, step by step.
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
    used: summary, description, priority from severity (Critical to Highest

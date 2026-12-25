@@ -118,6 +118,9 @@ flowchart TD
 
 - The branch, commit and pull request come from the verified token, never
   from the report.
+- From v0.36.3 the results of the newest commit decide: an older commit adds
+  findings but closes and reopens nothing, and dependency results of branches and
+  merge requests are stored as on the default branch.
 - From v0.36.1 a pipeline on a tag can upload too. Its findings stay on the
   tag: they do not count for the organization, close no finding and do not
   change the package list. See [Tag pipelines](../../scanning/ci-reference.md#tag-pipelines).

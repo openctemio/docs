@@ -561,5 +561,13 @@ runs of the default branch write it. Runs of pull requests, tags, forks and
 other branches keep their packages on the run, and the upload's result lists
 them (`packages_kept_on_run`, `kept_packages`). While nobody has
 named the default branch, runs and scans of the repository's branches add packages and remove none
-(from v0.35.1). If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
+(from v0.35.1).
+
+From v0.36.3 a repository has one default branch, used by the gate, its baseline, reopening, the
+package list and code scanning: the one a person named first, then the code host's, then the one a
+scan or CI run reported. A default branch renamed at GitLab or GitHub is followed (GitHub needs the
+`repository` webhook event besides `push`). While none is known, a finding that is reported again is
+open, no finding closes, and the verdict says there is nothing to compare with. A branch that GitLab
+signs as protected in a job token counts as protected. The results of an older commit add findings
+but close and reopen nothing. If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
 its code host, or set **Default branch** in its connection.

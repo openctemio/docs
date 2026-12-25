@@ -691,8 +691,8 @@ step: after the developers report a fix, a tester checks that the issue is gone.
 1. The cards: **Pending**, **Retested**, **Passed**, **Failed** and **Success
    rate**.
 2. Search, and filter by severity and campaign (or **All campaigns**).
-3. **Pending** lists findings being fixed (In progress) or fixed and waiting for
-   the retest (Fix applied); **History** lists closed findings with the retests
+3. **Pending** lists findings fixed and waiting for the retest (Fix applied; up to
+   v0.36.2 also findings still being fixed); **History** lists closed findings with the retests
    recorded, each with the finding's status before and after it ("Not retested"
    for a closed finding never retested). A pending finding whose latest retest
    passed says **Waits for a lead or reviewer to close it**. From v0.32.0 a
@@ -700,7 +700,7 @@ step: after the developers report a fix, a tester checks that the issue is gone.
    finding's retest figures (`retest_summary` on `GET /api/v1/pentest/findings`
    and the campaign's findings, for a caller who holds `pentest:retests:read`).
 4. **Retest** (needs the retest write permission) opens **Record retest
-   result**:
+   result** (from v0.36.3 no result is chosen beforehand):
    - **Result**: **Passed**, **Failed**, **Partial** or **Unable to verify**.
    - **Test environment**: Production, Staging, QA or Development.
    - Notes (required; Markdown supported) and optional **Evidence**
@@ -711,7 +711,8 @@ What happens next:
 - **Passed** by a lead or reviewer: the finding becomes **Resolved**, with the
   resolution method `retest_verified`. Passed by a tester: it stays in **Fix
   applied** until a reviewer confirms.
-- **Failed**: the finding goes back to **In progress** for the developers.
+- **Failed**: the finding goes back to **In progress** for the developers. From
+  v0.36.3 it leaves **Pending** until its next fix is applied.
 - **Partial**: the partial fix is recorded and the status stays unchanged; the
   lead or a reviewer decides what happens next.
 - **Unable to verify**: the fix could not be checked (for example the

@@ -77,6 +77,10 @@ flowchart TD
 
 1. A new automation is in **Simulate**: its steps record what they would do
    and never act, send or open anything.
+   From v0.36.3 every step behind a condition's branch that is not taken is
+   skipped, not only the first one, two conditions in a row must both hold, and
+   preview, simulate and live runs follow one rule. A step that should always run
+   belongs before the condition, or on its own line from the trigger.
 2. **Preview** runs the draft against up to 100 recent subjects you may see;
    **Validate** lists what blocks publishing.
 3. **Publish** stores the draft as a version and makes it **Live**. Publishing

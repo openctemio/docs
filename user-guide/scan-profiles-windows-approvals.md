@@ -145,6 +145,10 @@ never lifted.
 
 ## 3. Decide which scans need a person: scan approval
 
+The **Standard** and **Strict** presets have a rule for active scans of assets
+tagged `production` or `prod`. An asset without one of these tags needs no
+approval under that rule.
+
 1. Open **Scan approval**. Under **Mode**, choose (owner only):
    - **Off** (the default): no scan needs approval; members with scan
      permission create and run scans directly.
@@ -181,6 +185,9 @@ change ticket the rule asks for, and optionally tick **Run as soon as it is
 approved**. You see **Saved "..." and submitted it for approval**, and the
 scan shows the badge **Awaiting approval** and **Waiting for approval** with
 **N more approvals needed**.
+
+From v0.36.3, approving needs access to every target of the scan. An approver
+without it is told so and can still reject.
 
 Approvers open **Discovery › Scans › Approvals**. The list shows **Awaiting
 approval** by default (or **All requests**) with **Scan**, **Requested by**,

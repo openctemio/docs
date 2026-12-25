@@ -93,11 +93,11 @@ and SLA follow the findings, and each pass is audited
 (`scope_exclusion.effects_applied`). "Not ours" decisions made before the
 upgrade that introduced kinds only stop scanning; the upgrade closed nothing.
 
-A member with limited data access can create, edit or activate only exact
-closing rules (one host name or address, no wildcard, network or range):
-otherwise `CLOSING_RULE_NEEDS_FULL_ACCESS`. A closing rule that reaches
-assets they cannot see is refused (`EXCLUSION_REACHES_OUTSIDE_SCOPE`), and the
-inventory's mark-out-of-scope dialog turns off **By rule** with the reason.
+A member with limited data access can add only exact closing rules (one host
+name or address, no wildcard, network or range): otherwise
+`CLOSING_RULE_NEEDS_FULL_ACCESS`. From v0.36.3, a permanent one that matches no
+asset they can see, or also one they cannot, is not refused: it
+[waits for approval](#members-who-see-only-part-of-the-assets).
 
 An exclusion that could never match is refused: a reversed range
 (`203.0.113.9-203.0.113.1`), an impossible network (`203.0.113.0/33`), a
@@ -146,8 +146,19 @@ was out of scope. An operator can turn the hiding off with
   link in the inventory or the exclusion is removed.
 - **A URL.** A URL exclusion compares scheme, host, port and path, and covers
   what is under the path: `https://app.example.com/admin` also covers
-  `/admin/users`, not `/administrator`. To keep every tool away from a host,
-  exclude the host by its name.
+  `/admin/users`, not `/administrator`. From v0.36.3 it also covers URLs with
+  parameters in a segment (`/admin;v=1/users`) or an encoded slash. When the
+  entry covers a whole site (a scheme or a port of a host), crawls, HTTP probes,
+  screenshots, template and web application scans leave out the whole host.
+  When it covers one path, the host stays in scans, and an HTTP probe follows no
+  redirects on it. Screenshots, and probe tools your own sensors declare, have
+  no setting for redirects; the run says so. To keep every tool away from a
+  host, exclude the host by its name.
+- **Other names of an asset** (from v0.36.3). A domain or repository exclusion
+  also leaves out an asset that had the excluded name before a rename, that an
+  asset with the name was merged into, or that records it as its host name, with
+  its addresses. The run, the preview and the asset page say which name it was.
+  Closing findings goes by the present name only.
 - **A shared CDN or edge address.** An address inside a range a CDN, edge or
   hosting provider publishes for a shared front end serves many
   organizations. Its exclusion stays on the address: it blocks the address
@@ -171,12 +182,39 @@ says what an exclusion would stop before you save it: `resolving_names` and
 shared front end `edge` and `names_unaffected`, `open_findings`, and
 `closing_needs_full_access`.
 
+## Members who see only part of the assets
+
+From v0.36.3, a member whose data access is limited can no longer decide for
+the whole organization.
+
+| What they do | What happens |
+|---|---|
+| Add a pattern, a network, a target that discovers names, or an exact name or address that matches no asset they can see | It **waits** for approval by someone with access to all assets, in every scan approval mode. Owners and administrators can always approve. Only those who can approve are told. |
+| Add one exact name or address that matches an asset they see, and none they do not | It takes effect as before. |
+| Add an exact name | It does not discover further names unless they ask for it. An administrator can turn discovery on. |
+| Add a permanent **Not ours** or **Retired** exclusion for one exact name or address that matches nothing they can see, or also something they cannot | It waits for approval. An exclusion that only stops scans takes effect as before. |
+| Change, activate, lift or remove an existing target or exclusion | Only for one exact name or address that matches an asset, where they see every asset it matches. Otherwise `SCOPE_ENTRY_NEEDS_FULL_ACCESS`. They can still correct their own waiting request, or delete it to take it back. |
+| Change the scope settings | Refused (`SCOPE_SETTINGS_NEED_FULL_ACCESS`), also when they may approve scope targets. |
+| Add or remove a network, or answer **Ours** or **Not ours** for one | Refused (`NETWORK_NEEDS_FULL_ACCESS`). |
+| Import or reactivate a [bug bounty program](../how-it-works/integrations/bug-bounty.md) | Entries that overlap your organization's own scope wait for approval. |
+
+A waiting entry takes effect by itself once the member who asked for it sees
+everything it reaches. Entries already in effect stay in effect.
+
+An API key never has access to all assets, whoever created it. A script can get
+`status: pending` (approve it in the console), and a change to a wider entry
+gets `403`.
+
+An exclusion in effect is **lifted**, not removed, so it can be put back.
+
 ## Entries
 
 Each entry has a status and a tier ceiling:
 
 - **Status.** `active`, `inactive` or `expired`, and `pending` (waiting for
-  approval, only under Strict scan approval; authorizes nothing).
+  approval, under Strict scan approval or for a
+  [limited member's wide change](#members-who-see-only-part-of-the-assets);
+  authorizes nothing).
 - **Permanent or one-off.** A one-off entry has an expiry (default 7 days, at
   most the organization's maximum, never more than 30) and a reason. It stops
   authorizing the moment it expires.
@@ -260,7 +298,7 @@ the platform administrator's policy when the platform forces one:
 
 | Scan approval | Scope changes |
 |---|---|
-| **Off** (default) | A widening takes effect at once. No requests, no approvals, no tier ceilings. |
+| **Off** (default) | A widening takes effect at once. No requests, no approvals, no tier ceilings. From v0.36.3 a wide change by a [member who sees only part of the assets](#members-who-see-only-part-of-the-assets) still waits. |
 | **On** | The same for scope. Approval rules apply to **scans** (for example intrusive scans, or active scans of production assets), not to scope entries. |
 | **Strict** | A widening waits for approval by other approvers (the organization's approval count; by default one when the organization has two or more administrators, and always at least one for a T2 entry). Members only **request** a one-off entry. New exclusions wait for another approver. Entry tiers are ceilings. |
 

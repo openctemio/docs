@@ -40,7 +40,7 @@ flowchart LR
   R -. "not available" .-> X
   C --- X
   X -. "no new matches" .-> D
-  O -->|"findings, exposures, scans, SLA breaches"| H
+  O -->|"findings, exposures, SLA breaches"| H
 ```
 
 1. **Inbound (not available).** There is no route a SIEM can send runtime
@@ -53,7 +53,7 @@ flowchart LR
    stored before the route was removed. No new match is made, so no finding
    is reopened by a runtime detection.
 4. **Outbound (works).** **Organization settings > Integrations > Event forwarding** forwards
-   findings, exposures, scans and SLA breaches to Splunk through the HTTP
+   findings, exposures and SLA breaches to Splunk through the HTTP
    Event Collector. Events go through the same delivery queue, filters and
    retries as other notifications: see
    [Notification delivery](../remediation/notifications.md).

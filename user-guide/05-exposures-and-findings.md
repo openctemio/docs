@@ -401,7 +401,7 @@ itself:
 | <kbd>A</kbd> | **Request risk acceptance** (needs approval and an end date) |
 | <kbd>O</kbd> | **Assign** |
 | <kbd>M</kbd> | **Add to task** (offers to move the finding when it is already in an active task) |
-| <kbd>R</kbd> | **Retest** |
+| <kbd>R</kbd> | **Retest** (from v0.36.3 it asks first, and is off with the reason when a retest would not run) |
 | <kbd>S</kbd> | **Skip** |
 | <kbd>E</kbd> | **Evidence** |
 | <kbd>Q</kbd> | Show or hide the queue |

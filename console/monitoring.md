@@ -37,6 +37,12 @@ addresses `/operations` and `/system` no longer exist).
 | Queues and sensors | **Sensor fleet** | Platform and organization sensors online, how sensors connect (gRPC or HTTPS, with the reason code when they fall back to HTTPS) and the SDK versions in the field |
 | Background jobs | **Background jobs** | The jobs that stopped or failed since the start, most errors first; the others are one click away behind **Show all** |
 
+From v0.36.3 the watcher also tells the administrators when Redis, the web app or the
+gateway does not answer for 2 minutes, when every sensor is offline, when a backup run
+failed, and when a check that gave a value before gives none. A message that neither
+e-mail nor the webhook accepted is sent again at the next check. A change or removal in
+an audit log is also told, as one critical message.
+
 A watcher checks free space, backup age and certificate expiry every
 `SYSTEM_WATCH_INTERVAL` (default 5 minutes), sets the `openctem_system_*` metrics
 and emails the platform administrators when a level gets worse (and posts to the
