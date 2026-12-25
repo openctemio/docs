@@ -66,7 +66,7 @@ address only (`OPENCTEM_ADMIN_BIND=127.0.0.1`), so another computer cannot open
 - **A DNS name of its own** (`setup.sh --admin-host <name>`, recommended for
   production). The console then uses the main HTTPS port.
 
-The console answers only on its own address and, in port mode, on `localhost`
+From v0.36.3 the console answers only on its own address and, in port mode, on `localhost`
 through the tunnel. A request for any other name, or for the server's IP address
 when the install uses a DNS name, gets `421`.
 
