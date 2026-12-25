@@ -499,7 +499,9 @@ many packages were flagged. Changing it needs `settings:write`.
 ### Asset lifecycle
 
 **Organization settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
-stale assets out of the active inventory automatically, so that you focus on
+stale assets out of the active inventory automatically (from v0.36.3 an asset that a
+person set active again is left alone for 30 days, or **Keep a reactivated asset active
+(days)**), so that you focus on
 fresh exposure. Only owners and administrators can use it: the console asks for
 the `team:update` permission (without it the page says **Insufficient
 permissions**), and the server also asks for the owner or administrator role.
@@ -1052,7 +1054,7 @@ it on. See
 
 ### Event forwarding
 
-**Event forwarding** (`/settings/integrations/siem`, called SIEM before) forwards findings, exposures, scans and
+**Event forwarding** (`/settings/integrations/siem`, called SIEM before) forwards findings, exposures and
 SLA breaches to **Splunk** through the HTTP Event Collector (HEC).
 
 1. Click **Add Splunk event collector**.

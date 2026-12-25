@@ -79,7 +79,7 @@ and mode **Enforce**.
 | New findings only | Only findings the change introduced count, compared with the target branch | On |
 | Known exploited (KEV) fails | A vulnerability on the CISA KEV list fails, whatever its severity | On |
 | EPSS threshold | 0 to 1; a vulnerability at or above it fails | Off |
-| Block only when a fix exists | A dependency or image vulnerability without a fixed version is listed as "no fixed version yet" and does not block. KEV still fails; code, secret and IaC findings are not affected | Off |
+| Block only when a fix exists | A dependency or image vulnerability with no known fix does not block. From v0.36.3 a fix is a newer version named by the scanner, the CVE catalog or the upgrade advice, and the job log says "not known" when there is none. KEV still fails; code, secret and IaC findings are not affected | Off |
 | Fail the job when the platform cannot be reached | From v0.36.1. An outage stops merges instead of only warning, where the mode is **Enforce** ([below](#when-the-platform-cannot-be-reached)) | Off |
 
 The dialog also holds the [gate baseline](ci-integration.md#the-gate-baseline)

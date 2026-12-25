@@ -265,7 +265,9 @@ refused until starting limits exist in one of the two places.
 One CAPTCHA protects registration, the request-access form and every sign-in after
 repeated failures, on the organization site and in this console. Without keys only
 the rate limits apply. **Check the secret key** asks Turnstile whether it knows the
-key. Set both keys, or clear both to turn the CAPTCHA off. Changing it needs a
+key. From v0.36.3 a new secret is also checked before it is saved: an unknown one is
+refused, and when Turnstile cannot be reached it is saved only with **Save without
+the check**, which the audit log records. Set both keys, or clear both to turn the CAPTCHA off. Changing it needs a
 reason.
 
 `CAPTCHA_TURNSTILE_SITE_KEY` and `CAPTCHA_TURNSTILE_SECRET` on the server lock the

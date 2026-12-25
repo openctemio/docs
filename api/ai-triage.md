@@ -97,6 +97,12 @@ Then read the result. `status` moves from `pending` to `processing` to `complete
 
 Real-time progress is also pushed to the console over its WebSocket.
 
+From v0.36.3 `GET /api/v1/findings/{id}/ai-triage` also returns `last_answer` while the newest run is
+not completed.
+
+The [AI check of many findings](../user-guide/ai-check.md) has its own endpoints under
+`/api/v1/findings/ai-checks`.
+
 ## False-positive proposals
 
 When a completed triage rates a **medium or low** finding at least 0.9 likely to be a false
@@ -190,7 +196,9 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
   `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
   Before v0.36.1 the limit was 10 requests a minute per organization.
 - Use is limited by the organization's monthly token limit (2,000,000 by default,
-  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`).
+  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`). From v0.36.3 a platform administrator can set another limit
+  for one organization. When the monthly count cannot be read, automatic triage waits and an AI
+  agent's own run is refused (`budget_unavailable`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
   result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
 - When the provider does not have the configured model, the triage fails with `model_not_available`

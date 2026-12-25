@@ -92,6 +92,14 @@ it when something is wrong:
 
 A good test, a created ticket or an answer to reading changes counts as a proof.
 
+### The page of a connection
+
+From v0.36.3 the name of a Jira connection opens its page. It answers, line by line, whether the
+login, the rights in the default project, changes in both directions and the last ticket work, with
+one button to fix each problem. **Check now** tests the connection again. It also lists the projects
+tickets go to, what Jira receives there and the field mapping. People who may only read see every
+line without the buttons.
+
 ## 2. Configure the connection
 
 Open the row's menu and choose **Configure**:

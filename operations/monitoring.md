@@ -124,7 +124,9 @@ Alerts reach the active platform administrators by e-mail (which needs the platf
 - Only a platform owner changes it, with a fresh confirmation and a reason. The change is a critical
   entry in the administrators' audit log and notifies every administrator.
 - Without e-mail and without a webhook, the WARN log lines (`alert=system_storage`,
-  `system_backup`, `system_cert`, `signup_burst`) and the metrics are the alert. A failed webhook
+  `system_backup`, `system_cert`, `signup_burst`, and from v0.36.3 `system_service`, `system_backup_run`,
+  `system_unreadable`, `audit_chain_break`) and the metrics are the alert. While the database is down the
+  platform can tell nobody: watch `/ready` from outside. A failed webhook
   delivery logs `alert=alert_webhook_failed`.
 
 The Alertmanager receivers of the monitoring stack below are separate: they carry the Prometheus

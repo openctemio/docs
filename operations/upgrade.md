@@ -31,6 +31,51 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.36.2 to v0.36.3
+
+No new required setting. Back up first: the `migrate` step **removes two unused tables**,
+`taxonomy_entries` and `vulnerability_report_content_archive`. No page, API or report used them.
+To keep the old CVE text of the second one, export it before the upgrade, in the `deploy` directory,
+or keep your backup:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "COPY vulnerability_report_content_archive TO STDOUT WITH CSV HEADER"' > cve-text.csv
+```
+
+Going back one version brings both tables back empty. The full list of changes is in the
+[v0.36.3 changes](#every-change-of-a-release).
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| use automations with a condition | They may act differently, mostly doing less. Open each one, run **Preview** and compare it with the steps of its latest runs. A step that should always run belongs before the condition, or on its own line from the trigger. Run Preview again after the upgrade. See [Automations](../how-it-works/remediation/automations.md). |
+| run behind your own proxy with `OPENCTEM_TLS_MODE=http` and `OPENCTEM_ADMIN_SITE=port` | Check that the name administrators type is `OPENCTEM_HOSTNAME`, or set `OPENCTEM_ADMIN_PUBLIC_URL` to it. Any other name now gets `421`. See [TLS and the gateway](../install/tls-and-gateway.md#the-platform-consoles-site). |
+| turned on **Dependency and image vulnerabilities block only when a fix exists** | Merge requests may start to fail, because more vulnerabilities count as having a fix. Set the gate to warn while you work the list off. |
+| have repositories with two default branches, or none | Set the default branch of the repository. Until then nothing closes there. |
+| use a GitHub webhook and want a renamed default branch picked up at once | Add the `repository` event besides `push`. |
+| change the scope with an API key | A wide target or a closing exclusion can now be `pending`: approve it in the console. A key can no longer change wider entries, networks or scope settings. See [Members who see only part of the assets](../scanning/scope.md#members-who-see-only-part-of-the-assets). |
+| use the **Standard** or **Strict** scan approval preset | The rule reads only the tags `production` and `prod`. Tag your production assets. |
+| use `{% raw %}{{.trigger.finding}}{% endraw %}` in the text of a notification step | An object now prints its fields as `title: ..., severity: ...`, and `{% raw %}{{.trigger.assets}}{% endraw %}` lists the names. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Results of dependency scans on branches and merge requests are stored again. Results that were refused are not stored afterwards. | Run the pipeline again for open merge requests and for the branches you follow. |
+| Findings of another branch may count again, and closed ones that are still reported reopen, in repositories that had no known default branch or two. | Nothing. Check the default branch of each repository. |
+| A scan closes a finding only with the same settings, address, port and, for internal addresses, scan zone as the scan that last saw it. | Retest, or scan with the earlier settings. The finding's timeline says why it stayed open. |
+| Content catalog, wordlists and detection rules follow the **Scanner Templates** module. Organizations without it no longer see them. | Turn the module on in **Settings > Modules** to see them. |
+| Audit chain breaks that already exist are told to the platform administrators once, and a warning of the system watch that already stands is sent once more. | Look at the **Audit chain** tab of the organization in the console. |
+| The retest queue counts only fixes that wait for a retest, so its number can be lower. | Nothing. |
+| The ClamAV example for Kubernetes runs without root. | Apply `clamav.yaml` again. If you replaced the signatures volume, group 101 must be able to write to it. |
+
+### Before you go back to v0.36.2
+
+Earlier versions do not know about the new waiting states. First approve or reject the scope targets
+and exclusions that wait on the Scope page: an earlier version puts them into effect. Switch off
+the Tenable.sc connectors that wait for the scope confirmation.
+
 ## From v0.36.1 to v0.36.2
 
 No configuration change. Back up first; the migrations in the `migrate` step add columns and

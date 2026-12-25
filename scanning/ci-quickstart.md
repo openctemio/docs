@@ -64,6 +64,10 @@ in these groups, subgroups included**, **Projects directly in these groups** or
 included** by default for GitLab, **Only the default branch**, or
 **Only protected branches and tags (safest)**).
 
+If OpenCTEM uses a certificate from a private authority, add a group variable
+`SSL_CERT_FILE` of type **File** with that authority and the public roots, or the first
+pipeline fails. From v0.36.3 the snippet step names it.
+
 **Connect** saves the trust configuration (it asks for your second factor when
 your organization re-verifies
 [sensitive actions](ci-integration.md#who-sees-what)). If a trust configuration already admits these organizations, the

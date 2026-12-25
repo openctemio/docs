@@ -174,13 +174,16 @@ the card shows **Running**, the page refreshes every two seconds meanwhile, and 
 message reports each feed's real outcome. A feed runs once at a time across servers;
 a feed that is off or not configured is not started, and a second request within 15
 seconds is refused. Turning a feed on or off needs the same roles and a
-confirmation.
+confirmation. From v0.36.3 turning a feed off always asks first, because it stops
+the updates of every organization.
 
 KEV and EPSS arrive only inside the signed vulnerability release: from v0.24.0 the
 platform never calls CISA or FIRST, and the former "Where KEV and EPSS come from"
 setting is gone. **Sync now** on the KEV or EPSS card imports the newest release. While
-any of the three feeds is out of date or was never loaded, every user sees a banner and
-the administrators are alerted; setup and every error code:
+any of the three feeds is out of date or was never loaded, users are told and
+the administrators are alerted (from v0.36.3 the console shows one line on Threat
+intelligence, an item under **Needs attention** and a small mark in the header
+instead of a red box on every page); setup and every error code:
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 **How old the data may be** sets after how many hours without a newer release the feeds show

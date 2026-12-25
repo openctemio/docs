@@ -55,7 +55,12 @@ sequenceDiagram
 4. The platform administrators' own audit log has a separate chain. Its head
    can be checked with `bootstrap-admin verify-audit` and recorded in
    another system.
-5. An organization administrator can run the same check at any time with
+5. From v0.36.3 the hourly check tells the platform administrators by e-mail
+   and the alert webhook when entries were changed or removed, in an
+   organization's log or in the administrators' own. The message names no
+   organization, person or entry. The console's **Audit chain** tab of the
+   organization shows what is wrong.
+6. An organization administrator can run the same check at any time with
    `GET /api/v1/audit-logs/verify`. A break answers 409 with the breaks
    found.
 

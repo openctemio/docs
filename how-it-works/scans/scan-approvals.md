@@ -49,7 +49,11 @@ sequenceDiagram
    fingerprint of the scan's settings. For a target asset group that fills itself
    from a rule, the rule is part of it: changing the rule needs a new approval.
 2. The approvers the matching rule names (people or roles) are notified. You
-   can never approve your own request as an ordinary approver.
+   can never approve your own request as an ordinary approver. From v0.36.3 an
+   approver must have access to **every** target of the scan, including the
+   members of its asset groups and what its rule chooses. One who does not can
+   still reject (`SCAN_APPROVAL_TARGETS_HIDDEN`). When no approver of the rule
+   can approve, the owners are told.
 3. When enough approvers agreed, the request is approved; with **run when
    approved**, the run starts and passes every check again. **Approve** asks for
    a recent sign-in only when your organization turned on re-verification for
