@@ -53,6 +53,11 @@ address only (`OPENCTEM_ADMIN_BIND=127.0.0.1`), so another computer cannot open
 
   Security keys and passkeys work only on the console's own address, so sign in
   through a tunnel with the authenticator app.
+
+  Use the tunnel for the first set-up, in a private browser window. A browser
+  sends the cookies of `localhost` to every other service you open there, whatever
+  its port, so another program on your computer could receive the console's session.
+  For daily work use the console's own name, over a VPN or as a DNS name.
 - **A private or VPN address of the host.** Install with
   `setup.sh --admin-bind <address>` (`install.sh` takes the same option). On an
   existing install, set `OPENCTEM_ADMIN_BIND=<address>` in `.env` and run
@@ -60,6 +65,16 @@ address only (`OPENCTEM_ADMIN_BIND=127.0.0.1`), so another computer cannot open
   refused by `setup.sh`.
 - **A DNS name of its own** (`setup.sh --admin-host <name>`, recommended for
   production). The console then uses the main HTTPS port.
+
+From v0.36.3 the console answers only on its own address and, in port mode, on `localhost`
+through the tunnel. A request for any other name, or for the server's IP address
+when the install uses a DNS name, gets `421`.
+
+In TLS mode `http` the console answers `OPENCTEM_HOSTNAME` and the name in
+`OPENCTEM_ADMIN_PUBLIC_URL`. Your proxy must pass that name on in `Host`, or send
+`X-Forwarded-Host` and be listed in `OPENCTEM_TRUSTED_PROXIES`. Check this before you
+upgrade. With neither name set the console answers every name, and the gateway logs a
+warning that names the setting.
 
 A published container port is not filtered by the host firewall.
 
