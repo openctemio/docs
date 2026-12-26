@@ -162,7 +162,8 @@ and 5 below a leaked secret. Secrets in them are hidden before anything leaves t
 machine, and again when the platform receives them. The lines are sent only after
 you update the CI runner to a release that reads them (newer than v0.7.1). To keep
 them on the machine, set `OPENCTEM_CODE_SNIPPETS` to `false` before that update;
-this leaves out the lines of other code findings too. A random value without a name,
+this leaves out the lines of other code findings too. On a sensor the variable is
+`SENSOR_CODE_SNIPPETS` (sensors newer than v0.45.0). A random value without a name,
 a plain word, or something that reads as a variable may stay visible in those lines.
 
 On GitHub the same switch is the `code-snippets` input of the action and of the
