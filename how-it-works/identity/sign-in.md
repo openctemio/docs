@@ -66,6 +66,9 @@ sequenceDiagram
    (the second-factor step, step-up, changing the password), `403 ACCOUNT_LOCKED`
    carries the end of the lock (`details.params.until`) and the
    console says when to try again.
+   From v0.36.4 each 24 hours without a failure or a lock take away one run
+   of 5 failures, and a try during a lock is refused but does not make the lock
+   longer. A new password or an unlock clears the failures.
 4. A person may have at most 10 sessions. A new one ends the oldest.
 5. The organization token is issued only when the person is a member, the
    organization is not suspended, and its rules are met: single sign-on,
@@ -74,16 +77,34 @@ sequenceDiagram
    the profile, security settings, sessions, invitations and organization
    creation, and nothing else.
 
+### Passwords and browsers
+
+From v0.36.4:
+
+- Password links and the change password form name the account, so a password
+  manager stores the new password under the right one. The address follows the token
+  in the link, after `&`: a script that reads the token stops there.
+- Where a password is chosen, the form warns about accented or other non-English
+  letters and about a space at the start or end. Password fields say when Caps Lock
+  is on.
+- After days away the sign-in page says "Your session expired. Sign in again."
+- A tab left open during an upgrade reloads once when nothing was typed. With
+  unsaved input it stays as it is and offers **Reload**. This works from the next
+  upgrade on.
+
 ### Signing out
 
 Signing out ends the session, revokes its refresh tokens and blocks its
 access tokens at once. Resetting the password ends every session.
+From v0.36.4, when the sign-out cannot reach the server, the page says "You are
+still signed in" and offers **Try again**. The API answers `503` when the session
+could not be ended.
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
-| Wrong password or locked account | "Invalid email or password." | Wait and try again, or reset the password. Resetting does not unlock the account early. |
+| Wrong password or locked account | "Invalid email or password." | Wait and try again, or reset the password. A new password also ends the lock. |
 | Too many attempts from one address | CAPTCHA, or too many requests | Solve the CAPTCHA, or wait a minute. |
 | Too many single sign-on requests from one address | `429` | Wait a minute. Single sign-on has its own limit, 60 a minute per address for each step, so it does not spend the password limit. |
 | The account is blocked | Account suspended | Contact your administrator. |

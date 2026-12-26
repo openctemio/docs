@@ -161,6 +161,9 @@ You cannot approve:
 - a rule that matches findings on an asset you own;
 - a rule that changed after you opened it. Reload the page and review the
   current version.
+- from v0.36.4, a rule whose rule id, tool or path you changed while it waited.
+  Like its requester, you need somebody else. The only active owner can still
+  approve with a reason and a fresh code.
 
 ### Approve your own rule (sole owner)
 
@@ -197,8 +200,28 @@ While the rule is active:
 
 - A new finding that matches arrives already closed, so it raises no
   notification, no ticket and no SLA deadline.
-- The CI gate does not count a finding an active rule covers.
+- The CI gate does not count a finding an active rule covers, when the rule has the
+  [approvals your organization asks for now](#when-the-approval-level-is-raised).
 - Sensors receive the organization's active rules.
+
+### When the approval level is raised
+
+From v0.36.4 a rule closes a new finding only when as many people approved it as
+your approval levels ask **now** for a finding this serious. This matters when the
+level for false positives or accepted risks is "serious only" or "always". With both
+levels off nothing changes.
+
+- A rule approved by too few people shows **Needs another approval** on
+  **Exceptions**. Open it to see what it has, what it needs, and how many of the
+  open findings you can see wait for it. A rule that lacks an approval only for
+  serious findings says so when you open it.
+- Somebody else opens the rule and chooses **Approve**. The person who asked for it
+  or changed what it matches does not count, and nobody counts twice. The last
+  approval closes the open findings that waited.
+- Until then new findings stay open, and the CI gate counts them. An open finding
+  says **Its exception needs another approval**. Findings already closed stay closed.
+- In the API: `below_level` in the list, `needs_tier`, `waiting_findings` and
+  `waiting_capped` on the rule, `approval_short` on the finding.
 
 ## When a rule ends
 
@@ -280,5 +303,8 @@ other rule. See
   expiring a rule reopens what it closed. The rule keeps its own history, and
   the audit log records each request, sign-off, approval, rejection, review
   and deletion.
+  From v0.36.4 it also records an edit, the end date being reached and an approval
+  at creation. A rule in force without another person is recorded at high severity
+  (`decided_alone`).
 - **Data scope applies.** The count in the approval dialog is organization
   wide, because the approval is; the examples only show findings you may see.

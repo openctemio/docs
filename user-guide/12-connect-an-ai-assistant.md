@@ -383,7 +383,7 @@ On the **Policy** tab, **Save changes** saves the whole form. It applies to exis
 | **What assistants may do** | **Change: Add comments to findings** | Lets an assistant ask to add a comment to a finding. It changes data: the member approves it on the consent screen, and each comment waits for the member to confirm the exact text in OpenCTEM before it is saved. It never changes severity or status. | On (from v0.33.1, unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
-| **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. | Off |
+| **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: from v0.36.4 the page says so and offers to turn them off. | Off |
 | **Limits** | **Terminal sign-in with a code** | Members can sign an assistant in from a terminal with a code typed into their browser ([how](#an-assistant-on-a-server-in-a-container-or-over-ssh)). Off refuses new codes and ends the connections made this way; browser connections keep working. Turning it on is listed in the confirmation of what the save widens. | On |
 | **Limits** | **API keys on the MCP server** | Whether `oct_` keys may call the MCP server. Keys still work on the REST API. | On |
 
@@ -420,7 +420,8 @@ unless noted):
 |---|---|
 | `mcp_grant.authorized` / `mcp_grant.denied` | A person chose **Allow** or **Cancel** on the consent screen. |
 | `mcp_grant.token_issued` | An application received its first tokens. |
-| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application. |
+| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application. From v0.36.4 the entry says why. |
+| `mcp_grant.proof_refused` | From v0.36.4: a real code or token was presented without its proof. One entry an hour for each. |
 | `mcp_grant.code_reused`, `mcp_grant.refresh_reused` | A one-time code or a rotated token was presented twice, which indicates theft. The connection is revoked. |
 | `mcp_settings.updated` | The organization policy changed, including publishers and the unverified switch. |
 | `mcp_access_request.created` / `mcp_access_request.approved` | A member asked to connect an application; an administrator approved the request or allowed the publisher. A declined request is recorded too. |
@@ -496,6 +497,9 @@ persuaded, so use the assistant in a way that limits the damage.
 | **This link is not a valid connection request.** / **This request is no longer available.** | The request expired (it lasts 10 minutes) or was already answered. | Start the connection again from the assistant. |
 | **Cannot connect the application** | A generic failure of the consent page; its text gives the reason. | Retry from the assistant; if it persists, send the text to your administrator. |
 | The assistant says it cannot sign in, or an authentication error after it worked before | The connection ended: disconnected, expired, your access changed, or DPoP became required. | Check **Connected applications**; connect again. |
+| The connection stopped and your organization requires two-factor | From v0.36.4 a connection follows that rule. You have no second factor on your account here. | Set up two-factor under **Account settings > Security**, then connect the application again. |
+| An application that publishes its document on a private address cannot be connected | From v0.36.4 the document is read from public addresses only. Existing connections keep working. | An owner or administrator [registers the application](#register-an-organization-application) and gives it the client id. |
+| `invalid_argument` that names an argument | From v0.36.4 a tool refuses arguments it does not list. | Use the names from the tool list; update the application. |
 | `401 Invalid credentials` from the MCP endpoint | The token is wrong, expired, revoked, the membership ended, or a required DPoP proof is missing or invalid. | Reconnect. A `WWW-Authenticate: DPoP` header names the accepted algorithms. |
 | `403 Your organization does not allow API keys on the MCP server` | **API keys on the MCP server** is off. | Use OAuth, or ask an administrator. |
 | `403 IP_NOT_ALLOWED` | The organization's IP allowlist applies to MCP like the REST API. | Connect from an allowed network. |
@@ -521,6 +525,9 @@ For security reviewers.
 - **Scope narrowing.** An access token carries the granted scopes intersected, on every request,
   with the permissions the user holds at that moment. The owner and administrator bypass never
   applies. Granting is also capped by the organization's policy.
+- **Password and two-factor.** From v0.36.4 each request also checks that the person's password and
+  two-factor did not change since they approved the connection. A member the organization's two-factor
+  rule covers cannot connect or renew without a second factor.
 - **Membership on every request.** Each request re-checks that the user is an active member of the
   organization with an active account; otherwise the grant is revoked.
 - **Data scope.** Tools use the same read services as the REST API for that user: group and asset

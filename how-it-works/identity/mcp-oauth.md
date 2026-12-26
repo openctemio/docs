@@ -74,6 +74,7 @@ read tools only.
 | AI assistants are off | "AI assistants are turned off" | An administrator turns them on. |
 | A tool needs a scope you did not grant | Insufficient scope | Reconnect and grant it, if allowed. |
 | A code or refresh token is reused | The connection is revoked | Connect again. |
+| Your organization requires two-factor and you have not set it up (from v0.36.4) | The connection stops, and a new one is refused | Set up two-factor, then connect again. |
 | You were suspended or removed from the organization | The connection is revoked | If your access is restored, connect again. |
 | API keys are not allowed on MCP | 403 | Use an OAuth connection. |
 
@@ -87,7 +88,11 @@ read tools only.
   from tool arguments.
 - **Revocation.** People revoke under **Connected applications**,
   administrators per organization, platform administrators per application.
-  A password change or sign-out everywhere revokes every grant.
+  A password change or sign-out everywhere revokes every grant. From v0.36.4
+  so does a change of the person's two-factor, and the time of the change is
+  checked on every request.
+- **Two-factor.** From v0.36.4 a member whom the organization's two-factor rule
+  covers and who has no second factor cannot connect or renew an application.
 - **Audit.** Authorizations, tokens, tool calls and revocations are audited.
 
 ## Related

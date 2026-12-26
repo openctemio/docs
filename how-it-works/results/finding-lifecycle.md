@@ -61,6 +61,8 @@ stateDiagram-v2
    sees it ([Automatic closing](auto-close.md)), the source says it is
    mitigated, or a retest passes. Your closing mode decides whether it closes,
    waits for a person or stays open.
+   From v0.36.4 a scan does not close a finding that a person kept open in
+   **Ready to close**, until a scan finds it again.
 5. **False positive** and **Risk accepted** need an approved request (unless
    your approval levels let the request apply at once) or an approved
    suppression rule. An accepted risk has an end date and comes back as

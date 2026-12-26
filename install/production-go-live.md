@@ -172,6 +172,9 @@ export BACKUP_AGE_IDENTITY=/path/to/age-identity.txt   # the private key, on thi
 ./backup.sh verify     # restores into a throwaway PostgreSQL and compares row counts
 ```
 
+From v0.36.4 you can use a passphrase in place of an age key: `./openctem backup-encryption on`
+([Encrypt the backups](../operations/backup-restore.md#encrypt-the-backups)).
+
 A database backup does not hold the keys. Make the recovery kit (on a Compose
 install the one-command installer already wrote one; check that the file
 exists):

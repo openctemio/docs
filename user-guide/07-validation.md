@@ -610,6 +610,8 @@ budget a manual add is refused.
 
 The API response of a pentest finding no longer carries `request_responses`: read
 them with `GET /api/v1/findings/{id}/evidence-items`.
+From v0.36.4 `content_sha256` of an item is the hash of the item as the answer shows
+it, with its values masked.
 
 ### Retests
 
@@ -741,6 +743,9 @@ attack simulations.
 4. **Covered techniques** lists every technique with at least one finding or
    simulation result.
 
+From v0.36.4 the figures count every pentest finding you can see and every simulation;
+before, only the first ones.
+
 ## Attack simulation
 
 **Validation › Attack simulation** (`/attack-simulation`) runs ATT&CK-mapped
@@ -777,6 +782,10 @@ security controls pass their tests, framework by framework.
    result**.
 5. **Record result** on a control: the result (Pass, Fail, Partial, Not
    applicable), the evidence and notes.
+
+From v0.36.4 **Attack simulation** and **Control testing** load up to 1,000 rows and say
+so when there are more. Recording a result is in the audit log, with the status before
+and after.
 
 ## Pentest methodology and the finding library
 

@@ -428,6 +428,8 @@ too; it is off by default and only the owner changes it.
   **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
   shows the scan approval mode in force and links to its own page.
   **What the tiers mean** is folded; open it to read it.
+  From v0.36.4 the **Suppression rules** row follows the two levels above it, and a
+  raised level also applies to [exceptions already in force](exceptions.md#when-the-approval-level-is-raised).
 - **For every request** has three more rows: **Approvers**, **Deadline and high
   risk** and **Backup contact**.
 - **Change** opens that row's editor, a bottom sheet on a phone, with one
@@ -893,6 +895,15 @@ Bitbucket or Azure DevOps so you can import repositories for scanning.
 3. From the row menu, **Sync repositories**, select the repositories and
    **Import** them. Imported repositories appear under the repository assets.
 
+From v0.36.4 an added repository is named by host and path
+(`github.com/acme/shop`); repositories added earlier keep their names. It is
+recognized by its id or its full path at the same code host, so two repositories
+with the same short name are two assets. Its default branch comes from the code host
+and is followed with the next sync, unless a person chose one. Syncing a repository
+whose default branch nobody chose can close or reopen findings with the next pipeline
+run. Through the API, send `default_branch_source: "code_host"` when the name is what
+the code host reports; without it the branch counts as chosen by a person.
+
 A row's menu also has **Test connection**, **Edit** and **Delete** (deleting a
 connection keeps the imported repositories but stops syncing them).
 
@@ -1040,6 +1051,9 @@ notifications are set under
    **Wait before sending**; the message layout is there too.
 4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
+
+From v0.36.4 a message about a pentest finding says only what happened, whatever the
+channel receives. Its title, asset, reasons and notes are read in the console.
 
 **View events** shows what each channel sent and whether delivery succeeded;
 **Queue** shows notifications waiting to be delivered or retried, where failed

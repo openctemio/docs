@@ -142,10 +142,13 @@ flowchart TD
   - from v0.36.2, the run ran the same rules as the one that reported it. A
     changed rule set or tool version leaves the finding open
     ([covered scans](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan)).
+  - from v0.36.4, no other job of the pipeline reports it, as many clean scans of
+    the tool ran as when it was last reported, and no person
+    [kept it open](../../user-guide/closing-findings.md#ready-to-close).
 
   A run that would close more than 100 findings and more than half of the
   tool's open findings closes nothing: the findings wait in **Ready to
-  close** for an administrator. Your organization's closing mode still
+  close** for a person who may verify findings (listed there from v0.36.4). Your organization's closing mode still
   decides each close.
 - The runner reports `coverage_type: full` for a whole-repository scan of
   any pushed branch. The platform keeps that claim only on the default
@@ -164,6 +167,10 @@ flowchart TD
   repository from its code host or set **Default branch** on its connection in
   **Discovery > CI/CD > Connections**. Until OpenCTEM knows it, runs of
   that repository's branches add packages to the list and remove none (from v0.35.1).
+- From v0.36.4 a repository is found by its id or its full path at the same code
+  host, port included. Two repositories with the same short name are two assets.
+  Azure Pipelines, CircleCI and Jenkins may check out over an internal port: there
+  the port decides only when two stored repositories have the same host and path.
 
 ### Older pipelines with a sensor key
 

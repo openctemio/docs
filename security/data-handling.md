@@ -63,7 +63,7 @@ Retention is automatic only where the table says so. Everything else stays until
 | Pentest request/responses | As long as the finding (the evidence retention does not delete them); their secret values expire with the organization's evidence secret retention | no |
 | In-app notifications | 90 days | no |
 | Notification delivery queue | Delivered 7 days, failed 30 days, event history 90 days | no |
-| Soft-deleted assets | Permanently deleted after 30 days, unless findings still reference them | no |
+| Soft-deleted assets | Permanently deleted after 30 days, unless findings still reference them. From v0.36.4 their links (relationships, groups, owners, access) are kept until then, so that a delete can be undone; erasing a person also removes them from these | no |
 | Scanner output stored on findings | Cleared 365 days after the finding was closed (the finding stays) | no |
 | Evidence files of deleted findings or campaigns, and uploads never linked to one | 7 days after the deletion (`STORAGE_ORPHAN_GRACE_DAYS`); unlinked uploads 24 hours (`STORAGE_UNLINKED_RETENTION_HOURS`); `0` keeps them | yes |
 | Report data a sensor abandoned, or that expired or failed | Payloads emptied when abandoned or expired; the rows deleted after 7 days | no |

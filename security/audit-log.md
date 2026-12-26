@@ -52,6 +52,11 @@ Each entry records:
   and the client address (trusted-proxy rule applied) even when the code that wrote it did not pass
   them; work done in the background records neither.
 
+From v0.36.4 the log also records every step of a suppression rule (created, edited, rejected,
+ended, approved at creation), the result of a control test (`control_test.result_recorded`), each
+change of a repository's default branch made with a repository request, and why a connected
+application ended.
+
 Actions taken by a platform administrator inside an organization (for example creating the first
 owner or rebaselining the chain) are written to that organization's log with the actor
 `platform-admin:<email>`, and to the platform audit log.

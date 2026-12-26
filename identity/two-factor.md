@@ -71,10 +71,14 @@ A password change, a password reset and **Sign out other devices** also end your
 applications in every organization (their tokens and any unredeemed authorization code). Tick **Also
 revoke API keys (N)** (on by default) to revoke the API keys you own as well.
 
+From v0.36.4 the time of the last password or two-factor change is checked on every request of an
+application, and a change of two-factor ends them too. Connect the application again afterwards.
+
 Codes are single-use: a code from a time step that was already used is refused. Wrong codes count
 toward the account lockout (`AUTH_MAX_LOGIN_ATTEMPTS`, default 5; `AUTH_LOCKOUT_DURATION`, default
 15 minutes, doubled for each further run of failures up to 24 hours), the same counter as wrong
-passwords. From v0.28.0 a wrong authenticator or backup code typed on the account settings (turning two-factor off,
+passwords. From v0.36.4 older failures are [forgotten with time](../how-it-works/identity/sign-in.md#the-flow).
+From v0.28.0 a wrong authenticator or backup code typed on the account settings (turning two-factor off,
 getting new backup codes, moving to a new authenticator) counts too and is audited (`auth.mfa_failed`), and new
 backup codes are refused while the account is locked. A sign-in challenge expires after 5 minutes and is
 cancelled after 5 wrong codes.
@@ -108,6 +112,14 @@ switch on:
   through this organization's SSO.
 - Owners and admins see each member's 2FA status in the members list (`enabled`, `disabled`, or
   `idp` for SSO users).
+- From v0.36.4 connected AI applications follow the rule too. Those of a covered member without a
+  second factor end when the rule is turned on, and cannot be renewed. The settings page shows the
+  number before you save, and offers to revoke the API keys of these members as well (kept by
+  default).
+- Where two-factor was already required before the upgrade, such a connection stops within about 10
+  minutes of its next use. The same happens once to a member who has a password but signs in at your
+  identity provider, and, with **SSO must prove two-factor** on, to members of the provider who have
+  no authenticator here. They set up two-factor and connect the application again.
 
 ![The Sign-in tab of the Sign-in settings: two-factor authentication, re-verification, new accounts and network restriction]({{ site.baseurl }}/assets/images/identity/authentication.png)
 *Figure: Organization settings, Sign-in.*

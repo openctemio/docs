@@ -60,6 +60,8 @@ is not in your access. The pull request comment still lists what this change
 added that blocks it.
 You see the runs of the repositories your team owns: ask an administrator to
 assign the repository to your team.
+From v0.36.4 a role with the permission **View CI Runs Only** is enough to open the
+runs of your repositories and read why each one failed.
 
 ## Why it failed
 
@@ -71,7 +73,7 @@ assign the repository to your team.
 | EPSS | A vulnerability at or above the policy's exploit-probability threshold | Upgrade the dependency |
 | Severity | A new finding at or above the policy's severity | Fix the code or upgrade |
 | Scan failure | A scanner failed to run or to report: the run cannot be judged | Re-run; see the job log |
-| Expected scan missing | The repository must report this capability (for example SAST) and the run did not, often because the pipeline was edited | Restore the scan in the pipeline |
+| Expected scan missing | The repository must report this capability (for example SAST) and the run did not, often because the pipeline was edited. From v0.36.4 another scan with the same tool does not count | Restore the scan in the pipeline |
 | No baseline | The target branch was never scanned, so every finding counts as new (a note) | Run the pipeline once on the target branch |
 | Scan did not reach the platform | The job reported that a scan it ran did not fully reach the platform (it failed, was partial or was not uploaded) | Re-run the job; see the job log |
 | Too many findings to judge | The run reported more than 100,000 findings, more than the gate judges. The findings are still stored | Fix or exclude the noisy rule, then re-run |
@@ -84,6 +86,10 @@ link to the list. A script that reads one finding for each reason must read `cou
 
 A finding whose accepted risk has ended counts again under its usual reason.
 Fix it, or ask for the acceptance to be renewed.
+
+From v0.36.4 a finding also counts when its exception was approved by fewer people
+than your organization asks now. The message says so without naming the exception:
+ask your security team for the missing approval.
 
 **New compared with what?** A pull request into the default branch or a
 protected branch is compared with that branch, when the platform can confirm

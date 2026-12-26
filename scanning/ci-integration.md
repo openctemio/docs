@@ -82,6 +82,7 @@ flowchart LR
 | Permission | Allows |
 |---|---|
 | `scans:ci:read` | Pipelines, runs, coverage, trust configurations and gate policies (read) |
+| `scans:ci:runs:read` (**View CI Runs Only**, from v0.36.4) | The CI runs of the repositories in your data scope, and why each one failed. No connections, trust rules, pipelines, gate policies or break-glass. Findings in a run still need the permission to view findings. It is in the role templates **Security analyst** and **Remediation owner**; roles made from them earlier do not get it by themselves |
 | `scans:ci:policy` | Create, change and delete gate policies and coverage expectations (expected scans) |
 | `scans:ci:override` | Create and revoke break-glass overrides |
 | `scans:ci:write` | Create and change trust configurations, the CI settings and code host connections; see refused pipelines. Owners and administrators only: it can never be part of a custom role |
@@ -457,6 +458,10 @@ token carries no group id, so a renamed group's name can be taken over.
 Decisions are audited. Turning the mode off keeps
 the approved projects and groups as the connection's list.
 
+From v0.36.4 a block follows the project or group when it is renamed or moved, and
+the list shows its current path. Another project that later uses a blocked path is
+refused too, until you unblock it.
+
 From v0.36.1, a connection accepts by itself up to 500 new projects of one
 group and 2000 in all. Past that a new project waits under **New repositories**
 with the reason **Waits for you: as many projects as allowed were accepted
@@ -495,6 +500,15 @@ image to update to. Every state and reason,
 and what to do about each, is in
 [Troubleshooting](ci-troubleshooting.md#a-degraded-pipeline).
 
+From v0.36.4 the lists also say what happened on other branches:
+
+- **Coverage:** a repository whose default branch was not scanned, but another
+  branch was, says where ("Scanned on master 3 days ago, default branch not
+  known"). **Not known** means that the results do not say what a tool scanned.
+- **Pipelines:** a pipeline without a result on the default branch shows the newest
+  result of another branch or of a merge request, named as such. **Failing gate**
+  also says how many pipelines fail on other branches.
+
 ![The CI/CD integration page on the Pipelines tab]({{ site.baseurl }}/assets/images/scanning/ci/ci-pipelines.png)
 *Figure: Pipelines.*
 
@@ -531,6 +545,10 @@ secret digest of CTIS fingerprint recipe v2, `ctis-fp/2`). The raw value never l
 different secrets that look the same once masked are two findings, and a
 change in masking does not create a new finding. A finding keyed on its masked
 value moves to the new key the next time it is seen, and keeps its triage.
+
+From v0.36.4 the platform can show the lines around a leaked secret, with the value
+hidden. They arrive once the CI runner is updated to a release that reads them: see
+[Code shown with findings](ci-reference.md#code-shown-with-findings).
 
 ## Branch findings
 
@@ -571,3 +589,18 @@ open, no finding closes, and the verdict says there is nothing to compare with. 
 signs as protected in a job token counts as protected. The results of an older commit add findings
 but close and reopen nothing. If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
 its code host, or set **Default branch** in its connection.
+
+From v0.36.4:
+
+- A repository added from a code host has its default branch from the start. When
+  that branch is renamed at the code host, the next sync follows it. A default
+  branch a person chose stays.
+- The repository page names a default branch or a visibility only when a scan, a
+  signed CI token, the code host or a person said it. Otherwise it says **Default
+  branch not known** and offers to set it. The page also asks when the code host
+  names another branch, or when the default branch was never scanned and another
+  one was.
+- Anybody who may change assets can set another default branch on the repository
+  page. Run a pipeline on it once afterwards.
+- **Compared with default** shows a figure only when both branches were scanned
+  alike. Otherwise it reads **Not comparable**, with the reason.

@@ -76,6 +76,14 @@ findings of the branch it scanned, and nothing closes while a repository has no
 default branch or several. Results of an older commit add findings but close and
 reopen nothing (GitHub and GitLab).
 
+From v0.36.4:
+
+- a finding a person [kept open](../../user-guide/closing-findings.md#ready-to-close)
+  is not closed by a later scan, until a scan finds it again;
+- when a pipeline runs one tool in several jobs, what one job reports stays open
+  whatever the others report. The finding closes when no job reports it and as many
+  clean scans ran as when it was last reported.
+
 From v0.36.2 a repository scan (CI run or sensor scan) also needs the rules it
 ran: see [what counts as a covered scan](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan).
 

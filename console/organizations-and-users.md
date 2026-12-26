@@ -270,7 +270,7 @@ admin activity log. **Sign out everywhere**, **Reset two-factor** and **Block ac
 |---|---|
 | **Send password reset** | Emails the person a reset link, as "Forgot password" does. You never see the link. |
 | **Resend verification** | Emails a new verification link; the previous one stops working. |
-| **Unlock** | Clears the lockout after failed sign-ins. |
+| **Unlock** | Clears the lockout after failed sign-ins. From v0.36.4 the page shows the failures that still count, and when and why the last counted one happened. |
 | **Sign out everywhere** | Ends every session of the account, in every organization and on every device. |
 | **Block account** / **Unblock account** | Blocks the account platform-wide: it cannot sign in, its sessions end now, and its API keys and MCP tokens stop working. Nothing it made is removed. Needs a fresh confirmation; a profile save cannot lift a block. Unblocking lets the person sign in again; old sessions stay ended. |
 | **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |

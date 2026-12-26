@@ -131,6 +131,31 @@ send `out_of_scope=include`. Otherwise it misses what arrived while the asset
 was out of scope. An operator can turn the hiding off with
 `SCOPE_HIDE_OUT_OF_SCOPE=false`.
 
+### Archived or retired, but seen again
+
+From v0.36.4 an archived or retired asset that proves to be in use more than a day
+later is visible and counted again with its findings, labelled **Archived, seen
+again** or **Retired, seen again**.
+
+- **What counts as proof:** a scan or imported file reports a finding on it, it
+  answers a web, certificate or port scan, or a CI run scans the repository. A mere
+  listing does not count, such as a name lookup, a certificate log, a code host's
+  repository list, an inventory or a sync of another platform.
+- **Your decision stays.** The archive or the exclusion is not undone, and neither
+  are the scan rules.
+- **You answer.** The **Findings** tab of the asset asks whether to bring it back or
+  keep it hidden. Kept hidden, it is not asked about again. For many, select them in
+  the inventory and choose **Keep hidden** or **Bring back** under **More actions**
+  (at most 100 at a time). A retired asset is brought back by ending its exclusion on
+  the Scope page.
+- **Limits.** An asset known only through a sync of another platform stays hidden, and
+  so does a repository that only a sensor scans without finding anything.
+- **After the upgrade** counts can be higher that day. No finding is reopened and no
+  ticket moves: findings that a retired exclusion closed before the upgrade reopen only
+  when somebody ends the exclusion.
+- **API:** `out_of_scope_kind` also has the values `archived_seen` and `retired_seen`;
+  `POST /api/v1/assets/bulk/keep-hidden` (`assets:write`, at most 100 assets).
+
 ### Exclusions and the names behind them
 
 - **A dedicated address.** An exclusion of an address, range or CIDR also
@@ -206,6 +231,13 @@ An API key never has access to all assets, whoever created it. A script can get
 gets `403`.
 
 An exclusion in effect is **lifted**, not removed, so it can be put back.
+
+## Two people change one entry
+
+From v0.36.4, when two people change the same scope entry or exclusion at the same
+time, the later save is refused (`409 SCOPE_ENTRY_CHANGED`). The page loads the entry
+again and says that somebody changed it. A script reads the entry again and repeats
+the change. Removing an exclusion follows the same rule.
 
 ## Entries
 
@@ -606,6 +638,9 @@ path carries the same codes.
   past the limit the API answers `429` with `Retry-After`.
 - The reason names the entry that matters even in a scope of thousands of
   entries.
+- From v0.36.4 a target that only a private bug-bounty program covers answers
+  `no_entry` to a person outside that program. Its members and the organization's
+  owners get the full answer. What a scan may do is unchanged.
 
 In the console, **Is it in scope?** on the Scope page runs this check for up
 to 50 targets and shows, for each one, the answer (Tested, Not decided,

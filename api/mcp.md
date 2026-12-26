@@ -145,6 +145,22 @@ them to the API):
   removing the person, or the membership passing its end date, ends it at once. A password reset, a
   password change and "sign out all others" revoke the person's connections in every organization
   (the next refresh answers `invalid_grant`).
+- **Two-factor.** From v0.36.4 a connection also follows the organization's two-factor
+  rule. A member the rule covers who has no second factor cannot connect or renew, and
+  turning the rule on ends the connections of such members. A connection made before
+  the last change of the person's password or two-factor ends at its next request.
+  A connection ended this way answers `401` at the MCP endpoint and `invalid_grant` at
+  the token endpoint. API keys keep working.
+- **Errors for application developers** (from v0.36.4). After a `server_error` from the
+  token endpoint the same authorization code can be used again until it expires. When
+  an authorization request has an error, an application that is neither registered by
+  an organization nor published on a host the platform trusts gets no error at its
+  redirect address: the person sees an error page. Once the person has seen the
+  request, the answer goes back as before, `access_denied` included.
+- **A document on a private address.** From v0.36.4 an application's document is
+  fetched from public addresses only, also where the installation allows private ranges
+  for its own integrations. Existing connections keep working and renewing. To connect
+  anew, an owner or administrator registers the application and gives it its client id.
 - **Data scope.** A connection reads only the assets the person's groups and scope rules allow, as `oct_`
   keys do, even for an owner or administrator. When that scope covers no assets, the empty results
   of the asset, finding, finding statistics and active CVE tools carry a `scope_notice` saying so
@@ -178,7 +194,9 @@ Every tool is confined to the connection's organization; none takes an organizat
 Every tool carries MCP annotations: the read tools are marked `readOnlyHint: true`, and no tool is
 destructive, so assistants that auto-approve read-only tools do not ask on every read.
 `add_finding_comment`, `propose_finding_status` and `draft_pentest_finding` are not read-only; each
-is listed only for an OAuth connection that holds its write scope.
+is listed only for an OAuth connection that holds its write scope. From v0.36.4 the two proposal
+tools also say so in their annotations (`readOnlyHint` and `idempotentHint` are `false`), so an
+application asks its user first.
 
 `get_exposure_chains` needs the attack surface module, `compliance_posture` the compliance module
 and the pentest tools the pentest module. When a module is off, its tools are not listed.
@@ -190,7 +208,7 @@ and the pentest tools the pentest module. When a module is off, its tools are no
 | `finding_stats` | none | totals by severity and status, KEV, EPSS and SLA roll-ups; `kev_open` counts the same findings as the `open_kev_findings` of `list_active_cves` | `findings:read` |
 | `list_active_cves` | `kev_only`, `min_epss` (0 to 1), `severity`, `page`, `limit` | the CVEs of open findings you can see, one row per CVE, riskiest first (priority, KEV, emerging threat, EPSS, CVSS, assets), read through the vulnerabilities list; each row has `open_kev_findings` and `catalog_status` (`in catalog`, or `not in catalog` when title, CVSS and EPSS come from the findings) | `findings:read` |
 | `explain_finding_priority` | `finding_id` | why a finding has its priority (KEV, EPSS, reachability, severity weighting) | `findings:read` |
-| `list_finding_transitions` | `finding_id` | the status moves of a finding the caller may make, each with how (direct, approval request, duplicate picker), the inputs it needs, or the reason codes why not | `findings:read` |
+| `list_finding_transitions` | `finding_id` | the status moves of a finding the caller may make, each with how (direct, approval request, duplicate picker), the inputs it needs, or the reason codes why not. From v0.36.4 the moves are in `untrusted_data.transitions` | `findings:read` |
 | `get_exposure_chains` | none | shortest attack paths from public entry points to KEV or crown-jewel assets; a chain of length 0 is an asset exposed directly, `summary.multi_hop_chains` counts the others, and `relationship_note` says when no asset relationships exist to build longer paths; steps outside the key owner's data scope come back as hidden steps without name or type | `attack_surface:paths:read` |
 | `list_remediation_groups` | `page`, `limit` | remediation groups (findings fixed by the same solution), most findings first | `findings:read` |
 | `list_assets` | `exposure` (`public`, `private`, `unknown`), `criticality`, `search`, `page`, `limit` | assets, riskiest first, with `risk_score` (0 to 100) and `risk_scored_at` | `assets:read` |
@@ -211,6 +229,10 @@ and the pentest tools the pentest module. When a module is off, its tools are no
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
 Tools that took `id` now take `campaign_id` or `finding_id`; `id` is still accepted.
+
+From v0.36.4 a tool or prompt that gets an argument it does not list, `tenant_id`
+included, refuses the call with `invalid_argument`. The text names the argument and
+lists the ones it takes. Spell names as `tools/list` does.
 
 `list_findings`, `list_active_cves`, `list_assets`, `list_remediation_groups`, `search_assets` and the
 pentest list tools are paged: pass `page` (from 1) and `limit`, and read `total`, `has_more` and
@@ -233,7 +255,8 @@ again with the same arguments plus `confirmation_id`. A confirmation is bound to
 tool and the arguments, lasts five minutes and is used once. The comment is internal and never sent
 to integrations; on a pentest finding it is visible to the campaign team only, unless `visibility`
 is `client`, which only the campaign lead or a reviewer may set. Text with hidden characters is
-refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
+refused. From v0.36.4 the page shows the whole text and, as a field of its own, who can read it; a change
+that cannot be shown in full is refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
 `mcp_action.refused`).
 
 ### Checking scope
@@ -244,6 +267,8 @@ covered only by a bug-bounty program rule is allowed only for a member of that p
 in `program_id`. A refusal says it is the platform's decision and that variations of it are refused
 too. Each connection may ask 30 times a minute (burst 10; a limited call answers with
 `retry_after_seconds`), and the audit trail stores the target as a digest.
+From v0.36.4 a target that only a private program covers answers `no_entry` to a person outside that
+program. Members of the program and organization owners get the full answer.
 
 ### Proposals and pentest drafts
 
@@ -288,6 +313,10 @@ are removed, secrets (cloud keys, tokens, private keys, `password=` values) are 
 field is capped by kind (titles 240, descriptions 16000, short fields 1024 characters). A result
 over 256 KB is not returned: the tool answers `result_too_large`, and the assistant should ask for
 fewer items (a smaller `limit` or a narrower filter).
+
+From v0.36.4 the value of a field named as a secret, such as `password`, `db_password` or `api_key`,
+is masked whatever it looks like, and the text of a refused call is cleaned like a result. The
+endpoint reads at most 1 MB per call and answers `413` to a larger one.
 
 ## Prompts
 
@@ -334,6 +363,8 @@ From v0.35.1, `exec_summary` and `attack_narrative` need `pentest:findings:read`
   application, the outcome and a
   sanitized summary of the arguments (identifiers and enum filters, never free-text search terms
   or result data).
+  From v0.36.4 this includes calls that fail inside the server and, a limited number per connection,
+  calls of a tool or prompt that does not exist.
 
 Data an MCP tool returns is sent to the AI client you connected, and from there to its model
 provider. Decide which scopes to grant with that in mind.
