@@ -1052,8 +1052,9 @@ notifications are set under
 4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
 
-From v0.36.4 a message about a pentest finding says only what happened, whatever the
-channel receives. Its title, asset, reasons and notes are read in the console.
+From v0.36.4 the messages about approval requests, retests and missed deadlines of a
+pentest finding say only what happened. Its title, asset, reasons and notes are read
+in the console.
 
 **View events** shows what each channel sent and whether delivery succeeded;
 **Queue** shows notifications waiting to be delivered or retried, where failed
