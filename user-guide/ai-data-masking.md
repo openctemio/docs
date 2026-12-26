@@ -106,6 +106,13 @@ findings that are already stored. The server does it, so sensors and CI jobs nee
 
 A value with an unusual form, or without a name, can still be visible. Keep credentials out of code.
 
+From v0.36.4 text that leaves the platform (tickets, notifications, AI prompts, answers to AI
+applications) and the log also hide a value behind a longer name, such as `DB_PASSWORD=` or
+`aws_secret_access_key =`, and an access token that stands as the user name in a link. What is no
+secret stays readable: `password: required`, a reference such as `${DB_PASSWORD}`, the path of a
+secret file. When secret values may be sent to your own model, its answer hides them also when the
+model shortens, splits or encodes them.
+
 ## What the scanner recorded
 
 From v0.36.3 one connection can read the request and answer, the output of the tool and the package

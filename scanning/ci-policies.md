@@ -34,6 +34,9 @@ Whatever the policy says:
   does not block and follows the policy like any finding;
 - false positives, duplicates and approved suppression rules are honored, and
   accepted risks until their end date (see [below](#accepted-risk-ends));
+- from v0.36.4 a suppression rule covers a finding only when as many people approved
+  it as your [approval levels](../user-guide/exceptions.md#when-the-approval-level-is-raised)
+  ask now for a finding this serious. Otherwise the finding counts;
 - a scanner that fails to run fails the run;
 - a repository that is **expected** to report a capability fails a run that
   does not report it (see [Expected scans](#expected-scans)).
@@ -154,6 +157,14 @@ repository must report every expected capability. A run that reports no tool
 for one fails with **Expected scan missing**. A pull request that edits its
 pipeline to drop a scanner therefore cannot pass on silence. Coverage also
 alerts when an expected repository stops being scanned.
+
+From v0.36.4 a scan counts for what it did, not for what its tool could do. A job
+that only scanned infrastructure code is no dependency scan, even when the same
+tool can do both. An expected scan that no job of the shared run did fails with
+**Expected scan missing**, so a project can turn red after the upgrade: add the
+missing job, or take the scan off the expected ones. Uploaded files that do not
+name their scan, and jobs that report in runs of their own, get the note
+**Expected scan not seen**, which never fails the run.
 
 The tools a run reports are self-declared, so this cannot prove that a scan
 really ran. It closes the "report nothing" path.

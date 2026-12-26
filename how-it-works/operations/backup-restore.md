@@ -30,13 +30,13 @@ flowchart LR
         SK["Signer key and state"]
         ENV["Secrets, including the encryption key"]
     end
-    DB --> ENC{"Recipient key set?"}
+    DB --> ENC{"Encryption on, or<br/>recipient key set?"}
     FILES --> ENC
     CA --> ENC
     SK --> ENC
     ENV --> ENC
     ENC -- "yes" --> AGE["Each file encrypted with age while written"]
-    ENC -- "no" --> PLAIN["Plain files, warning each run"]
+    ENC -- "no" --> PLAIN["Plain files, and the run says so"]
     AGE --> OUT["Backup folder, mode 0700, 14 kept"]
     PLAIN --> OUT
 ```
@@ -48,7 +48,11 @@ flowchart LR
 | Off-host point-in-time recovery | database only, continuous, encrypted with its own passphrase |
 | Helm backup job | database only |
 
-Keep the decryption key, and the point-in-time recovery passphrase, off the
+From v0.36.4 the Compose `backup.sh` can also encrypt with a passphrase
+(`./openctem backup-encryption on`, off at first): see
+[Encrypt the backups](../../operations/backup-restore.md#encrypt-the-backups).
+
+Keep the decryption key or passphrase, and the point-in-time recovery passphrase, off the
 server. Losing them makes the backups unreadable.
 
 ### Restore
@@ -92,7 +96,8 @@ sequenceDiagram
 ## Security
 
 - **Encryption.** age, per file, streamed, so no plain copy touches the
-  disk. Without a recipient the backup is plain and you are warned.
+  disk. With neither a passphrase nor a recipient the backup is plain, and
+  each run says so.
 - **Secrets in the backup.** A backup holds the encryption key. Protect it
   like the server itself.
 

@@ -93,6 +93,11 @@ finishes with one warning naming the command to run. The installer also creates
 passphrase apart from it. See [Backup and restore](../operations/backup-restore.md#recovery-kit) for
 the restore drill.
 
+**Encrypted backups.** From v0.36.4 the installer also asks whether to encrypt backups with the
+recovery passphrase. The default is no. Unattended, add `--encrypt-backups` to the command above.
+Without the passphrase an encrypted backup cannot be restored. See
+[Encrypt the backups](../operations/backup-restore.md#encrypt-the-backups).
+
 The installer is idempotent: an existing `.env` is reused and never overwritten, a rerun against a
 healthy stack recreates nothing, and an answer that differs from the existing `.env` is an error
 naming the line to change. It records the compose file set in `.env` (`COMPOSE_FILE`), so later

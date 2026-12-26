@@ -761,6 +761,13 @@ scored** for the transparent priority score (see
   finding's evidence (added, removed, re-roled or reordered) raises its evidence
   version, which a pentest write-up uses to say when it is out of date (see
   [Pentest findings](07-validation.md#write-a-finding)).
+  From v0.36.4 only the secret value in evidence is hidden: the next parameter, form
+  field or page element stays readable. A value nobody can reveal says so beside it.
+  For a leaked secret the page keeps the name beside the hidden value, marks a private
+  key as `[hidden, 24 lines]`, shows up to 5 lines above and 5 below once the CI runner
+  or the sensor sends them, and says why when there are none. These lines never go to
+  an AI model, the assistant, a ticket, an export, a notification or a log. See
+  [Code shown with findings](../scanning/ci-reference.md#code-shown-with-findings).
 - **Remediation**: progress, recommendation, auto-fix code, remediation steps
   (**Add step**), references, and the **Definition of done & acceptable fixes**
   card (see [Mobilization](08-mobilization.md#the-engineering-ticket-brief)).
@@ -1080,6 +1087,9 @@ Where exposure events come from (they are created automatically, not typed in):
 Each source uses a stable fingerprint, so a repeated scan only updates the last
 seen time (and can reactivate a resolved exposure) instead of creating a new
 record.
+
+From v0.36.4 exposures left from very old versions are listed here too, with the type
+"custom", their dates and their state. Most installations have none.
 
 Where the data settles one, an exposure also shows its
 [CTEM-ID](https://ctem.org) code (for example `CTEM-DOM-2` for a lookalike

@@ -54,12 +54,33 @@ For each finding you choose one of two actions:
 - **Keep open** needs a reason: still there (checked by hand), the scan cannot
   be trusted, wrong asset, or other with a note.
 
+From v0.36.4 **Keep open** holds: no later scan closes the finding, and it is
+not offered here again after each scan. The finding shows **Kept open by** with
+the person, the time and the reason. It ends when:
+
+- a scan finds the issue again;
+- a retest somebody asked for passes;
+- a person closes the finding, or chooses **Stop keeping open** on it (needs
+  `findings:verify`). After **Stop keeping open** the finding stays open, and the
+  next scan that does not find it can close it.
+
+Some larger decisions still close a finding that was kept open: taking its asset
+out of scope, retiring its source or its pipeline (the confirmation says how many
+were kept open by a person), and approving an [exception](exceptions.md) that
+matches it. **Reopen: not fixed** is not **Keep open**: a later scan can close
+that finding again.
+
 To decide many at once, select several rows. A bulk action covers up to 200
 findings. Confirming asks for a recent sign-in; keeping open does not. Each
 finding's eligibility is checked again when you decide.
 
 A finding that was seen again after the scan, or changed by someone in the
 meantime, is skipped and stays open.
+
+From v0.36.4 the list also holds findings of repositories. Only findings of the
+default branch are offered, and not one that a protected branch still has open.
+While a repository has several default branches, none of its findings is offered.
+Proposals that are no longer true are withdrawn.
 
 ### Who can see and decide
 
@@ -72,6 +93,8 @@ meantime, is skipped and stays open.
   `POST /api/v1/findings/closure/proposals/decide` (confirm or dismiss up to
   200), `GET /api/v1/findings/closure/auto-closed` (the last 7 days) and
   `POST /api/v1/findings/{id}/reopen`.
+- From v0.36.4 `GET /api/v1/findings/{id}/kept-open` says who keeps a finding
+  open, and `DELETE` on the same address ends it.
 
 ## Recently auto-closed
 
@@ -242,6 +265,14 @@ finding's host:
 - **Same branch** (from v0.36.3). A repository scan closes only findings of the
   branch it scanned. Nothing closes while a repository has no default branch or
   several: set one on the repository.
+- **Several jobs with one tool** (from v0.36.4). When a pipeline runs one tool in
+  several jobs, for example one per folder, a finding closes when no job reports
+  it and as many clean scans ran as when it was last reported. With fewer scans it
+  stays open. Scans are counted, not told apart: after somebody ran a finished job
+  again by hand, a fixed finding can stay open until a person closes it. A finding
+  can also close before its own job has ended, when another job was repeated or
+  added; the next report reopens it. One shared run for all jobs (`--aggregate`)
+  avoids both.
 
 Imports follow their own rules: a full-coverage import closes findings only
 for an uploader who also holds `findings:verify` (otherwise it imports and

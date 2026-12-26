@@ -771,6 +771,9 @@ review and are never scanned; findings on them stay visible with the tag
   The page says how many and why, and **Show** brings them back. An asset that
   is only **Do not scan** stays, with that label. See
   [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
+  From v0.36.4 an archived or retired asset that is
+  [seen again](../scanning/scope.md#archived-or-retired-but-seen-again) is back in
+  the list with a label, and you choose **Keep hidden** or **Bring back**.
 - The scope chip of a row reads **In scope** only when a scope entry covers the
   asset (from v0.32.0, the same rule as the asset's page and the scan dispatcher;
   `triage.scope_status` on `GET /assets?with_triage=true`). Otherwise it reads
@@ -861,6 +864,13 @@ page:
   IPs**, **Copy name**), **Edit** and **Delete**. An asset with findings is not
   deleted: the message offers **Archive** instead, which keeps the finding
   history and can be undone with **Undo**.
+- From v0.36.4 deleting an asset can be undone too: the message after it offers
+  **Undo**, and `POST /api/v1/assets/bulk/reactivate` (`assets:delete`, at most 100
+  assets) works until the asset is purged after 30 days. The asset returns with its
+  relationships, groups, owners, access, services and components. Links whose other
+  end is gone are left out and counted, and people who left or are suspended do not
+  get access back. A member with a limited data scope can restore only what they
+  deleted themselves. Assets deleted before the upgrade cannot be restored.
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see
@@ -1025,6 +1035,21 @@ full page `/assets/{id}`):
 
 ![The page of an asset: its type, criticality and exposure chips, the tabs, its risk by severity, the next steps, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
+
+**A repository's page** (from v0.36.4):
+
+- **Overview** counts the open findings of the whole repository, and each figure opens
+  the list it counts. "No critical or high severity findings" is said only when the
+  default branch was scanned; otherwise the page names what was not scanned.
+- **Branches** lists the default branch first and up to 100 branches. A branch that was
+  never scanned has no count.
+- **Components** shows the packages in use and how many have an open finding.
+- **Activity** shows the recorded changes of the repository, who or what made them and
+  when.
+- **Settings** no longer shows branch protections and a fixed list of scanners, because
+  nothing reads these values. A repository can be archived there.
+- The [default branch](../scanning/ci-integration.md#branch-findings) is shown only when
+  it is known, and can be set on this page.
 
 **How we found this** (on **Details**, in the drawer and on the asset page)
 shows the **Method** (the discovery source: **Certificate logs**, **Passive

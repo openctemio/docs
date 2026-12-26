@@ -154,8 +154,17 @@ Turn it off with the variable `OPENCTEM_CODE_SNIPPETS`:
 | unset (the default), or any other value | `sast` and `iac` results carry their code |
 | `false`, `0`, `off` or `no` | Only the hash of the flagged lines leaves the job, as in v0.4.0 |
 
-The `secrets`, `sca` and `container` jobs never send code, whatever the
-value.
+The `sca` and `container` jobs never send code, whatever the value. The
+`secrets` job sends none either, up to CI runner v0.7.1.
+
+**Lines around a leaked secret.** Platform v0.36.4 can receive up to 5 lines above
+and 5 below a leaked secret. Secrets in them are hidden before anything leaves the
+machine, and again when the platform receives them. The lines are sent only after
+you update the CI runner to a release that reads them (newer than v0.7.1). To keep
+them on the machine, set `OPENCTEM_CODE_SNIPPETS` to `false` before that update;
+this leaves out the lines of other code findings too. On a sensor the variable is
+`SENSOR_CODE_SNIPPETS` (sensors newer than v0.45.0). A random value without a name,
+a plain word, or something that reads as a variable may stay visible in those lines.
 
 On GitHub the same switch is the `code-snippets` input of the action and of the
 reusable workflow; it sets `OPENCTEM_CODE_SNIPPETS` (from v0.5.1; v0.5.0 did

@@ -465,6 +465,9 @@ From v0.36.1, assets that are **Not ours**, **Retired** or archived, and their
 findings, also leave the lists and the figures. Each page says how many are
 hidden. **Do not scan** hides nothing. See
 [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
+From v0.36.4 an archived or retired asset that is
+[seen again](../scanning/scope.md#archived-or-retired-but-seen-again) comes back
+into the lists until you decide.
 
 ### Edge addresses
 

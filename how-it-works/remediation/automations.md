@@ -112,6 +112,10 @@ flowchart TD
   accepted risk always needs a person to approve it, whatever your approval
   settings.
 - Two automations that undo each other stop after at most four levels.
+- From v0.36.4 a step about a pentest finding runs only when the automation's owner
+  (for a manual run, the person who starts it) is a member of the campaign or an
+  administrator. A notification step never sends a pentest finding to a channel, as
+  ticket steps already do not: the step shows as refused, in the preview too.
 
 ## When something fails
 

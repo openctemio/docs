@@ -392,6 +392,10 @@ the trigger skipped is not looked at again.
   step has **Send to**, which lists the organization's configured channels of that
   kind by name (with **Add channel** when there is none), so no channel id has to
   be typed into the settings box.
+- From v0.36.4 an automation does not send a pentest finding to a channel: the step
+  shows as refused, in **Preview** too. Any other step about a pentest finding runs
+  only when the automation's owner (for **Run now**, the person who starts it) is a
+  member of its campaign or an administrator.
 - From v0.32.0 saving an automation writes the automation, its steps and its
   connections in one transaction: a save that fails part way leaves the previous
   graph as it was.

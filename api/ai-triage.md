@@ -201,6 +201,7 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
   agent's own run is refused (`budget_unavailable`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
   result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
+  From v0.36.4 an answer longer than 256 KB is not used either and ends as cut off.
 - When the provider does not have the configured model, the triage fails with `model_not_available`
   (the organization's own provider) or `platform_model_not_available`, and `llm_model` names the
   model (from v0.35.2). The setting itself is never changed.

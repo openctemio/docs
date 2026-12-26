@@ -63,6 +63,9 @@ What the job is told depends on how far the token got:
   differs from the provider's), `CI_TOKEN_LIFETIME_TOO_LONG` and
   `CI_TOKEN_CLAIMS_MISSING`. Tokens of hosted providers and tokens with a bad
   signature still get the generic answer.
+  From v0.36.4 each text says what is wrong, then what to do, then the value from
+  the token, and the end with the fix is no longer cut off. A script that looks for
+  the old wording needs the new one.
 - When the provider's signing keys cannot be fetched right now, the answer is
   `503 CI_ISSUER_UNAVAILABLE` with `Retry-After: 30`; retry the same token.
   When the issuer answers but its discovery document is unusable (a
@@ -117,6 +120,28 @@ The job only sees `401`.
 | Expired token | The job ran longer than its provider's token lifetime before the first upload. |
 | Issuer unreachable from the platform | For a self-managed GitLab or a GitHub Enterprise Server on a private network, the operator allows its range with `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. A private CA must be in the API's trust store. Keys fetched earlier keep working for at most 6 hours while the issuer is unreachable; after that every exchange against it is refused. |
 | GitHub Enterprise issuer | The trust's **GitHub Enterprise issuer** is exactly `https://<host>/_services/token` (server) or `https://token.actions.githubusercontent.com/<enterprise slug>`. |
+
+### A wrong audience (from v0.36.4)
+
+What a refused job of a CI server you connected says in its log:
+
+| The log says | Do this |
+|---|---|
+| the token has a wrong audience | Set `aud` to `openctem:tenant:<OPENCTEM_TENANT_ID>`, or to the value under **CI/CD > Connections** |
+| the token was made for another organization id than the one in `OPENCTEM_TENANT_ID` | Set `aud` to `openctem:tenant:<OPENCTEM_TENANT_ID>` |
+| the token has a wrong audience and had expired | Correct `aud`, and exchange the token at the start of the job |
+
+- **On the page.** **Connections** shows a warning until a job of that connection
+  is accepted, with the right audience and a **Copy** button. It also shows the
+  project of the last refused job and the audience in its token. Shared CI
+  services and tokens with a wrong signature show neither.
+- **An alert.** After 20 refusals of one cause comes the alert "CI jobs refused",
+  once, until 24 hours pass without a refusal. Shared CI services and tokens with a
+  wrong signature raise no such alert.
+- **White space.** A space, a tab or a line break pasted before or after the
+  organization id no longer refuses the job.
+- **Not loaded.** When the refused jobs cannot be read, the page says so and offers
+  **Retry**.
 
 ## Runner version (`403 RUNNER_OUTDATED`)
 
@@ -206,7 +231,10 @@ capability (`sast`, `sca`, `secrets`, `iac`, `container`).
 | Every finding counts as new | The default branch, or the release branch the pull request targets, was never scanned. Run the pipeline on it once. |
 | The check stays red after a break-glass | The override applies to the next run: re-run the pipeline on that commit. |
 | A break-glass does not apply | It must name the full commit id, and the provider must have signed the commit. |
-| `Expected scan missing` | The repository is expected to report that capability, and the run reported no tool for it: restore the scan in the pipeline. |
+| `Expected scan missing` | The repository is expected to report that capability, and the run reported no tool for it: restore the scan in the pipeline. From v0.36.4 another scan with the same tool does not count ([Expected scans](ci-policies.md#expected-scans)). |
+| A failed scan still fails the gate after another job ran again | From v0.36.4 only the same scan clears it: run the failed job again. An uploaded file that does not name its scan does not clear it when the tool can do several kinds: start a new pipeline, or run that scan with the CI runner. |
+| A project that was blocked, renamed and accepted again is refused | From v0.36.4 a block follows the project. Unblock it under **CI/CD > Connections**, **New repositories**, if you want its results. |
+| **Coverage** says **Not known** | From v0.36.4: the results do not say what the tool scanned. The CI runner names its scan; an uploaded file may not. |
 | A finding under a `nosemgrep` comment, or in a `.semgrepignore` path, still blocks | Inline ignore comments and ignore files are claims, not decisions. After the change reaches the default branch, each becomes a pending suppression request; it stops counting once approved ([Reference](ci-reference.md#what-a-scan-does-not-read)). |
 | A false positive still shows in the job log or SARIF | The job hides results already decided only when the upload succeeded. A scan-only run (fork, no tenant id, upload failure) cannot know. |
 | An accepted risk blocks again | The acceptance ended. Every accepted risk has an end date (90 days unless set, at most a year), and the gate stops honoring it then. Request a new acceptance. |
@@ -221,4 +249,5 @@ capability (`sast`, `sca`, `secrets`, `iac`, `container`).
 | `REPORT_OUT_OF_SCOPE` on upload | The report names an asset other than the job's repository. |
 | `401` on upload after a long run | The 15-minute run token expired. GitHub and Azure jobs renew it. Elsewhere, the first upload starts the clock: shorten the time from the first upload to the gate. |
 | "This run is not available to you" in the console | The run's repository is not in your access. Ask an administrator. |
+| You cannot open the CI runs | From v0.36.4 a role with **View CI Runs Only** shows the runs of the repositories you have access to, and why each one failed. |
 | The check is not posted | **Pull request feedback** has no GitHub installation or GitLab connection for the repository. The run sheet's **Check and comment** says why. |

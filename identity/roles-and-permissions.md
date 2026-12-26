@@ -124,7 +124,9 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   upload credentials). The database refuses them too. CI gate policies and expected scans
   (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up when the organization asks for it on sensitive actions, and an alert to every
   administrator) can be delegated: the **AppSec engineer** [role template](authorization/roles-matrix.md) carries both, with
-  `scans:ci:read`. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
+  `scans:ci:read`. From v0.36.4 **View CI Runs Only** (`scans:ci:runs:read`) shows just the CI runs of the
+  repositories a person has access to, and why each one failed; the **Security analyst** and
+  **Remediation owner** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
   `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated (the
   **Sensor operator** template), but the commands `collect`, `config_update` and `cancel` stay with
   owners and administrators.

@@ -71,6 +71,11 @@ The level follows the outcome: 5xx at ERROR, 4xx at WARN, a request slower than
 else at INFO. Health, readiness, metrics and WebSocket requests (`/health`,
 `/ready`, `/metrics`, `/api/v1/ws` and similar) are never logged.
 
+From v0.36.4 a refused sign-in writes a line `sign-in refused` with the `reason`
+(`wrong_password`, `account_locked`, `unknown_account` or `no_password`) and the
+account's id when there is one, never the address. The `audit event` line of a refused
+sign-in no longer has `actor_email`; the audit log keeps it.
+
 ### Request IDs
 
 Every response carries an `X-Request-ID` header. A client may send its own

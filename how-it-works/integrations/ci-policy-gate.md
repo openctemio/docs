@@ -63,7 +63,8 @@ sequenceDiagram
 4. The verdict waits for the run's uploads, so it is never computed over
    part of the results. An upload that failed for good fails the run.
 5. Findings marked false positive or duplicate, accepted risks that have not
-   ended, and approved suppression rules do not count.
+   ended, and approved suppression rules do not count. From v0.36.4 a rule
+   needs as many approvals as your approval levels ask today for that finding.
 6. **New or existing.** A default-branch run is compared with the
    repository's gate baseline. A pull request is compared with its base
    branch when the base is verified (GitHub signs it, GitLab is asked through

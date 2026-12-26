@@ -127,7 +127,31 @@ the host: copy the backup directory elsewhere.
 
 ### Encrypt the backups
 
-Without a recipient the files are plain and the script warns on every run. Set
+**With a passphrase (from v0.36.4).** Encryption is an option and off at first. The
+installer asks once ("Encrypt backups with this passphrase?"); unattended, pass
+`--encrypt-backups` with `--recovery-passphrase-file`. Or turn it on later, in the
+deployment directory:
+
+```bash
+./openctem backup-encryption on      # asks for a passphrase of at least 12 characters
+./openctem backup-encryption status
+./openctem backup-encryption off
+```
+
+- The host needs no extra tool. A restore needs the backup and the passphrase,
+  nothing else.
+- **Without the passphrase an encrypted backup cannot be restored**, and nobody can
+  reset it. The recovery kit does not hold it. Using the kit's passphrase is
+  simplest.
+- It applies to new backups. Backups made before a change stay as they are and
+  restore as before: after a new passphrase, an older backup opens with the old one.
+- `verify` and `restore` recognise both kinds and ask for the passphrase, or read
+  the first line of a file with `--passphrase-file FILE`. A wrong passphrase or a
+  damaged volume archive is refused before any service stops.
+- Each run says in one line whether the backups are encrypted. While encryption is
+  on, a backup that cannot be encrypted fails; it is never written plain.
+
+**With a key of your own.** This wins over the option above. Set
 `BACKUP_AGE_RECIPIENT` to an [age](https://age-encryption.org) public key
 (`age1...`) or to the path of a recipients file, and every file except `VERSION`
 is written as `<name>.age`, encrypted as it is produced, so no plain copy reaches
@@ -161,7 +185,12 @@ directory. After such an upgrade, change the path of `backup.sh` in the schedule
 a throwaway PostgreSQL container with no network, compares the row count of
 every table with the running database (rows written since the backup show as
 differences, which is expected), and checks that the volume archives are
-readable. For an encrypted backup it needs `BACKUP_AGE_IDENTITY`. Run it at least monthly.
+readable. For a backup encrypted to your own key it needs `BACKUP_AGE_IDENTITY`; for one
+encrypted with a passphrase it asks for it. Run it at least monthly.
+
+From v0.36.4 every failed run is recorded as failed, also one that ends on an unreadable
+database dump, a backup directory that cannot be made, an old backup that cannot be
+removed, or a stop from outside. The console's Health page and the alert show it.
 
 ### Managed PostgreSQL and Kubernetes
 
@@ -180,6 +209,9 @@ differs from the running `OPENCTEM_VERSION`.
 ```bash
 ./backup.sh restore backups/20261008T021500Z --yes
 ```
+
+For a backup encrypted with a passphrase the script asks for it, or takes
+`--passphrase-file FILE` (from v0.36.4).
 
 Without `--yes` it refuses. It stops `gateway`, `web`, `console`, `api` and, when it runs, the job `signer` (so nobody signs in to the platform
 console or the organization site while the database is replaced), restores the
@@ -333,6 +365,11 @@ and keeps the old key in `APP_ENCRYPTION_KEY_PREVIOUS` during the change. Follow
 [encryption-key-rotation.md](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/encryption-key-rotation.md),
 and take a backup (with the old key) first. Afterwards make and verify a new
 [recovery kit](#recovery-kit): the old one holds the old key.
+
+Before v0.36.4 the tool refused to rotate, and wrote nothing, while the database held
+a rule source credential, a scan proxy sign-in, a bug bounty program token, an SSO
+change waiting for approval or an invitation e-mail not sent yet. From v0.36.4 it
+re-encrypts these too.
 
 From v0.32.0, `rekey -apply` refuses (exit 4, nothing written) while a sensor
 that is not revoked holds a content or template signing key derived from

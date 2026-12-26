@@ -177,6 +177,9 @@ they fixed comes back, or something of theirs is due within 3 days or overdue.
 - **Bounded by the detail level.** A channel sends no description below
   **Full** and no asset or finding facts at **Minimal**; secrets, evidence
   and internal IDs never leave at any level.
+- **Pentest findings.** From v0.36.4 the channel messages about approval requests,
+  retests and missed deadlines of a pentest finding say what happened, without its
+  title, asset, reasons or notes.
 - **Organization isolation.** An event is delivered only to its own
   organization's channels. The queue, the history and redelivery need the
   Manage integrations permission (`integrations:manage`), because the queue
