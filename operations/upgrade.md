@@ -31,6 +31,53 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.36.3 to v0.36.4
+
+No new required setting. Back up first. The migrations in the `migrate` step delete no findings, assets or settings, and the API
+does not need to stop. The full list of changes is in the [v0.36.4 changes](#every-change-of-a-release).
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| expect certain scans of a repository and its gate policy blocks | The pipeline now fails when no job of the shared run does an expected scan. Another scan with the same tool no longer counts. Add the missing job, or take the scan off the expected ones. |
+| use automations about pentest findings | A step no longer sends such a finding to a notification channel, and a step runs only when the owner of the automation (for a manual run, the person who starts it) is a member of the campaign or an administrator. Open these automations and check them. |
+| search the service log for refused sign-ins | The `audit event` line no longer has `actor_email`. Use the `sign-in refused` line with the account's id, or the audit log. |
+| read the token out of a copied password link with a script | Stop at `&`: the address follows the token. |
+| change the scope with a script | It can get `409 SCOPE_ENTRY_CHANGED` when somebody changed the entry at the same time. Read the entry again and repeat the change. |
+| add repositories through the API with the code host's branch name | Send `default_branch_source: "code_host"`. Without it the name counts as chosen by a person, and a rename at the code host is not followed. |
+| do not want lines of code around a leaked secret to leave the machine | Set `OPENCTEM_CODE_SNIPPETS=false` in the CI job and `SENSOR_CODE_SNIPPETS=false` on the sensor before you update the CI runner or the sensor. This upgrade alone sends no such lines. |
+| require two-factor sign-in and have members who connected AI applications | A connection of a member who has not set up two-factor stops within about 10 minutes of its next use. Ask these members to set it up, then connect the application again. API keys keep working. |
+| connected an AI application that publishes its description on a private address | It keeps its connections, but nobody can connect it anew. An owner or administrator registers it under Settings, AI assistants (MCP), Applications. |
+| have your own AI application or script on the MCP endpoint | An argument the tool does not list is refused, `tenant_id` included. Use the names from `tools/list`. |
+| compare `content_sha256` of evidence with your own hash | The value is now the hash of the masked item. |
+| ask for approval of exceptions | An exception approved by too few people stops closing new findings. Open findings can rise and a pipeline can block. Get the missing approvals. |
+| blocked a CI project, renamed it and accepted it again | It is refused after the upgrade, because a block now follows the project. Unblock it if you want its results. |
+| read pentest findings out of channel messages | The title and the reason are no longer in the message. Open the finding from its link. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| The new permission **View CI Runs Only** is in the role templates Security analyst and Remediation owner. Roles made earlier keep their permissions. | Turn it on in the roles whose members should see CI runs. |
+| Syncing a repository whose default branch nobody chose takes the one of the code host. Its findings may close or open again with the next pipeline. | Check the default branch of the repository. |
+| Exposures left from very old versions are on the Exposures page, with the type "custom". The upgrade log says how many were copied. | Look through them if there are any. |
+| An alert tells you when a connected CI server keeps sending jobs that are refused. | Compare the audience in the job with the one on the CI/CD page. |
+| A backup that failed without being noticed now shows as failed. | Read the last backup's log. |
+| When a pipeline runs one tool in several jobs, a finding stays open until as many clean scans ran as when it was last reported. | Nothing. |
+| Coverage can say "Not known" where it said "Fresh", and ATT&CK and simulation figures can change, because all rows are counted. | Nothing. |
+| An archived or retired asset that a scan sees again comes back into the lists with a label. Counts can be higher that day. | Choose for each one whether it is in use again. |
+| A default branch or visibility nobody named reads "not known", and `default_branch` and `visibility` can be absent in API answers. | Set the default branch of these repositories. |
+| Findings of repositories that wait to be closed are under "Ready to close". Outdated proposals are withdrawn. | Decide on the ones that remain. |
+| A finding a person kept open stays open until a scan sees it again, a requested retest passes or a person changes it. Findings kept open earlier and still open are included. Approving a suppression rule can still close one, and so can a later scan after "Reopen: not fixed". | Nothing. |
+| A deleted asset can be restored for 30 days. Assets deleted before the upgrade cannot. | Nothing. |
+
+If the default branch is renamed at the code host, sync the repository or set the new name on its page. Until then,
+findings on the renamed branch count as findings of another branch and are not in the open list.
+
+Backups can now be encrypted with the recovery passphrase. This is off until you turn it on with
+`./openctem backup-encryption on`.
+
 ## From v0.36.2 to v0.36.3
 
 No new required setting. Back up first: the `migrate` step **removes two unused tables**,
