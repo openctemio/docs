@@ -20,6 +20,8 @@ This page is for three readers:
 - **Security reviewers** who need to know how it is protected: [Security model](#security-model).
 
 The endpoint, the tool list and the API-key method are in the [MCP server reference](../api/mcp.md).
+How an agent checks a finding step by step, with and without Jira, is on
+[Work with your own AI agent](work-with-your-ai-agent.md).
 
 ## What an assistant can and cannot do
 

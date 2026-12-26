@@ -27,6 +27,9 @@ remediation work without it.
 | [Assistant](../api/assistant.md) (from v0.36.1) | Answers questions from the data you can read. Used through the API; the console has no screen for it yet. | Off |
 | [Your own assistant](../user-guide/12-connect-an-ai-assistant.md) | Claude or another MCP client reads your data with your rights and uses its own model. | On for approved applications; nothing connects until a person allows it |
 
+To see how your own agent checks a finding, with or without Jira, read
+[Work with your own AI agent](../user-guide/work-with-your-ai-agent.md).
+
 The first three use the language model your installation or organization chooses. The last one
 does not: the model belongs to the application you connect.
 

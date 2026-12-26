@@ -1,0 +1,206 @@
+---
+title: Work with your own AI agent
+parent: User guide
+nav_order: 12.1
+description: Three ways an AI agent of your own checks a weakness, with OpenCTEM, with OpenCTEM and Jira, and with Jira only. Who does what, and where a person decides.
+---
+
+# Work with your own AI agent
+{: .no_toc }
+
+An AI agent of your own can check whether a finding is real and bring its answer back. The agent
+tests. A person decides.
+
+This page is about an agent you run yourself and connect. The agents built into OpenCTEM are on
+[AI agents](ai-agents.md).
+
+1. TOC
+{:toc}
+
+## Which way fits you
+
+| You have | Work starts from | The agent writes to | Who decides |
+|---|---|---|---|
+| [OpenCTEM, no Jira](#openctem-without-jira) | A finding | OpenCTEM | A person in OpenCTEM |
+| [OpenCTEM and Jira](#openctem-with-jira) | A finding with a ticket | OpenCTEM only | A person in OpenCTEM. The ticket can follow |
+| [Jira, no OpenCTEM](#jira-without-openctem) | A ticket | Jira | A person in Jira |
+
+All three have the same six steps: **connect, pick the work, check the scope, test, send the result,
+a person decides**.
+
+## OpenCTEM without Jira
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant O as OpenCTEM
+    participant A as AI agent
+
+    Note over P,A: 1 Connect
+    P->>O: Allow the agent, with your own account
+    O->>A: Your rights, never more
+
+    Note over P,A: 2 Pick the work
+    P->>A: Pick a finding
+    A->>O: Read the finding
+
+    Note over P,A: 3 Check the scope
+    A->>O: May I test this target?
+    O-->>A: Allowed, passive only or refused
+    Note over A: Refused or no answer:<br/>send nothing to the target
+
+    Note over P,A: 4 Test
+    Note over A: Test the target with its own tools
+
+    Note over P,A: 5 Send the result
+    alt Real, or not enough evidence
+        A->>O: Comment
+        O-->>A: Held, link for the person (5 minutes)
+    else Not real
+        A->>O: False positive proposal
+        O-->>A: Request filed, finding unchanged
+    end
+
+    Note over P,A: 6 A person decides
+    alt Comment
+        P->>O: Confirm the exact text
+        A->>O: Send the same comment again
+        Note over O: Comment added, status stays
+    else Proposal
+        Note over P,O: Another person approves or rejects
+    end
+```
+
+1. **Connect.** Follow [Connect an AI assistant](12-connect-an-ai-assistant.md#connect-an-assistant).
+   The agent acts as you and never gets a right you do not have. To let it send results, allow
+   comments and proposals when it asks.
+2. **Pick the work.** Give the agent one finding. Also give it the address to test: the finding it
+   reads may not hold the whole address.
+3. **Check the scope.** The agent asks with `check_scope` before it sends anything.
+
+   | Answer | The agent |
+   |---|---|
+   | `allowed` | may test at the intensity it asked for |
+   | `passive_only` | looks, and sends nothing active |
+   | `refused`, or no answer | sends nothing to the target |
+
+4. **Test.** The agent uses its own tools, where it runs.
+5. **Send the result.** Real, or not enough evidence: a comment. Not real: a proposal to mark the
+   finding as a false positive, with the reason.
+6. **A person decides.** You confirm the exact comment. A proposal is decided by another person, not
+   by you and not by the agent.
+
+{: .warning }
+OpenCTEM does not run step 4 and cannot stop your agent there. It answers the scope question, and
+the agent must obey the answer. Use an agent you trust to do that.
+
+## OpenCTEM with Jira
+
+OpenCTEM keeps the finding and the decision. Jira keeps the work of the people who fix it.
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant A as AI agent
+    participant O as OpenCTEM
+    participant J as Jira
+
+    Note over P,J: 1 Connect
+    P->>O: Allow the agent, with your own account
+    Note over O,J: An administrator connects Jira once
+
+    Note over P,J: 2 Pick the work
+    O->>J: Create a ticket for the finding
+    P->>A: Pick the finding of that ticket
+    A->>O: Read the finding
+
+    Note over P,J: 3 Check the scope
+    A->>O: May I test this target?
+    O-->>A: Allowed, passive only or refused
+
+    Note over P,J: 4 Test
+    Note over A: Test the target, only when allowed
+
+    Note over P,J: 5 Send the result
+    A->>O: Comment, or false positive proposal
+    Note over A,J: The agent does not write to the ticket
+
+    Note over P,J: 6 A person decides
+    P->>O: Confirm the comment, or another person decides the proposal
+    O->>J: The ticket follows the finding, when turned on
+
+    Note over P,J: After the fix
+    J->>O: Ticket done: the fix is claimed
+    O->>O: Retest or scan checks the fix
+```
+
+- **One place for the result.** The agent writes to OpenCTEM only. If it also wrote to the ticket,
+  the two could disagree.
+- **A comment stays in OpenCTEM.** It is not copied to the ticket.
+- **The ticket follows** when **Finding moves, ticket follows** is on for the connection (from
+  v0.36.1, off by default). For a false positive, Jira has no standard status: name yours in a
+  published [field mapping](connect-jira.md#3-map-fields-optional).
+- **A ticket never closes a finding.** Done in Jira claims a fix. A retest, a scan or a reviewer
+  confirms it. Turn on **Changes from Jira** for this direction.
+
+Set it up in [Connect Jira](connect-jira.md). How the two stay in step:
+[Ticket two-way sync](../how-it-works/remediation/ticket-sync.md).
+
+## Jira without OpenCTEM
+
+Here the ticket carries everything. Your agent needs its own connection to Jira; OpenCTEM plays no
+part.
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant J as Jira
+    participant A as AI agent
+
+    Note over P,A: 1 Connect
+    P->>J: Allow the agent to work in one Jira space
+
+    Note over P,A: 2 Pick the work
+    P->>J: Write the target and the scope in the ticket
+    P->>A: Give it the ticket
+    A->>J: Read the ticket
+
+    Note over P,A: 3 Check the scope
+    A->>A: Is the target in the scope a person approved?
+    Note over A: Missing or unclear:<br/>ask, and send nothing to the target
+
+    Note over P,A: 4 Test
+    Note over A: Test the target with its own tools
+
+    Note over P,A: 5 Send the result
+    A->>J: Comment: real, not real or not enough evidence
+
+    Note over P,A: 6 A person decides
+    P->>J: Read the comment and move the ticket
+```
+
+- **The scope is what a person wrote.** Put the systems, the allowed tests and the time window in the
+  ticket or its Epic. Nothing answers the scope question for the agent, so it asks when one is missing.
+- **Limit who can edit it.** Text in a ticket can be written by many people. Let the agent take the
+  scope only from the place your security team controls.
+- **Limit the agent's rights in Jira.** Reading and commenting are enough. Leave the security
+  verdicts, such as closing a finding, to people.
+
+[Run CTEM in Jira](../jira/index.md) describes a Jira space built for this work. When you add
+OpenCTEM later, the space stays and the steps above become [OpenCTEM with Jira](#openctem-with-jira).
+
+## What changes between the three
+
+| | OpenCTEM | OpenCTEM and Jira | Jira only |
+|---|---|---|---|
+| Scope answer | From your scope entries | From your scope entries | From the text of the ticket |
+| Comment | Waits for your confirmation | Waits for your confirmation | Written at once, unless your agent asks first |
+| Not real | Another person decides | Another person decides | A person moves the ticket |
+| Fix checked by | Retest, scan or reviewer | Retest, scan or reviewer | The people and rules of your Jira space |
+| Record of the agent's calls | OpenCTEM audit log | OpenCTEM audit log | The ticket history and your agent |
+
+## Related
+
+- [Connect an AI assistant (MCP)](12-connect-an-ai-assistant.md)
+- [MCP server reference](../api/mcp.md)
+- [AI in OpenCTEM](../overview/ai.md)
