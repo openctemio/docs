@@ -26,9 +26,9 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 228 |
+| [Findings](features/findings.md) | `ai_triage` | 254 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
-| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 159 |
+| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 161 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
 | [Scope](features/scope.md) | `scope_config` | 46 |
 | [Bug-bounty programs](features/programs.md) | `scope_config` | 20 |
@@ -37,18 +37,18 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 97 |
 | [Scans and workflows](features/scans.md) | `scan_workflows`, `scanner_templates`, `scans`, `template_sources` | 203 |
 | [Sensors and scan zones](features/sensors.md) |  | 120 |
-| [CI pipelines](features/ci.md) | `scans` | 51 |
-| [Penetration testing](features/pentest.md) | `pentest` | 81 |
-| [Validation and simulation](features/validation.md) | `attack_simulation`, `control_testing` | 18 |
+| [CI pipelines](features/ci.md) | `scans` | 52 |
+| [Penetration testing](features/pentest.md) | `pentest` | 82 |
+| [Validation and simulation](features/validation.md) | `attack_simulation`, `control_testing` | 19 |
 | [Threat intelligence](features/threat-intel.md) | `iocs`, `threat_intel` | 25 |
 | [Compliance](features/compliance.md) | `compliance` | 12 |
 | [Dashboards and reports](features/dashboards-reports.md) | `reports` | 48 |
-| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 86 |
-| [Members, roles and teams](features/access.md) |  | 99 |
-| [Organization settings and audit](features/organization.md) | `priority_rules` | 131 |
+| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 88 |
+| [Members, roles and teams](features/access.md) |  | 101 |
+| [Organization settings and audit](features/organization.md) | `priority_rules` | 134 |
 | [MCP and AI clients](features/mcp.md) |  | 32 |
 | [Sign-in and own account](features/account.md) |  | 94 |
-| [Platform admin console](features/admin-console.md) |  | 260 |
+| [Platform admin console](features/admin-console.md) |  | 263 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes

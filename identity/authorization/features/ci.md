@@ -13,7 +13,7 @@ CI runner identity, trust configurations, the central gate and its overrides.
 
 - **CTEM stages:** discovery, mobilization
 - **Modules:** `scans` (the routes answer `403 MODULE_NOT_ENABLED` when the module is off)
-- **Permissions:** `scans:ci:override`, `scans:ci:policy`, `scans:ci:read`, `scans:ci:write`
+- **Permissions:** `scans:ci:override`, `scans:ci:policy`, `scans:ci:read`, `scans:ci:runs:read`, `scans:ci:write`
 
 ## Who can do it
 
@@ -24,6 +24,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | `scans:ci:override` | Owner, Administrator, AppSec engineer |
 | `scans:ci:policy` | Owner, Administrator, AppSec engineer |
 | `scans:ci:read` | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
+| `scans:ci:runs:read` | Owner, Administrator, Security analyst, Remediation owner |
 | `scans:ci:write` | Owner, Administrator |
 
 ## Routes
@@ -55,8 +56,9 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/ci/pipelines` | `scans:ci:read` | scoped: CI pipelines: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
 | GET | `/api/v1/ci/pipelines/{id}` | `scans:ci:read` | scoped: CI pipelines: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
 | POST | `/api/v1/ci/pipelines/{id}/retire` | `scans:ci:write` | scoped: CI pipelines: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator |
-| GET | `/api/v1/ci/runs` | `scans:ci:read` | scoped: CI runs: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
-| GET | `/api/v1/ci/runs/{id}` | `scans:ci:read` | scoped: CI runs: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Remediation lead, AppSec engineer, CI integrator |
+| GET | `/api/v1/ci/pipelines/{id}/retire-preview` | `scans:ci:write` | scoped: CI pipelines: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator |
+| GET | `/api/v1/ci/runs` | one of `scans:ci:read`, `scans:ci:runs:read` | scoped: CI runs: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Security analyst, Remediation owner, Remediation lead, AppSec engineer, CI integrator |
+| GET | `/api/v1/ci/runs/{id}` | one of `scans:ci:read`, `scans:ci:runs:read` | scoped: CI runs: SQL data-scope condition on the repository asset; by id out of scope is 404 |  | Owner, Administrator, Member, Viewer, Security analyst, Remediation owner, Remediation lead, AppSec engineer, CI integrator |
 | POST | `/api/v1/ci/runs/{id}/baseline-diff` | no permission: CI run token (AuthenticateRun): the run's repository only | system: CI run token: the run's repository only |  | see Requires |
 | POST | `/api/v1/ci/runs/{id}/evaluate` | no permission: CI run token (AuthenticateRun): the run's own verdict | system: CI run token: the run's own verdict |  | see Requires |
 | POST | `/api/v1/ci/runs/{id}/results` | no permission: CI run token (AuthenticateRun): 15-minute token bound to one run on one repository asset; tenant from the token | system: CI run token: write to the run's repository only |  | see Requires |

@@ -40,6 +40,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 |---|---|---|---|---|---|
 | GET | `/api/v1/api-keys` | `integrations:api_keys:read` | config: API keys |  | Owner, Administrator, Member, Viewer |
 | POST | `/api/v1/api-keys` | `integrations:api_keys:write` | config: API keys | yes | Owner, Administrator |
+| GET | `/api/v1/api-keys/reach` | `integrations:api_keys:write` | config: API keys |  | Owner, Administrator |
 | DELETE | `/api/v1/api-keys/{id}` | `integrations:api_keys:delete` | config: API keys |  | Owner, Administrator |
 | GET | `/api/v1/api-keys/{id}` | `integrations:api_keys:read` | config: API keys |  | Owner, Administrator, Member, Viewer |
 | POST | `/api/v1/api-keys/{id}/revoke` | `integrations:api_keys:write` | config: API keys |  | Owner, Administrator |
@@ -104,6 +105,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/integrations/{id}/scans/run` | `scans:write` | scoped: scans assets by id through a connector: an asset outside the caller's data scope answers 404 (act scope) |  | Owner, Administrator, Member, Vulnerability manager, AppSec engineer, Scan operator, Validation engineer, Validation lead, Researcher |
 | GET | `/api/v1/integrations/{id}/scope-objects` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
 | GET | `/api/v1/integrations/{id}/scope-objects/{object_id}` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, AppSec engineer, CI integrator |
+| POST | `/api/v1/integrations/{id}/scope/approve` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/{id}/signing-secret` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/{id}/signing-secret/rotate` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/{id}/sync` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |

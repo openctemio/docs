@@ -73,6 +73,8 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | PUT | `/api/v1/organization/settings/ai/autonomy` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/settings/ai/masking` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/ai/masking` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| DELETE | `/api/v1/organization/settings/ai/masking/evidence` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| POST | `/api/v1/organization/settings/ai/masking/evidence` | `settings:write` + team role admin | config: organization settings | yes | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/preview` | `settings:read` + team role admin | scoped: reads one finding under the caller's data scope and pentest campaign rules (GetFindingWithScope) and returns it masked; owner or administrator only |  | Owner, Administrator |
 | DELETE | `/api/v1/organization/settings/ai/masking/real-data` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/real-data` | `settings:write` + team role admin | config: organization settings | yes | Owner, Administrator |
@@ -107,6 +109,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | PUT | `/api/v1/organization/settings/owner-confirmation` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/settings/retest` | team role admin | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/retest` | team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/security/two-factor-impact` | `settings:read` + team role owner | config: organization settings |  | Owner |
 | GET | `/api/v1/organization/settings/shared-sensors` | team role admin | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/shared-sensors` | team role owner | config: organization settings |  | Owner |
 | GET | `/api/v1/organization/settings/vuln-matching` | team role admin | config: organization settings |  | Owner, Administrator |

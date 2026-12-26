@@ -169,6 +169,7 @@ Columns: built-in roles, then templates. Owner and administrator pass every chec
 | `scans:ci:override` | Override the CI Gate: Let one commit pass the CI gate for a limited time (break-glass, audited) | ✓ | ✓ |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:policy` | Manage CI Gate Policies: Create, change and delete CI gate policies and coverage expectations (loosening needs step-up) | ✓ | ✓ |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:read` | View CI Runs: See CI runs, their verdicts, the CI trust configurations and the gate policies | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |
+| `scans:ci:runs:read` | View CI Runs Only: See the CI runs of repositories in their data scope and why a run failed, without CI connections, trust rules and gate policies | (✓) | (✓) |  |  |  |  |  | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:ci:write` | Manage CI Trust and Gate: Create, change and delete CI trust configurations and gate policies (owner and administrators only) | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:content:read` | View Content Packs: View content packs (templates, rules, wordlists), their lint results and archives | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |
 | `scans:content:write` | Manage Content Packs: Upload and revoke content packs | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
