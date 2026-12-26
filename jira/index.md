@@ -41,6 +41,9 @@ becomes:
 
 Details: [Issue types](issue-types.md).
 
+An AI agent of your own can check a finding in this space, with or without OpenCTEM:
+[Work with your own AI agent](../user-guide/work-with-your-ai-agent.md).
+
 ## Why one space
 
 Everything lives in one Jira space, for example with the key `CTEM`:
