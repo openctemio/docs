@@ -31,6 +31,12 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.36.4 to v0.36.5
+
+No new setting, no migration and nothing to check first. In v0.36.4 the page of new AI work showed no token
+limit field and no start button, so it could not be started from the browser. Both are back. Work that was
+prepared in v0.36.4 can be started after the upgrade.
+
 ## From v0.36.3 to v0.36.4
 
 No new required setting. Back up first. The migrations in the `migrate` step delete no findings, assets or settings, and the API
