@@ -6,6 +6,8 @@ nav_order: 10.4
 
 # Organization settings > Organization > AI: AI agents
 
+![A marker moves down lines of text and keeps one]({{ site.baseurl }}/assets/images/scenes/reading.svg)
+
 See how it works: [AI agents and approvals](../how-it-works/remediation/ai-agents.md).
 
 An **AI agent** takes part in triage like a person, as its own service account. It calls

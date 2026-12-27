@@ -6,6 +6,8 @@ nav_order: 4
 
 # Discovery and the asset inventory
 
+![A line sweeps over a field of squares; two new ones appear in teal]({{ site.baseurl }}/assets/images/scenes/discovery.svg)
+
 See how it works: [Attack surface flows](../how-it-works/attack-surface/index.md).
 
 **CTEM stage 2.** Discovery finds what is actually out there: your assets, the

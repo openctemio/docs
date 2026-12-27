@@ -6,6 +6,8 @@ nav_order: 3
 
 # Scoping
 
+![A frame closes around the four squares that belong to you]({{ site.baseurl }}/assets/images/scenes/scoping.svg)
+
 See how it works: [Bug bounty reports](../how-it-works/integrations/bug-bounty.md).
 
 **CTEM stage 1.** Scoping decides *what* is in scope for exposure management and

@@ -6,6 +6,8 @@ nav_order: 7
 
 # Validation
 
+![Three squares are checked: one is confirmed with a tick, two fade]({{ site.baseurl }}/assets/images/scenes/validation.svg)
+
 **CTEM stage 4.** Validation **proves that exposures are real and exploitable**,
 and **checks whether your defenses detect or stop an attack**. Instead of relying
 only on automated scan results (which can contain false positives), it answers:
