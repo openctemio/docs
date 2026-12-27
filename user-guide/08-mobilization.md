@@ -6,6 +6,8 @@ nav_order: 8
 
 # Mobilization
 
+![Three squares cross a line one by one and get a tick]({{ site.baseurl }}/assets/images/scenes/mobilization.svg)
+
 See how it works: [Remediation groups, campaigns and tasks](../how-it-works/remediation/remediation-work.md), [SLA deadlines and escalation](../how-it-works/remediation/sla-escalation.md), [Creating tickets](../how-it-works/remediation/tickets.md), [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md), [Automation rules](../how-it-works/remediation/automations.md).
 
 **CTEM stage 5.** Mobilization turns what you found and prioritized into

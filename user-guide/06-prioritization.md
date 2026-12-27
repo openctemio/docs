@@ -6,6 +6,8 @@ nav_order: 6
 
 # Prioritization
 
+![Four bars change order until the longest stands on top]({{ site.baseurl }}/assets/images/scenes/prioritization.svg)
+
 See how it works: [Priority from threat intelligence](../how-it-works/vulnerability-intel/priority.md), [KEV and EPSS updates](../how-it-works/vulnerability-intel/kev-epss.md), [SIEM ingest](../how-it-works/integrations/siem-ingest.md).
 
 **CTEM stage 3.** After Scoping and Discovery comes the most important question:

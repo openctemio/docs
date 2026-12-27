@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 80 64" width="120" height="96"><style>svg { --scene-ink: #FAFAF9; --scene-mark: #14B8A6; --scene-ground: #0A1628; }
+.scene { display: block; }
+.scene * { transform-box: view-box; animation: 4s ease-in-out 1 backwards; }
+.scene rect { fill: var(--scene-ink); }
+.scene path { fill: none; stroke: var(--scene-ink); stroke-width: 2.4; stroke-linecap: square; }
+.scene .tick { stroke: var(--scene-ground); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.scene .out { opacity: .22; animation-name: scene-out; }
+.scene .in { fill: var(--scene-mark); animation-name: scene-in; }
+.scene .tl { animation-name: scene-tl; }
+.scene .br { animation-name: scene-br; }
+@keyframes scene-out { 0%, 12% { opacity: 1; } 36% { opacity: .22; } }
+@keyframes scene-in { 0%, 24% { fill: var(--scene-ink); } 40% { fill: var(--scene-mark); } }
+@keyframes scene-tl { 0%, 10% { transform: translate(-17px, -3px); } 36% { transform: none; } }
+@keyframes scene-br { 0%, 10% { transform: translate(31px, 17px); } 36% { transform: none; } }
+.scene .new { fill: var(--scene-mark); }
+.scene .beam { stroke: var(--scene-mark); opacity: 0; animation-name: scene-beam; animation-timing-function: linear; }
+@keyframes scene-beam { 0% { transform: none; opacity: 0; } 4% { opacity: 1; } 56% { transform: translateX(80px); opacity: 1; } 60%, 100% { transform: translateX(80px); opacity: 0; } }
+.scene .c0 { animation-name: scene-c0; }
+@keyframes scene-c0 { 0%, 8% { opacity: .14; } 13% { opacity: 1; } }
+.scene .c1 { animation-name: scene-c1; }
+@keyframes scene-c1 { 0%, 17% { opacity: .14; } 22% { opacity: 1; } }
+.scene .c2 { animation-name: scene-c2; }
+@keyframes scene-c2 { 0%, 26% { opacity: .14; } 31% { opacity: 1; } }
+.scene .c3 { animation-name: scene-c3; }
+@keyframes scene-c3 { 0%, 35% { opacity: .14; } 40% { opacity: 1; } }
+.scene .c4 { animation-name: scene-c4; }
+@keyframes scene-c4 { 0%, 44% { opacity: .14; } 49% { opacity: 1; } }
+.scene .r1 { transform: translate(0, 24px); animation-name: scene-r; }
+.scene .r2 { transform: translate(0, -12px); fill: var(--scene-mark); animation-name: scene-r2; }
+.scene .r3 { transform: translate(0, 12px); animation-name: scene-r; }
+.scene .r4 { transform: translate(0, -24px); animation-name: scene-r; }
+@keyframes scene-r { 0%, 16% { transform: none; } }
+@keyframes scene-r2 { 0%, 16% { transform: none; fill: var(--scene-ink); } }
+.scene .v0, .scene .v2 { opacity: .22; }
+.scene .v0 { animation-name: scene-v0; }
+.scene .v1 { fill: var(--scene-mark); animation-name: scene-v1; }
+.scene .v2 { animation-name: scene-v2; }
+.scene .v1 ~ .tick { animation-name: scene-tick; }
+.scene .probe { opacity: 0; animation-name: scene-probe; }
+@keyframes scene-v0 { 0%, 16% { opacity: 1; } 24% { opacity: .22; } }
+@keyframes scene-v1 { 0%, 38% { fill: var(--scene-ink); } 44% { fill: var(--scene-mark); } }
+@keyframes scene-v2 { 0%, 64% { opacity: 1; } 72% { opacity: .22; } }
+@keyframes scene-tick { 0%, 40% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } }
+@keyframes scene-probe { 0% { opacity: 0; transform: none; } 5%, 18% { opacity: 1; transform: none; } 28%, 42% { transform: translateX(24px); } 52%, 66% { opacity: 1; transform: translateX(48px); } 72%, 100% { opacity: 0; transform: translateX(48px); } }
+.scene .mid { stroke-dasharray: 3 5; stroke-width: 1.6; opacity: .4; }
+.scene .m0, .scene .m1, .scene .m2 { transform: translateX(42px); }
+.scene .done { fill: var(--scene-mark); }
+.scene .m0 { animation-name: scene-m0; }
+.scene .m0 .done { animation-name: scene-n0; }
+.scene .m0 .tick { animation-name: scene-k0; }
+@keyframes scene-m0 { 0%, 8% { transform: none; } 22% { transform: translateX(42px); } }
+@keyframes scene-n0 { 0%, 18% { opacity: 0; } 24% { opacity: 1; } }
+@keyframes scene-k0 { 0%, 22% { stroke-dashoffset: 1; } 30% { stroke-dashoffset: 0; } }
+.scene .m1 { animation-name: scene-m1; }
+.scene .m1 .done { animation-name: scene-n1; }
+.scene .m1 .tick { animation-name: scene-k1; }
+@keyframes scene-m1 { 0%, 28% { transform: none; } 42% { transform: translateX(42px); } }
+@keyframes scene-n1 { 0%, 38% { opacity: 0; } 44% { opacity: 1; } }
+@keyframes scene-k1 { 0%, 42% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } }
+.scene .m2 { animation-name: scene-m2; }
+.scene .m2 .done { animation-name: scene-n2; }
+.scene .m2 .tick { animation-name: scene-k2; }
+@keyframes scene-m2 { 0%, 48% { transform: none; } 62% { transform: translateX(42px); } }
+@keyframes scene-n2 { 0%, 58% { opacity: 0; } 64% { opacity: 1; } }
+@keyframes scene-k2 { 0%, 62% { stroke-dashoffset: 1; } 70% { stroke-dashoffset: 0; } }
+.scene .ln { opacity: .35; stroke-width: 3; }
+.scene .keep { stroke: var(--scene-mark); stroke-width: 3; animation-name: scene-keep; }
+.scene .hl { fill: var(--scene-mark); opacity: 0; animation-name: scene-hl; }
+@keyframes scene-keep { 0%, 46% { opacity: 0; } 54% { opacity: 1; } }
+@keyframes scene-hl { 0% { opacity: .18; transform: none; } 12% { transform: none; } 20%, 30% { transform: translate(0, 9px); } 38%, 52% { transform: translate(0, 18px); } 60%, 70% { transform: translate(0, 27px); } 78%, 88% { opacity: .18; transform: translate(0, 36px); } 96%, 100% { opacity: 0; transform: translate(0, 36px); } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none; } }</style><g class="scene"><path class="ln" d="M20 14H76"/><path class="ln" d="M20 23H64"/><path class="ln" d="M20 32H70"/><path class="ln" d="M20 41H52"/><path class="ln" d="M20 50H72"/><rect class="hl" x="15" y="9" width="66" height="10" rx="2"/><path class="keep" d="M20 32H70"/></g></svg>

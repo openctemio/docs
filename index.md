@@ -12,6 +12,11 @@ in it, ranks them by real risk, confirms them, and drives them to remediation. I
 five CTEM stages as one loop: **scoping**, **discovery**, **prioritization**, **validation**
 and **mobilization**.
 
+| [Scoping](user-guide/03-scoping.md) | [Discovery](user-guide/04-discovery.md) | [Prioritization](user-guide/06-prioritization.md) | [Validation](user-guide/07-validation.md) | [Mobilization](user-guide/08-mobilization.md) |
+|---|---|---|---|---|
+| ![A frame closes around the four squares that belong to you]({{ site.baseurl }}/assets/images/scenes/scoping.svg) | ![A line sweeps over a field of squares; two new ones appear in teal]({{ site.baseurl }}/assets/images/scenes/discovery.svg) | ![Four bars change order until the longest stands on top]({{ site.baseurl }}/assets/images/scenes/prioritization.svg) | ![Three squares are checked: one is confirmed with a tick, two fade]({{ site.baseurl }}/assets/images/scenes/validation.svg) | ![Three squares cross a line one by one and get a tick]({{ site.baseurl }}/assets/images/scenes/mobilization.svg) |
+| What matters, what may be tested | What we have, what is wrong | What to fix first | Is it real, is the fix real | Who fixes it, by when |
+
 OpenCTEM is self-hosted and multi-tenant: one installation serves many organizations, each
 isolated from the others. Scanning runs in **sensors** that you place where the targets are
 reachable; sensors connect out to the platform, so nothing has to reach into your networks.

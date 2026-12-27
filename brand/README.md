@@ -23,6 +23,10 @@ The logo is the Scope symbol (two corner brackets with a marker square caught in
 - Clear space on every side: one bracket arm (44/104 of the symbol height).
 - Minimum: horizontal lockup 16 px tall, stacked 40 px, symbol 16 px. Below 24 px use the 16 px drawing, up to 40 px the 32 px drawing.
 
+## Moving pictures
+
+`assets/images/scenes/*.svg` hold one short scene per CTEM stage and one for AI work, drawn from squares and frame corners. `node scripts/scenes.mjs` writes them; the website draws the same scenes. Each plays once and stands still, and only its last frame shows with reduced motion. At most one next to a text, beside what it shows. They are not the logo, and the logo never moves.
+
 ## Do and don't
 
 - Do keep the clear space, use the mono files for one-colour printing and the outlined wordmark as drawn.
