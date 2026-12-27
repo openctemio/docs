@@ -74,6 +74,17 @@ only `assets:read`. The upgrade gives the permission to the owner, admin and mem
 to every custom role that holds `assets:read`; the viewer role does not get it. An API key that
 should read attack paths needs the new scope, and an MCP application asks for `mcp:paths.read`.
 
+## Leaked accounts
+
+From v0.37.0 only owners and administrators see leaked accounts by default: the built-in Member and Viewer roles no longer
+hold `findings:credentials:read`. A custom role can hold **See leaked accounts**, **Handle leaked accounts** or **Show
+leaked passwords**. See [Credential leaks](../user-guide/04-discovery.md#credential-leaks).
+
+## AI answers
+
+From v0.37.0 whoever may open a finding reads what the AI wrote about it. `ai_triage:read` opens what was sent to the model
+and what it cost. A client of a pentest campaign gets no AI answers.
+
 ## Custom roles
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under

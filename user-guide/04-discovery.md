@@ -1171,7 +1171,7 @@ same over its list, for example "3 reasons need work".
 
 **Relationships** (`/assets/suggestions`) lists relationships the platform detected
 between assets. Approving one creates the link, which enriches the graph that
-[exposure chains and attack paths](06-prioritization.md#exposure-chains-and-attack-paths)
+[attack paths](06-prioritization.md#attack-paths)
 use.
 
 1. **Scan** generates new suggestions.
@@ -1226,15 +1226,33 @@ separate from **Exposures › Secrets** (secrets committed to your own code).
    (source, username, credential type, leak date) and the **Related** leaks of
    the same identity. **Mark resolved** closes an active leak.
 
-The leaked secret is masked. **Reveal** needs the permission to reveal
-credential secrets and a recent sign-in, and every reveal is recorded in the
-audit log. The same fingerprint means the same secret leaked again. When your
+The leaked secret is masked. Showing it needs the permission **Show leaked
+passwords** and a recent sign-in, and every time is recorded in the
+audit log. From v0.37.0 one value is shown at a time. It hides after 30 seconds and
+when you leave the window or tab, and one person can show 20 in 10 minutes. The same fingerprint means the same secret leaked again. When your
 organization keeps only the masked form and the fingerprint (**Organization
 settings › Findings and assets › Leaked credentials**), the value cannot be
 revealed.
 
 Credential leaks arrive through imports and integrations; the console does not
 add, edit or delete them by hand.
+
+From v0.37.0 these permissions decide who sees leaked accounts:
+
+| Permission | Opens | Built-in roles |
+|---|---|---|
+| **See leaked accounts** (`findings:credentials:read`) | Which accounts leaked, where and when | Owner, Administrator |
+| **Handle leaked accounts** (`findings:credentials:write`) | Import them, close them, reopen them | Owner, Administrator |
+| **Show leaked passwords** (`findings:credentials:reveal`) | One stored password at a time | Owner, Administrator |
+
+The Member and Viewer roles saw leaked accounts before. To give the access back, make a
+[custom role](../identity/roles-and-permissions.md#custom-roles). [Exposures](05-exposures-and-findings.md#exposures)
+follows the same permissions: without **See leaked accounts** it leaves out leaked accounts, keys and passwords that rules
+found on your own web pages, and secrets found in code. A missing row does not mean that it was fixed. Secrets found in
+code are still listed as findings.
+
+From v0.37.0 an import reopens a resolved leak only on new evidence: a leak dated after it was closed, or a password not
+reported before. A CSV row that cannot be read is reported with its row number and the column to correct.
 
 ## Software components (SBOM)
 

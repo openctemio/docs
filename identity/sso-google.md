@@ -119,6 +119,12 @@ email domain is in the organization's allowed email domains, when it has any.
 - An owner can turn on **Approve new SSO members**: first-time people wait with no access until an
   administrator approves them under **Organization settings > People and access > Members**.
 
+## Linking an account that has a password
+
+From v0.37.0 a person with a password can link their organization's Google sign-in under **Account > Security**, also when
+Google does not say when they signed in. Their Google address must then be the address of the account. The audit log says
+which rule applied.
+
 ## Enforcing SSO and break-glass
 
 A platform administrator can turn on **Require single sign-on** (same tab) once a working provider

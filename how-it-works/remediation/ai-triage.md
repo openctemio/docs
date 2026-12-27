@@ -55,8 +55,8 @@ sequenceDiagram
    requests wait in a queue: at most 100 of yours and 1,000 of your
    organization at a time. Two people who ask for the same finding share one
    analysis. When nothing about the finding, the model or the data settings
-   changed, you see the last result; **Re-analyze** always asks the model
-   again.
+   changed, you see the last result; **Re-analyze** asks the model
+   again (from v0.37.0 at most 3 times a day for a finding that has not changed).
 2. Nothing is sent until an organization owner or administrator turns AI on
    in **Organization settings > Organization > AI** (**Provider** tab). The source is **Platform AI**
    (the provider the platform administrator set up) or **Own provider** (your

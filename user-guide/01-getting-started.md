@@ -282,6 +282,7 @@ this guide, you most likely do not have the permission, or the module is off.
 |---|---|
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> | Search pages and settings |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>B</kbd> | Show or hide the sidebar |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>J</kbd> | Open or close [Ask](ask.md) (from v0.37.0) |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | Switch to organization 1 to 9 |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> | In a finding drawer: open the full finding page |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>C</kbd> | In a finding drawer: add a comment (when no text is selected) |
@@ -707,6 +708,10 @@ facts and kept as a snapshot, so opening a dashboard does not recompute them:
   to view it (`dashboards:org:view`, and its audience when one is set); lists of
   findings on it still leave out pentest findings of campaigns you are not a
   member of.
+
+From v0.37.0 the dashboards, Program health and the Executive summary give the same open counts. Held findings are not
+counted as open, and the net change also counts findings that were reopened, held or released, on the day it happened. A
+period that began before the upgrade says from which date its change is complete.
 
 The same data is available through the API for integrations:
 `GET /api/v1/me/dashboards/{id}/data`, `GET /api/v1/organization/dashboards/{id}/data`,

@@ -55,7 +55,7 @@ verified fix.
 flowchart LR
     S["<b>1. Scoping</b><br/>Cycles<br/>Business context<br/>Scope and domain proof<br/>Threat model"]
     D["<b>2. Discovery</b><br/>Scans and sensors<br/>CI/CD<br/>Attack surface<br/>Assets, exposures,<br/>credential leaks, components<br/>Findings"]
-    P["<b>3. Prioritization</b><br/>Priority classes and rules<br/>Exposure chains, attack paths<br/>Threat intel (EPSS, KEV)<br/>Business impact<br/>Compensating controls"]
+    P["<b>3. Prioritization</b><br/>Priority classes and rules<br/>Attack paths<br/>Threat intel (EPSS, KEV)<br/>Business impact<br/>Compensating controls"]
     V["<b>4. Validation</b><br/>Re-verify and retest<br/>Pentest campaigns<br/>Attack simulation<br/>Control testing<br/>ATT&CK coverage"]
     M["<b>5. Mobilization</b><br/>Remediation tasks and campaigns<br/>Tickets (Jira, GitHub)<br/>SLA compliance<br/>Exceptions<br/>Automations"]
     S --> D --> P --> V --> M

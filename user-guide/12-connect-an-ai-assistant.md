@@ -49,7 +49,9 @@ You need an OpenCTEM account in the organization. You do not need to be an admin
 
 Open **Organization settings > People and access > AI assistants (MCP)**. The **Connect** tab, card **Connect an AI assistant**, shows the
 server URL of your installation and one setup tab per client, each with copy buttons: **Claude Code**,
-**Codex CLI**, **Gemini CLI**, **VS Code**, **Cursor**, **Claude Desktop** and **Remote or VPS**. The
+**Codex CLI**, **Gemini CLI**, **VS Code**, **Cursor**, **Claude Desktop** and **Remote or VPS**. From v0.37.0 the tab
+asks **Which application do you use?** and shows only the steps of that one: connect, add the [skills](#skills), update
+and remove. It says which steps we have not tried. When MCP is turned off, the page says so before the steps. The
 snippets never contain a key or a token. The URL always has this form:
 
 ```
@@ -194,6 +196,23 @@ per address and per person (**Too many attempts. Wait a minute and try again.**)
 if you just started the sign-in yourself, on a machine you control; never enter a code someone sent
 you. If the page says **Your organization does not allow signing a terminal in with a code**, an
 administrator turned off **Terminal sign-in with a code** in the [policy](#the-policy-fields).
+
+### Skills
+
+From v0.37.0 OpenCTEM comes with two skills: short instructions in the open Agent Skills format that show an AI application
+how to work with it.
+
+| Skill | What it does |
+|---|---|
+| `openctem-my-work-today` | Lists what you should work on now, most urgent first, and why |
+| `openctem-check-cve` | Says where a CVE was found, whether a fix is known, and what was not checked |
+
+**Download the skills** on the **Connect** tab gives you a zip file. It comes from your own server, so it works without
+internet access; the README in it has the steps for each application. When nothing can be installed, tell the application to
+call the tool `get_guide` first: it reads the same instructions over the connection.
+
+The skills only read and give no extra rights. They have not been measured with real models yet, so check important answers
+in OpenCTEM.
 
 ### Test the connection
 

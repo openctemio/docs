@@ -226,7 +226,11 @@ in its tooltip. **Location** is the asset name; the path or URL on the asset is
 in its tooltip. **Due / SLA** is the time left ("In 5 d") while on track, and a
 coloured pill when at risk or late ("3 d overdue"). Click a row to open the
 drawer, which shows everything a cell cuts. On a phone, each card shows the
-title, the asset and the place on it, the id and the time left.
+title, the asset and the place on it, the id and the time left. From v0.37.0 the
+card starts with the priority, the severity and the time left.
+
+From v0.37.0 findings of the same priority and severity come in the order they are due, overdue and nearest first (API:
+`sort=open_sla_deadline`). The export and search follow the same order.
 
 Wherever a finding is named outside the console (the export, Jira summaries and
 GitHub issue titles, approval notices and e-mails, MCP results), it reads
@@ -504,7 +508,10 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
   findings;
   needs `findings:write`). See [Validation](07-validation.md#re-verify-a-finding).
 - **AI triage** (when the AI triage module is on and AI is configured): asks for
-  an assessment; the result appears as **AI analysis** on the Overview tab.
+  an assessment; the result appears as **AI analysis** on the Overview tab. From
+  v0.37.0 the page says whether the question waits (with how many ahead, when known),
+  is being worked on or is on hold and why, and everybody who may open the finding reads the answer.
+- **Ask about this** in the **⋯** menu, when your organization has [Ask](ask.md) on.
 - The **⋯** menu: **Copy link**, **Create ticket** and **Mark as duplicate**
   (search a finding on the same asset; comments, retests, evidence and tickets
   move to the original).
@@ -530,6 +537,11 @@ longer has it.
 To list every finding that is fixed on the default branch but still open on
 a protected branch (the fixes to carry over to a release line), add the
 filter **Fixed on default, open on a protected branch**.
+
+**What an AI did for a person.** From v0.37.0 a change or comment that an AI application, an AI agent or an API key made
+for somebody names both in the history ("Le Ha, via Claude") with a mark: **AI agent**, **AI application**, or **AI
+application, not verified** when only the application itself says who it is. The filter **AI took part** (**Add filter**,
+**Work**) lists such findings.
 
 **Scanner text.** Descriptions, remediation advice and fix steps that come from
 a scanner are shown as formatted text with the scripts and commands in them
@@ -1027,6 +1039,9 @@ How decisions carry over to new scans, CI jobs and other tools is described
 in [Known false positives](known-false-positives.md).
 
 ## Exposures
+
+Leaked accounts and other leaked secrets are left out here for people without the permission **See leaked accounts** (from
+v0.37.0, see [Credential leaks](04-discovery.md#credential-leaks)).
 
 **Discovery › Exposures** has five tabs: **Overview**, **Vulnerabilities**,
 **Secrets**, **Code weaknesses** and **Misconfigurations**.

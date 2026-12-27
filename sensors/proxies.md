@@ -30,9 +30,10 @@ sensor to the platform is a different setting, `SENSOR_CONTROL_PROXY`
 - The **organization default** pool is the one marked as default. It carries
   scan traffic to **public** targets. Private, ULA and carrier-grade NAT
   addresses are still scanned directly.
-- A pool **assigned to a sensor** carries **all** of that sensor's scan
-  traffic, private targets included. Use it for a network segment that can
-  only reach its targets through a proxy.
+- A pool **assigned to a sensor** carries the targets its answer names: public
+  addresses only, or every address, private targets included
+  (see [Where a pool leads](#where-a-pool-leads); up to v0.36.x always every address). Use the second for a network
+  segment that can only reach its targets through a proxy.
 - Nothing about scope changes: the sensor still checks every target against
   the job's scope and the sensor's own allowed ranges **before** it opens a
   connection through a proxy.
@@ -155,7 +156,7 @@ On a sensor's page, **Network path** picks what that sensor uses:
 |---|---|
 | Inherit (organization default) | Public targets through the default pool, if one is on; everything else direct |
 | Direct | No proxy, whatever the default says |
-| A pool | All scan and validation traffic of this sensor through that pool |
+| A pool | The scan and validation traffic of this sensor through that pool: every target, or public ones only when the pool [goes out to the internet](#where-a-pool-leads) |
 
 Choosing a pool for a sensor that does not report proxy support asks first
 (**This sensor would stop getting scan jobs**), because none would be sent to
@@ -183,6 +184,27 @@ Turning a pool off depends on how sensors reach it:
 The Network path section also tells you when a sensor receives no scan jobs
 (a pool applies and the sensor does not report proxy support), when its chosen
 pool is off, and when its validation jobs wait.
+
+### Where a pool leads
+
+From v0.37.0 a pool says where it leads, because nothing in a proxy's address tells it. The console asks **Where does this
+proxy lead?** for a new pool and when a sensor first uses a pool without an answer. Nothing is chosen for you; the dialog
+shows the addresses the proxies and the sensor were seen to use.
+
+| Answer | What goes through the pool |
+|---|---|
+| **Out to the internet** | Public addresses only. The sensor scans internal addresses itself, without the proxy. |
+| **Into your network** | Every address, internal ones too. Choose it also for a proxy with a public address that leads inside. |
+
+- A pool that a sensor already used before the upgrade keeps carrying every target until somebody answers. The question is
+  on the Proxies page and on the sensor, and the people who may change pools get one notice for each such pool.
+- The organization default pool carries public targets only, whatever the answer.
+- API: `carries` is `public` or `all` in `/api/v1/proxy-pools`. Setting a pool without an answer for a sensor is refused with
+  `409 PROXY_POOL_REACH_UNANSWERED`. Adding a proxy at a public address, or one given by name, to a pool that also carries
+  internal targets needs `carries` in the same request (`409 PROXY_POOL_REACH_CONFIRM`).
+- The platform records the way each scan took. A scan closes a finding on an internal address only when it went the same
+  way as the scan that last saw it
+  ([what counts as a covered scan](../user-guide/closing-findings.md#what-counts-as-a-covered-scan)).
 
 **Shared sensors** run by the platform operator never use your organization's
 proxies: a scan that runs on a shared sensor goes out directly from the

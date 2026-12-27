@@ -99,6 +99,16 @@ name or address, no wildcard, network or range): otherwise
 asset they can see, or also one they cannot, is not refused: it
 [waits for approval](#members-who-see-only-part-of-the-assets).
 
+From v0.37.0:
+
+- approving a waiting **Not ours** or **Retired** exclusion, or putting a lifted one back, shows how many open critical,
+  P0 or known exploited findings it would close, and asks you to confirm. The API answers
+  `409 EXCLUSION_CLOSES_CRITICAL_FINDINGS` until the request has `{"confirm_critical": true}`;
+- when the organization leaves **Strict**, waiting exclusions that would close such findings stay waiting until a person
+  confirms them;
+- an exclusion that waits for approval says **Not in effect yet**, that scans can still reach the target until then, and
+  who can approve.
+
 An exclusion that could never match is refused: a reversed range
 (`203.0.113.9-203.0.113.1`), an impossible network (`203.0.113.0/33`), a
 network in an IP address exclusion, or a URL in a domain exclusion.
@@ -218,7 +228,7 @@ the whole organization.
 | Add one exact name or address that matches an asset they see, and none they do not | It takes effect as before. |
 | Add an exact name | It does not discover further names unless they ask for it. An administrator can turn discovery on. |
 | Add a permanent **Not ours** or **Retired** exclusion for one exact name or address that matches nothing they can see, or also something they cannot | It waits for approval. An exclusion that only stops scans takes effect as before. |
-| Change, activate, lift or remove an existing target or exclusion | Only for one exact name or address that matches an asset, where they see every asset it matches. Otherwise `SCOPE_ENTRY_NEEDS_FULL_ACCESS`. They can still correct their own waiting request, or delete it to take it back. |
+| Change, activate, lift or remove an existing target or exclusion | Only for one exact name or address that matches an asset, where they see every asset it matches. Otherwise `SCOPE_ENTRY_NEEDS_FULL_ACCESS`. They can still correct their own waiting request, or delete it to take it back. From v0.37.0 an exclusion of one exact name counts as matching the dedicated addresses recorded for the name too. |
 | Change the scope settings | Refused (`SCOPE_SETTINGS_NEED_FULL_ACCESS`), also when they may approve scope targets. |
 | Add or remove a network, or answer **Ours** or **Not ours** for one | Refused (`NETWORK_NEEDS_FULL_ACCESS`). |
 | Import or reactivate a [bug bounty program](../how-it-works/integrations/bug-bounty.md) | Entries that overlap your organization's own scope wait for approval. |

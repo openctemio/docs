@@ -51,15 +51,17 @@ an `oct_` key whose scopes include the permissions listed.
 | Method and path | Purpose | Needs |
 |---|---|---|
 | `POST /api/v1/findings/{id}/ai-triage` | request a triage; body `{"mode": "quick"}` or `"detailed"` (default `quick`) | `findings:write` and `ai_triage:trigger` |
-| `GET /api/v1/findings/{id}/ai-triage` | the latest result for the finding | `findings:read` and `ai_triage:read` |
-| `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` and `ai_triage:read` |
-| `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` and `ai_triage:read` |
+| `GET /api/v1/findings/{id}/ai-triage` | the latest result for the finding | `findings:read` (up to v0.36.x also `ai_triage:read`) |
+| `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` (up to v0.36.x also `ai_triage:read`) |
+| `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` (up to v0.36.x also `ai_triage:read`) |
 | `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
 | `POST /api/v1/findings/ai-triage` | from v0.36.1: request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
 | `DELETE /api/v1/findings/{id}/ai-triage/request` | from v0.36.1: take your own waiting request back | `findings:write` and `ai_triage:trigger` |
 | `DELETE /api/v1/findings/ai-triage/requests` | from v0.36.1: take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
 | `DELETE /api/v1/findings/{id}/ai-triage/waiting` | from v0.36.1: cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
 | `GET` and `PUT /api/v1/organization/settings/ai/queue` | from v0.36.1: what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
+| `GET /api/v1/findings/ai-triage/requests` | from v0.37.0: the findings you asked the AI about in the last 30 days, with where each stands | `findings:read` |
+| `PUT /api/v1/findings/{id}/ai-triage/look` | from v0.37.0: note that you looked at an answer that differs from the finding and keep the finding as it is; one look counts for everybody | `findings:write`, a signed-in person who may open the finding |
 | `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): the old path of the request for several findings | as `POST /api/v1/findings/ai-triage` |
 
 Triage runs asynchronously. A request answers `202` with a job:
@@ -99,6 +101,17 @@ Real-time progress is also pushed to the console over its WebSocket.
 
 From v0.36.3 `GET /api/v1/findings/{id}/ai-triage` also returns `last_answer` while the newest run is
 not completed.
+
+From v0.37.0:
+
+- a result names the person whose question it was (`given_by`; its `id` is absent when the account is gone) and, for readers
+  with `ai_triage:read`, what the question was made with (`settings`: product version, provider, model, highest data class,
+  kinds of masked values);
+- a client of a pentest campaign gets no answers and cannot ask;
+- asking again about a finding that has not changed is possible 3 times a day; then the answer says from when it works again;
+- the model gets the same reachability, exploitation and asset facts as the finding's page. A result from before is marked
+  `older_information`, and the page says **Asked with older information**. Nothing asks again by itself;
+- the person who asked is told in the bell when the AI has ended.
 
 The [AI check of many findings](../user-guide/ai-check.md) has its own endpoints under
 `/api/v1/findings/ai-checks`.

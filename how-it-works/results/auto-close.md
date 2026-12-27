@@ -84,6 +84,10 @@ From v0.36.4:
   whatever the others report. The finding closes when no job reports it and as many
   clean scans ran as when it was last reported.
 
+From v0.37.0, in an organization that has or had a proxy pool, a scan closes a
+finding on an internal address only when it took the same way through the network
+as the scan that last saw it: directly, or through the same pool.
+
 From v0.36.2 a repository scan (CI run or sensor scan) also needs the rules it
 ran: see [what counts as a covered scan](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan).
 

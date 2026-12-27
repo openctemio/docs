@@ -35,8 +35,8 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   [Scoping](03-scoping.md#how-business-context-raises-criticality).
 - **Compensating controls** that protect the asset.
 
-The pages are under **Prioritization** in the sidebar: **Exposure chains**,
-**Attack paths**, **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
+The pages are under **Prioritization** in the sidebar: **Attack paths** (up to
+v0.36.x also **Exposure chains**), **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
 **Detections**, **Business impact**, **Compensating controls** and **Priority
 rules**. The asset
 risk score is tuned under **Organization settings › Findings and assets › Risk scoring**.
@@ -115,36 +115,25 @@ class still comes from the rules above and from your priority rules. It is
 computed on request and is most useful when you need to defend "fix this before
 that".
 
-## Exposure chains and attack paths
+## Attack paths
 
-Both pages read the relationships between assets, so they fill in as discovery
-and relationship suggestions build the asset graph. With no relationships yet,
-they say so and link to the assets. From v0.24.2 both pages need the permission
+**Attack paths** (`/attack-paths`) shows which of your assets the internet can reach, and through what. It
+reads the relationships between assets, so it fills in as discovery
+and relationship suggestions build the asset graph. It needs the permission
 `attack_surface:paths:read` (the owner, admin and member roles have it; the viewer role does
-not). Right after the upgrade a member may see a 403 for a few minutes, until their
-permissions refresh or they sign in again.
+not).
 
-![The Exposure chains page, marked possible path, not proven]({{ site.baseurl }}/assets/images/user-guide/exposure-chains.png)
-*Figure: Exposure chains.*
+From v0.37.0 this is one page and it starts with a list. Up to v0.36.x the list was a page of its own,
+**Exposure chains**; its address `/exposure-chains` now leads here.
 
-![The Attack paths page, marked possible path, not proven]({{ site.baseurl }}/assets/images/user-guide/attack-paths.png)
-*Figure: Attack paths.*
-
-- **Exposure chains** (`/exposure-chains`): attack paths from internet-facing
-  entry points to assets with KEV or critical findings, ranked by urgency. Each
-  chain is the shortest path from a public entry point to such an asset. Hover to
-  trace a path; click any node to open it. From v0.36.1 the
-  cards show **Entry points** (the places where the chains start) and
-  **Targets at risk**; before, they also counted the chains. The page lists up to 100 chains; the
-  figures on the cards count every chain you may see. From v0.36.1 a target that
-  is itself on the internet, with a critical or known exploited finding, is
-  listed even when no relationships between assets are known. The page then
-  says that only such targets can be shown. The API also marks, per step,
-  whether every known route passes through that asset (`hops[].required`); the
-  console does not show it yet.
-- **Attack paths** (`/attack-paths`): how the internet reaches one asset.
-  Pick the target at the top (crown jewels first; a chain on Exposure chains
-  opens its target here with **Open attack paths**). The graph runs left to
+- **The list** holds the assets the internet can reach that have a known exploited or critical finding,
+  the most urgent first, with the possible path to each. An asset that is itself on the internet is listed
+  even when no relationships between assets are known. From six assets on there is a search and a
+  filter (**Crown jewels**, **Known exploited**). The list holds up to 100 assets and says when there are more
+  ("Showing the first 100 of 240").
+- **An asset** opens with a click: the **Most likely way in**, the path step by step, and its findings. A step that
+  every known path uses says so (**Every known path uses this step**).
+- **See every path to this asset** opens the graph. It runs left to
   right from **Internet** through entry points and hops to the target. Each
   edge names the finding that lets an attacker take that step and its weight;
   thicker lines are likelier steps.
@@ -175,9 +164,8 @@ organization has no relationships.
 
 ### What you see when you can access only some assets
 
-Paths follow the whole asset graph, but you only see assets in your scope. An
-exposure chain is shown when its target is an asset you may see, and Attack
-Paths opens only targets you may see. A step on the way that you may not see
+Paths follow the whole asset graph, but you only see assets in your scope. The
+list holds, and the graph opens, only targets you may see. A step on the way that you may not see
 appears as **Outside your access**, with no name, type, findings or weight, so
 you can tell that your asset is reachable without learning what lies in
 between. A route through such a step shows its likelihood as **Withheld**, and
@@ -346,8 +334,9 @@ To create a rule:
 5. Click **Create**. From v0.32.0 a new rule that would be active first opens the
    preview of the findings it re-prioritizes, before anything is saved; from
    there choose **Create and activate**, **Save as inactive**, or go back to the
-   form. A rule whose **Active** switch is off, and an edit of an existing rule,
-   are saved at once.
+   form. A rule whose **Active** switch is off is saved at once. From v0.37.0 a change
+   to the conditions, the priority or the order of an active rule opens the same preview, with the findings that
+   leave the rule. The saved rule stays in force until you choose **Apply changes**.
 
 The table lists the rules in evaluation order with their target class,
 conditions, order and an **Active** switch. Each row's menu has **Edit**, **Test
