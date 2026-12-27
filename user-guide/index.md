@@ -31,7 +31,7 @@ bottom, and so does this guide.
 flowchart LR
     S["<b>Scoping</b><br/>what is in scope,<br/>what matters<br/><br/>Overview, Cycles,<br/>Business context,<br/>Scope, Threat model"]
     D["<b>Discovery</b><br/>assets, exposures,<br/>findings<br/><br/>Scans, Sensors, CI/CD,<br/>Attack surface, Assets,<br/>Exposures, Credential leaks,<br/>Components"]
-    P["<b>Prioritization</b><br/>rank by real risk<br/><br/>Exposure chains,<br/>Attack paths, Threat intel,<br/>Emerging threats, Indicators, Detections,<br/>Business impact,<br/>Compensating controls,<br/>Priority rules"]
+    P["<b>Prioritization</b><br/>rank by real risk<br/><br/>Attack paths, Threat intel,<br/>Emerging threats, Indicators, Detections,<br/>Business impact,<br/>Compensating controls,<br/>Priority rules"]
     V["<b>Validation</b><br/>is it really<br/>exploitable?<br/><br/>Overview,<br/>Attack simulation,<br/>Control testing,<br/>Retest queue, ATT&CK coverage"]
     M["<b>Mobilization</b><br/>fix it, track it,<br/>enforce SLAs<br/><br/>Remediation,<br/>SLA compliance,<br/>Exceptions, Automations"]
     S --> D --> P --> V --> M
@@ -103,7 +103,7 @@ That is the most important workflow in the product; it is covered first in
    file once, then import it as findings from the console, the API or a pipeline.
    [AI suggestions and approval](ai-suggestions-and-approval.md): what AI triage
    shows, what an AI agent may change, and why risk-lowering needs a person.
-   [AI agents](ai-agents.md), [knowledge sources](ai-knowledge-sources.md), [AI use cases](ai-use-cases.md) and
+   [AI agents](ai-agents.md), [knowledge sources](ai-knowledge-sources.md), [Ask](ask.md), [AI use cases](ai-use-cases.md) and
    [AI data masking](ai-data-masking.md), [AI check of many findings](ai-check.md): the Settings pages that decide who may
    act on findings as an AI agent, what applies on its own and what the model is
    shown.

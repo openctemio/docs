@@ -594,6 +594,8 @@ Runs from before v0.35.0, and tasks on a sensor older than v0.44.0, have no run
 log, so a time span that holds one gives "Not recorded" and never "No".
 
 If you may not see tasks about findings, the page says that they are left out.
+From v0.37.0 a time span with more than 200,000 scan jobs is not checked in full: without a match the answer is then "Not
+recorded". When too many lookups run at once the page waits and asks again; the API answers `429` with `Retry-After`.
 API: `GET /api/v1/scan-runs/{id}/log` and
 `GET /api/v1/scan-runs/lookup?q=&from=&to=`.
 

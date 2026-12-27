@@ -121,6 +121,12 @@ the others before you save it again. A stored template that is still not valid (
 variable, a misplaced brace, too long) is not used: messages use the default layout, and the
 channel list and edit dialog say why until you fix it.
 
+### Links in messages
+
+From v0.37.0 an address in the title, body or a field of a Slack or Teams message is shown as `https[:]//...` and cannot be
+clicked, as in e-mail and Telegram. The buttons of a message still open OpenCTEM. In an automation, put an address into the
+link field of the step.
+
 ### Webhook payload
 
 A webhook channel receives a `POST` with `Content-Type: application/json`,

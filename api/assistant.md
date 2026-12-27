@@ -7,13 +7,14 @@ nav_order: 10
 # Assistant API
 
 From v0.36.1 the assistant answers a question from the data the asking person can read, or from the
-product documentation. It is used through the API; the console has no screen for it yet. It reads
-with that person's current access and changes nothing.
+product documentation. It reads with that person's current access and changes nothing. From v0.37.0 the
+console has it too: see [Ask about your data and the product](../user-guide/ask.md).
 
 ## Turn it on
 
 The assistant is off by default. An owner or administrator turns it on with
-`PUT /api/v1/organization/settings/ai/assistant`. It uses the organization's AI provider, masking
+`PUT /api/v1/organization/settings/ai/assistant`, or from v0.37.0 in the console
+([settings of Ask](../user-guide/ask.md#turn-it-on)). It uses the organization's AI provider, masking
 rules and monthly AI budget. The same request sets:
 
 - the most sensitive data sent, **Internal** by default. Code (**Restricted**) goes only to the
@@ -38,5 +39,8 @@ A question is at most 4,000 characters.
 - Counts and lists follow the default of the Findings page, and the answer says when some were left
   out or when it covers only part of the data.
 - A secret pasted into a question is masked before it is sent or stored.
+- From v0.37.0 an answer can list up to five of the findings it read, with severity, asset and due date taken from the
+  record, and says how much was read ("20 of 30"). When a permission is missing, the answer names it. Each way a question
+  can fail has its own code and says whether the question counted; a failure of the AI provider does not count.
 - A reverse proxy in front of the console must not buffer responses of type `text/event-stream`.
   The bundled gateway does not.

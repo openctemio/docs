@@ -6,60 +6,73 @@ nav_order: 10.45
 
 # Organization settings > Organization > AI: knowledge sources
 
-**Organization settings > Organization > AI > Knowledge** (`/settings/ai?tab=knowledge`) is where an organization gives its
+**Organization settings > Organization > AI > Knowledge** (`/settings/ai/knowledge`) is where an organization gives its
 [AI agents](ai-agents.md) the notes that make their work fit the organization: runbooks, naming
 conventions and architecture notes. Built-in triage, remediation and summary runs retrieve the
-matching excerpts, and the AI agent cites them in its result. The tab is shown to people who hold
-`ai_knowledge:read`; adding, approving and deleting need `ai_knowledge:manage`. Owners and
+matching excerpts, and the AI agent cites them in its result. The page is shown to people who hold
+`ai_knowledge:read`; writing, approving and deleting need `ai_knowledge:manage`. Owners and
 administrators hold both.
 
-Do not upload owners, criticality or SLAs: they come from your assets. Nothing in a knowledge
-source changes a finding by itself (see [what a citation can do](#how-ai-agents-use-it)).
+This page describes v0.37.0 and later. Up to v0.36.x knowledge was a tab with sources and documents, without drafts,
+and approving a source approved the texts in it. The old address leads to the new page.
 
-## Add a source
+Do not write down owners, criticality or SLAs: they come from your assets. Nothing in a knowledge
+file changes a finding by itself (see [what a citation can do](#how-ai-agents-use-it)).
 
-1. Choose **Add source**.
-2. Enter a **Name** and an optional **Description**.
-3. Choose who can use it (**Visibility**): **Organization** (every AI agent of the
-   organization) or **Teams** (only AI agents in the teams you pick, under **Teams that can use it**).
-4. Choose the **Data class**: **Internal** or **Restricted**. Restricted text is masked strictly
-   and only reaches AI agents whose data ceiling is restricted. Visibility, data class and teams
-   cannot be changed later.
-5. Save. The source starts as **Pending approval**.
+## Folders and files
 
-Open the source and choose **Add document**: paste text (plain text or Markdown) or choose a
-`.md` or `.txt` file, up to 256 KB per document. An organization can keep 50 sources,
-2,000 documents and 50 MB in total.
+Folders and files are on one side of the page, the editor is on the other. Every file follows the two answers of its folder:
 
-- A document that holds a credential is refused.
-- Text that looks like instructions to an AI model is **Quarantined** until a reviewer
-  acknowledges it. Approving such text asks you to confirm that you reviewed it.
+- **Who may read it**: **Everyone** (every AI agent of the organization) or **Only some teams** (only AI agents in the teams
+  you pick).
+- **How sensitive is it**: **Normal** or **Sensitive**. Sensitive text is masked strictly and only reaches AI agents that are
+  allowed restricted data ([use cases](ai-use-cases.md)).
+
+An organization can keep 50 folders, 2,000 documents and 50 MB in total. A file is plain text or Markdown, up to 256 KB.
+
+## Write a file
+
+1. Choose **New file**, or **Add files** to add several `.md` and `.txt` files at once. Each file gets its own result.
+2. Write. The editor has line numbers, Markdown colours, a split view and templates. The text is saved while you write, as
+   a **Draft**. A draft never reaches an AI agent.
+3. Choose **Send for approval**.
+
+- When the text cannot be saved, it stays in your browser for up to 7 days, unless it seems to hold a password or key.
+- When somebody else saved in between, you choose which text stays (**Keep mine** or **Use theirs**).
+- A text that holds a credential is refused. The page names the line.
+- Text that reads like instructions to an AI is **Held back** until a reviewer approves it anyway.
 
 ## Approval
 
-Nothing reaches an AI agent until it is approved. By default the author may approve it (a self-approval); an organization that turns on **High-risk automations and AI knowledge need a second person** under **Organization settings > Approvals** needs a second person. The reviewer sees the documents
-and chooses **Approve** or **Reject** (with a **Reason**). Where a second person is asked for, the organization owner may still approve a
-source they added themselves; the source then says **Approved by the organization owner who added
-it**, and the approval is recorded as a self-approval. Approving asks for a recent sign-in.
+Nothing reaches an AI agent until it is approved. Each file is approved on its own, and an approval is given to exactly the
+text, file name and folder shown. AI agents get only text that is still exactly what was approved. While a new version waits,
+the version in use keeps serving.
 
-| Status | Meaning |
+By default the author may approve it (a self-approval). An organization that turns on **High-risk automations and AI
+knowledge need a second person** under **Organization settings > Approvals** needs a second person, the organization owner
+excepted; everybody who wrote in a version counts as its author. **Reject** asks what should change, and the writer sees the
+reason beside the text. Approving asks for a recent sign-in when the organization asks for re-verification.
+
+| State | Meaning |
 |---|---|
-| **Pending approval** | Waiting for a reviewer. No AI agent reads it. |
-| **Approved** | AI agents may retrieve it. |
+| **Draft** | Not sent yet. No AI agent reads it. |
+| **Waiting** | Sent, waiting for a reviewer. |
+| **Held back** | Waiting, and it reads like instructions to an AI. |
+| **In use** | AI agents may retrieve it. |
 | **Rejected** | Never reaches an AI agent. |
-| **Disabled** | AI agents stopped reading it. Disabling applies at once. |
 | **Replaced** | An older version, replaced by a newer approved one. |
+| **Off** | The folder is off. AI agents read nothing in it. |
 
-Editing a document (**Edit as new version**) creates a pending version. The approved version keeps
-serving until the new one is approved. **Delete document** removes one version; **Delete source**
-removes the source and its documents, and past AI runs keep only the ids and digests of what they
-cited.
+- **History** lists every version. You can compare two of them and restore an old one as a draft.
+- **Move to folder** ends the approval: the file waits again in the new folder. After **Rename**, AI agents keep the old name
+  until the new one is approved.
+- **Delete file** removes every version and the draft, and AI agents stop reading it at once. Past AI runs keep only the ids
+  and digests of what they cited.
 
-## Preview retrieval
+## Try a question
 
-**Preview retrieval** shows which excerpts a chosen AI agent would retrieve for a **Question**.
-It shows document text, so it needs `ai_knowledge:manage`. It checks the AI agent's visibility and
-data ceiling the same way a run does.
+**Try a question** shows which passages an AI would get for a question, for one AI agent or for any. **Include my draft** adds
+your own drafts; only you see that result. It needs `ai_knowledge:manage`.
 
 ## How AI agents use it
 
@@ -73,7 +86,17 @@ data ceiling the same way a run does.
 
 ## API
 
-Routes under `/api/v1/ai/knowledge`: `GET` and `POST /sources`, `GET`, `PATCH` and `DELETE
-/sources/{id}`, `POST /sources/{id}/approve`, `/reject` and `/disable`, `POST
-/sources/{id}/documents`, `DELETE /documents/{id}` and `POST /preview`. Deleting a source and
-approving ask for a recent sign-in.
+Routes under `/api/v1/ai/knowledge`:
+
+| Route | Purpose |
+|---|---|
+| `GET` and `POST /sources`, `GET`, `PATCH` and `DELETE /sources/{id}` | folders |
+| `POST /sources/{id}/approve`, `/reject` and `/disable` | let AI agents read the approved texts of a folder, or not. Approving a folder approves no text; a folder that is already approved answers 409 |
+| `GET` and `POST /files`, `GET`, `PATCH` and `DELETE /files/{id}` | files: list, start, read, rename or move, delete |
+| `PUT`, `POST` and `DELETE /files/{id}/draft` | save a draft, restore a version as a draft, discard it |
+| `POST /files/{id}/versions` | send the draft for approval |
+| `POST /files/{id}/approve` and `/reject` | decide one version. Approving takes the digest of the text that was read |
+| `POST /preview` | try a question |
+
+A save over somebody else's later save answers `409 AI_KNOWLEDGE_DRAFT_CHANGED` with who saved and when. `ai_knowledge:read`
+alone reads only text in use.

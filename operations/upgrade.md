@@ -31,6 +31,56 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.36.5 to v0.37.0
+
+No new required setting. Back up first. The migrations in the `migrate` step add tables, columns and one index, and
+the API does not need to stop. They change no finding. They do take one permission from two built-in roles and mark the
+proxy pools that sensors use. The full list of changes is in the [v0.37.0 changes](#every-change-of-a-release).
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| have people with the built-in **Member** or **Viewer** role who work with leaked accounts | These roles no longer see leaked accounts, and neither do the API keys of these people. Make a role with **See leaked accounts** and add the people to it. Owners and administrators keep the access. Roles you made yourself do not change. |
+| made a role without `ai_triage:read` so that its members do not read AI answers | Whoever may open a finding now reads what the AI wrote about it. What was sent to the model and what it cost still needs `ai_triage:read`. Clients of a pentest campaign no longer get AI answers. |
+| have a large findings table | The upgrade builds one index on it, then drops the index it replaces. Findings can be read and written meanwhile. Keep disk space free for the new index. In a test with 250,000 made-up findings it took 14 MB. |
+| have a large findings table (second index) | The upgrade also builds an index for the open findings of each asset and waits until it is ready. This one replaces none, so it needs its own disk space. In a test with made-up findings on PostgreSQL 17 it took 47 MB for 450,960 findings and 214 MB for 2,044,540. |
+| use automations with **Run AI triage** | The owner of the automation now also needs `ai_triage:trigger` and `findings:write`, with the finding in their data scope. Otherwise the step is refused, and after 20 failed runs in a row the automation is paused. Give the owner the permission, or let a person who has it switch the automation off and on. |
+| receive webhooks from automations | `event_type` is now `workflow_notification`, no longer `test`. Change a receiver that waits for `test`. |
+| put links into the text of Slack or Teams messages of an automation | Addresses in the text are no longer clickable. Put the address into the link field of the step, which stays a button. |
+| use a proxy pool on a sensor | The pool keeps carrying every target, internal ones too, until somebody answers **Where does this proxy lead?** on the Proxies page. See [Proxies for scans](../sensors/proxies.md#where-a-pool-leads). |
+| set proxy pools with a script | Send `carries` with a new pool. Setting a pool for a sensor answers `409 PROXY_POOL_REACH_UNANSWERED` until the pool has an answer. |
+| connected your own AI application or script over MCP | For a connected application `list_findings` now starts with the filters of the Findings page: open findings, no compliance checks. `left_out` says how many are hidden. Send `state=all`, `severity=info` or `practice=compliance` for the rest. API keys work as before. |
+| import leaked accounts with a script | A resolved leak is reopened only by new evidence, and `reactivate_resolved` is `true` when a JSON import leaves it out. A CSV row that cannot be read is reported with its number, and a file without one readable row answers 422. |
+| approve or activate exclusions with a script | The answer can be `409 EXCLUSION_CLOSES_CRITICAL_FINDINGS`. Send `{"confirm_critical": true}` to go on. |
+| approve AI knowledge with a script | Approving a folder no longer approves the texts in it. Approve each file with `POST /api/v1/ai/knowledge/files/{id}/approve`. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Open counts on dashboards leave out findings that are [held for a check](../user-guide/05-exposures-and-findings.md#held-findings), so they can be lower. A background job counts again; no finding changes. The chart marks the day. | Nothing. |
+| The net change of open findings follows a finding that is reopened, held or released. What came back before the upgrade is not known: a period that began earlier says from which date its change is complete. | Nothing. |
+| The open findings of an asset group can be lower: compliance results and assets out of scope no longer count, and findings linked as one issue count once. | Nothing. |
+| The number of exposed services on the attack surface summary can go up: services of assets with public exposure were missing. Priorities and grades do not change by it. | Nothing. |
+| `server doctor` and the log at the start say how many live automations ask the AI with an owner who may not. | Fix the owner of each one. The page of the automation names the missing permission. |
+| A message step of an automation fails when its channel is not connected or refuses the message. Before, it was shown as sent. The steps after it do not run. | Repair the channel. |
+| An automation that starts when an AI run ends and asks the AI again can no longer be saved or switched on. | Change its trigger. |
+| Where the organization has or had a proxy pool, a scan does not close a finding on an internal address that was last seen before the upgrade, until a scan has seen it again. | Start a retest, or close it by hand. |
+| Priorities of findings on assets that were changed from public to private correct themselves in the first run. Deadlines are not moved later. | Nothing. |
+| An AI agent can no longer be made the assignee of a finding, a task or a campaign. What was assigned before stays. | Nothing. |
+| Input tokens include what the AI provider had in its cache (Claude format), so the monthly limit can be reached earlier. | Check the limit if your provider or gateway caches. |
+| A member with limited data access can change an exclusion of a name only when they also see the assets on its addresses. | Let somebody with access to all assets change it. |
+| PostgreSQL cleans up the findings table after 2% of its rows changed instead of 20%: more often, with less work each time. | Nothing. |
+| [Ask](../user-guide/ask.md) is off. Until it is set up, only owners and administrators see its button. | Turn it on, or save it as off to hide the button. |
+| A browser tab opened before the upgrade does not update the AI status of a finding by itself. | Reload the page. |
+
+### Before you go back to v0.36.5
+
+An earlier version sends every target of a sensor through the pool set for it, internal ones too, also when the pool was
+answered "out to the internet". Take such a pool off its sensors first. The answers, and AI knowledge drafts that were not
+sent, are lost. The built-in Member and Viewer roles see leaked accounts again.
+
 ## From v0.36.4 to v0.36.5
 
 No new setting, no migration and nothing to check first. In v0.36.4 the page of new AI work showed no token

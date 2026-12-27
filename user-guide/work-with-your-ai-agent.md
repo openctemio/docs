@@ -77,8 +77,8 @@ sequenceDiagram
    [policy](12-connect-an-ai-assistant.md#the-policy-fields) leaves them out and the agent can only
    read.
 2. **Pick the work.** Give the agent one finding. It reads the title, severity, status, CVE and asset,
-   not the description or the evidence. Tell it what it needs to know, and the address to test: the
-   finding may not hold the whole address.
+   not the description or the evidence. From v0.37.0 it also reads the address to test (`target`), when
+   the finding holds it whole. Otherwise tell the agent the address, and what else it needs to know.
 3. **Check the scope.** The agent asks with `check_scope` before it sends anything. The answer
    needs the right to see the scope. The Fixer and Fix lead roles do not have it, so an agent
    connected by one of them gets no answer and does not test.

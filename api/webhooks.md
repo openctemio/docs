@@ -38,6 +38,10 @@ Delivery rules that apply to every channel:
   2 hours, 6 hours, 12 hours and 24 hours (8 attempts, about 45 hours), then given up.
   Each delivery carries an `Idempotency-Key` header (`outbox-<event id>`), identical across
   retries and redeliveries, so a receiver can drop duplicates.
+- **A message step of an automation** that names one channel is sent straight to it, once: it is not
+  in the outbox and is not retried. Its `event_type` is `workflow_notification` and its id is
+  `automation-<uuid>`, the same for the same step of the same run. When the channel does not take
+  the message, the step fails and the run says why.
 - **No redirects.** A `3xx` answer is a failed delivery: the body is never forwarded to another
   host.
 - **Outbound address checks.** Webhook and HEC URLs are checked when the channel is saved and again
@@ -111,6 +115,7 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 | `event_type` | the event type, for example `new_finding`, `sensor.offline` or `ci.gate_failing` (list in [Notification channels](../configuration/notifications.md#events)); `test` for a test delivery |
 | `event_version` | version of this event type's payload (`1` today); an incompatible change to a type raises it and is announced in the changelog |
 | `idempotency_key` | the same value as the `Idempotency-Key` and `webhook-id` headers |
+| `finding_id` | only from an automation whose run is about exactly one finding: its id. It grants nothing; the receiver reads the finding with its own rights |
 | `occurred_at` | when the event happened, RFC 3339 UTC |
 | `timestamp` | when this attempt was sent, RFC 3339 UTC |
 | `title`, `body` | the rendered message (a channel's message template, if set, is applied) |
@@ -123,7 +128,8 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 Any `2xx` answer is success; anything else, or no answer within 30 seconds, is a failure and is
 retried. Only the first 1 MiB of a response body is read.
 
-Older releases sent `"event_type": "notification"` for every event; match the event types instead.
+Older releases sent `"event_type": "notification"` for every event, and `"test"` with a new id each
+time from a message step of an automation; match the event types instead.
 
 ### Verifying generic webhooks
 
@@ -132,7 +138,7 @@ library for that format verifies them:
 
 | Header | Value |
 |---|---|
-| `webhook-id` | `outbox-<event id>`, the same on every retry and redelivery of the event (`msg_<random>` for a test delivery) |
+| `webhook-id` | `outbox-<event id>`, the same on every retry and redelivery of the event (`automation-<uuid>` from a message step of an automation, `msg_<random>` for a test delivery) |
 | `webhook-timestamp` | Unix seconds when this attempt was sent |
 | `webhook-signature` | `v1,<base64 HMAC-SHA256>` over `<webhook-id>.<webhook-timestamp>.<raw body>`; two space-separated signatures while a rotated secret overlaps |
 

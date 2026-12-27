@@ -116,15 +116,21 @@ flowchart TD
   (for a manual run, the person who starts it) is a member of the campaign or an
   administrator. A notification step never sends a pentest finding to a channel, as
   ticket steps already do not: the step shows as refused, in the preview too.
+- From v0.37.0 **Run AI triage** needs the owner of the automation to hold
+  `ai_triage:trigger` and `findings:write`, with the finding in their data scope.
+  Automations together ask the AI about one finding at most 3 times a day; a person
+  can always ask. An automation that starts when an AI run ends cannot ask the AI again.
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
 | Too many runs in an hour | A failed run starting with "THROTTLED:" | Narrow the trigger filters |
-| A step the owner may not run | Step refused: not authorized | Publish it again as someone with that permission |
+| A step the owner may not run | Step refused: not authorized. From v0.37.0 the administrators get a notice at the first refused run, and the page of the automation names the missing permission | Give the owner the permission, or let a person who has it switch the automation off and on, or publish it again |
 | A ticket step is below the create policy, or over the daily limit | The step shows **Held** with the reason and no issue is made. A held GitHub issue is not stored: the next run decides again | Change **When to create issues** on the connection, or create the ticket from the finding |
 | A step times out | "step timed out"; the steps after it are skipped, other branches go on | Check the integration the step calls |
+| A channel is not connected or refuses the message (from v0.37.0) | The message step fails and the run says why; the steps after it do not run. Nothing is sent twice | Repair the channel, then run it again |
+| The channel does not want messages of that severity (from v0.37.0) | The message step shows **Held** with the reason | Change the severities of the channel if you want them |
 | The run reaches its change cap | Run paused | **Continue** or **Cancel** after checking it |
 | The platform restarts during a run | The run fails after an hour | Run it again if needed |
 | The last 20 runs failed | The automation is switched off | Fix it and switch it on again |

@@ -398,6 +398,9 @@ the trigger skipped is not looked at again.
   shows as refused, in **Preview** too. Any other step about a pentest finding runs
   only when the automation's owner (for **Run now**, the person who starts it) is a
   member of its campaign or an administrator.
+- From v0.37.0 **Run AI triage** runs only when the automation's owner may ask the AI (`ai_triage:trigger` and
+  `findings:write`), and a message step fails when its channel did not take the message. See
+  [What stops a rule](../how-it-works/remediation/automations.md#what-stops-a-rule).
 - From v0.32.0 saving an automation writes the automation, its steps and its
   connections in one transaction: a save that fails part way leaves the previous
   graph as it was.

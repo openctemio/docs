@@ -191,7 +191,8 @@ opens the right tab.
 | **Provider** | The consent to AI triage and the **AI source**, with its connection test. |
 | **Use cases** | What each AI result may do and how much data it may see ([use cases](ai-use-cases.md)), and the limits on changes without a person. |
 | **Features** | **Automatic triage** and **AI agents**. |
-| **Knowledge** | The sources AI agents cite, for people who may read them (`ai_knowledge:read`). |
+| **Assistant** | From v0.37.0: whether members can [ask questions](ask.md#turn-it-on), what may be sent, how many questions, and how long conversations are kept. |
+| **Knowledge** | The sources AI agents cite, for people who may read them (`ai_knowledge:read`). From v0.37.0 a page of its own. |
 | **Limits and data** | **Use and limits** (this month's use against the monthly limit, and the highest TLP sent to AI, with a link to the policy) and **Data masking**. |
 | **Activity** | The latest AI events from the audit log, for people who may read it. |
 
@@ -224,7 +225,9 @@ opens the right tab.
   tests the values on the page before you save, and the reason says what to do:
   key refused, no permission, quota used up, wrong address, a base URL without
   `/v1`, model not found, certificate not trusted, no answer in time, too many
-  requests, model still loading, or an answer in another format.
+  requests, model still loading, or an answer in another format. From v0.37.0
+  **Model** comes after the address and the key and lists the models the provider has;
+  you can still type any name.
 - **Requests at the same time** (from v0.36.1, own provider): how many questions
   the model gets at once, 1 to 100 (from v0.36.2 under **Advanced**). Left empty,
   v0.36.1 uses 5 for a cloud provider and 2 for a server at your own address.

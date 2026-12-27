@@ -210,6 +210,8 @@ finding's timeline, so the history stays in OpenCTEM.
   group in Jira, and internal service-desk notes, are never copied. Edits of
   a comment show as one "edited" entry with the latest text; a comment
   deleted in Jira stays.
+  From v0.37.0 a check result that OpenCTEM posted on the issue is not copied
+  back. If somebody edits it in Jira, the edited text is copied with their name.
 - **Status changes** of the issue are always recorded (from, to, who moved
   it). They do not change the finding by themselves.
 - Each comment or change is recorded once, even when Jira sends it again.
