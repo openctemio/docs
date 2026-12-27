@@ -44,6 +44,7 @@ proxy pools that sensors use. The full list of changes is in the [v0.37.0 change
 | have people with the built-in **Member** or **Viewer** role who work with leaked accounts | These roles no longer see leaked accounts, and neither do the API keys of these people. Make a role with **See leaked accounts** and add the people to it. Owners and administrators keep the access. Roles you made yourself do not change. |
 | made a role without `ai_triage:read` so that its members do not read AI answers | Whoever may open a finding now reads what the AI wrote about it. What was sent to the model and what it cost still needs `ai_triage:read`. Clients of a pentest campaign no longer get AI answers. |
 | have a large findings table | The upgrade builds one index on it, then drops the index it replaces. Findings can be read and written meanwhile. Keep disk space free for the new index. In a test with 250,000 made-up findings it took 14 MB. |
+| have a large findings table (second index) | The upgrade also builds an index for the open findings of each asset and waits until it is ready. This one replaces none, so it needs its own disk space. In a test with made-up findings on PostgreSQL 17 it took 47 MB for 450,960 findings and 214 MB for 2,044,540. |
 | use automations with **Run AI triage** | The owner of the automation now also needs `ai_triage:trigger` and `findings:write`, with the finding in their data scope. Otherwise the step is refused, and after 20 failed runs in a row the automation is paused. Give the owner the permission, or let a person who has it switch the automation off and on. |
 | receive webhooks from automations | `event_type` is now `workflow_notification`, no longer `test`. Change a receiver that waits for `test`. |
 | put links into the text of Slack or Teams messages of an automation | Addresses in the text are no longer clickable. Put the address into the link field of the step, which stays a button. |
@@ -70,6 +71,7 @@ proxy pools that sensors use. The full list of changes is in the [v0.37.0 change
 | An AI agent can no longer be made the assignee of a finding, a task or a campaign. What was assigned before stays. | Nothing. |
 | Input tokens include what the AI provider had in its cache (Claude format), so the monthly limit can be reached earlier. | Check the limit if your provider or gateway caches. |
 | A member with limited data access can change an exclusion of a name only when they also see the assets on its addresses. | Let somebody with access to all assets change it. |
+| PostgreSQL cleans up the findings table after 2% of its rows changed instead of 20%: more often, with less work each time. | Nothing. |
 | [Ask](../user-guide/ask.md) is off. Until it is set up, only owners and administrators see its button. | Turn it on, or save it as off to hide the button. |
 | A browser tab opened before the upgrade does not update the AI status of a finding by itself. | Reload the page. |
 
