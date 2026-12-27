@@ -511,6 +511,8 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
   an assessment; the result appears as **AI analysis** on the Overview tab. From
   v0.37.0 the page says whether the question waits (with how many ahead, when known),
   is being worked on or is on hold and why, and everybody who may open the finding reads the answer.
+- The **AI work** page lists the findings you asked the AI about, from v0.37.0. When the answer differs from the finding,
+  **Keep it as it is** notes that you looked and changes nothing on the finding.
 - **Ask about this** in the **⋯** menu, when your organization has [Ask](ask.md) on.
 - The **⋯** menu: **Copy link**, **Create ticket** and **Mark as duplicate**
   (search a finding on the same asset; comments, retests, evidence and tickets
