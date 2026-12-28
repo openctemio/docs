@@ -287,7 +287,7 @@ Beside it are the tries that were refused in the last 30 days without leaving a 
 an account, with how, how often, and first and last: a password for an address without a
 password here, a refused Google, Microsoft or GitHub sign-in, and "Forgot password" without
 a link. They stay after a restart or an upgrade. Refusals by an organization's own single
-sign-on are not in it yet.
+sign-on are not in it yet, and neither is "Forgot password" while the server cannot send email.
 
 - There is no list to browse: the address is stored only as a keyed hash, for 30 days,
   also after the account is erased.
