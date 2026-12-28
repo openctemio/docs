@@ -241,7 +241,7 @@ are kept without a link to the organization.
   written the request answers 503, nothing is deleted and the approval is handed
   back. `organization.purged` follows the deletion.
 
-![The Another platform owner must approve dialog over the Delete Example Corp now dialog, with the reason for the request]({{ site.baseurl }}/assets/images/console/second-approval.png)
+![The Another platform owner must approve dialog for deleting Example Corp now, over the organization page, with the reason for the request]({{ site.baseurl }}/assets/images/console/second-approval.png)
 *Figure: Delete now asks for a second platform owner's approval.*
 
 Data handling and erasure: [Data handling](../security/data-handling.md).

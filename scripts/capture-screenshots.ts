@@ -23,6 +23,15 @@ const ROOT = join(HERE, '..', '..')
 const OUT = process.env.SHOTS_DIR ?? join(ROOT, 'assets', 'images')
 const TEXT_DIR = process.env.TEXT_DIR
 const MAX_BYTES = 300 * 1024
+// The website set is also taken in the other language of the site and for
+// phones: SHOT_LANG=en|vi, SHOT_SIZE=desktop|phone. Only "website" images
+// have these variants; their file names get -vi, -phone or -phone-vi.
+const LANG = process.env.SHOT_LANG === 'vi' ? 'vi' : 'en'
+const PHONE = process.env.SHOT_SIZE === 'phone'
+const VARIANT = LANG !== 'en' || PHONE
+const SUFFIX = `${PHONE ? '-phone' : ''}${LANG === 'vi' ? '-vi' : ''}`
+// The console's words in both languages, where a shot has to click on one.
+const T = (en: string, vi: string) => (LANG === 'vi' ? vi : en)
 // The argument is a plain text to look for in "section/name", never a pattern.
 const FILTER = process.argv[2] ? new RegExp(process.argv[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : null
 const st = loadState()
@@ -60,7 +69,7 @@ async function prepare(page: Page, consolePage = false) {
   // A request that came from the Docker bridge shows a private address: show a documentation address instead.
   // The console and the sensor approval page show the caller's address: there, loopback too.
   await page.evaluate((loopback) => {
-    const priv = loopback ? /\b127\.0\.0\.1\b/g : /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
+    const priv = loopback ? /\b(127\.0\.0\.1|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)\b(?!\/\d)/g : /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if (priv.test(n.textContent ?? '')) n.textContent = (n.textContent ?? '').replace(priv, '192.0.2.45')
   }, consolePage)
@@ -95,20 +104,40 @@ async function settle(page: Page, extra = 1200) {
   await page.waitForTimeout(extra)
 }
 
-// Writes a palette PNG (1440 px wide at most), or a WebP when the PNG is over 300 KB.
+// A dashboard card is as tall as its grid cell: end 16 px under its content.
+// The element must be inside the viewport, or what is below it is not painted.
+async function trimBelow(buf: Buffer, loc: ReturnType<Page['locator']>): Promise<Buffer> {
+  const { bottom, width } = await loc.evaluate((root) => {
+    const box = root.getBoundingClientRect()
+    let bottom = 0
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+      const shown = el.matches('svg, img, canvas, button') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())
+      const r = el.getBoundingClientRect()
+      if (shown && r.width > 1 && r.height > 1) bottom = Math.max(bottom, r.bottom - box.top)
+    }
+    return { bottom, width: box.width }
+  })
+  const meta = await sharp(buf).metadata()
+  const height = Math.min(meta.height!, Math.round((bottom + 16) * (meta.width! / width)))
+  return sharp(buf).extract({ left: 0, top: 0, width: meta.width!, height }).png().toBuffer()
+}
+
+// Writes a PNG without dithering, which leaves pale patches on flat areas.
+// The website makes its own webp files and keeps every pixel (lossless). A
+// documentation image over 300 KB gets a 256-colour palette instead, under the
+// same file name.
 async function save(buf: Buffer, section: string, name: string): Promise<string> {
   mkdirSync(join(OUT, section), { recursive: true })
   const png = join(OUT, section, `${name}.png`)
-  const webp = join(OUT, section, `${name}.webp`)
-  for (const f of [png, webp]) if (existsSync(f)) unlinkSync(f)
-  const img = sharp(buf)
+  if (existsSync(png)) unlinkSync(png)
+  let img = sharp(buf)
+  const website = section.startsWith('website')
   const meta = await img.metadata()
-  const resized = meta.width && meta.width > 1440 ? img.resize({ width: 1440 }) : img
-  await resized.clone().png({ palette: true, quality: 90, effort: 10, compressionLevel: 9 }).toFile(png)
-  if (statSync(png).size <= MAX_BYTES) return png
-  unlinkSync(png)
-  await resized.clone().webp({ quality: 82, effort: 6 }).toFile(webp)
-  return webp
+  if (!website && meta.width && meta.width > 1440) img = img.resize({ width: 1440 })
+  await img.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(png)
+  if (!website && statSync(png).size > MAX_BYTES)
+    await img.clone().png({ palette: true, colours: 256, dither: 0, quality: 100, effort: 10, compressionLevel: 9 }).toFile(png)
+  return png
 }
 
 interface Shot {
@@ -124,6 +153,17 @@ interface Shot {
   clip?: { x: number; y: number; width: number; height: number }
   // Space kept around a cropped element, in pixels.
   pad?: number
+  // Cut the cropped element off below its last line (a dashboard card is as
+  // tall as its grid cell).
+  trim?: boolean
+  until?: Phone['until']
+  // Cut the picture around these parts of the page (their common box).
+  around?: Around
+  // End the picture shortly under the content, where no row is cut.
+  fit?: boolean
+  // The file of the English website picture ends in -en.
+  // The picture is about the assistant: keep its button.
+  assistant?: boolean
   // A signed-out page (sign-in, set password, device code): the logo, the
   // card and the language link, centered at 1440 px.
   authCard?: boolean
@@ -136,6 +176,133 @@ interface Shot {
   as?: 'alex' | 'admin' | 'adminro' | 'anon'
   height?: number
   width?: number
+  // The phone version of a website image (390 px wide).
+  phone?: Phone
+}
+
+interface Phone {
+  route?: Shot['route']
+  open?: Shot['open']
+  // Element to crop to. Without it the picture starts at 'from' (the page
+  // title) and is at most 'max' px high, cut where no line of text is split.
+  crop?: Shot['crop']
+  pad?: number
+  from?: (page: Page) => ReturnType<Page['locator']>
+  around?: Around
+  max?: number
+  // From 'from' down to the bottom of the screen (a bar is pinned there).
+  toBottom?: boolean
+  // End at the lowest row or card edge within 'max' that cuts through nothing.
+  atRow?: boolean
+  // Cut a cropped card just above this part of it.
+  until?: (page: Page) => ReturnType<Page['locator']>
+  // Space above 'from'.
+  lead?: number
+  // A taller phone screen, when the part to show does not fit in one.
+  height?: number
+}
+
+async function fitClip(page: Page) {
+  const vp = page.viewportSize()!
+  const height = await page.evaluate((vh) => {
+    const spans: [number, number][] = []
+    let content = 0
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const atom = el.matches('tr, li, button, a, input, svg, img') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())
+      const r = el.getBoundingClientRect()
+      if (!atom || r.height <= 1 || r.width <= 1 || r.height >= 200) continue
+      spans.push([r.top, r.bottom])
+      if (el.closest('main')) content = Math.max(content, r.bottom)
+    }
+    let cut = Math.max(520, content + 28)
+    for (let moved = true; moved; ) {
+      moved = false
+      for (const [a, b] of spans)
+        if (a - 3 < cut && b + 6 > cut) {
+          cut = Math.ceil(b + 7)
+          moved = true
+        }
+    }
+    return Math.min(vh, cut)
+  }, vp.height)
+  return { x: 0, y: 0, width: vp.width, height }
+}
+
+type Around = (page: Page) => ReturnType<Page['locator']>[]
+
+async function aroundClip(page: Page, around: Around, pad = 12) {
+  const boxes = []
+  for (const loc of around(page)) {
+    await loc.waitFor({ timeout: 15000 })
+    boxes.push((await loc.boundingBox())!)
+  }
+  const vp = page.viewportSize()!
+  const x = Math.max(0, Math.min(...boxes.map((b) => b.x)) - pad)
+  const y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - pad)
+  const right = Math.min(vp.width, Math.max(...boxes.map((b) => b.x + b.width)) + pad)
+  const bottom = Math.min(vp.height, Math.max(...boxes.map((b) => b.y + b.height)) + pad)
+  return { x, y, width: right - x, height: bottom - y }
+}
+
+// The part of a phone page to show: from the title down to the last place that
+// cuts through no text, icon, table row or control.
+async function phoneClip(page: Page, phone: Phone) {
+  const from = phone.from ? phone.from(page) : page.locator('main h1, main h2').first()
+  await from.waitFor({ timeout: 15000 })
+  if (phone.toBottom) {
+    const vp = page.viewportSize()!
+    const y = Math.max(0, Math.round((await from.boundingBox())!.y - 16))
+    return { x: 0, y, width: vp.width, height: vp.height - y }
+  }
+  await from.evaluate((el) => {
+    el.scrollIntoView({ block: 'start' })
+    window.scrollBy(0, -80)
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight && p.scrollTop > 0) p.scrollTop = Math.max(0, p.scrollTop - 80)
+  })
+  await page.waitForTimeout(400)
+  const box = (await from.boundingBox())!
+  const top = Math.max(0, Math.round(box.y - (phone.lead ?? 16)))
+  const vh = page.viewportSize()!.height
+  if (phone.atRow) {
+    const height = await page.evaluate(({ top, max }) => {
+      const all = Array.from(document.querySelectorAll('main *'))
+      const content: DOMRect[] = []
+      for (const el of all)
+        if (el.matches('svg, img, canvas') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())) content.push(el.getBoundingClientRect())
+      let best = 0
+      for (const el of all) {
+        const r = el.getBoundingClientRect()
+        if (r.width < 150 || r.height < 24 || r.bottom > top + max - 4 || r.bottom <= best) continue
+        if (!content.some((c) => c.height > 0 && c.top < r.bottom - 1 && c.bottom > r.bottom + 1)) best = r.bottom
+      }
+      return Math.round(best - top + 4)
+    }, { top, max: Math.min(phone.max ?? 700, vh - top) })
+    return { x: 0, y: top, width: page.viewportSize()!.width, height }
+  }
+  const height = await page.evaluate(({ top, max }) => {
+    const spans: [number, number][] = []
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const atom = el.matches('tr, li, button, a, input, svg, img, canvas, label, [role="tab"], [data-slot="badge"]') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())
+      if (!atom) continue
+      const r = el.getBoundingClientRect()
+      if (r.height > 0 && r.width > 0 && r.height < 200) spans.push([r.top, r.bottom])
+    }
+    let cut = Math.min(top + max, Math.max(...spans.filter(([a]) => a >= top).map(([, b]) => b)) + 20)
+    for (let moved = true; moved; ) {
+      moved = false
+      for (const [a, b] of spans)
+        if (a - 4 < cut && b + 8 > cut) {
+          cut = Math.floor(a - 6)
+          moved = true
+        }
+    }
+    return cut - top
+  }, { top, max: Math.min(phone.max ?? 700, vh - top) })
+  const sheet = await from.evaluate((el) => {
+    const r = el.closest('[role="dialog"]')?.getBoundingClientRect()
+    return r && { x: r.x + 1, width: r.width - 1 }
+  })
+  return { x: sheet?.x ?? 0, y: top, width: sheet?.width ?? page.viewportSize()!.width, height }
 }
 
 const isConsole = (shot: Shot) => shot.as === 'admin' || shot.as === 'adminro' || shot.section === 'console' || shot.name.startsWith('console-')
@@ -152,7 +319,11 @@ function refresh() {
 async function shoot(ctx: BrowserContext, shot: Shot) {
   refresh()
   const page = await ctx.newPage()
-  if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
+  if (PHONE) {
+    const p = shot.phone ?? {}
+    if (p.height) await page.setViewportSize({ width: 390, height: p.height })
+    shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, until: p.until, fit: false, clip: undefined, height: undefined, width: undefined }
+  } else if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
   if (shot.withEmail)
     await page.route('**/auth/providers*', async (route) => {
       const res = await route.fetch()
@@ -178,6 +349,11 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
     await page.waitForTimeout(300)
     // Once more: a page that refreshed meanwhile has drawn its text again.
     await prepare(page, isConsole(shot) || shot.name === 'pair-dialog')
+    // The assistant's floating button lies over the content: not in a cut-out
+    // of one part of a page, nor on a phone.
+    // It stays where a picture is about it.
+    if (!shot.assistant)
+      await page.addStyleTag({ content: 'button[aria-keyshortcuts="Meta+J Control+J"] { display: none !important; }' })
     let buf: Buffer
     if (shot.authCard) {
       const form = await page.locator('main form').first().boundingBox()
@@ -198,14 +374,23 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
         box && vp && box.y >= 0 && box.y + box.height <= vp.height
           ? await page.screenshot({ clip: box, animations: 'disabled' })
           : await loc.screenshot({ animations: 'disabled' })
+      if (shot.trim) buf = await trimBelow(buf, loc)
+      if (shot.until) {
+        const [outer, part] = [await loc.boundingBox(), await shot.until(page).boundingBox()]
+        const meta = await sharp(buf).metadata()
+        const pad = shot.pad ?? 0
+        const height = Math.round((part!.y - outer!.y + pad - 2) * (meta.width! / (outer!.width + 2 * pad)))
+        buf = await sharp(buf).extract({ left: 0, top: 0, width: meta.width!, height }).png().toBuffer()
+      }
     } else {
-      buf = await page.screenshot({ clip: shot.clip, animations: 'disabled' })
+      const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip
+      buf = await page.screenshot({ clip, animations: 'disabled' })
     }
-    const file = await save(buf, shot.section, shot.name)
+    const file = await save(buf, shot.section, shot.name + SUFFIX)
     if (TEXT_DIR) {
       mkdirSync(TEXT_DIR, { recursive: true })
       const text = await page.evaluate(() => document.body.innerText + '\n' + Array.from(document.querySelectorAll('input, textarea')).map((e) => (e as HTMLInputElement).value).join('\n'))
-      writeFileSync(join(TEXT_DIR, `${shot.section.replace(/\//g, '_')}__${shot.name}.txt`), text)
+      writeFileSync(join(TEXT_DIR, `${shot.section.replace(/\//g, '_')}__${shot.name}${SUFFIX}.txt`), text)
     }
     log('ok  ', file.replace(ROOT + '/', ''), `${Math.round(statSync(file).size / 1024)} KB`)
   } catch (e) {
@@ -264,14 +449,15 @@ async function consoleSignIn(page: Page, elevate: boolean) {
   }
 }
 
-async function context(browser: Browser, who: 'alex' | 'admin' | 'adminro' | 'anon', dark = false): Promise<BrowserContext> {
-  const ctx = await browser.newContext({
+async function context(browser: Browser, who: 'alex' | 'admin' | 'adminro' | 'anon', dark = false, website = false): Promise<BrowserContext> {
+  const options = {
     viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
-    colorScheme: dark ? 'dark' : 'light',
-    locale: 'en-US',
+    deviceScaleFactor: website ? 2 : 1,
+    colorScheme: dark ? ('dark' as const) : ('light' as const),
+    locale: LANG === 'vi' ? 'vi-VN' : 'en-US',
     timezoneId: 'Europe/London',
-  })
+  }
+  const ctx = await browser.newContext({ ...options, locale: 'en-US', deviceScaleFactor: 1 })
   await ctx.addInitScript((theme) => {
     try {
       localStorage.setItem('theme', theme)
@@ -282,7 +468,20 @@ async function context(browser: Browser, who: 'alex' | 'admin' | 'adminro' | 'an
   if (who === 'alex') await uiSignIn(page, 'alex@example.com')
   else await consoleSignIn(page, who === 'admin')
   await page.close()
-  return ctx
+  if (!website) return ctx
+  // Sign-in is done in English at desktop size; the pictures are taken in a
+  // context of the wanted language and size with that session. The console
+  // keeps the chosen language in the "locale" cookie (one per host).
+  const state = await ctx.storageState()
+  await ctx.close()
+  const shots = await browser.newContext({
+    ...options,
+    ...(PHONE ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : {}),
+    storageState: state,
+  })
+  await shots.addCookies([{ name: 'locale', value: LANG, url: WEB }])
+  await shots.addInitScript((theme) => localStorage.setItem('theme', theme), dark ? 'dark' : 'light')
+  return shots
 }
 
 // ---------------------------------------------------------------------------
@@ -291,6 +490,8 @@ async function context(browser: Browser, who: 'alex' | 'admin' | 'adminro' | 'an
 
 const alex = await signIn(st, 'alex@example.com')
 const get = <T = any>(path: string) => call<T>('GET', path, undefined, alex.accessToken)
+// The bell shows what is unread: nothing, in a picture.
+await call('POST', '/api/v1/notifications/read-all', {}, alex.accessToken).catch((e) => log('skip read-all', (e as Error).message))
 const rows = (r: any) => r?.data ?? r?.items ?? []
 const assets = rows(await get('/api/v1/assets?per_page=200'))
 const findings = rows(await get('/api/v1/findings?per_page=200'))
@@ -301,6 +502,17 @@ const campaigns = rows(await get('/api/v1/remediation/campaigns?per_page=20').ca
 const pentestCampaigns = rows(await get('/api/v1/pentest/campaigns?per_page=20').catch(() => ({ data: [] })))
 const mappings = rows(await get('/api/v1/import-mappings?per_page=20').catch(() => ({ data: [] })))
 const pentestId = pentestCampaigns.find((c: any) => c.name === 'Q4 external penetration test')?.id
+const orgDashboards = rows(await get('/api/v1/organization/dashboards').catch(() => ({ data: [] })))
+// The exposure flow is a widget of the Operations dashboard.
+const operationsId = orgDashboards.find((d: any) => d.name === 'Operations')?.id
+// "/" opens the dashboard the viewer last chose.
+const openOperations = async (page: Page) => {
+  if (!operationsId) throw new Error('no Operations dashboard')
+  await page.evaluate((id) => localStorage.setItem('openctem:dashboard-choice', `organization:${id}`), operationsId)
+  await page.reload()
+  await settle(page)
+  await refreshDashboard(page)
+}
 const labsId = st.ids.labs
 const workflowId = workflows.find((w: any) => w.name === 'External attack surface')?.id
 // The blocked pull request run of demo-seed/sql/45-docs-extra.sql.
@@ -370,8 +582,12 @@ const tab = (name: RegExp) => async (page: Page) => {
   await page.waitForTimeout(800)
 }
 // The figures are a snapshot of up to an hour ago: compute them now.
+const flowCard = (page: Page) => page.locator('[data-widget-index]').filter({ has: page.getByTestId('exposure-flow') }).first()
+const postureCard = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: page.locator('a[href*="posture"]') }).last()
+const maskingCard = (page: Page) => [page.locator('#ai-masking [data-slot="card-title"]').first(), page.getByTestId('ai-masking-secrets').locator('xpath=..')]
+const stageHealth = (page: Page) => page.getByText(T('CTEM stage health', 'Tình trạng các giai đoạn CTEM'), { exact: true })
 const refreshDashboard = async (page: Page) => {
-  await page.getByRole('button', { name: /^refresh/i }).first().click()
+  await page.getByRole('button', { name: /^(refresh|làm mới)/i }).first().click()
   await page.waitForTimeout(5000)
 }
 const dialog = (page: Page) => page.getByRole('dialog').last()
@@ -509,13 +725,12 @@ const shots: Shot[] = [
   {
     // The ticket noise widgets at the end of the Operations dashboard, opened from the dashboard's name.
     section: 'user-guide', name: 'ticket-noise', route: '/',
-    clip: { x: 256, y: 570, width: 1184, height: 322 },
+    height: 2400, pad: 12,
+    around: (page) => ['Tickets per team per week', 'Ticket outcomes'].map((t) => page.locator('[data-widget-index]').filter({ hasText: t }).last()),
     open: async (page) => {
       await page.getByRole('button', { name: /^switch dashboard/i }).first().click()
       await page.getByRole('menuitem', { name: /Operations/ }).or(page.getByRole('option', { name: /Operations/ })).first().click()
       await settle(page)
-      await page.getByText('Tickets per team per week').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
-      await page.evaluate(() => window.scrollBy(0, -120))
     },
   },
   { section: 'user-guide', name: 'phone-findings', route: '/findings', width: 390, height: 844 },
@@ -661,7 +876,15 @@ const shots: Shot[] = [
   { section: 'api', name: 'mcp-connect', route: '/settings/mcp' },
   { section: 'api', name: 'mcp-policy', route: '/settings/mcp?tab=policy' },
   { section: 'api', name: 'mcp-applications', route: '/settings/mcp?tab=applications' },
-  { section: 'api', name: 'mcp-remote', route: '/settings/mcp', open: tab(/remote or vps/i) },
+  {
+    section: 'api', name: 'mcp-remote', route: '/settings/mcp',
+    open: async (page) => {
+      const fold = page.getByRole('button', { name: /another machine/i }).first()
+      await fold.click()
+      await page.waitForTimeout(500)
+      await fold.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    },
+  },
   { section: 'api', name: 'mcp-device-code', route: '/oauth/device', authCard: true },
   {
     section: 'user-guide', name: 'mcp-consent', route: '/',
@@ -673,19 +896,65 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'notification-channels', route: '/settings/integrations/notifications' },
   { section: 'user-guide', name: 'settings-general', route: '/settings/general' },
 
-  // The website (openctemio/website, src/assets/shots)
-  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, open: refreshDashboard },
-  { section: 'website', name: 'scope-entries', route: '/scope' },
-  { section: 'website', name: 'assets-domains', route: '/assets?types=domain,subdomain' },
-  { section: 'website', name: 'exposure-chains', route: '/exposure-chains' },
-  { section: 'website', name: 'retest-queue', route: '/validation/retests' },
-  { section: 'website', name: 'remediation', route: '/remediation' },
-  { section: 'website', name: 'dashboard-templates', route: '/dashboards' },
-  { section: 'website', name: 'attack-surface', route: '/attack-surface' },
-  { section: 'website', name: 'certificates', route: '/attack-surface/certificates' },
-  { section: 'website', name: 'findings', route: '/findings' },
-  { section: 'website', name: 'ready-to-close', route: '/findings/ready-to-close' },
-  { section: 'website', name: 'ci-cd', route: '/ci-cd' },
+  // The website (openctemio/website, src/assets/shots). Each entry is also
+  // taken in Vietnamese and at phone size (SHOT_LANG, SHOT_SIZE).
+  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, height: 867, open: refreshDashboard, phone: { height: 1000, max: 780, atRow: true } },
+  { section: 'website', name: 'exposure-flow-light', height: 1200, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'exposure-flow-dark', height: 1200, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'scope-entries', route: '/scope', height: 889 },
+  { section: 'website', name: 'assets-domains', route: '/assets?types=domain,subdomain', height: 910 },
+  { section: 'website', name: 'exposure-chains', route: '/exposure-chains', height: 760, fit: true },
+  { section: 'website', name: 'retest-queue', route: '/validation/retests', height: 760, fit: true },
+  { section: 'website', name: 'remediation', route: '/remediation', height: 760, fit: true },
+  { section: 'website', name: 'dashboard-templates', route: '/dashboards', height: 797, phone: { around: (p) => [p.locator('main h1').first(), p.locator('main [data-slot="card"]').filter({ hasText: 'CTEM' }).first()] } },
+  { section: 'website', name: 'attack-surface', route: '/attack-surface', height: 738, phone: { crop: (p) => p.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: p.locator('a[href*="posture"]') }).last(), height: 1200 } },
+  { section: 'website', name: 'certificates', route: '/attack-surface/certificates', height: 818 },
+  { section: 'website', name: 'ready-to-close', route: '/findings/ready-to-close', height: 760, fit: true },
+  { section: 'website', name: 'ci-cd', route: '/ci-cd', height: 760, fit: true, phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
+
+  // The website's use-case pictures: one part of a screen each.
+  { section: 'website/use-cases', name: 'programme', route: '/', height: 1200, trim: true, open: openOperations, crop: flowCard, phone: { height: 1600, open: openOperations, crop: flowCard, until: stageHealth } },
+  {
+    section: 'website/use-cases', name: 'attack-surface', route: '/attack-surface', height: 1200,
+    around: (p) => [p.getByText(T('Posture', 'Mức an toàn'), { exact: true }).first(), p.getByRole('link', { name: T('View posture details', 'Xem chi tiết mức an toàn') }).locator('xpath=..')],
+    phone: { height: 1200, crop: postureCard },
+  },
+  {
+    section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`,
+    around: (p) => [dialog(p).getByRole('heading').first(), dialog(p).locator('dd').last()], pad: 24,
+    phone: { from: (p) => dialog(p).getByRole('heading').first(), max: 700 },
+  },
+  {
+    section: 'website/use-cases', name: 'pentest', route: () => pentestId && `/pentest/campaigns/${pentestId}`, height: 1000,
+    around: (p) => [p.getByText('Pentest', { exact: true }).last(), p.locator('main h1').first(), p.locator('main [data-slot="card"]').filter({ hasText: 'CVSS' }).last(), p.locator('main [data-slot="card"]').filter({ hasText: T('Status flow', 'Luồng trạng thái') }).last()],
+    phone: { from: (p) => p.locator('main h1').first(), lead: 6, max: 700 },
+  },
+  {
+    section: 'website/use-cases', name: 'my-work', route: '/my-work',
+    around: (p) => [p.locator('main h1').first(), p.locator('main table').first(), p.getByText(/updated|cập nhật/i).last()],
+    phone: { from: (p) => p.locator('main h1').first(), max: 640 },
+  },
+  {
+    section: 'website/use-cases', name: 'organizations', as: 'adminro', route: '/organizations',
+    around: (p) => [p.locator('main h1').first(), p.locator('main table').first()],
+    phone: { from: (p) => p.locator('main h1').first(), max: 640 },
+  },
+
+  // The AI screens. The suggestion of ai-result is a stored result written
+  // into the scratch database (demo text); no AI provider is called.
+  {
+    section: 'website', name: 'ai-result', route: '/findings/triage?search=Reflected%20cross-site', height: 1500, width: 1200, until: (p) => p.getByText(/^(Retest is off|Không kiểm tra lại được)/).first(),
+    crop: (p) => p.locator('div').filter({ has: p.getByTestId('triage-ai-card') }).filter({ has: p.getByTestId('triage-decision') }).last(), pad: 20, trim: true,
+    phone: { height: T(1270, 1330), from: (p) => p.locator('main').getByText(/^P[0-3]$/).first(), toBottom: true },
+  },
+  {
+    section: 'website', name: 'ai-masking', route: '/settings/ai#ai-masking', height: 1600,
+    around: maskingCard, pad: 8, width: 1130, phone: { height: 3600, around: maskingCard },
+  },
+  {
+    section: 'website', name: 'ai-use-cases', route: '/settings/ai#ai-use-cases', height: 1600, width: 1130,
+    crop: (p) => p.getByTestId('ai-use-case-triage'), phone: { height: 1600, crop: (p) => p.getByTestId('ai-use-case-triage') },
+  },
 
   // Platform console (its own site). The session is elevated, as the banner in the pictures shows.
   { section: 'user-guide', name: 'admin-organizations', as: 'admin', route: '/organizations' },
@@ -771,8 +1040,11 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const contexts = new Map<string, BrowserContext>()
 for (const shot of shots) {
   if (FILTER && !FILTER.test(`${shot.section}/${shot.name}`)) continue
-  const key = `${shot.as ?? 'alex'}${shot.dark ? '-dark' : ''}`
-  if (!contexts.has(key)) contexts.set(key, await context(browser, shot.as ?? 'alex', shot.dark))
+  const website = shot.section.startsWith('website')
+  if (VARIANT && !website) continue
+  if (website && process.env.SKIP_WEBSITE) continue
+  const key = `${shot.as ?? 'alex'}${shot.dark ? '-dark' : ''}${website ? '-web' : ''}`
+  if (!contexts.has(key)) contexts.set(key, await context(browser, shot.as ?? 'alex', shot.dark, website))
   await shoot(contexts.get(key)!, shot)
   await stopPairing()
   if (shot.name === 'ci-wizard-4-waiting') await removeLabsTrust()
@@ -780,7 +1052,9 @@ for (const shot of shots) {
 
 // First run of a new member: the set-password page, then two-factor setup.
 // Drew Newhire is created for this (or gets a new link).
-if (!FILTER || FILTER.test('install/set-password') || FILTER.test('identity/two-factor-setup')) {
+if (VARIANT) {
+  // documentation only
+} else if (!FILTER || FILTER.test('install/set-password') || FILTER.test('identity/two-factor-setup')) {
   let token = ''
   try {
     const r: any = await call('POST', `/api/v1/tenants/${alex.tenantId}/users`, { email: 'drew@example.com', name: 'Drew Newhire', role_ids: ['00000000-0000-0000-0000-000000000003'] }, alex.accessToken)
@@ -820,7 +1094,7 @@ if (!FILTER || FILTER.test('install/set-password') || FILTER.test('identity/two-
         : {
             section: 'identity', name: 'two-factor-setup', route: '/account/security', crop: (p) => p.getByRole('dialog'),
             open: async (p) => {
-              await p.getByRole('button', { name: /^set up$/i }).first().click()
+              await p.locator('button:visible', { hasText: /^set up$/i }).first().click()
               await p.getByRole('dialog').waitFor()
             },
           }

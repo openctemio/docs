@@ -147,7 +147,7 @@ A code is valid for 10 minutes; the sensor starts a new one when it expires.
    default, *Internal network scanner*, fits most sensors),
    re-authenticate and approve.
 
-![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
+![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name and setup of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Approving a sensor.*
 
 Details are in [Pairing](pairing.md).

@@ -63,7 +63,7 @@ Owners and administrators hold all of them.
 Add sensor shows one command to run on the host and a field for the code the
 host prints. Nothing is asked first.
 
-![The Approve a sensor page: the organization the sensor joins, the three fingerprints to choose from and what the sensor reported about its host]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
+![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name and setup of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Approving a sensor.*
 
 1. In the console open **Discovery > Sensors > Add sensor**. Under **Run this
