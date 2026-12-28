@@ -69,7 +69,7 @@ async function prepare(page: Page, consolePage = false) {
   // A request that came from the Docker bridge shows a private address: show a documentation address instead.
   // The console and the sensor approval page show the caller's address: there, loopback too.
   await page.evaluate((loopback) => {
-    const priv = loopback ? /\b127\.0\.0\.1\b/g : /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
+    const priv = loopback ? /\b(127\.0\.0\.1|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)\b(?!\/\d)/g : /\b(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b(?!\/\d)/g
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if (priv.test(n.textContent ?? '')) n.textContent = (n.textContent ?? '').replace(priv, '192.0.2.45')
   }, consolePage)
@@ -156,12 +156,12 @@ interface Shot {
   // Cut the cropped element off below its last line (a dashboard card is as
   // tall as its grid cell).
   trim?: boolean
+  until?: Phone['until']
   // Cut the picture around these parts of the page (their common box).
   around?: Around
   // End the picture shortly under the content, where no row is cut.
   fit?: boolean
   // The file of the English website picture ends in -en.
-  enName?: boolean
   // The picture is about the assistant: keep its button.
   assistant?: boolean
   // A signed-out page (sign-in, set password, device code): the logo, the
@@ -192,6 +192,10 @@ interface Phone {
   max?: number
   // From 'from' down to the bottom of the screen (a bar is pinned there).
   toBottom?: boolean
+  // End at the lowest row or card edge within 'max' that cuts through nothing.
+  atRow?: boolean
+  // Cut a cropped card just above this part of it.
+  until?: (page: Page) => ReturnType<Page['locator']>
   // Space above 'from'.
   lead?: number
   // A taller phone screen, when the part to show does not fit in one.
@@ -259,6 +263,22 @@ async function phoneClip(page: Page, phone: Phone) {
   const box = (await from.boundingBox())!
   const top = Math.max(0, Math.round(box.y - (phone.lead ?? 16)))
   const vh = page.viewportSize()!.height
+  if (phone.atRow) {
+    const height = await page.evaluate(({ top, max }) => {
+      const all = Array.from(document.querySelectorAll('main *'))
+      const content: DOMRect[] = []
+      for (const el of all)
+        if (el.matches('svg, img, canvas') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())) content.push(el.getBoundingClientRect())
+      let best = 0
+      for (const el of all) {
+        const r = el.getBoundingClientRect()
+        if (r.width < 150 || r.height < 24 || r.bottom > top + max - 4 || r.bottom <= best) continue
+        if (!content.some((c) => c.height > 0 && c.top < r.bottom - 1 && c.bottom > r.bottom + 1)) best = r.bottom
+      }
+      return Math.round(best - top + 4)
+    }, { top, max: Math.min(phone.max ?? 700, vh - top) })
+    return { x: 0, y: top, width: page.viewportSize()!.width, height }
+  }
   const height = await page.evaluate(({ top, max }) => {
     const spans: [number, number][] = []
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
@@ -302,7 +322,7 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
   if (PHONE) {
     const p = shot.phone ?? {}
     if (p.height) await page.setViewportSize({ width: 390, height: p.height })
-    shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, fit: false, clip: undefined, height: undefined, width: undefined }
+    shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, until: p.until, fit: false, clip: undefined, height: undefined, width: undefined }
   } else if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
   if (shot.withEmail)
     await page.route('**/auth/providers*', async (route) => {
@@ -355,11 +375,18 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
           ? await page.screenshot({ clip: box, animations: 'disabled' })
           : await loc.screenshot({ animations: 'disabled' })
       if (shot.trim) buf = await trimBelow(buf, loc)
+      if (shot.until) {
+        const [outer, part] = [await loc.boundingBox(), await shot.until(page).boundingBox()]
+        const meta = await sharp(buf).metadata()
+        const pad = shot.pad ?? 0
+        const height = Math.round((part!.y - outer!.y + pad - 2) * (meta.width! / (outer!.width + 2 * pad)))
+        buf = await sharp(buf).extract({ left: 0, top: 0, width: meta.width!, height }).png().toBuffer()
+      }
     } else {
       const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip
       buf = await page.screenshot({ clip, animations: 'disabled' })
     }
-    const file = await save(buf, shot.section, shot.name + SUFFIX + (shot.enName && LANG === 'en' ? '-en' : ''))
+    const file = await save(buf, shot.section, shot.name + SUFFIX)
     if (TEXT_DIR) {
       mkdirSync(TEXT_DIR, { recursive: true })
       const text = await page.evaluate(() => document.body.innerText + '\n' + Array.from(document.querySelectorAll('input, textarea')).map((e) => (e as HTMLInputElement).value).join('\n'))
@@ -558,6 +585,7 @@ const tab = (name: RegExp) => async (page: Page) => {
 const flowCard = (page: Page) => page.locator('[data-widget-index]').filter({ has: page.getByTestId('exposure-flow') }).first()
 const postureCard = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: page.locator('a[href*="posture"]') }).last()
 const maskingCard = (page: Page) => [page.locator('#ai-masking [data-slot="card-title"]').first(), page.getByTestId('ai-masking-secrets').locator('xpath=..')]
+const stageHealth = (page: Page) => page.getByText(T('CTEM stage health', 'Tình trạng các giai đoạn CTEM'), { exact: true })
 const refreshDashboard = async (page: Page) => {
   await page.getByRole('button', { name: /^(refresh|làm mới)/i }).first().click()
   await page.waitForTimeout(5000)
@@ -697,13 +725,12 @@ const shots: Shot[] = [
   {
     // The ticket noise widgets at the end of the Operations dashboard, opened from the dashboard's name.
     section: 'user-guide', name: 'ticket-noise', route: '/',
-    clip: { x: 256, y: 570, width: 1184, height: 322 },
+    height: 2400, pad: 12,
+    around: (page) => ['Tickets per team per week', 'Ticket outcomes'].map((t) => page.locator('[data-widget-index]').filter({ hasText: t }).last()),
     open: async (page) => {
       await page.getByRole('button', { name: /^switch dashboard/i }).first().click()
       await page.getByRole('menuitem', { name: /Operations/ }).or(page.getByRole('option', { name: /Operations/ })).first().click()
       await settle(page)
-      await page.getByText('Tickets per team per week').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
-      await page.evaluate(() => window.scrollBy(0, -120))
     },
   },
   { section: 'user-guide', name: 'phone-findings', route: '/findings', width: 390, height: 844 },
@@ -849,7 +876,15 @@ const shots: Shot[] = [
   { section: 'api', name: 'mcp-connect', route: '/settings/mcp' },
   { section: 'api', name: 'mcp-policy', route: '/settings/mcp?tab=policy' },
   { section: 'api', name: 'mcp-applications', route: '/settings/mcp?tab=applications' },
-  { section: 'api', name: 'mcp-remote', route: '/settings/mcp', open: tab(/remote or vps/i) },
+  {
+    section: 'api', name: 'mcp-remote', route: '/settings/mcp',
+    open: async (page) => {
+      const fold = page.getByRole('button', { name: /another machine/i }).first()
+      await fold.click()
+      await page.waitForTimeout(500)
+      await fold.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    },
+  },
   { section: 'api', name: 'mcp-device-code', route: '/oauth/device', authCard: true },
   {
     section: 'user-guide', name: 'mcp-consent', route: '/',
@@ -863,9 +898,9 @@ const shots: Shot[] = [
 
   // The website (openctemio/website, src/assets/shots). Each entry is also
   // taken in Vietnamese and at phone size (SHOT_LANG, SHOT_SIZE).
-  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, height: 867, open: refreshDashboard, phone: { height: 1600, open: openOperations, crop: flowCard } },
-  { section: 'website', name: 'exposure-flow-light', height: 1200, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard } },
-  { section: 'website', name: 'exposure-flow-dark', height: 1200, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard } },
+  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, height: 867, open: refreshDashboard, phone: { height: 1000, max: 780, atRow: true } },
+  { section: 'website', name: 'exposure-flow-light', height: 1200, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'exposure-flow-dark', height: 1200, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
   { section: 'website', name: 'scope-entries', route: '/scope', height: 889 },
   { section: 'website', name: 'assets-domains', route: '/assets?types=domain,subdomain', height: 910 },
   { section: 'website', name: 'exposure-chains', route: '/exposure-chains', height: 760, fit: true },
@@ -878,7 +913,7 @@ const shots: Shot[] = [
   { section: 'website', name: 'ci-cd', route: '/ci-cd', height: 760, fit: true, phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
 
   // The website's use-case pictures: one part of a screen each.
-  { section: 'website/use-cases', name: 'programme', route: '/', height: 1200, trim: true, open: openOperations, crop: flowCard, phone: { height: 1600, open: openOperations, crop: flowCard } },
+  { section: 'website/use-cases', name: 'programme', route: '/', height: 1200, trim: true, open: openOperations, crop: flowCard, phone: { height: 1600, open: openOperations, crop: flowCard, until: stageHealth } },
   {
     section: 'website/use-cases', name: 'attack-surface', route: '/attack-surface', height: 1200,
     around: (p) => [p.getByText(T('Posture', 'Mức an toàn'), { exact: true }).first(), p.getByRole('link', { name: T('View posture details', 'Xem chi tiết mức an toàn') }).locator('xpath=..')],
@@ -908,16 +943,16 @@ const shots: Shot[] = [
   // The AI screens. The suggestion of ai-result is a stored result written
   // into the scratch database (demo text); no AI provider is called.
   {
-    section: 'website', name: 'ai-result', enName: true, route: '/findings/triage?search=Reflected%20cross-site', height: 1400,
+    section: 'website', name: 'ai-result', route: '/findings/triage?search=Reflected%20cross-site', height: 1500, width: 1200, until: (p) => p.getByText(/^(Retest is off|Không kiểm tra lại được)/).first(),
     crop: (p) => p.locator('div').filter({ has: p.getByTestId('triage-ai-card') }).filter({ has: p.getByTestId('triage-decision') }).last(), pad: 20, trim: true,
-    phone: { height: 940, from: (p) => p.locator('main').getByText(/^P[0-3]$/).first(), toBottom: true },
+    phone: { height: T(1270, 1330), from: (p) => p.locator('main').getByText(/^P[0-3]$/).first(), toBottom: true },
   },
   {
     section: 'website', name: 'ai-masking', route: '/settings/ai#ai-masking', height: 1600,
-    around: maskingCard, pad: 16, phone: { height: 1800, around: maskingCard },
+    around: maskingCard, pad: 8, width: 1130, phone: { height: 3600, around: maskingCard },
   },
   {
-    section: 'website', name: 'ai-use-cases', route: '/settings/ai#ai-use-cases', height: 1600,
+    section: 'website', name: 'ai-use-cases', route: '/settings/ai#ai-use-cases', height: 1600, width: 1130,
     crop: (p) => p.getByTestId('ai-use-case-triage'), phone: { height: 1600, crop: (p) => p.getByTestId('ai-use-case-triage') },
   },
 
@@ -1007,6 +1042,7 @@ for (const shot of shots) {
   if (FILTER && !FILTER.test(`${shot.section}/${shot.name}`)) continue
   const website = shot.section.startsWith('website')
   if (VARIANT && !website) continue
+  if (website && process.env.SKIP_WEBSITE) continue
   const key = `${shot.as ?? 'alex'}${shot.dark ? '-dark' : ''}${website ? '-web' : ''}`
   if (!contexts.has(key)) contexts.set(key, await context(browser, shot.as ?? 'alex', shot.dark, website))
   await shoot(contexts.get(key)!, shot)
@@ -1058,7 +1094,7 @@ if (VARIANT) {
         : {
             section: 'identity', name: 'two-factor-setup', route: '/account/security', crop: (p) => p.getByRole('dialog'),
             open: async (p) => {
-              await p.getByRole('button', { name: /^set up$/i }).first().click()
+              await p.locator('button:visible', { hasText: /^set up$/i }).first().click()
               await p.getByRole('dialog').waitFor()
             },
           }
