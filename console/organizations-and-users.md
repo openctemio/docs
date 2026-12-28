@@ -262,7 +262,44 @@ owner; for other roles they are left out of the rows and the counts.
 *Figure: Platform console, Users.*
 
 Open an account for its organizations, linked identities, active sessions and the
-administrator actions on it. The actions, each with a reason that goes to the
+administrator actions on it.
+
+### Why somebody cannot sign in
+
+The sign-in page answers "Invalid email or password" for a wrong password, a locked
+account and an unknown address alike, so the person cannot tell you which it was. From
+v0.38.0 the console can: search **Users** for the whole email address, and a box says why
+this address cannot sign in and what to do next. The same box is on the account's page.
+
+| The box says | Do this |
+|---|---|
+| No account with this address | Check the spelling with the person, or invite them |
+| Signs in with a provider, or through its organization | The person uses that sign-in button; the account has no password here |
+| No password has been set | Give the person a reset link |
+| The address is not verified | **Resend verification**, or **Mark email verified** while the server cannot send email |
+| This account is blocked | The reason is on the account's page; **Unblock account** ends it |
+| Locked until a time | Wait, **Unlock**, or give the person a reset link. Until then the right password is refused too |
+| Another sign-in was refused | The person signs in with the password, then links the other sign-in under **Account > Security** |
+| Wrong password or wrong code | A reset link; for a code, check the clock of the phone or use a backup code |
+| Nothing stops this account | Compare the address the person types with this one |
+
+Beside it are the tries that were refused in the last 30 days without leaving a trace on
+an account, with how, how often, and first and last: a password for an address without a
+password here, a refused Google, Microsoft or GitHub sign-in, and "Forgot password" without
+a link. They stay after a restart or an upgrade. Refusals by an organization's own single
+sign-on are not in it yet.
+
+- There is no list to browse: the address is stored only as a keyed hash, for 30 days,
+  also after the account is erased.
+- Anybody can cause such tries, so the number kept a day is limited. The box says when
+  some were not recorded; the cause does not depend on them.
+- The person who signs in gets the same answer as before, and organizations see nothing
+  of this. An administrator who may not see the accounts of platform administrators is
+  told that the address may belong to one.
+
+### Actions on an account
+
+The actions, each with a reason that goes to the
 admin activity log. **Sign out everywhere**, **Reset two-factor** and **Block account** are in a
 **Danger zone** at the end of the page; the everyday actions stay under the name:
 
