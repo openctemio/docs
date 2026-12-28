@@ -299,8 +299,7 @@ sign-on are not in it yet.
 
 ### Actions on an account
 
-The actions, each with a reason that goes to the
-admin activity log. **Sign out everywhere**, **Reset two-factor** and **Block account** are in a
+Each action asks for a reason, which goes to the admin activity log. **Sign out everywhere**, **Reset two-factor** and **Block account** are in a
 **Danger zone** at the end of the page; the everyday actions stay under the name:
 
 | Action | Effect |
