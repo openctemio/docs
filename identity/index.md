@@ -132,6 +132,7 @@ organization's roles or members, and an organization administrator can neither s
 - [Sign-in methods overview](sign-in-methods.md)
 - [Social login](social-login.md) (Google, GitHub, Microsoft)
 - [Sign-in configuration reference](sign-in-configuration.md)
+- [Which sign-in should I use?](choose-sign-in.md) and [How organization sign-in works](organization-sign-in-flows.md)
 - [Microsoft Entra ID](sso-entra-id.md), and [Sign in with Microsoft, step by step](sso-entra-id-oidc.md)
 - [Google Workspace](sso-google.md)
 - [Generic OIDC and Okta](sso-oidc.md)
