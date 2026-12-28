@@ -48,9 +48,8 @@ You need an OpenCTEM account in the organization. You do not need to be an admin
 ### Find the server URL
 
 Open **Organization settings > People and access > AI assistants (MCP)**. The **Connect** tab, card **Connect an AI assistant**, shows the
-server URL of your installation and one setup tab per client, each with copy buttons: **Claude Code**,
-**Codex CLI**, **Gemini CLI**, **VS Code**, **Cursor**, **Claude Desktop** and **Remote or VPS**. From v0.37.0 the tab
-asks **Which application do you use?** and shows only the steps of that one: connect, add the [skills](#skills), update
+server URL of your installation and asks **Which application do you use?**. It shows only the steps of
+that one, each with copy buttons: connect, add the [skills](#skills), update
 and remove. It says which steps we have not tried. When MCP is turned off, the page says so before the steps. The
 snippets never contain a key or a token. The URL always has this form:
 
@@ -61,7 +60,7 @@ https://openctem.example.com/api/v1/mcp
 Use the host name you use to open the OpenCTEM console, followed by `/api/v1/mcp`. No key is needed:
 the assistant opens OpenCTEM in your browser and you sign in.
 
-![The AI assistants (MCP) settings page on the Connect tab: the status chips, the client tabs and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
+![The AI assistants (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
 *Figure: Organization settings, People and access, AI assistants (MCP), Connect tab.*
 
 ### Claude on the web and in the Claude apps
@@ -151,10 +150,11 @@ The **Connect** tab prints the setup for each of them with your server URL:
 ### An assistant on a server, in a container or over SSH
 
 When the assistant runs where your browser is not (an SSH session on a server, a container, a remote
-desktop), the browser sign-in cannot return to it. The **Remote or VPS** tab offers three ways:
+desktop), the browser sign-in cannot return to it. Under the steps, open **The application runs on
+another machine**. It offers three ways:
 
-![The Connect tab of AI assistants (MCP) on the Remote or VPS client tab: sign in with a code through the mcp-remote bridge, as a command and as an MCP server entry]({{ site.baseurl }}/assets/images/api/mcp-remote.png)
-*Figure: Settings, AI assistants (MCP), Connect, Remote or VPS.*
+![The Connect tab of AI assistants (MCP) with The application runs on another machine open: sign in with a code through the mcp-remote bridge, as a command and as an MCP server entry, and paste the address back]({{ site.baseurl }}/assets/images/api/mcp-remote.png)
+*Figure: Settings, AI assistants (MCP), Connect, The application runs on another machine.*
 
 
 1. **Sign in with a code (any client).** Run the assistant through the `mcp-remote` bridge with the

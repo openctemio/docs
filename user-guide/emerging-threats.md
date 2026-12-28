@@ -39,7 +39,7 @@ and, among them, the fixed ones.
 
 ## The list
 
-![The Emerging threats page with every state shown: the summary cards, and open and resolved alerts with their priority, score, exploit facts, affected hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
+![The Emerging threats page on its Affects you tab, beside the Can't tell and Closed tabs: the summary cards, and the open alerts with their priority, exploit facts, hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
 *Figure: Prioritization, Emerging threats.*
 
 - From v0.36.1 the page has three tabs, each with a count: **Affects you** (at

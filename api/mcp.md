@@ -47,7 +47,7 @@ and approve it in OpenCTEM. The steps, the consent screen and the organization p
 [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md). The rest of this section
 is the API-key method for scripts and clients without OAuth support.
 
-![The AI assistants (MCP) settings page on the Connect tab: the status chips, the client tabs and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
+![The AI assistants (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
 
 1. In the console open **Organization settings > People and access > AI assistants (MCP)**, open the **Connect** tab and choose **Generate key**.
 2. Pick the key's purpose:

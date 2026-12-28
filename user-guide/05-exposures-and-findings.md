@@ -38,7 +38,7 @@ workbench for every finding in the organization, whatever its source (static
 analysis, dependency scanning, dynamic scanning, secrets, infrastructure as
 code, containers, attack-surface scanning, pentest, imports, manual).
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title, location, status and due date]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 *Figure: The findings list.*
 
 ### Header and quick views
