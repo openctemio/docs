@@ -183,6 +183,10 @@ with a strong password and two-factor authentication. Linking signs you out on y
 Your password still works. Making Microsoft the only way in is a separate choice, see
 [Require single sign-on](sso-entra-id.md#step-9-require-single-sign-on).
 
+{: .note }
+In v0.37.0 the page can stay on **Loading...** after you sign in at the provider with OpenID Connect.
+You are signed in: open `https://<app>/auth/continue` in the same browser. A fix is on the way.
+
 ## If something goes wrong
 
 | You see | Do this |
