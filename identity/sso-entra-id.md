@@ -23,6 +23,10 @@ SAML is the shorter path for Entra ID: about five actions, with no secret to sto
 [SAML 2.0, set it up in the console](sso-saml.md#set-it-up-in-the-console), and you can test the
 connection before you turn it on, see [Test sign-in](sso-saml.md#test-sign-in).
 
+{: .tip }
+Setting up **Sign in with Microsoft** for the first time, for people who already have a password? Follow
+[Sign in with Microsoft, step by step](sso-entra-id-oidc.md). This page is the full reference.
+
 1. TOC
 {:toc}
 
