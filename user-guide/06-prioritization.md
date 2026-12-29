@@ -28,8 +28,8 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   the signed vulnerability feed: `active` (exploited in the wild), `poc` (a public
   proof of concept) or `none`.
 - **Reachability**: whether an attacker can actually reach the asset (internet
-  accessible, reachable through tracked relationships, or on a modeled threat
-  path).
+  accessible, really reached from the internet by a scan or another source,
+  reachable through tracked relationships, or on a modeled threat path).
 - **Asset criticality** (critical, high, medium, low), the **crown jewel** flag
   and the business context described in
   [Scoping](03-scoping.md#how-business-context-raises-criticality).

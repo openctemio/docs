@@ -766,7 +766,7 @@ review and are never scanned; findings on them stay visible with the tag
   the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)). From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
   such as `0.0.0.0/0` are refused with `400`), and one filter holds at most 50 addresses or ranges.
 - The list includes what discovery found. Names awaiting a decision and
-  names marked not yours are hidden; the chip **N names hidden** says so, and
+  names marked not yours are hidden; the chip **Confirmed assets only** says so, and
   its **Show** lists every name (the chip then reads **Every name, including
   awaiting review and not ours**).
 - From v0.36.1 assets that are not yours, retired or archived are hidden too.
@@ -860,7 +860,8 @@ page:
   own (for example DNS for a domain, ports for an IP address, issuer and
   validity for a certificate). **Add filter** adds the type's properties.
 - **Add {type}** (needs `assets:write`) opens a form built from the type's
-  fields, and **Export** writes the list as CSV.
+  fields, and **Export** writes the list as CSV: every match, up to 50,000. The file
+  name and the page say so when it stops there.
 - A scannable type shows, per row, whether scans can reach the asset.
 - A row's menu holds the type's actions (for example **Sync from source** for a repository, **Copy
   IPs**, **Copy name**), **Edit** and **Delete**. An asset with findings is not
@@ -1084,7 +1085,8 @@ scan targets and team scopes.
    **Average risk score**.
 2. **New group** (needs the asset-groups write permission) opens a wizard:
    **Basic info** (name, description, **Environment**: Production, Staging,
-   Development or Testing; **Criticality**; optional business unit, owner and
+   Development or Testing; **Criticality**; optional business unit, which needs
+   [the priority rules permission](03-scoping.md#who-can-change-criticality), owner and
    tags) → **Members** (a rule, a pick or a pasted list; see
    [Groups that update themselves](groups-that-update-themselves.md)) →
    **Review** → **Create group**.

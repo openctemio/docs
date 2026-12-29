@@ -103,7 +103,7 @@ Paste the value only into OpenCTEM. Do not send it by chat or e-mail.
 
    | Field | Value |
    |---|---|
-   | **Display name** | `Microsoft`. The button then reads **Sign in with Microsoft**. |
+   | **Display name** | `Microsoft`. The console uses this name. The button on the sign-in page always reads **Continue with Microsoft**. |
    | **Directory ID or domain** | The Directory (tenant) ID from step 1 |
    | **Client ID** | The Application (client) ID from step 1 |
    | **Client secret** | The **Value** from step 3 |
@@ -177,15 +177,11 @@ with a strong password and two-factor authentication. Linking signs you out on y
 ## Step 8: Try it
 
 1. Open a private browser window and go to `https://app.example.com/login?org=example`.
-2. Click **Sign in with Microsoft**.
+2. Click **Continue with Microsoft**.
 3. You land in the organization without typing a password.
 
 Your password still works. Making Microsoft the only way in is a separate choice, see
 [Require single sign-on](sso-entra-id.md#step-9-require-single-sign-on).
-
-{: .note }
-In v0.37.0 the page can stay on **Loading...** after you sign in at the provider with OpenID Connect.
-You are signed in: open `https://<app>/auth/continue` in the same browser. A fix is on the way.
 
 ## If something goes wrong
 

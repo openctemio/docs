@@ -93,6 +93,9 @@ claude mcp add --transport http openctem https://openctem.example.com/api/v1/mcp
   --header "Authorization: Bearer $OPENCTEM_MCP_KEY"
 ```
 
+Whether your installation needs an address reachable from the internet depends on the application: see
+[Does it need a public address?](../user-guide/12-connect-an-ai-assistant.md#does-it-need-a-public-address).
+
 An organization can turn API keys off on the MCP server (**Policy** tab); such a key is then refused.
 
 From v0.38.0 the key of a [service account](authentication.md#service-accounts) works on the MCP server only
@@ -128,7 +131,9 @@ them to the API):
 | `POST /oauth/register` | Dynamic client registration (RFC 7591); answers only when the operator set `MCP_OAUTH_DCR_ENABLED=true`. Such clients are always shown as unverified |
 
 - **Client identity.** A client identifies by a client ID metadata document (an `https` URL it
-  publishes, fetched without redirects, public addresses only) or by a client ID an administrator
+  publishes, fetched without redirects, public addresses only; from v0.38.1 the server uses a copy when it
+  cannot read that page: the one it last read, at most 90 days old, or the one in the release for Claude
+  Code, Claude and Visual Studio Code) or by a client ID an administrator
   registered for the organization. Every client is a public client: PKCE, never a secret. A
   metadata-document client is stored only when a signed-in person approves the consent (the fetched
   document travels with the authorization request until then), so unauthenticated requests cannot

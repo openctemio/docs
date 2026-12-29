@@ -21,7 +21,7 @@ under **Account settings** in the same menu, see
 |---|---|
 | You in this organization | Membership, Notifications, Activity, My connected AI apps: your place in this organization, see [Your account](01-getting-started.md#your-account) |
 | Organization | General, Modules, Usage and limits, Approval rules: who decides false positives and accepted risks |
-| AI (from v0.38.0) | AI settings, Who can use AI, When AI has to ask, Knowledge, Outside AI apps (MCP). See [What your AI app can do](what-your-ai-app-can-do.md) |
+| AI | AI settings, Who can use AI, When AI has to ask, Knowledge, Outside AI apps (MCP). See [What your AI app can do](what-your-ai-app-can-do.md) |
 | People and access | Members, Teams, Roles, Service accounts, API keys, Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
 | Sign-in and security | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |

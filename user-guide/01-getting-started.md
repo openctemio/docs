@@ -507,7 +507,9 @@ order. Each figure opens the list it counts.
 
 Each stage says whether it is **On track**, **Needs attention**, **Off track**
 or **Not measured** (with the reason, for example "No scannable assets in your
-scope"; never a 0). The stage with the largest gap is marked **Act here**.
+scope"; never a 0). **Prioritize** needs
+attention while a P0 finding or a finding in the KEV catalog is open. The stage
+with the largest gap is marked **Act here**.
 
 **Attack paths to crown jewels** counts your crown jewels that a public entry
 point reaches through known relationships, and lists the top ones with how many
@@ -914,5 +916,5 @@ your signed-in devices are listed under **Security**.
 **My connected AI apps** (**Organization settings › You in this organization ›
 My connected AI apps**, `/settings/me/connected-apps`; **Connected applications** before v0.38.0) lists the AI
 applications you allowed to work with the organization's data as you. Disconnect one to end its access at
-once. From v0.38.0 you also choose here whether an application asks before each comment. See
+once. You also choose here whether an application asks before each comment. See
 [Connect an AI assistant](12-connect-an-ai-assistant.md).

@@ -68,18 +68,18 @@ sequenceDiagram
 
 1. **Connect.** Follow [Connect an AI assistant](12-connect-an-ai-assistant.md#connect-an-assistant).
    The agent acts as you and never gets a right you do not have. To let it send results, allow
-   comments and proposals when it asks (from v0.38.0 also as **Everyday work**). When they are not offered, the organization's
+   comments and proposals when it asks (also as **Everyday work**). When they are not offered, the organization's
    [policy](12-connect-an-ai-assistant.md#the-policy-fields) leaves them out and the agent can only
    read.
-   From v0.38.0 you must also be on the list of
+   You must also be on the list of
    [who can use AI](12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
 2. **Pick the work.** Give the agent one finding. It reads the title, severity, status, CVE and asset.
-   From v0.37.0 it also reads the address to test (`target`), when it can be sent whole. From v0.38.0
+   It also reads the address to test (`target`), when it can be sent whole.
    `target_incomplete` says that parts of the address were left out, and the agent asks you for it.
-   The description, the code and the recorded requests come only from v0.38.0, when an administrator and
+   The description, the code and the recorded requests come only when an administrator and
    you [allowed details](what-your-ai-app-can-do.md#details-and-evidence-of-findings). Otherwise tell the
    agent what else it needs to know.
-3. **Check the scope.** The agent asks with `check_scope` before it sends anything. From v0.38.0 it finds
+3. **Check the scope.** The agent asks with `check_scope` before it sends anything. It finds
    this tool with `find_tools`. The answer
    needs the right to see the scope. The Fixer and Fix lead roles do not have it, so an agent
    connected by one of them gets no answer and does not test.
@@ -97,9 +97,9 @@ sequenceDiagram
 6. **A person decides.** You read the comment and decide about the finding. A proposal is decided by
    another person, not by you and not by the agent.
 
-**Does the comment wait for you?** On v0.37.0 and older always: you open a link and confirm the exact text
-within five minutes, and the agent sends it again. From v0.38.0 it is saved at once when you allowed
-**Everyday work** or **Work for you**, unless you or your organization chose to be asked. See
+**Does the comment wait for you?** It is saved at once when you allowed **Everyday work** or **Work for you**,
+unless you or your organization chose to be asked. Otherwise you open a link and confirm the exact text
+within five minutes, and the agent sends it again. See
 [When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
 {: .warning }

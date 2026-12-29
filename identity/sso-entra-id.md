@@ -262,7 +262,7 @@ open it and fill in:
 
 | Field | Value |
 |---|---|
-| **Display name** | The button label, for example `Sign in with Example Corp` |
+| **Display name** | The name in the console. The button on the sign-in page always reads **Continue with Microsoft** |
 | **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations` and `consumers` are refused. From v0.36.1 the field is **Directory ID or domain**: you may type the directory's domain, the console shows the ID it belongs to, and the ID is saved. When the domain later moves to another directory, the console says so and changes nothing. Before v0.36.1, domain names are refused. |
 | **Client ID** | The Application (client) ID |
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |

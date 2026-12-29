@@ -120,14 +120,15 @@ Alerts reach the active platform administrators by e-mail (which needs the platf
 - The webhook address is a credential: it is stored encrypted, shown only as its host, and never
   read back. An optional signing secret adds `X-OpenCTEM-Timestamp` and `X-OpenCTEM-Signature:
   sha256=<hex>`, the HMAC-SHA256 of `timestamp + "." + body` under the secret.
-- **Send a test alert** posts to the saved address and reports whether the receiver accepted it.
+- **Send test** sends a message by e-mail or to the saved address, reports whether it was accepted, and asks
+  whether you saw it. A test has the type `openctem.alert`, like a real alert.
 - Only a platform owner changes it, with a fresh confirmation and a reason. The change is a critical
   entry in the administrators' audit log and notifies every administrator.
 - Without e-mail and without a webhook, the WARN log lines (`alert=system_storage`,
   `system_backup`, `system_cert`, `signup_burst`, and from v0.36.3 `system_service`, `system_backup_run`,
   `system_unreadable`, `audit_chain_break`) and the metrics are the alert. While the database is down the
-  platform can tell nobody: watch `/ready` from outside. A failed webhook
-  delivery logs `alert=alert_webhook_failed`.
+  platform can tell nobody: watch `/ready` from outside. A delivery that
+  failed logs `alert=alert_not_delivered`.
 
 The Alertmanager receivers of the monitoring stack below are separate: they carry the Prometheus
 alerts.

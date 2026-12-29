@@ -79,7 +79,7 @@ or **Reject**. Requests expire after 30 days. See
 ### Manage members
 
 On **Current members**, the filters next to the search box narrow by status (**Current members**, **Active**,
-**Disabled**, **Offboarded**, **Everyone**), by **Internal** or **External**
+**Disabled**, **Removed**, **Everyone**), by **Internal** or **External**
 people and by role. An applied filter reads whole, for example **Status:
 Current members**. Each member's menu offers:
 
@@ -100,22 +100,22 @@ Current members**. Each member's menu offers:
   (sessions end, API keys are suspended, the scans, report schedules and
   workflows they own are paused) but keeps their groups, grants and ownership so
   you can re-enable them later.
-- **Offboard...**: ends access for good. API keys are revoked and their access
+- **Remove...** (called **Offboard** before v0.38.1): ends access for good. API keys are revoked and their access
   groups, grants, pentest engagements and roles are removed. The wizard asks you
   to hand their work to someone else (**Choose a new owner**) or return it to the
   queue unassigned. The membership stays as a record so history keeps their
   name; inviting them again later starts from zero.
-- **Erase personal data** (owner only, offboarded members): replaces the
+- **Erase personal data** (owner only, removed members): replaces the
   person's name and email with an anonymous label everywhere and clears their
   credentials. Findings, comments and audit history stay, attributed to the
   label. This cannot be undone.
 
 Protections:
 
-- The **owner** cannot be disabled, offboarded or removed, and the owner role
+- The **owner** cannot be disabled or removed, and the owner role
   is never granted through **Change roles**: ownership moves only with
   **Transfer ownership**.
-- Only the owner can change, disable or offboard another **administrator**, or
+- Only the owner can change, disable or remove another **administrator**, or
   reset an administrator's or owner's two-factor authentication. Other
   administrators see these actions disabled with that explanation.
 
@@ -230,7 +230,7 @@ that control which assets they can see.
   and the creation date (edit the name and description with **Edit**; **Copy
   ID** is in the menu). The sheet opens on **Members**; the other tabs are
   **Assets**, **Access** and **Scope rules**, and the tabs show their counts:
-  - **Members**: **Add member** (pick the member and their role in the group) or
+  - **Members**: **Add member** (search by name or e-mail, pick one or more people and their role in the team) or
     remove one.
   - **Assets**: **Assign asset** or **Bulk add**, choosing an **Ownership type**:
     **Primary** (main owner with full access and responsibility),
@@ -253,17 +253,21 @@ Instead of creating a role first, let a team carry what its members can do and
 which assets they see. Everyone you add to the team inherits both at once, and
 loses both when they leave the team or their membership ends.
 
-1. Open the team and go to the **Access** tab (the **Create team** form has the
-   same **Access** section). Presets come first, then **Custom roles**.
-2. Under **What members can do**, tick one or more **presets**. Each preset is a
+1. Open the team and go to the **Access** tab, or choose the access in the
+   **Create team** form.
+2. Under **What members can see**, keep **Specific assets** (the team's scope
+   rules and assigned assets) or choose **All assets** (only an owner can).
+3. Open **Let the team do more (optional)** and tick one or more **presets**. Each preset is a
    ready-made set of permissions for one kind of person, such as Security
    analyst, Vulnerability manager, Remediation owner, Auditor or CTEM program
    lead, and shows what it is for. Several presets combine: members get
    everything any of them allows. Tick none for a team that only scopes data.
-3. Under **What members can see**, keep **Specific assets** (the team's scope
-   rules and assigned assets) or choose **All assets** (only an owner can).
 4. **Save access**, then add people on the **Members** tab, with an optional end
    date. A member's profile lists what they inherit under **Access from teams**.
+
+An administrator who is not the owner can create a team with access too. The
+confirmation is asked first; if you cancel it, no team is created. Whoever creates
+a team with access is not put into it, unless they own the organization.
 
 A team that sees all assets, or whose preset sees all assets, is marked
 **Elevated access**. Only an owner sets or changes it (after signing in again),
@@ -444,7 +448,7 @@ application (any Model Context Protocol client) to your organization's data, as
 the person who connects it and never beyond what that person can see. Before v0.38.0 the
 page is called **AI assistants (MCP)** and stands under **People and access**.
 
-From v0.38.0 only people on **Organization settings › AI › Who can use AI** can use a connection
+Only people on **Organization settings › AI › Who can use AI** can use a connection
 or a key. The list starts empty.
 
 A strip under the title shows the state: **On** or **Off**, **Read-only** or **Read and
@@ -463,7 +467,7 @@ highest TLP. The tabs:
   the organization, each of which can be disconnected.
 - **Policy** (owners and administrators; saving needs a recent sign-in): **AI assistants** on or off,
   **What assistants may do**, and the limits **Connections last (days)**, **Highest TLP sent to AI
-  applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**. From v0.38.0 also
+  applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**, and
   whether applications may read details and evidence of findings. Changes apply to existing connections at once.
 
 Your own connections are under **Organization settings › You in this organization › My connected AI

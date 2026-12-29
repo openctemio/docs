@@ -172,7 +172,7 @@ once and people can no longer sign in through the IdP.
 
 ## The sign-in page
 
-From v0.35.0 an organization's SAML connection shows as the button **Continue with single sign-on**
+An organization's SAML connection shows as the button **Continue with your organization**
 on its sign-in page, `https://<app>/login?org=<slug>`, next to the OIDC providers. Typing an email
 at a verified domain of the organization on `https://<app>/login` offers it too. People can start there, or at the
 connection's **Login URL**. A SAML-only organization can therefore turn on **Require single sign-on**.

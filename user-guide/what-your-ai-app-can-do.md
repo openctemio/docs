@@ -78,7 +78,7 @@ finding, lower a severity, read a password or change settings.
 Three choices decide this. The strictest one counts.
 
 1. **What cannot be switched off.** Reporting a fix, scanning, deleting, sending data out and changing
-   many things at once always ask. No tool of v0.38.0 scans, deletes, sends data out or changes many
+   many things at once always ask. No tool scans, deletes, sends data out or changes many
    things at once; the rule already holds for tools that may come.
 2. **Your organization.** Under **Organization settings > AI > When AI has to ask** an administrator
    chooses **Ask before what is hard to take back** (the default), **Ask before every change** or
@@ -96,7 +96,7 @@ meantime, nothing is done and the page says what changed.
 
 ### Limits on changes
 
-From v0.38.0 one application makes at most 100 changes an hour and 500 a day for you. The same comment
+One application makes at most 100 changes an hour and 500 a day for you. The same comment
 sent twice within ten minutes is stored once.
 
 ## What you allow when you connect
@@ -121,7 +121,7 @@ connect it again.
 
 ## Details and evidence of findings
 
-From v0.38.0. Without this, an application reads the title, the severity and the state of a finding. That is
+Without this, an application reads the title, the severity and the state of a finding. That is
 too little to judge whether it is real.
 
 An application reads the description, the place, the lines of code, the recorded requests, and the newest
@@ -151,7 +151,7 @@ file or description is refused, and the answer says who can allow it.
 
 ## Why a tool is missing
 
-From v0.38.0 an application sees a short list of at most 18 tools. It finds the others with `find_tools`, by
+An application sees a short list of at most 18 tools. It finds the others with `find_tools`, by
 describing the job in English or Vietnamese, and runs them with `read_with` or `change_with`. The rights are
 those of the tool it runs. If your application says that something is not possible, ask it to look with
 `find_tools`.
@@ -159,17 +159,17 @@ those of the tool it runs. If your application says that something is not possib
 A tool is offered only when you may use it, you allowed it, and your organization has that part of
 OpenCTEM turned on.
 
-`about_connection` says which organization and person the connection works for and, from v0.38.0, how many
+`about_connection` says which organization and person the connection works for and how many
 assets it sees. `get_guide` reads the [built-in guides](12-connect-an-ai-assistant.md#skills) (from v0.37.0).
 With `describe_agent` an AI agent says which kinds of work it can do. That alone gives it nothing, and
-v0.38.0 has no tool with which it takes work.
+there is no tool yet with which it takes work.
 
 ## What is recorded
 
 - Every call is in the audit log: the tool, the person, the application and the result. Texts are not.
 - What an application changed shows in the history of the finding with both names, for example
   "Le Ha, via Claude".
-- From v0.38.0 you get a notice when an application reported a fix or took back a request for you.
+- You get a notice when an application reported a fix or took back a request for you.
 
 ## Related
 

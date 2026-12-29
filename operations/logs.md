@@ -134,7 +134,8 @@ administrators by e-mail and to the alert webhook (Settings > Alerts) when those
 |---|---|---|
 | `system_storage`, `system_backup`, `system_cert` | WARN | Free space, backup age or certificate expiry got worse (Monitoring > Health). The line is `system check degraded`, with `check` and `level`. |
 | `signup_burst` | WARN | Many sign-ups from one network or e-mail domain. See [Monitoring](monitoring.md). |
-| `alert_webhook_failed` | WARN | The alert webhook did not accept a delivery; `host` names the receiver. |
+| `alert_not_delivered` | WARN | An alert could not be delivered by e-mail or to the webhook. |
+| `alert_webhook_failed` | WARN | The previous webhook address could not be told that the receiver changed. |
 | `audit_chain_break` | ERROR | The audit log hash chain has a new break. Treat it as a security incident. |
 | `platform_setting_changed` | WARN | A platform setting changed in the console. |
 | `break_glass_main_site_sign_in` | WARN | A break-glass administrator account tried to sign in on the organization site, where it is refused. |

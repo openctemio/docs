@@ -7,7 +7,7 @@ nav_order: 0.6
 # How organization sign-in works
 {: .no_toc }
 
-Six short pictures of what happens in v0.37.0. To choose a setup, start with
+Six short pictures of what happens. To choose a setup, start with
 [Which sign-in should I use?](choose-sign-in.md)
 
 1. TOC
@@ -30,10 +30,6 @@ flowchart TD
 
 OpenCTEM recognises a person by the directory and by the person's permanent id there, not by the email
 address. A new address does not break the sign-in, and a reused address does not open an old account.
-
-{: .note }
-In v0.37.0 the page can stay on **Loading...** after you sign in at the provider with OpenID Connect.
-You are signed in: open `https://<app>/auth/continue` in the same browser. A fix is on the way.
 
 ## Sign in with SAML
 
