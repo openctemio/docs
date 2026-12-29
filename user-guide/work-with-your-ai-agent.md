@@ -55,31 +55,32 @@ sequenceDiagram
     Note over P,A: 5 Send the result
     alt Real, or not enough evidence
         A->>O: Comment
-        O-->>A: Held, link for the person (5 minutes)
+        Note over O: Saved at once, or after<br/>you confirm it, status stays
     else Not real
         A->>O: False positive proposal
         O-->>A: Request filed, finding unchanged
     end
 
     Note over P,A: 6 A person decides
-    alt Comment
-        P->>O: Confirm the exact text
-        A->>O: Send the same comment again
-        Note over O: Comment added, status stays
-    else Proposal
-        Note over P,O: Another person approves or rejects
-    end
+    P->>O: Read the comment and move the finding
+    Note over P,O: Another person approves or rejects the proposal
 ```
 
 1. **Connect.** Follow [Connect an AI assistant](12-connect-an-ai-assistant.md#connect-an-assistant).
    The agent acts as you and never gets a right you do not have. To let it send results, allow
-   comments and proposals when it asks. When they are not offered, the organization's
+   comments and proposals when it asks (from v0.38.0 also as **Everyday work**). When they are not offered, the organization's
    [policy](12-connect-an-ai-assistant.md#the-policy-fields) leaves them out and the agent can only
    read.
-2. **Pick the work.** Give the agent one finding. It reads the title, severity, status, CVE and asset,
-   not the description or the evidence. From v0.37.0 it also reads the address to test (`target`), when
-   the finding holds it whole. Otherwise tell the agent the address, and what else it needs to know.
-3. **Check the scope.** The agent asks with `check_scope` before it sends anything. The answer
+   From v0.38.0 you must also be on the list of
+   [who can use AI](12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
+2. **Pick the work.** Give the agent one finding. It reads the title, severity, status, CVE and asset.
+   From v0.37.0 it also reads the address to test (`target`), when it can be sent whole. From v0.38.0
+   `target_incomplete` says that parts of the address were left out, and the agent asks you for it.
+   The description, the code and the recorded requests come only from v0.38.0, when an administrator and
+   you [allowed details](what-your-ai-app-can-do.md#details-and-evidence-of-findings). Otherwise tell the
+   agent what else it needs to know.
+3. **Check the scope.** The agent asks with `check_scope` before it sends anything. From v0.38.0 it finds
+   this tool with `find_tools`. The answer
    needs the right to see the scope. The Fixer and Fix lead roles do not have it, so an agent
    connected by one of them gets no answer and does not test.
 
@@ -93,8 +94,13 @@ sequenceDiagram
 5. **Send the result.** Real, or not enough evidence: a comment. Not real: a proposal to mark the
    finding as a false positive, with the reason. A proposal is refused for a pentest finding, and
    while another request on the finding waits. The agent can still comment.
-6. **A person decides.** You confirm the exact comment. A proposal is decided by another person, not
-   by you and not by the agent.
+6. **A person decides.** You read the comment and decide about the finding. A proposal is decided by
+   another person, not by you and not by the agent.
+
+**Does the comment wait for you?** On v0.37.0 and older always: you open a link and confirm the exact text
+within five minutes, and the agent sends it again. From v0.38.0 it is saved at once when you allowed
+**Everyday work** or **Work for you**, unless you or your organization chose to be asked. See
+[When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
 {: .warning }
 OpenCTEM does not run step 4 and cannot stop your agent there. It answers the scope question, and
@@ -132,7 +138,7 @@ sequenceDiagram
     Note over A,J: The agent does not write to the ticket
 
     Note over P,J: 6 A person decides
-    P->>O: Confirm the comment, or another person decides the proposal
+    P->>O: Read the comment, or another person decides the proposal
     O->>J: The ticket follows the finding, when turned on
 
     Note over P,J: After the fix
@@ -200,7 +206,7 @@ OpenCTEM later, the space stays and the steps above become [OpenCTEM with Jira](
 | | OpenCTEM | OpenCTEM and Jira | Jira only |
 |---|---|---|---|
 | Scope answer | From your scope entries | From your scope entries | From the text of the ticket |
-| Comment | Waits for your confirmation | Waits for your confirmation | Written at once, unless your agent asks first |
+| Comment | Saved at once if you allowed it, otherwise you confirm it (always on v0.37.0) | The same | Written at once, unless your agent asks first |
 | Not real | Another person decides | Another person decides | A person moves the ticket |
 | Fix checked by | Retest, scan or reviewer | Retest, scan or reviewer | The people and rules of your Jira space |
 | Record of the agent's calls | OpenCTEM audit log | OpenCTEM audit log | The ticket history and your agent |
@@ -208,5 +214,6 @@ OpenCTEM later, the space stays and the steps above become [OpenCTEM with Jira](
 ## Related
 
 - [Connect an AI assistant (MCP)](12-connect-an-ai-assistant.md)
+- [What your AI app can do](what-your-ai-app-can-do.md)
 - [MCP server reference](../api/mcp.md)
 - [AI in OpenCTEM](../overview/ai.md)

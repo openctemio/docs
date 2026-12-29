@@ -88,7 +88,7 @@ stored as bcrypt hashes.
 
 ## Requiring 2FA in an organization
 
-An owner turns on **Require for everyone** under **Two-factor authentication** in **Organization settings > Sign-in and oversight > Sign-in**. **Require for owners and administrators** is a narrower switch
+An owner turns on **Require for everyone** under **Two-factor authentication** in **Organization settings > Sign-in and security > Sign-in**. **Require for owners and administrators** is a narrower switch
 (it also covers members who hold a privileged role, directly or through a team) that is on for every
 organization created from now on (organizations created before keep it off until
 an owner turns it on; it is on and locked while the first switch is on). The creator of a new
@@ -146,7 +146,7 @@ The platform sets the lowest two-factor requirement every organization is held t
   whichever ends later (both settable, 0 to 90 days; raising the floor starts a new grace period).
   **Account settings > Security** shows the date (`grace_due_at` in the account's two-factor status). An
   organization's own requirement has no grace.
-- **In the organization settings.** **Organization settings > Sign-in and oversight > Sign-in** shows the floor in force
+- **In the organization settings.** **Organization settings > Sign-in and security > Sign-in** shows the floor in force
   and locks the switches it raises ("The platform requires two-factor authentication for owners,
   administrators and members with a privileged role. You can require it for everyone, not less.").
   Saving settings below the floor is refused (`422 MFA_BELOW_PLATFORM_FLOOR`).
@@ -165,7 +165,7 @@ request is refused with `403 MFA_ENROLLMENT_REQUIRED` and the web console opens 
 
 By default, a sign-in through the organization's own identity provider counts as two-factor: the
 provider is trusted to have asked for a second factor. An owner can turn on **SSO must prove
-two-factor** under **Organization settings > Sign-in and oversight > Sign-in > Two-factor authentication** (with step-up). With it
+two-factor** under **Organization settings > Sign-in and security > Sign-in > Two-factor authentication** (with step-up). With it
 on, a member who must use 2FA and signs in through the organization's SSO gets access only if the
 provider says, in its signed response, that a second factor was used:
 
@@ -275,7 +275,7 @@ also counts as a re-verification of your session for 10 minutes. See the
 ### Re-verification policy
 
 Owners choose how often people confirm their identity again. The setting is under
-**Organization settings > Sign-in and oversight > Sign-in**, in **Re-verification**. Each tier has its own
+**Organization settings > Sign-in and security > Sign-in**, in **Re-verification**. Each tier has its own
 rule:
 
 | Tier | Actions | Choices | Default for a new organization |

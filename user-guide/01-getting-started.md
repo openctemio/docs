@@ -182,7 +182,7 @@ When you may create another organization, **Create a new organization** is also 
 on **Select an organization** and **Create organization** in the organization switcher.
 
 To leave an organization yourself, use **Leave organization** on
-**Organization settings > Your membership > Membership**: every member can,
+**Organization settings > You in this organization > Membership**: every member can,
 whatever their role. The only owner cannot leave and the button says why;
 transfer ownership first (see
 [Team and access](02-team-and-access.md#transfer-ownership)).
@@ -785,7 +785,7 @@ open **Account settings** from the avatar menu. It has four pages, **Profile**,
 belong to, your invitations and new organizations), and **Back to your
 organization** at the top returns to the app. What concerns you inside one
 organization (your role, leaving it, your notifications, your activity and
-connected applications) is under **Organization settings › Your membership**.
+connected applications) is under **Organization settings › You in this organization**.
 
 ### Profile
 
@@ -876,7 +876,7 @@ sets the saved language before the first page).
 
 ### Notifications
 
-**Notifications** (**Organization settings › Your membership › Notifications**,
+**Notifications** (**Organization settings › You in this organization › Notifications**,
 `/settings/me/notifications`) decides which notifications you
 receive:
 
@@ -904,14 +904,15 @@ up by an administrator under
 
 ### Activity
 
-**Activity** (**Organization settings › Your membership › Activity**,
+**Activity** (**Organization settings › You in this organization › Activity**,
 `/settings/me/activity`) is a read-only log of your recent account
 actions, ten per page;
 your signed-in devices are listed under **Security**.
 
-### Connected applications
+### My connected AI apps
 
-**Connected applications** (**Organization settings › Your membership ›
-Connected applications**, `/settings/me/connected-apps`) lists the AI applications
-you allowed to work with the organization's data as you. Disconnect one to end its access at once. See
+**My connected AI apps** (**Organization settings › You in this organization ›
+My connected AI apps**, `/settings/me/connected-apps`; **Connected applications** before v0.38.0) lists the AI
+applications you allowed to work with the organization's data as you. Disconnect one to end its access at
+once. From v0.38.0 you also choose here whether an application asks before each comment. See
 [Connect an AI assistant](12-connect-an-ai-assistant.md).

@@ -16,7 +16,7 @@ themselves once, and for the next 10 minutes the session may do such actions.
 
 Only a small core of actions always asks. Every other protected action is a
 sensitive action, and it asks only when the organization turns it on (off by
-default). An owner turns it on at **Organization settings > Sign-in and oversight > Sign-in**,
+default). An owner turns it on at **Organization settings > Sign-in and security > Sign-in**,
 **Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
 once per sign-in). See the
 [re-verification policy](../../identity/two-factor.md#re-verification-policy)
