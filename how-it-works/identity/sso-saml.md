@@ -32,7 +32,7 @@ sequenceDiagram
     box Identity provider
     participant I as SAML IdP
     end
-    U->>B: Continue with single sign-on
+    U->>B: Continue with your organization
     B->>P: start SAML for the organization
     P->>P: provider configured and enabled
     P-->>B: redirect to the IdP, request id in a 5 minute cookie
@@ -51,7 +51,7 @@ sequenceDiagram
     end
 ```
 
-1. The person clicks **Continue with single sign-on** on the organization's
+1. The person clicks **Continue with your organization** on the organization's
    sign-in page, or enters a work email on a verified domain. The platform sends
    the request by redirect and remembers its id in a cookie for 5 minutes.
 2. The response must hold exactly one assertion, signed on its own by one of

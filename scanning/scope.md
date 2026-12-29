@@ -69,6 +69,11 @@ names in their ASCII form. A name grant never becomes an address grant: an
 address is covered only by an address, range or CIDR entry, never because an
 in-scope name resolves to it.
 
+**A private range needs a sensor that reaches it.** When you add one, the dialog
+asks **Which sensor reaches it?**. With one sensor it is already chosen. Choosing
+needs the right to manage scan zones. An entry that no sensor reaches says so in
+the list, with **Choose sensor**.
+
 **Exclusions always win.** An exclusion matching the target, its URL or
 `host:port` forms, or the inventory name of the asset behind it, refuses the
 probe on every path. An exclusion of a dedicated address also stops the names

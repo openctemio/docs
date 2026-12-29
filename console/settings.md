@@ -367,9 +367,13 @@ confirmation and a reason.
 
 ## Alerts
 
-**Alerts** sends the alerts administrators get by e-mail to a chat or paging tool
-too: low disk space, stale backups, expiring certificates and changes to these
-settings.
+**Alerts** shows whether alerts reach you: low disk space, stale backups, expiring
+certificates and changes to these settings. They go to every administrator by
+e-mail and, when you set it up, to a chat or paging tool through a webhook.
+
+For e-mail and the webhook the page shows the last alert, the last test and, when
+one does not work, since when and why. Press **Send test** and answer **Seen** or
+**Not seen**. While no destination works, the console says **Alerts reach nobody**.
 
 ![The Alerts page with the Chat or paging webhook section: the switch, the webhook address, the optional signing secret and Send a test alert]({{ site.baseurl }}/assets/images/console/alerts.png)
 *Figure: Settings, Alerts.*
@@ -379,7 +383,7 @@ settings.
 - **Signing secret (optional)**: each request then carries `X-OpenCTEM-Timestamp`
   and `X-OpenCTEM-Signature`, a SHA-256 HMAC of the timestamp, a dot and the body.
   Verify it and reject old timestamps.
-- **Send a test alert** checks that the receiver accepts it.
+- **Send test** sends a test message to that destination.
 
 Changing the receiver needs a reason; the previous receiver is told first. Only
 the receiver's scheme and host are kept in the admin activity log. Checks

@@ -101,8 +101,8 @@ An organization removes a person with these actions:
 | Action | Effect |
 |---|---|
 | Suspend | Access stops at once; nothing is deleted. Reversible. |
-| Offboard (`POST /api/v1/organization/members/{id}/offboard`, admin, step-up) | Access removed: API keys revoked, teams, direct grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. |
-| Erase (`POST /api/v1/organization/members/{id}/erase`, owner, step-up) | Anonymises the account. Allowed only once the person is offboarded from every organization and is not a platform administrator. |
+| Remove (`POST /api/v1/organization/members/{id}/offboard`, admin, step-up) | Access removed: API keys revoked, teams, direct grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. |
+| Erase (`POST /api/v1/organization/members/{id}/erase`, owner, step-up) | Anonymises the account. Allowed only once the person is removed from every organization and is not a platform administrator. |
 
 Erasure keeps the account row so that references from findings, comments and history stay valid, and:
 
@@ -178,7 +178,7 @@ it:
 | Vulnerability feed (CVE data, EPSS, CISA KEV) | Nothing about you: the signed release is downloaded from the project's GitHub releases or your mirror. The platform never calls CISA or FIRST | on by default; a platform administrator can set mirrors, let a relay sensor download it, or load it offline (see [Feeds](../operations/feeds.md)) |
 | Email (SMTP) | Invitations, password and set-password links, security notices, notifications | operator / organization |
 | Notification channels (Slack, Microsoft Teams, Telegram, email, webhooks, Splunk HEC) | Depends on the channel's detail level: headline, severity and a link (minimal); plus asset, finding facts and next step (standard, the default for new channels); plus the description (full). Never secrets, evidence or internal IDs | organization admins |
-| AI assistants (MCP) | What a connected application asks for through the MCP server, limited to what the person who connected it can see and to the organization's settings under **Organization settings > AI > Outside AI apps (MCP)** | each person connects an application; organization owners and administrators can turn this off. From v0.38.0 a person must first be allowed to use AI, and details of findings go only when the organization and the person allow it |
+| AI assistants (MCP) | What a connected application asks for through the MCP server, limited to what the person who connected it can see and to the organization's settings under **Organization settings > AI > Outside AI apps (MCP)** | each person connects an application; organization owners and administrators can turn this off. A person must first be allowed to use AI, and details of findings go only when the organization and the person allow it |
 | CAPTCHA (Cloudflare Turnstile) on registration, request access and sign-in after repeated failures | The visitor's browser contacts Cloudflare when the keys are set | platform administrator (Console > Settings > CAPTCHA) or the environment |
 | Administrator alert webhook | Alert text about the platform itself (low disk, stale backups, expiring certificates, setting changes, sign-up bursts): counts and names of checks, no organization data | platform administrator (Console > Settings > Alerts) |
 | Ticketing (Jira) and source control (GitHub, GitLab) | Finding details for tickets; repository metadata | organization admins |

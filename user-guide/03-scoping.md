@@ -218,7 +218,9 @@ priorities follow the business.
 5. Click **Create**.
 
 Assets of an [asset group](04-discovery.md) linked to the unit count as its
-members too, for as long as they are in the group and the group is linked.
+members too, for as long as they are in the group and the group is linked. The
+unit's figures count every asset once. **Not counted yet** means the figure is not
+known yet, not that it is 0.
 
 Use **Manage assets** to attach assets, **View details** to see the key numbers,
 **Hierarchy** and sub-units, and **Edit**, **Delete** or **Export** as needed.
@@ -229,9 +231,11 @@ service**.
 ### Who can change criticality
 
 The criticality of a business unit or service changes the priority of its
-findings. So changing it, a unit's parent, or the assets linked to either, and
-deleting a service, also needs the priority rules permission
-(`ctem:priority_rules:write`: owners, administrators and program leads). Other
+findings. So changing it, a unit's parent, or the assets linked to either,
+setting, changing or clearing the unit of an asset group, deleting a group linked
+to a unit, and deleting a service, also needs the priority rules permission
+(`ctem:priority_rules:write`: owners, administrators and program leads). For
+anybody else, make a role with this permission. Other
 people who may edit still create units and services and change names,
 descriptions and owners. Lowering a criticality asks for a reason. Every change
 is in the audit log with the values before and after.

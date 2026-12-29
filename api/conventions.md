@@ -100,6 +100,9 @@ curl -H "Authorization: Bearer $OPENCTEM_API_KEY" \
   "https://openctem.example.com/api/v1/findings?asset_type=repository"
 ```
 
+With `count=capped`, `GET /api/v1/findings` and `POST /api/v1/findings/search` stop counting at 10,000 and answer
+faster: `total` is then at most 10,000, and `total_capped` says that more findings match.
+
 A request takes at most two pattern or `_contains` filters; a third is `400 INVALID_FILTER`
 ("narrow the filter"). A list that runs past its time limit answers `503 QUERY_TIMEOUT`.
 

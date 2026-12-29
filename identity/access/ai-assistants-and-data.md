@@ -21,11 +21,11 @@ administrator.
   moment you lose it.
 - **A part you may not read says so.** For example, an asset answer shows "no access" for
   findings. It does not mean there are none.
-- **You must be allowed to use AI.** From v0.38.0 an application, and an API key on the MCP server, works
+- **You must be allowed to use AI.** An application, and an API key on the MCP server, works
   only while its person is on the list of
   [who can use AI](../../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
   The key of a service account counts by the person who created the account.
-- **Texts and evidence stay out unless allowed.** From v0.38.0 an administrator and you can let a
+- **Texts and evidence stay out unless allowed.** An administrator and you can let a
   verified application read the [details of findings](../../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings).
 - **The connection ends with your membership.** If you are suspended or removed, connect again
   after your access is restored.
@@ -35,7 +35,7 @@ administrator.
 Such empty results carry a notice (since v0.16.0): the tools that list assets, findings, finding
 statistics and active vulnerabilities return a `scope_notice` saying that your data scope covers 0
 assets and to ask an owner for access, so the assistant can tell you instead of reporting "no
-findings". From v0.38.0 `about_connection` also says how many assets the connection sees, and the
+findings". `about_connection` also says how many assets the connection sees, and the
 **Connect** tab says it before you connect.
 
 ## Fix an empty result

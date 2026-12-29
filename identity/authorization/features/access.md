@@ -78,6 +78,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/me/permissions/sync` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | GET | `/api/v1/me/roles` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | POST | `/api/v1/organization/invitations/preview` | `team:members:invite` + team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/invitations/{invitation_id}/email` | `team:members:invite` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/join-requests` | `team:members:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/join-requests/{request_id}/approve` | `team:members:write` + team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/join-requests/{request_id}/reject` | `team:members:write` + team role admin | config: organization settings |  | Owner, Administrator |
@@ -121,6 +122,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | DELETE | `/api/v1/service-accounts/{id}` | `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | GET | `/api/v1/service-accounts/{id}/api-keys` | `integrations:api_keys:read`, `team:members:read` + team role admin | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | POST | `/api/v1/service-accounts/{id}/api-keys` | `integrations:api_keys:write`, `service_accounts:manage` | config: service accounts (organization identities for integrations) | yes | Owner, Administrator |
+| GET | `/api/v1/service-accounts/{id}/api-keys/reach` | `integrations:api_keys:write`, `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | DELETE | `/api/v1/service-accounts/{id}/api-keys/{key_id}` | `integrations:api_keys:delete`, `service_accounts:manage` | config: service accounts (organization identities for integrations) |  | Owner, Administrator |
 | GET | `/api/v1/users/{userId}/roles` | `team:roles:read` | system: the caller's own account |  | Owner, Administrator, Member, Viewer, Auditor |
 | POST | `/api/v1/users/{userId}/roles` | `team:roles:assign` | system: the caller's own account |  | Owner, Administrator |

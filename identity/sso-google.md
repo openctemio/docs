@@ -69,7 +69,7 @@ providers: click **Google Workspace** to open it. **Set up at the identity provi
 
 | Field | Value |
 |---|---|
-| **Display name** | The button label |
+| **Display name** | The name in the console. The button on the sign-in page always reads **Continue with Google** |
 | **Workspace domain** | Optional: your Workspace domain, for example `example.com`. The domains that may sign in are set by **Allowed email domains** and the verified domains. |
 | **Client ID**, **Client secret** | From step 1. The secret is stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)); the first one is also sent to Google as the `hd` hint. |

@@ -61,7 +61,7 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
 
    | Field | Value |
    |---|---|
-   | **Display name** | Button label |
+   | **Display name** | The name in the console. The button on the sign-in page always reads **Continue with Okta** |
    | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
    | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
    | **Allowed email domains** | Optional narrowing of the verified domains |

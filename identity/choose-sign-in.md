@@ -7,7 +7,7 @@ nav_order: 0.5
 # Which sign-in should I use?
 {: .no_toc }
 
-This page helps you choose. It describes what works in v0.37.0. Each row links to the setup steps.
+This page helps you choose. Each row links to the setup steps.
 
 1. TOC
 {:toc}

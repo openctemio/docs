@@ -31,6 +31,73 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.0 to v0.38.1
+
+A release of fixes. No new setting. Back up first. The `migrate` step makes one small change to the database and changes no
+rows. The site does not answer for a short time; reload a page that stays blank. Do not stop the migration while it runs.
+If you come from v0.37.0 or older, install v0.38.1 directly and read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380) too.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| let members set the business unit of an asset group | They can no longer set, change or clear it, nor delete a group that is linked to a unit. The unit decides how critical the assets are, and so the priority of their findings. Make a role with `ctem:priority_rules:write` for the people who should do this. Owners and administrators keep it. |
+| create teams with a script | Whoever creates a team with access is no longer put into it, unless they own the organization. |
+| read counts through the API | A missing or empty number means "not known", not 0: `count` in `GET /api/v1/findings/quick-views`, the finding queues and `total` in `GET /api/v1/me/inbox/summary`, and `finding_count` and `critical_finding_count` of a business unit. |
+| read `GET /api/v1/vulnerabilities` | It now lists only the CVEs of findings the caller may see. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Claude Code can comment, propose a false positive or an accepted risk, and report a fix. A connection made earlier can only read. | Remove the connection and [add it again](../user-guide/12-connect-an-ai-assistant.md#claude-code). |
+| AI applications on a person's own computer can sign in to an installation without a way to the internet. | Nothing. See [Does it need a public address?](../user-guide/12-connect-an-ai-assistant.md#does-it-need-a-public-address) |
+| A business unit also counts the assets of its asset groups, so its figures can go up. | Nothing. |
+| **Offboard** is now called **Remove**. The API and the names in the audit log are the same. | Nothing. |
+| For 7 days after an owner was blocked in the console, **Recover ownership** needs the approval of another platform owner. | Unblock the owner if that is enough. |
+
+### Before you go back to v0.38.0
+
+Accepted tasks for one benchmark control become tasks of the kind "manual". The tasks stay.
+
+## From v0.37.0 to v0.38.0
+
+No new required setting. Back up first. The site does not answer while the upgrade runs: a short time on most installations,
+several minutes on very large ones. The full list of changes is in the [v0.38.0 changes](#every-change-of-a-release).
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| use AI, also only through an outside application or an API key | After the upgrade nobody can use AI, owners included, until an owner or administrator [chooses who can](../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai). Have that person ready. |
+| use the key of a service account for AI | It works only while the person who created the account can use AI. If that person has left, make a new service account and key. An organization that used AI only this way gets no notice. |
+| run several servers | Stop all v0.37.0 servers before you start v0.38.0. If they ran side by side, restart the v0.38.0 servers once. |
+| have long database sessions | End them first. The upgrade waits up to 16 minutes for a table that is in use. If it gives up, nothing is lost: run it again. |
+| want to watch the migration | Do not stop or kill it while it runs. If it was cut off and the upgrade says "marked dirty", do not start the old version. Follow **If the upgrade was cut off** in the [v0.38.0 release notes](https://github.com/openctemio/openctem/releases/tag/v0.38.0). |
+| receive administrator alerts on a webhook | A test message now has the type `openctem.alert`, like a real alert. In the log, watch `alert=alert_not_delivered` instead of `alert=alert_webhook_failed`. |
+| read owners with the MCP tool `get_asset` | They are in the section `owners`, no longer in `overview`. |
+| read dashboard figures through the API | A figure that could not be measured is now `null` where it was 0. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Every AI application and API key gets `403 AI_ACCESS_REQUIRED` until its person is on the list. Connections stay. | Add people or groups under **Settings > AI > Who can use AI**. |
+| Priorities count an asset that was really reached from the internet, also when its exposure is not public. Open findings are ranked again once and only become more urgent. Due dates can move earlier, never into the past. Each organization gets one summary. | Look at the new P0 findings from the link in the summary. |
+| Ranking runs in the background. With millions of findings it can take longer than a day. | Nothing. Until its turn, a finding keeps its class. |
+| A dashboard shows the old figures until its next refresh, one hour by default. | Press **Refresh now** if you need it earlier. |
+| Background jobs can start 6 to 11 minutes after the first start, and imports that were running go on after 5 to 6 minutes. | Nothing. |
+| **Settings > Alerts** in the platform console says "not confirmed" for each destination. | Press **Send test** and answer whether you saw the message. |
+| Page monitoring looks for keys and tokens in the pages it watches, so new exposures can appear. | Check them as usual. |
+| A vulnerability whose findings are all accepted risks reads "Affected", no longer "Not affected". | Nothing. |
+| **Organization settings** in the sidebar is called **Settings**, and AI has its own group in it. | Nothing. Old links work. |
+| Leaked accounts imported by an old version can hold extra fields in clear text. The console says how many. | Encrypt them under **System > Leaked credentials** in the platform console. |
+
+### Before you go back to v0.37.0
+
+Stop all open work of AI agents first. If the server was killed, wait 5 minutes before you start v0.37.0. People who had
+Findings open reload the page once.
+
 ## From v0.36.5 to v0.37.0
 
 No new required setting. Back up first. The migrations in the `migrate` step add tables, columns and one index, and
@@ -247,6 +314,8 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.38.0 | v0.38.1 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381). |
+| v0.37.0 | v0.38.1 | Back up first. Read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380), then [From v0.38.0 to v0.38.1](#from-v0380-to-v0381). |
 | v0.36.1 | v0.36.2 | Back up first. Read [From v0.36.1 to v0.36.2](#from-v0361-to-v0362). |
 | v0.35.2 | v0.36.1 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups, out-of-scope counts and a few scripts behave differently. There is no v0.36.0 to install. |
 | v0.35.1 | v0.35.2 | A patch release, no database migration; the API does not need to stop. The bundled sensor stays v0.44.1. **Do you name an AI model yourself?** (`AI_PLATFORM_MODEL`, the platform console, or **Settings > AI** of an organization): your value is kept, so check that the provider still has it. `claude-sonnet-4-20250514`, the former default, no longer works: remove the variable to use the new default, or name a current model, then restart the API. **After you upgrade** a Docker Compose install, make the [recovery kit](backup-restore.md#recovery-kit) with `./openctem recovery-kit create` and keep it off the server: the images of v0.32.0 to v0.35.1 did not have this command. **Tenable.sc:** the Compose install now runs connector v0.4.0 by default; before, it ran v0.3.0. If `.env` sets `TENABLE_CONNECTOR_VERSION`, that version still wins: set it to v0.4.0 or later, or remove it. Fixed: AI features work with the current models of Anthropic, OpenAI and Google. Every change: {% include release-link.html v="v0.35.2" %}. |

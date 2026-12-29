@@ -229,6 +229,14 @@ drawer, which shows everything a cell cuts. On a phone, each card shows the
 title, the asset and the place on it, the id and the time left. From v0.37.0 the
 card starts with the priority, the severity and the time left.
 
+**Whose turn it is.** Under its status a finding says who has to act: the
+reviewer, the fixer or an approver, or that it is being retested. The list has the
+filter **Whose turn** and a column of that name, which you turn on under
+**Display**. The person who fixes a finding is called **Fixer** on its page.
+
+The list shows **10,000+** when more findings match. Up to 10,000 the number is
+exact.
+
 From v0.37.0 findings of the same priority and severity come in the order they are due, overdue and nearest first (API:
 `sort=open_sla_deadline`). The export and search follow the same order.
 
@@ -764,7 +772,8 @@ scored** for the transparent priority score (see
   scanner output and targets.
 - **Evidence**: tool evidence, affected code and context, stack traces,
   attachments and uploaded evidence, validation evidence, compliance mapping, and
-  **Notes** with **Add evidence** (description, type, URL). Masked secrets in
+  notes and files with **Add evidence** (text, files and a link in one form;
+  files on findings a person wrote). A picture opens large on the page. Masked secrets in
   tool evidence can be revealed for 60 seconds by people with the reveal
   permission; every reveal is audited. People with write access to findings give
   each evidence item a role (**Baseline**: normal behaviour, for comparison;

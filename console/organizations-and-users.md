@@ -144,7 +144,9 @@ Open an organization for its tabs:
   When no owner can act (every owner's membership is suspended, or their account
   is blocked or erased), the Overview raises "without owner" and a super admin can
   use **Recover ownership**: it creates a new owner account and the set-password
-  link goes to that person by email only. Other members are added by the organization's owners and
+  link goes to that person by email only. For 7 days after an owner was blocked in
+  the console, another platform owner must approve this, one who already was a
+  platform owner before the block. Unblocking the owner is quicker. Other members are added by the organization's owners and
   administrators, not from the console.
 - **Limits**: caps for this organization, such as (from v0.36.3) monthly AI tokens, seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
@@ -309,7 +311,7 @@ Each action asks for a reason, which goes to the admin activity log. **Sign out 
 | **Unlock** | Clears the lockout after failed sign-ins. From v0.36.4 the page shows the failures that still count, and when and why the last counted one happened. |
 | **Sign out everywhere** | Ends every session of the account, in every organization and on every device. |
 | **Block account** / **Unblock account** | Blocks the account platform-wide: it cannot sign in, its sessions end now, and its API keys and MCP tokens stop working. Nothing it made is removed. Needs a fresh confirmation; a profile save cannot lift a block. Unblocking lets the person sign in again; old sessions stay ended. |
-| **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |
+| **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. Refused for 7 days after email was turned off. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |
 | **Mark email verified** (platform owner, only while the server cannot send email) | Marks the address verified. Do it only once you have confirmed the address is theirs. |
 | **Reset two-factor** (platform owner) | Turns off two-factor authentication and ends every session, for someone who lost their device and backup codes and has no organization administrator above them. Another super admin must approve first ([Approvals](security.md#approvals)). |
 
