@@ -11,7 +11,8 @@ nav_order: 30
 
 The MCP endpoint for AI clients, its OAuth authorization server, connections and organization policy.
 
-- **Permissions:** `settings:read`, `settings:write`
+- **Modules:** `ai_triage` (the routes answer `403 MODULE_NOT_ENABLED` when the module is off)
+- **Permissions:** `ai_triage:trigger`, `ai_work:take`, `findings:read`, `settings:read`, `settings:write`
 
 ## Who can do it
 
@@ -19,6 +20,9 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 
 | Permission | Roles |
 |---|---|
+| `ai_triage:trigger` | Owner, Administrator, Member, Security analyst, AppSec engineer |
+| `ai_work:take` | Owner, Administrator, Member, Security analyst, AppSec engineer |
+| `findings:read` | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | `settings:read` | Owner, Administrator, Member, Viewer, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, Scan operator, Validation engineer, Validation lead, Detection engineer, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor |
 | `settings:write` | Owner, Administrator |
 
@@ -29,7 +33,11 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/.well-known/oauth-authorization-server` | no permission: public OAuth authorization server metadata of the MCP endpoint (RFC 8414): static, no tenant data | system: public MCP authorization server metadata (RFC 8414), no tenant data |  | see Requires |
 | GET | `/.well-known/oauth-protected-resource` | no permission: public OAuth Protected Resource Metadata of the MCP endpoint (RFC 9728): static, no tenant data | system: public MCP resource metadata (RFC 9728), no tenant data |  | see Requires |
 | GET | `/.well-known/oauth-protected-resource/api/v1/mcp` | no permission: public OAuth Protected Resource Metadata of the MCP endpoint (RFC 9728): static, no tenant data | system: public MCP resource metadata (RFC 9728), no tenant data |  | see Requires |
+| POST | `/api/v1/agent-work` | `ai_triage:trigger`, `ai_work:take`, `findings:read` | scoped: gives findings to the caller's own AI agent: a finding out of the caller's data scope answers NOT_FOUND |  | Owner, Administrator, Member, Security analyst, AppSec engineer |
+| GET | `/api/v1/findings/{id}/agent-work` | `findings:read` | scoped: route guard on /findings/{id}/**, lists and bulk paths scoped |  | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | POST | `/api/v1/mcp` | no permission: MCP oct_ API-key auth | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| GET | `/api/v1/mcp-access/acts` | `settings:read` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
+| PUT | `/api/v1/mcp-access/acts` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | GET | `/api/v1/mcp-access/clients` | `settings:read` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | POST | `/api/v1/mcp-access/clients` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | DELETE | `/api/v1/mcp-access/clients/{id}` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
@@ -39,14 +47,26 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/mcp-access/connections` | team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | DELETE | `/api/v1/mcp-access/connections/{id}` | team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | POST | `/api/v1/mcp-access/connections/{id}/scoped` | team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
-| GET | `/api/v1/mcp-access/my-connections` | no permission: self: a browser-session user lists and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
-| DELETE | `/api/v1/mcp-access/my-connections/{id}` | no permission: self: a browser-session user lists and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
-| POST | `/api/v1/mcp-access/my-connections/{id}/scoped` | no permission: self: a browser-session user lists and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| POST | `/api/v1/mcp-access/connections/{id}/without-details` | team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
+| GET | `/api/v1/mcp-access/my-agents` | no permission: self: a browser-session user lists only the applications they connected and chooses which work each may be given (person and organization bound in SQL); it grants no permission; API keys and MCP tokens refused | separate: the caller's own connected AI agents (docs/specs/agent-work.md) |  | see Requires |
+| PUT | `/api/v1/mcp-access/my-agents/{client_ref}/kinds` | no permission: self: a browser-session user lists only the applications they connected and chooses which work each may be given (person and organization bound in SQL); it grants no permission; API keys and MCP tokens refused | separate: the caller's own connected AI agents (docs/specs/agent-work.md) |  | see Requires |
+| GET | `/api/v1/mcp-access/my-connections` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| DELETE | `/api/v1/mcp-access/my-connections/{id}` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| DELETE | `/api/v1/mcp-access/my-connections/{id}/ask-first` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| POST | `/api/v1/mcp-access/my-connections/{id}/ask-first` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| POST | `/api/v1/mcp-access/my-connections/{id}/scoped` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| POST | `/api/v1/mcp-access/my-connections/{id}/without-details` | no permission: self: a browser-session user lists, changes and ends only their own MCP connections (the handler filters by the caller); API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| GET | `/api/v1/mcp-access/my-reach` | no permission: self: how many assets a connection of the caller would read, and whether their own role may allow all organization data; no other person, no organization total; API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
 | GET | `/api/v1/mcp-access/requests` | `settings:read` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | POST | `/api/v1/mcp-access/requests/{id}/approve` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | POST | `/api/v1/mcp-access/requests/{id}/deny` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | GET | `/api/v1/mcp-access/settings` | `settings:read` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
 | PUT | `/api/v1/mcp-access/settings` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
+| DELETE | `/api/v1/mcp-access/settings/finding-details` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) |  | Owner, Administrator |
+| POST | `/api/v1/mcp-access/settings/finding-details` | `settings:write` + team role admin | scoped: each tool runs as the key's user (API keys never get full data) | yes | Owner, Administrator |
+| GET | `/api/v1/mcp-access/skills` | no permission: auth-only static file: the skills for AI applications built into the server, the same for every organization, no tenant data; API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| GET | `/api/v1/mcp-access/status` | no permission: auth-only self read: which ways to connect an AI application work in the caller's own organization (at all, API keys, a typed code, DPoP), on or off, nothing else of the policy; API keys refused | scoped: each tool runs as the key's user (API keys never get full data) |  | see Requires |
+| POST | `/api/v1/mcp-access/work-items/{id}/cancel` | `findings:read` | separate: stops a piece of work: for its giver or an administrator of the organization (404 otherwise) |  | Owner, Administrator, Member, Viewer, Fixer, Fix lead, CTEM program lead, Security analyst, Vulnerability manager, Remediation owner, Remediation lead, AppSec engineer, CI integrator, Scan operator, Validation engineer, Validation lead, Detection engineer, Researcher, Bug-bounty triager, Threat intelligence analyst, Risk approver, Auditor, Executive viewer |
 | POST | `/api/v1/oauth/device` | no permission: self-scoped: the signed-in session answers its own MCP consent request in its current organization; the grant never exceeds what the user holds, API keys refused (APIKeyRouteDenied) | separate: the caller enters a terminal's user code: claims that request for themselves, no tenant data |  | see Requires |
 | GET | `/api/v1/oauth/requests/{id}` | no permission: self-scoped: the signed-in session answers its own MCP consent request in its current organization; the grant never exceeds what the user holds, API keys refused (APIKeyRouteDenied) | separate: the caller's own MCP consent request: client and scope names, no tenant data |  | see Requires |
 | POST | `/api/v1/oauth/requests/{id}/access-request` | no permission: self-scoped: the signed-in session answers its own MCP consent request in its current organization; the grant never exceeds what the user holds, API keys refused (APIKeyRouteDenied) | separate: the caller's own blocked MCP consent: asks administrators to approve its publisher |  | see Requires |
