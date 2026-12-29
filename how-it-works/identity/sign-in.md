@@ -105,7 +105,7 @@ could not be ended.
 | What happens | What you see | What to do |
 |---|---|---|
 | Wrong password or locked account | "Invalid email or password." | Wait and try again, or reset the password. A new password also ends the lock. |
-| The person is sure of the password and is still refused | "Invalid email or password." | From v0.38.0 a platform administrator searches the address in the console: [Why somebody cannot sign in](../../console/organizations-and-users.md#why-somebody-cannot-sign-in). |
+| The person is sure of the password and is still refused | "Invalid email or password." | A platform administrator searches the address in the console: [Why somebody cannot sign in](../../console/organizations-and-users.md#why-somebody-cannot-sign-in). |
 | Too many attempts from one address | CAPTCHA, or too many requests | Solve the CAPTCHA, or wait a minute. |
 | Too many single sign-on requests from one address | `429` | Wait a minute. Single sign-on has its own limit, 60 a minute per address for each step, so it does not spend the password limit. |
 | The account is blocked | Account suspended | Contact your administrator. |
@@ -124,7 +124,7 @@ could not be ended.
   the same user agent, so a copied token cannot use it.
 - **Organization isolation.** Each access token names one organization. Its
   membership is checked again on every request.
-- **Audit.** Sign-in, failures and sign-out are audited. From v0.38.0 refused tries that
+- **Audit.** Sign-in, failures and sign-out are audited. Refused tries that
   belong to no account with a password are kept for platform administrators for 30 days,
   with a keyed hash instead of the address.
 

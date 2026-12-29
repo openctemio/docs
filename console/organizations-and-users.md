@@ -267,8 +267,8 @@ administrator actions on it.
 ### Why somebody cannot sign in
 
 The sign-in page answers "Invalid email or password" for a wrong password, a locked
-account and an unknown address alike, so the person cannot tell you which it was. From
-v0.38.0 the console can: search **Users** for the whole email address, and a box says why
+account and an unknown address alike, so the person cannot tell you which it was. The
+console can: search **Users** for the whole email address, and a box says why
 this address cannot sign in and what to do next. The same box is on the account's page.
 
 | The box says | Do this |
