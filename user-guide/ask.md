@@ -80,7 +80,7 @@ that used a record you can no longer open is hidden.
 
 ## Turn it on
 
-Owners and administrators open **Organization settings > Organization > AI >
+Owners and administrators open **Organization settings > AI > AI settings >
 Assistant**. AI must be on for the organization first (see
 [AI](10-settings-and-integrations.md#ai)).
 

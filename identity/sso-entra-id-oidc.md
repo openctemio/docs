@@ -126,7 +126,7 @@ If the organization has an owner, the change now waits for approval. Until then 
 
 1. Open OpenCTEM itself, `https://app.example.com`, not the console. Sign in as an owner of the
    organization.
-2. Open **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**.
+2. Open **Organization settings > Sign-in and security > Sign-in**, tab **Joining**.
 3. Under **SSO changes**, open **Proposed configuration** and compare the client ID and the directory ID
    with step 1.
 4. Click **Approve** and confirm with your authenticator code.

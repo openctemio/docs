@@ -25,7 +25,7 @@ people decide. It is for a large import, where asking one finding at a time take
 | Export the answers | the read permissions and `findings:export` |
 
 AI triage must be turned on and have a connection
-([Organization settings > Organization > AI](10-settings-and-integrations.md#ai)). Without it,
+([Organization settings > AI > AI settings](10-settings-and-integrations.md#ai)). Without it,
 **Give to AI** is not shown.
 
 ## Start a check

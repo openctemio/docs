@@ -64,8 +64,10 @@ Masking lowers the risk. It does not remove it: product names, versions, paths a
 readable and may point to your organization. Read
 [what masking does not catch](../user-guide/ai-data-masking.md#residual-risk).
 
-An assistant connected over MCP is different. Its data is **not** masked: secrets are redacted and
-the rest goes to that application's model. An administrator limits or turns off these connections
+An application connected over MCP is different. Its data is **not** masked: secrets are redacted and
+the rest goes to that application's model. The description, code and recorded requests of a finding go
+only when an administrator and the person [allow it](../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings)
+(from v0.38.0). An administrator limits or turns off these connections
 in [the assistant policy](../user-guide/12-connect-an-ai-assistant.md#the-policy-fields).
 
 To keep everything in your own network:
@@ -91,7 +93,7 @@ the administrator allows it.
 ## How to start
 
 1. The platform administrator sets up a provider in the console, or an organization adds its own.
-2. In **Organization settings > Organization > AI**, tab **Provider**, turn on AI triage for the
+2. In **Organization settings > AI > AI settings**, tab **Provider**, turn on AI triage for the
    organization and run **Test connection**.
 3. Open the masking **Preview** for one finding and check what would be sent.
 4. Leave the use cases on **Suggest**.

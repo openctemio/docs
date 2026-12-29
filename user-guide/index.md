@@ -68,7 +68,7 @@ That is the most important workflow in the product; it is covered first in
    dashboard, notifications and your own account.
 2. [Team and access](02-team-and-access.md): members and invitations, roles and
    permissions, teams (data scope) and assignment rules, sign-in policy, SCIM,
-   API keys, AI assistants (MCP) and the audit log.
+   API keys, outside AI apps (MCP) and the audit log.
 3. [Scoping](03-scoping.md): CTEM cycles, business context (crown jewels,
    services, business units), the scan scope, the threat model.
 4. [Discovery and the asset inventory](04-discovery.md): scans, scan runs and
@@ -132,7 +132,7 @@ That is the most important workflow in the product; it is covered first in
     console for platform administrators.
 12. [Connect an AI assistant](12-connect-an-ai-assistant.md): let an AI
     assistant work with your organization's data, as you, within your
-    organization's policy.
+    organization's policy. Then see [what your AI app can do](what-your-ai-app-can-do.md).
 
 ## Things worth knowing up front
 
@@ -158,7 +158,7 @@ That is the most important workflow in the product; it is covered first in
   context: criticality, owner, business unit, crown-jewel status.
 - **Sensitive actions can need a second person.** Accepting a risk and marking a
   finding a false positive go through an approval request at the level your
-  organization sets under **Organization settings > Approvals**; until it chooses,
+  organization sets under **Organization settings > Organization > Approval rules**; until it chooses,
   one person with the approve permission decides.
   Verifying a fix is a separate permission from triaging it.
 - **Lists start empty.** Until the first scan or import, most data pages show an

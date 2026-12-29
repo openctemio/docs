@@ -181,8 +181,8 @@ Permissions are named `module[:resource]:action`, for example `findings:triage` 
 | AI triage | `ai_triage:read`, `ai_triage:trigger` |
 | AI knowledge | `ai_knowledge:read`, `ai_knowledge:manage` |
 
-`*` stands for the read, write and delete actions of that resource. AI assistants (MCP) have their own
-access settings (**Organization settings > People and access > AI assistants (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
+`*` stands for the read, write and delete actions of that resource. Outside AI apps (MCP) have their own
+access settings (**Organization settings > AI > Outside AI apps (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
 `server/pkg/domain/permission/permission.go`; `GET /api/v1/permissions` returns it, and
 `GET /api/v1/me/permissions` returns what you hold.
 

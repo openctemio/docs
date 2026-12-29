@@ -886,7 +886,7 @@ crown-jewel flag drops the priority class of the findings on the asset, so when
 that would move an open P0 or P1 finding to a lower class the edit dialog shows
 the impact (how many open findings move, and how many from P0 or P1), asks for a
 **reason** and then follows the organization's approval policy and level, the same
-one as a false positive (**Organization settings › Approvals**):
+one as a false positive (**Organization settings › Organization › Approval rules**):
 
 - A person the policy lets decide alone is applied at once and audited at high
   severity.

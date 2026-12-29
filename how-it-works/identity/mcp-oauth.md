@@ -51,17 +51,21 @@ sequenceDiagram
 2. The consent page shows who asks, what each scope allows, and which scopes
    the organization or the person's role does not allow.
 3. The grant is the intersection of the organization's policy under
-   **Organization settings > People and access > AI assistants (MCP)** and the person's own permissions.
+   **Organization settings > AI > Outside AI apps (MCP)** and the person's own permissions.
+   From v0.38.0 the person must also be on the list of who can use AI.
 4. Access tokens last 10 minutes. Refresh tokens rotate on every use; a
    reused refresh token revokes the grant. A grant lasts at most 90 days.
 5. Each tool call checks the token, that it was issued for this server, the
-   person's membership, the policy and the permission the tool needs. Reads
+   person's membership, from v0.38.0 that they may use AI, the policy and the permission the tool needs. Reads
    stay inside the person's data scope.
-6. Three tools write, and none of them acts alone. A finding comment runs only
-   after the person confirms it in the console within 5 minutes. A proposed
+6. Five tools change something (three before v0.38.0), and none of them closes a
+   finding. A comment is saved at once when the person allowed that for the
+   application (from v0.38.0); otherwise they confirm it in the console within
+   5 minutes. A reported fix always waits for that confirmation. A proposed
    finding status becomes an approval request, and a pentest finding is saved as
    a draft; another person decides on both. By default the organization's policy
-   lets members grant the write scopes too; an administrator can untick them.
+   lets members grant the write scopes too; an administrator can untick them, and
+   under **When AI has to ask** make every change wait or turn changes off.
 
 API keys also work on the MCP server, when the organization allows it, for
 read tools only.
@@ -77,6 +81,7 @@ read tools only.
 | Your organization requires two-factor and you have not set it up (from v0.36.4) | The connection stops, and a new one is refused | Set up two-factor, then connect again. |
 | You were suspended or removed from the organization | The connection is revoked | If your access is restored, connect again. |
 | API keys are not allowed on MCP | 403 | Use an OAuth connection. |
+| You are not on the list of who can use AI (from v0.38.0) | `403 AI_ACCESS_REQUIRED`; the connection stays | An owner or administrator adds you under **Organization settings > AI > Who can use AI**. No new sign-in is needed. |
 
 ## Security
 
@@ -86,7 +91,7 @@ read tools only.
   administrator.
 - **Organization isolation.** The organization comes from the grant, never
   from tool arguments.
-- **Revocation.** People revoke under **Connected applications**,
+- **Revocation.** People revoke under **My connected AI apps**,
   administrators per organization, platform administrators per application.
   A password change or sign-out everywhere revokes every grant. From v0.36.4
   so does a change of the person's two-factor, and the time of the change is
