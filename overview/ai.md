@@ -93,7 +93,7 @@ the administrator allows it.
 ## How to start
 
 1. The platform administrator sets up a provider in the console, or an organization adds its own.
-2. In **Organization settings > Organization > AI**, tab **Provider**, turn on AI triage for the
+2. In **Organization settings > AI > AI settings**, tab **Provider**, turn on AI triage for the
    organization and run **Test connection**.
 3. Open the masking **Preview** for one finding and check what would be sent.
 4. Leave the use cases on **Suggest**.

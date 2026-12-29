@@ -8,7 +8,7 @@ nav_order: 2
 
 How to bring people into your organization and control what they can do and
 what they can see. These pages are in the settings area (**Organization settings** in the
-sidebar footer), under **People and access** and **Sign-in and oversight**. Most actions need an
+sidebar footer), under **People and access** and **Sign-in and security**. Most actions need an
 **Admin** or **Owner** role; some are owner-only.
 
 Access control has three layers that work together:
@@ -71,7 +71,7 @@ Pending invitations are listed on the **Pending invitations** tab, with **Resend
 email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
-join (**Organization settings › Sign-in and oversight › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
+join (**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
 them: choose a role (viewer, member or, from v0.36.1, Fixer; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
@@ -150,7 +150,7 @@ organization. A service account cannot own an organization.
 
 ### Leave the organization
 
-Any member, whatever their role, can leave from **Organization settings › Your membership ›
+Any member, whatever their role, can leave from **Organization settings › You in this organization ›
 Membership**, **Leave organization**: access
 ends at once and the member's API keys for this organization are revoked. From
 v0.32.0 leaving no longer signs you out: the sessions that organization's identity
@@ -310,7 +310,7 @@ Rules can be **Active** or **Inactive**, edited and deleted.
 
 ## Sign-in policy
 
-**Organization settings › Sign-in and oversight › Sign-in** (`/settings/sign-in`) holds the
+**Organization settings › Sign-in and security › Sign-in** (`/settings/sign-in`) holds the
 organization's sign-in rules. Administrators can read them; only the owner can
 change them, after signing in again (step-up). The page saves with the bar at
 the bottom, shows who changed it last, and lists any change that weakens
@@ -373,10 +373,10 @@ shared sensors) is on **Organization settings › Scanning ›
 **Single sign-on** (SAML or OIDC) and verified domains are configured per
 organization by the **platform administrator**, not on this page; the page says
 so and tells you whom to contact. When the platform administrator proposes an SSO
-change, an owner approves or rejects it under **Organization settings › Sign-in and oversight › Sign-in**,
+change, an owner approves or rejects it under **Organization settings › Sign-in and security › Sign-in**,
 **Joining** tab, **SSO changes**; nothing takes effect until an owner
 approves it. Once a domain is verified for SSO, an owner decides under
-**Organization settings › Sign-in and oversight › Sign-in › Joining › Verified domains** who may join with it (see
+**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains** who may join with it (see
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain)).
 See [Identity and access](../identity/index.md).
 
@@ -472,7 +472,7 @@ apps**. See [Connect an AI application](12-connect-an-ai-assistant.md),
 
 ## Audit log
 
-**Organization settings › Sign-in and oversight › Audit log** (`/settings/audit-log`) records who did
+**Organization settings › Sign-in and security › Audit log** (`/settings/audit-log`) records who did
 what, when and with what result. Reading it needs the audit permission (owners
 and administrators) and **full data access**, because the log names assets and
 findings: without the permission the page shows **Access denied**, and with a

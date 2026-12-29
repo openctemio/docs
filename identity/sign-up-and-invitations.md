@@ -49,7 +49,7 @@ password.
 - Every self-registered account (sign-up mode `domain` or `open`) must verify its email address before it can
   sign in. A verified address belongs to the **account**, not to one organization, so no organization
   can skip verification for the others.
-- An organization's **email verification** setting (`auto` or `always`; under **Organization settings > Sign-in and oversight >
+- An organization's **email verification** setting (`auto` or `always`; under **Organization settings > Sign-in and security >
   Sign-in**) decides who may **enter that organization**: with `always`, a member must have a
   verified address, and entering is refused until it is verified (the account's other organizations
   are not affected); with `auto` (the default), verification is required when the installation can
@@ -178,7 +178,7 @@ after 90 days.
 ### Joining by domain
 
 An organization owner decides, per domain the organization has verified for SSO, who may join with
-it (**Organization settings > Sign-in and oversight > Sign-in > Joining > Verified domains**; owners change, admins read; saving asks for step-up):
+it (**Organization settings > Sign-in and security > Sign-in > Joining > Verified domains**; owners change, admins read; saving asks for step-up):
 
 | Setting | Meaning |
 |---|---|
@@ -249,7 +249,7 @@ Owners and admins invite from **Organization settings > People and access > Memb
 ### People outside the organization
 
 Anyone may be invited, to any role except owner, unless the organization restricts invitations
-(**Organization settings > Sign-in and oversight > Sign-in**, **Who can be invited**: **Anyone** (default), **Verified domains
+(**Organization settings > Sign-in and security > Sign-in**, **Who can be invited**: **Anyone** (default), **Verified domains
 only**, or **Verified and allowed domains**; an organization with allowed email domains reads as the
 last). A person whose email domain the organization does not hold is **outside** the organization:
 
@@ -286,7 +286,7 @@ The organization's **personal accounts** policy (owner; security settings API
 
 ## Organization access policies
 
-Owners set these under **Organization settings > Sign-in and oversight > Sign-in**
+Owners set these under **Organization settings > Sign-in and security > Sign-in**
 (`PATCH /api/v1/tenants/{tenant}/settings/security`, step-up required):
 
 - **Allowed email domains.** When set, only these exact domains (`example.com` does not admit

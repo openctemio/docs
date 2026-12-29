@@ -208,7 +208,7 @@ again.
 When the organization has an owner, every SAML or identity provider change waits for them. The
 owners are notified in the app and by email. An owner:
 
-1. Opens the organization's app, **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**.
+1. Opens the organization's app, **Organization settings > Sign-in and security > Sign-in**, tab **Joining**.
 2. Under **SSO changes**, checks the **Proposed configuration** (for SAML, compares the new
    certificate's SHA-256 fingerprint with the one shown in Entra ID) and clicks **Approve**, then
    confirms their identity (step-up). **Reject** discards it.
@@ -350,7 +350,7 @@ to the other owners and admins. If a verified domain later fails its daily DNS c
 required and the owners are alerted.
 
 The owner can grant time-limited exceptions to named members (at most 90 days, two-factor
-required) under **Organization settings > Sign-in and oversight > Sign-in**, **Personal accounts and SSO
+required) under **Organization settings > Sign-in and security > Sign-in**, **Personal accounts and SSO
 exceptions**.
 
 ## Step 10: When someone leaves

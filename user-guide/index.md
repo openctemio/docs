@@ -158,7 +158,7 @@ That is the most important workflow in the product; it is covered first in
   context: criticality, owner, business unit, crown-jewel status.
 - **Sensitive actions can need a second person.** Accepting a risk and marking a
   finding a false positive go through an approval request at the level your
-  organization sets under **Organization settings > Approvals**; until it chooses,
+  organization sets under **Organization settings > Organization > Approval rules**; until it chooses,
   one person with the approve permission decides.
   Verifying a fix is a separate permission from triaging it.
 - **Lists start empty.** Until the first scan or import, most data pages show an

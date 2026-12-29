@@ -124,7 +124,7 @@ The same data is available as `GET /api/v1/tools?include=availability`
   only on a sensor that reports it. Tools your sensors declare are added
   without this step ([above](#tools-your-sensors-declare)).
 
-**Organization settings > Tools and sensors > Capabilities** lists the capabilities and which of
+**Organization settings > Tools and sensors > Tool capabilities** lists the capabilities and which of
 your tools and sensors provide each.
 
 ## Tool options

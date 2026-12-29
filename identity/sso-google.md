@@ -85,7 +85,7 @@ change nothing.
 
 If the organization already has an owner, the change is **pending** ("Submitted for approval: an
 owner of the organization must approve this change before it takes effect.") until an owner approves
-it in the organization under **Organization settings > Sign-in and oversight > Sign-in**, tab **Joining**, **SSO
+it in the organization under **Organization settings > Sign-in and security > Sign-in**, tab **Joining**, **SSO
 changes** (with step-up re-authentication). Pending changes expire after 7 days. An organization with
 no owner yet gets the change applied directly.
 

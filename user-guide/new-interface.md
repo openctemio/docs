@@ -62,7 +62,9 @@ See [Find your way around](01-getting-started.md#find-your-way-around).
 ## Settings
 
 The settings rail has new groups. Every page keeps its address, except the
-merged pages, whose old addresses open the new page.
+merged pages, whose old addresses open the new page. v0.38.0 renamed some groups again: **Your
+membership** is **You in this organization**, **Sign-in and oversight** is **Sign-in and security**,
+**Approvals** is **Organization › Approval rules**, **Sensor products** is **Sensor releases**, and **AI** is a group of its own.
 
 | Before | Now |
 |---|---|

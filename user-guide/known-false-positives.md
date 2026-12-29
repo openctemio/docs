@@ -45,7 +45,7 @@ the table.
 | [AI triage](../api/ai-triage.md#false-positive-proposals) is confident a medium or low finding is a false positive (triage [use case](ai-use-cases.md) on **Auto-apply**, not for pentest findings) | A pending false-positive request made by `ai_triage` | Any approver; never automatic |
 
 How many people decide a false positive is an organization setting under
-**Organization settings › Approvals** (the **False positives** row): **Never** (the default: one person with
+**Organization settings › Organization › Approval rules** (the **False positives** row): **Never** (the default: one person with
 `findings:approve` and the finding in their data scope may decide alone, with
 the closure reason and a note), **Only for serious findings** (a second person only
 for a critical or high finding, a known exploited one, P0 or P1, a validated
@@ -187,7 +187,7 @@ asked for it. An AI agent or an API key never keeps a decision.
   audited, and the person who asked and everyone who approved are told. You
   can re-check a finding marked not a real issue at any time: the re-check
   only records its result. An organization can choose **Flag it for review**
-  instead under **Organization settings › Approvals › False positives ›
+  instead under **Organization settings › Organization › Approval rules › False positives ›
   Proved real after all**; the decision then stands until someone reviews
   it. That choice relaxes the policy, so it takes effect after 24 hours.
 - **A two-person decision that becomes riskier** (severity or priority up,

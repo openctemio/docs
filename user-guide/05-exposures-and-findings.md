@@ -682,7 +682,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - You start watching when you comment, change the status of one finding or claim
   its fix, are assigned it, or request an approval on it. A bulk status change
   subscribes nobody. Stopping on one finding always wins over starting again.
-  **Organization settings › Your membership › Notifications › Watch what I take part in** (on by
+  **Organization settings › You in this organization › Notifications › Watch what I take part in** (on by
   default) turns the automatic start off; the bell still works.
 - **Add** (for people who may assign findings) adds up to 10 watchers at once, all
   or none; the picker lists only members who can read the finding. A finding has
@@ -966,7 +966,7 @@ an SLA or an export counts: they keep reading the status.
   findings that had none when the platform was upgraded were given one then.
 - Resolving a finding by hand needs the verify permission.
 - Who approves, and how many people, is set under **Organization settings ›
-  Approvals** (see [Settings](10-settings-and-integrations.md#approvals)).
+  Organization › Approval rules** (see [Settings](10-settings-and-integrations.md#approvals)).
   The **False positives** and **Accepted risks** rows have two separate settings, each **Always** (a second person), **Only
   for serious findings** (a second person for critical or high findings, known
   exploited vulnerabilities, P0 or P1, a validated exploit, or a crown-jewel or

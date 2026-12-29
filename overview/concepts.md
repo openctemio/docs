@@ -136,7 +136,7 @@ diagram, including regression reopen, is in
 A decision such as false positive or accepted risk stays with the finding
 when it is reported again, also by another scanner engine. On a finding
 one person decides by default; an organization can ask for a second person per
-level under **Organization settings > Approvals**. The same levels cover high and
+level under **Organization settings > Organization > Approval rules**. The same levels cover high and
 critical exposure events. Repository ignore comments become requests for the
 security team. See
 [Known false positives](../user-guide/known-false-positives.md). A SAST

@@ -20,14 +20,13 @@ under **Account settings** in the same menu, see
 | Group | Pages |
 |---|---|
 | You in this organization | Membership, Notifications, Activity, My connected AI apps: your place in this organization, see [Your account](01-getting-started.md#your-account) |
-| Organization | General, Modules, Usage and limits, AI |
+| Organization | General, Modules, Usage and limits, Approval rules: who decides false positives and accepted risks |
 | AI (from v0.38.0) | AI settings, Who can use AI, When AI has to ask, Knowledge, Outside AI apps (MCP). See [What your AI app can do](what-your-ai-app-can-do.md) |
 | People and access | Members, Teams, Roles, Service accounts, API keys, Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
-| Sign-in and oversight | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
-| Approvals | Approvals: who decides false positives and accepted risks |
+| Sign-in and security | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
-| Tools and sensors | Tools, Tool defaults, Capabilities, Sensor products, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Source credentials, Tool source keys |
+| Tools and sensors | Tools, Tool defaults, Tool capabilities, Sensor releases, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Template source credentials, Tool source keys |
 | Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.1), Import mappings, Notification channels, Event forwarding |
 
 The rail is grouped by the task a page serves, so a page sits next to the others
@@ -171,7 +170,7 @@ never removes anything: new additions over it are refused.
 
 ### AI
 
-**Organization settings › Organization › AI** (`/settings/ai`, shown while the AI triage module is
+**Organization settings › AI › AI settings** (`/settings/ai`, shown while the AI triage module is
 on) decides whether this organization's findings may be sent to an AI provider
 for triage, and which provider reads them. Everyone with settings access can read
 the page; only owners and administrators can change it, and a change needs a
@@ -251,7 +250,7 @@ opens the right tab.
   The policy is also read and written with `GET` and `PUT
   /api/v1/organization/settings/ai/auto-triage`.
 - **Knowledge sources** (**Knowledge** tab): see
-  [Organization settings > Organization > AI: knowledge sources](ai-knowledge-sources.md).
+  [Organization settings > AI > Knowledge](ai-knowledge-sources.md).
 - If the platform administrator turns off own providers for the installation
   (Console › **AI provider**), a saved own provider stops at its next call and
   the page says so; switch to **Platform AI** or **Off**. It never falls back to
@@ -301,8 +300,8 @@ fit the model's context length. When the server answers in another of the four
 formats, the test selects that provider and asks you to test again.
 
 **AI agents** and **Data masking** are described in
-[Organization settings > Organization > AI: AI agents](ai-agents.md) and
-[Organization settings > Organization > AI: data masking](ai-data-masking.md), and
+[Organization settings > AI > AI settings: AI agents](ai-agents.md) and
+[Organization settings > AI > AI settings: data masking](ai-data-masking.md), and
 [AI suggestions and approval](ai-suggestions-and-approval.md) says what AI triage
 shows and how a person decides what an AI agent proposes. See [AI triage](../api/ai-triage.md) for what the analysis returns.
 
@@ -312,14 +311,14 @@ Members, teams, roles, service accounts, API keys, AI assistants and directory
 sync are described in [Team and access](02-team-and-access.md); service accounts
 are also below.
 
-## Sign-in and oversight
+## Sign-in and security
 
 How people sign in and who may join, the security overview, the audit log and
 support access.
 
 ### Security overview
 
-**Organization settings › Sign-in and oversight › Security overview** (`/settings/security`, owners and
+**Organization settings › Sign-in and security › Security overview** (`/settings/security`, owners and
 administrators) checks how well the organization is protected and lists what to
 fix first: two-factor for owners and administrators, members without a second
 factor, email verification, the IP allowlist, members who have not signed in for
@@ -336,7 +335,7 @@ top of the settings overview. Below the checks, **Rules you can tighten** (from 
 
 ### Sign-in
 
-**Organization settings › Sign-in and oversight › Sign-in** (`/settings/sign-in`) is
+**Organization settings › Sign-in and security › Sign-in** (`/settings/sign-in`) is
 one page with two tabs. **Sign-in** holds two-factor authentication,
 re-verification, email verification for new accounts and the IP allowlist.
 **Joining** holds who may join and be invited, approval of new SSO members,
@@ -352,7 +351,7 @@ scan jobs may do on your sensors is on
 
 ### Verified domains
 
-**Organization settings › Sign-in and oversight › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
+**Organization settings › Sign-in and security › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
 administrators read it) decides what the organization's verified single sign-on
 domains do to accounts on them. A platform administrator verifies the domains;
 everything here is off until an owner turns it on. For each verified domain
@@ -365,7 +364,7 @@ that is not verified, or that another organization also claims, has no effect.
 
 ### Trusted organizations
 
-**Organization settings › Sign-in and oversight › Sign-in**, **Joining** tab,
+**Organization settings › Sign-in and security › Sign-in**, **Joining** tab,
 **Trusted organizations** (owners change trusts, administrators read them) lists partner organizations whose people sign in here with their own
 company's single sign-on, and organizations that trust this one. A trust
 applies only once both owners agree.
@@ -385,7 +384,7 @@ longer overwrite each other: an edit from an out-of-date copy is refused with
 
 ### Audit log
 
-**Organization settings › Sign-in and oversight › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
+**Organization settings › Sign-in and security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
 
 ### Service accounts
 
@@ -418,7 +417,7 @@ access and never signs in.
 
 ## Approvals
 
-**Organization settings › Approvals** (`/settings/approvals`, earlier **Finding
+**Organization settings › Organization › Approval rules** (`/settings/approvals`, earlier **Finding
 approvals** under Findings and assets) decides who approves false positives and
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
@@ -695,9 +694,9 @@ narrow further. Tools appear once a sensor reports them. Owners and
 administrators change the defaults, and the page lists sensors whose tool
 version refuses a default.
 
-### Sensor products
+### Sensor releases
 
-**Sensor products** (`/settings/scanning/sensor-products`) is for sensors your
+**Sensor releases** (`/settings/scanning/sensor-products`) is for sensors your
 organization builds itself on the sensor SDK (sdk-go). Record each product's
 **Latest release** and **Minimum release** (versions such as `v1.4.0`), and its
 sensors on **Discovery › Sensors** show **update available** below the latest
@@ -705,8 +704,8 @@ release and **unsupported** below the minimum. Without a recorded release, such
 a sensor shows only whether its SDK is current. Products your sensors report
 but that are not recorded yet are suggested above the list.
 
-![The Sensor products page with Add product and one product with its latest and minimum release]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
-*Figure: Organization settings, Tools and sensors, Sensor products.*
+![The Sensor releases page with Add product and one product with its latest and minimum release]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
+*Figure: Organization settings, Tools and sensors, Sensor releases.*
 
 Every member who can read sensors sees the list; adding, changing or removing a
 product needs the sensors write permission and is audited. A recorded release
@@ -811,9 +810,9 @@ validated and versioned.
 - A row's menu: **Download**, **Deprecate** (deprecated templates cannot be used
   in new scans; the template is not deleted) and **Delete**.
 
-### Source credentials
+### Template source credentials
 
-**Source credentials** (`/settings/scanning/credentials`) stores credentials,
+**Template source credentials** (`/settings/scanning/credentials`) stores credentials,
 encrypted, for fetching scanner content from outside systems: Git tokens, cloud
 keys and more. No feature reads them yet: a Git rule source takes its own token
 on the source ([Rule source credentials](../how-it-works/secrets/rule-source-credentials.md)),
@@ -1037,7 +1036,7 @@ Done claims the fix.
 security alerts to **Slack**, **Microsoft Teams**, **Telegram**, **custom
 webhooks** and **email (SMTP)** for the whole organization. Your personal in-app
 notifications are set under
-[Organization settings › Your membership › Notifications](01-getting-started.md#notifications-1).
+[Organization settings › You in this organization › Notifications](01-getting-started.md#notifications-1).
 
 ![The Notification channels page with a connected Slack channel]({{ site.baseurl }}/assets/images/user-guide/notification-channels.png)
 *Figure: Organization settings, Integrations, Notification channels.*
