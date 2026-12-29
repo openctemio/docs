@@ -101,8 +101,15 @@ jobs:
           git add identity/authorization
           git commit -m "docs(identity): regenerate the authorization reference from openctem $REF"
           git push --force origin "$branch"
-          if ! gh pr view "$branch" --json number >/dev/null 2>&1; then
-            gh pr create --base main --head "$branch" \
-              --title "docs(identity): regenerate the authorization reference" \
-              --body "Generated from openctem \`$REF\` by \`cmd/gen-authz-docs\` (scripts/regen-authz-reference.sh). Do not edit these pages by hand."
+          # Open pull requests only: "gh pr view" also finds the merged one of
+          # an earlier run, and then no new one would ever be opened.
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            # GitHub refuses this while the organization does not let Actions
+            # create pull requests: say what to do, and stay red until it is done.
+            if ! gh pr create --base main --head "$branch" \
+                --title "docs(identity): regenerate the authorization reference" \
+                --body "Generated from openctem \`$REF\` by \`cmd/gen-authz-docs\` (scripts/regen-authz-reference.sh). Do not edit these pages by hand."; then
+              echo "::error::The authorization reference changed and no pull request could be opened. Open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+              exit 1
+            fi
           fi
