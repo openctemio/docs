@@ -66,7 +66,7 @@ merged pages, whose old addresses open the new page.
 
 | Before | Now |
 |---|---|
-| **Access & security** › Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM) | **People and access** |
+| **Access & security** › Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM) | **People and access**. From v0.38.0 AI assistants (MCP) is **AI › Outside AI apps (MCP)** |
 | **Access & security** › Authentication, Domains, Trusted organizations, SSO approvals | One page, **Sign-in and oversight › Sign-in**, with two tabs: **Sign-in** (two-factor, re-verification, email verification, IP allowlist) and **Joining** (who may join, personal accounts, verified domains, trusted organizations, SSO changes) |
 | **Access & security** › Security overview, Audit log, Support access | **Sign-in and oversight** |
 | **Findings & assets** › Finding approvals | **Approvals**, a group of its own |

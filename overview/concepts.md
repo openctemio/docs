@@ -251,5 +251,5 @@ the platform, which can fail the pipeline on a policy gate.
   [import-only key](../api/authentication.md#import-only-keys) of a service account
   sends scan reports and does nothing else. **AI assistants** (MCP clients) normally connect
   with a sign-in flow instead, as the person who approves them, within an
-  organization policy (**Organization settings > People and access > AI assistants (MCP)**). See
+  organization policy (**Organization settings > AI > Outside AI apps (MCP)**). See
   [API](../api/index.md) and [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).

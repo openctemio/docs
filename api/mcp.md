@@ -8,17 +8,29 @@ nav_order: 4
 
 See how it works: [MCP server and OAuth](../how-it-works/identity/mcp-oauth.md).
 
-OpenCTEM runs a **Model Context Protocol (MCP) server**, read-only apart from three person-gated write tools, so an AI assistant (Claude
-Desktop, Claude Code or any MCP client) can answer questions about your organization's exposure in
-natural language: "which KEV findings are open on internet-facing assets?", "why is this finding
-P0?", "draft the executive summary for this pentest campaign".
+OpenCTEM runs a **Model Context Protocol (MCP) server**, so an AI application can answer questions
+about your organization's exposure in natural language: "which KEV findings are open on
+internet-facing assets?", "why is this finding P0?", "draft the executive summary for this pentest
+campaign". What a person can ask, in everyday words, is in
+[What your AI app can do](../user-guide/what-your-ai-app-can-do.md).
 
-It reuses the same tenant-scoped read services as the REST API. Three tools write, and none of them
-decides anything alone: adding a comment (the person confirms the exact comment in OpenCTEM),
-proposing a false positive or accepted risk (another person decides it) and saving a pentest finding
-as a draft (another campaign member confirms it). Each runs only for a person's OAuth connection that
-was given its write scope; API keys cannot change anything. By default the organization's policy lets
-members give write scopes; an administrator unticks them on the **Policy** tab.
+It reuses the same tenant-scoped read services as the REST API. Five tools change something, three
+before v0.38.0, and none of them closes a finding or approves anything:
+
+- `add_finding_comment` adds a comment;
+- `report_fix` (v0.38.0) says that findings are fixed. The person always confirms it;
+- `propose_finding_status` files a false positive or accepted risk that another person decides;
+- `withdraw_request` (v0.38.0) takes such a request back;
+- `draft_pentest_finding` saves a draft that another campaign member confirms.
+
+Each runs only for a person's OAuth connection that was given its write scope; API keys cannot change
+anything. By default the organization's policy lets members give write scopes; an administrator
+unticks them on the **Policy** tab.
+
+{: .important }
+> **From v0.38.0** a connection or key works only while its person is on the list
+> [Who can use AI](../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
+> The list is empty after an upgrade. Until then every call answers `403` with `AI_ACCESS_REQUIRED`.
 
 ## Endpoint
 
@@ -29,7 +41,9 @@ Content-Type: application/json
 ```
 
 - Transport: MCP over HTTP, one JSON-RPC 2.0 request and one JSON response per `POST` (no
-  server-sent events). Protocol revision `2024-11-05`.
+  server-sent events). Protocol revision `2024-11-05`; from v0.38.0 also `2025-06-18` and
+  `2025-11-25`. `initialize` answers the one the client asks for. A later request may name it in
+  `MCP-Protocol-Version`; a revision the server does not speak is `400`.
 - Methods: `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`;
   `notifications/*` are acknowledged with `202` and no body.
 - Authentication: either an OAuth access token, issued after a person signs in and approves the
@@ -47,14 +61,16 @@ and approve it in OpenCTEM. The steps, the consent screen and the organization p
 [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md). The rest of this section
 is the API-key method for scripts and clients without OAuth support.
 
-![The AI assistants (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
+![The Outside AI apps (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
 
-1. In the console open **Organization settings > People and access > AI assistants (MCP)**, open the **Connect** tab and choose **Generate key**.
-2. Pick the key's purpose:
-   - **General read access**: scopes `findings:read`, `assets:read`,
+1. In the console open **Organization settings > AI > Outside AI apps (MCP)**. On the **Connect** tab
+   answer **In a job without a person** and choose **Make a key**. (On v0.37.0 or older: **People and
+   access > AI assistants (MCP)**, then **Generate key**.)
+2. Choose what the key is for:
+   - **Read findings and assets** (**General read access** on v0.37.0): scopes `findings:read`, `assets:read`,
      `compliance:frameworks:read`. It does not include `attack_surface:paths:read`, which
      `get_exposure_chains` needs.
-   - **Pentest report writing**: scopes `pentest:campaigns:read`, `pentest:findings:read`,
+   - **Write pentest reports** (**Pentest report writing** on v0.37.0): scopes `pentest:campaigns:read`, `pentest:findings:read`,
      `pentest:retests:read`, `pentest:templates:read`.
 3. Copy the key (shown once) and the configuration block the page shows, for example:
 
@@ -79,6 +95,11 @@ claude mcp add --transport http openctem https://openctem.example.com/api/v1/mcp
 
 An organization can turn API keys off on the MCP server (**Policy** tab); such a key is then refused.
 
+From v0.38.0 the key of a [service account](authentication.md#service-accounts) works on the MCP server only
+while the person who created the account is an active member and may use AI. When that person leaves,
+somebody who may use AI makes a new service account and a new key. A key also stops when the person who
+made it leaves, or may no longer manage service accounts.
+
 Check the connection with a raw call:
 
 ```bash
@@ -87,8 +108,8 @@ curl -s https://openctem.example.com/api/v1/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-`tools/list` returns only the tools the key's scopes allow, so a narrow key never sees tools it
-cannot call.
+`tools/list` returns only tools the key's scopes allow. From v0.38.0 it is a
+[short list](#the-short-list-of-tools); `find_tools` brings the others.
 
 ## OAuth connection
 
@@ -134,13 +155,21 @@ them to the API):
   one person connected also share 3,600 requests an hour, over every organization. Over the limit
   the answer is `429` with `Retry-After`.
 - **Scopes.** Read: `mcp:findings.read`, `mcp:assets.read`, `mcp:compliance.read`,
-  `mcp:pentest.read`, `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
+  `mcp:pentest.read`, from v0.38.0 `mcp:tasks.read` (`findings:remediation:read`),
+  `mcp:scope.read` (permission `attack_surface:scope:read`, for `check_scope`)
   and `mcp:paths.read` (permission `attack_surface:paths:read`, for `get_exposure_chains`),
   offered up front and shown on the consent page. Write: `mcp:findings.comment`
   (`findings:comment`), `mcp:findings.propose` (`findings:write`) and `mcp:pentest.draft`
   (`pentest:findings:write`), never offered up front: granted only through an `insufficient_scope`
   challenge and only when the organization's policy allows them (allowed by default from v0.33.1; an
-  organization that saved a narrower list keeps it). On every request a
+  organization that saved a narrower list keeps it). From v0.38.0 three wider scopes can be asked for:
+  `mcp:read` (everything the person may read, without administration and secrets), `mcp:work`
+  (comments, reported fixes and requests) and `mcp:write` (the changes the person may make, without
+  administration, approvals and secrets). `mcp:read` beside single read scopes is a choice the person
+  can take away on the consent page. `mcp:work.take` is there when the person agreed to
+  [give the agent work](#the-short-list-of-tools); it opens no tool in v0.38.0. The policy compares
+  each scope by its name: a list with only a wide scope does not allow an application that asks for a
+  narrower one alone. On every request a
   token can do at most what its scopes allow and the person still holds; suspending, blocking or
   removing the person, or the membership passing its end date, ends it at once. A password reset, a
   password change and "sign out all others" revoke the person's connections in every organization
@@ -191,34 +220,70 @@ The person-facing steps and the administrator screens are in
 ## Tools
 
 Every tool is confined to the connection's organization; none takes an organization argument.
-Every tool carries MCP annotations: the read tools are marked `readOnlyHint: true`, and no tool is
-destructive, so assistants that auto-approve read-only tools do not ask on every read.
-`add_finding_comment`, `propose_finding_status` and `draft_pentest_finding` are not read-only; each
-is listed only for an OAuth connection that holds its write scope. From v0.36.4 the two proposal
-tools also say so in their annotations (`readOnlyHint` and `idempotentHint` are `false`), so an
-application asks its user first.
+Every tool carries MCP annotations: the read tools are marked `readOnlyHint: true`, so assistants that
+auto-approve read-only tools do not ask on every read. The five tools that change something are not
+read-only (the two proposal tools say so from v0.36.4), so an application asks its user first. Each is
+offered only to an OAuth connection that holds its write scope. No tool deletes. `change_with` still
+carries `destructiveHint: true`, because it can stand for any tool.
 
-`get_exposure_chains` needs the attack surface module, `compliance_posture` the compliance module
-and the pentest tools the pentest module. When a module is off, its tools are not listed.
+`get_exposure_chains` needs the attack surface module, `compliance_posture` the compliance module,
+the pentest tools the pentest module, the task tools the remediation module, the threat and indicator
+tools the threat intelligence and indicators modules, `list_leaked_accounts` the leaked credentials
+module, and `search_knowledge`, `get_ai_answer`, `list_ai_questions` and `describe_agent` the AI triage
+module. When a module is off, its tools are not offered.
+
+### The short list of tools
+
+From v0.38.0 `tools/list` holds at most 18 tools, those of a normal day: `list_findings`, `get_finding`,
+`finding_stats`, `get_vulnerability`, `search_assets`, `get_asset`, `my_work`, `list_tasks`, `get_status`,
+`add_finding_comment`, `propose_finding_status`, `report_fix`, `get_guide`, `about_connection`,
+`describe_agent`, `find_tools`, `read_with` and `change_with`. A connection sees those of them it may
+use. Every other tool below works as before, also when it is called by its name.
+
+| Tool | Arguments | What it does | Needs |
+|---|---|---|---|
+| `find_tools` | `job`: what the user wants, in English or Vietnamese | up to five tools that fit, best first, with their arguments and how to run them. Only tools this connection can run now | none |
+| `read_with` | `tool`, `arguments` | runs a tool that reads; the answer is that tool's own | the rights of that tool |
+| `change_with` | `tool`, `arguments` | runs a tool that changes something, with that tool's rights, confirmation and audit entry | the rights of that tool |
+| `describe_agent` | `skills` (each with `kind`: `check` or `fix_steps`), `version` | an AI agent says which kinds of work it can do. It gets nothing by that: v0.38.0 has no tool with which it takes work | an OAuth connection |
+
+### Read and change
+
+A tool without a version in its row is in every version.
 
 | Tool | Arguments | Returns | Needs |
 |---|---|---|---|
-| `list_findings` | the Findings page's filters: `filter` (the list's search box syntax, for example `severity>=high kev=true`), `practice`, `exclude_practice`, `compliance_result`, `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
-| `get_finding` | `finding_id`; from v0.37.0 `include` (any of `priority`, `moves`, `requests`, `retests`, `ticket`, `task`) | one finding; from v0.37.0 with its deadline and a link to its page, and the parts named in `include`. `target` is the web address, or the host with its port, that the finding is about, and `target_protocol` its protocol (`unknown` when the scanner named none); both are left out for a finding in code and for an address too long to send whole | `findings:read`; `task` also needs `findings:remediation:read` |
+| `list_findings` | the Findings page's filters: `filter` (the list's search box syntax, for example `severity>=high kev=true`), `practice`, `exclude_practice`, `compliance_result`, `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); from v0.38.0 `view` (a saved view), `turn` (who it waits for: `check`, `fix`, `approver`, `platform`) and `out_of_scope` (`exclude` by default, `only`, `include`); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
+| `get_finding` | `finding_id`; from v0.37.0 `include` (any of `priority`, `moves`, `requests`, `retests`, `ticket`, `task`; from v0.38.0 also `description`, `location`, `evidence`, `comments`, `history`, see [details](#details-of-a-finding)) | one finding; from v0.37.0 with its deadline and a link to its page, and the parts named in `include`. `target` is the web address, or the host with its port, that the finding is about, and `target_protocol` its protocol (`unknown` when the scanner named none); both are left out for a finding in code and for an address too long to send whole | `findings:read`; `task` also needs `findings:remediation:read` |
 | `get_guide` | `name` | from v0.37.0: the built-in guides ([skills](../user-guide/12-connect-an-ai-assistant.md#skills)), or one whole guide | none |
-| `about_connection` | none | from v0.37.0: which organization and person the connection works for, how it signed in, and the server version | none |
+| `about_connection` | none | from v0.37.0: which organization and person the connection works for, how it signed in, and the server version. From v0.38.0 also `data_scope` (`all_organization` or `own_groups`) and `visible_assets`, how many assets it sees | none |
+| `list_saved_views` | none | from v0.38.0: your saved views of the Findings page, for `view` of `list_findings` | `findings:read` |
 | `finding_stats` | none | totals by severity and status, KEV, EPSS and SLA roll-ups; `kev_open` counts the same findings as the `open_kev_findings` of `list_active_cves` | `findings:read` |
 | `list_active_cves` | `kev_only`, `min_epss` (0 to 1), `severity`, `page`, `limit` | the CVEs of open findings you can see, one row per CVE, riskiest first (priority, KEV, emerging threat, EPSS, CVSS, assets), read through the vulnerabilities list; each row has `open_kev_findings` and `catalog_status` (`in catalog`, or `not in catalog` when title, CVSS and EPSS come from the findings) | `findings:read` |
+| `get_vulnerability` | `cve` (a CVE or an advisory id such as `GHSA-...`), `asset_search`, `page`, `limit` (max 25) | from v0.38.0: whether you are affected, what is known about it, the components and versions found, what to upgrade to, and the affected assets you can see. The verdict `no_evidence` is no proof of being safe | `findings:read` and `findings:vulnerabilities:read` |
+| `list_vulnerabilities` | `severity`, `state` (`open` by default), `kev`, `exploit`, `has_fix`, `emerging`, `past_sla`, `min_epss`, `search`, `sort`, `page`, `limit` | from v0.38.0: the Vulnerabilities page, one row per CVE on findings you can see | `findings:read` and `findings:vulnerabilities:read` |
+| `list_threats` | `view` (`affected`, `unsure`, `closed`), `state`, `level`, `tier`, `internet_facing`, `kev`, `search`, `page`, `limit` | from v0.38.0: the Emerging threats page, highest score first | `findings:vulnerabilities:read` |
+| `get_threat` | `threat_id` | from v0.38.0: one emerging threat, why it has its score, what is recommended, and the affected assets you can see | `findings:vulnerabilities:read` |
+| `list_indicators` | `matches`, `indicator_id`, `page`, `limit` (max 25) | from v0.38.0: the indicators of compromise you keep, or where they were seen | `threat_intel:read` |
+| `list_threat_actors` | `type`, `search`, `page`, `limit` | from v0.38.0: the threat groups you keep, with techniques and references | `threat_intel:read` |
+| `list_leaked_accounts` | `state`, `search`, `page`, `limit` | from v0.38.0: accounts of the organization found in leaks. Never a password, its type or where it leaked | `findings:credentials:read` |
+| `search_knowledge` | `query` (a few words, at most 200 characters) | from v0.38.0: the best passages of your organization's own knowledge | `ai_knowledge:read` |
+| `get_program_figures` | `sections` (any of `summary`, `mttr`, `velocity`, `trend`, `process`, `program`, `data_quality`), `days` (1 to 365, default 30) | from v0.38.0: the figures of the insight pages. A section that is kept for the whole organization only says so to a person who sees a part of it | `dashboard:read` |
+| `get_ai_answer` | `finding_id` | from v0.38.0: what the organization's own AI said about a finding. An opinion, not a decision; its reasons come only with [details](#details-of-a-finding) | `findings:read` |
+| `list_ai_questions` | `group` (`needs_look`, `working`, `finished`), `page`, `limit` (max 25) | from v0.38.0: the questions about findings you asked that AI | `findings:read` |
+| `list_tasks` | `assignee` (`me` by default, with your groups, or `all`), `state`, `overdue`, `search`, `page`, `limit` | from v0.38.0: remediation tasks, soonest deadline first; `hidden_findings` counts what you may not see | `findings:remediation:read` |
+| `get_task` | `task_id`, `page`, `limit` | from v0.38.0: one task with its tickets and findings | `findings:remediation:read` |
+| `get_status` | `kind` (`request` or `confirmation`), `id` | from v0.38.0: what became of a request, or of a change that waits for the person | `findings:read` |
 | `explain_finding_priority` | `finding_id` | why a finding has its priority (KEV, EPSS, reachability, severity weighting) | `findings:read` |
 | `list_finding_transitions` | `finding_id` | the status moves of a finding the caller may make, each with how (direct, approval request, duplicate picker), the inputs it needs, or the reason codes why not. From v0.36.4 the moves are in `untrusted_data.transitions` | `findings:read` |
 | `get_exposure_chains` | none | shortest attack paths from public entry points to KEV or crown-jewel assets; a chain of length 0 is an asset exposed directly, `summary.multi_hop_chains` counts the others, and `relationship_note` says when no asset relationships exist to build longer paths; steps outside the key owner's data scope come back as hidden steps without name or type | `attack_surface:paths:read` |
 | `list_remediation_groups` | `page`, `limit` | remediation groups (findings fixed by the same solution), most findings first | `findings:read` |
 | `list_assets` | `exposure` (`public`, `private`, `unknown`), `criticality`, `search`, `page`, `limit` | assets, riskiest first, with `risk_score` (0 to 100) and `risk_scored_at` | `assets:read` |
 | `search_assets` | `filter` (the inventory's search box syntax, for every other field), `query` (name or description text, an IP address or a CIDR), `cve` (assets with an open finding of it), comma lists `type`, `exposure`, `criticality`, `monitoring_state`, `scope_status`, `technology`; `internet_facing`, `has_findings`, `owner_id` (a user or group); `page`, `limit` (default 25, max 100) | the assets you can see, as the console's inventory filters them, riskiest first, each with a link to its asset page | `assets:read`; the `cve` filter also needs `findings:read` |
-| `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read`; the `findings` section also needs `findings:read` |
+| `get_asset` | `asset_id`, or `name` (exact); `sections` (any of `overview`, `findings`, `coverage`, `ports`, `lineage`, `changes`, from v0.38.0 `owners` and `technologies`; default all) | one asset as its page shows it: identity and attributes, open findings by severity and the top ones by priority, coverage per capability (last run, gaps and their causes), open ports and services of the addresses it resolves to, how it was discovered, and recent changes. Each section is the asset page's own data under the same data scope; a section you may not read says so | `assets:read`; the `findings` section also needs `findings:read` |
 | `compliance_posture` | none | framework and control totals, overdue controls | `compliance:frameworks:read` |
 | `list_campaigns` | `phase` and `role` (arrays), `search`, `include_archived`, `page`, `limit` (max 50) | your pentest campaigns with your role, the phase, TLP, dates, finding counts and the next action for your role | `pentest:campaigns:read` |
-| `my_work` | `page`, `limit` | your active campaigns that need something from you: your drafts, findings assigned to you, reviews, retests (for a client: published findings still open). From v0.37.0 also what waits for you outside campaigns: the Inbox counts, findings by deadline, your requests and what was decided, requests you may decide, and your remediation tasks; `not_included` names what the connection may not read | `pentest:campaigns:read`; from v0.37.0 this or `findings:read` |
+| `my_work` | `page`, `limit`; from v0.38.0 `since` (the `cursor` of the last answer) and `changes_after` | your active campaigns that need something from you: your drafts, findings assigned to you, reviews, retests (for a client: published findings still open). From v0.37.0 also what waits for you outside campaigns: the Inbox counts, findings by deadline, your requests and what was decided, requests you may decide, and your remediation tasks; `not_included` names what the connection may not read | `pentest:campaigns:read`; from v0.37.0 this or `findings:read` |
 | `get_campaign` | `campaign_id` | a pentest campaign's report context; the emergency contact and escalation details only for the campaign lead | `pentest:campaigns:read` |
 | `list_campaign_findings` | `campaign_id`, `severity` and `status` (arrays), `search`, `page`, `limit` (max 50) | a campaign's findings with report fields, filtered before paging (`total`, `has_more`, `next_page`) | `pentest:findings:read` |
 | `get_pentest_finding` | `finding_id` | one pentest finding with full report fields (evidence as counts only) | `pentest:findings:read` |
@@ -226,7 +291,9 @@ and the pentest tools the pentest module. When a module is off, its tools are no
 | `list_finding_templates` | `category`, `search`, `limit` | reusable finding templates | `pentest:templates:read` |
 | `campaign_report_stats` | `campaign_id` | working counts by severity and status (drafts included), CVSS, progress | `pentest:campaigns:read` |
 | `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below); not available while the scope module is off | `attack_surface:scope:read` |
-| `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment, after the person confirms it (see below) | `findings:comment` |
+| `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment ([when it asks](#adding-a-comment)) | `findings:comment` |
+| `report_fix` | `finding_ids` (1 to 200), `note` (what was changed, at most 2000 characters), `commit`, `confirmation_id` | from v0.38.0: says that findings in progress are fixed, after the person confirms it. They stay open as `fix_applied` until the fix is checked. For findings assigned to the person or their group, or on an asset they own | `findings:fix_apply` |
+| `withdraw_request` | `approval_id`, `confirmation_id` | from v0.38.0: takes back a pending request of the person; at once when the same application filed it and need not ask, otherwise after they confirm it | `findings:write` or `findings:request` |
 | `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), all required; `expires_at` (accepted only). `closure_reason` for `false_positive`: `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code`. For `accepted`: `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` | an approval request in the person's name, decided by another person (see below) | `findings:write`; from v0.37.0 also `findings:request`, which the Fixer and Fix lead roles hold |
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
@@ -254,16 +321,37 @@ person whose role reads it in the web console.
 
 ### Adding a comment
 
-`add_finding_comment` never writes on its first call. It returns a link to
+From v0.38.0 a comment is saved at once when the person allowed `mcp:work` or `mcp:write` for this
+application, and neither the person nor the organization asked to
+[be asked first](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). A comment for the
+client of a pentest always waits. Everywhere else, and always on v0.37.0 and older, the person confirms it:
+`add_finding_comment` does not write on its first call. It returns a link to
 `/mcp/confirm/<id>` in OpenCTEM; the person who connected the application checks the exact comment
 and its visibility there and chooses **Confirm** or **Refuse**. The assistant then calls the tool
 again with the same arguments plus `confirmation_id`. A confirmation is bound to the connection, the
-tool and the arguments, lasts five minutes and is used once. The comment is internal and never sent
+tool and the arguments, lasts five minutes from the request and is used once. `report_fix` always works this way. The comment is internal and never sent
 to integrations; on a pentest finding it is visible to the campaign team only, unless `visibility`
 is `client`, which only the campaign lead or a reviewer may set. Text with hidden characters is
 refused. From v0.36.4 the page shows the whole text and, as a field of its own, who can read it; a change
 that cannot be shown in full is refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
 `mcp_action.refused`).
+
+From v0.38.0 one application makes at most 100 changes an hour and 500 a day for a person, and the same
+comment sent twice within ten minutes is stored once.
+
+### Details of a finding
+
+From v0.38.0. Without them `get_finding` sends the title, severity and state. The parts `description`,
+`location`, `evidence`, `comments` and `history` come only when the organization allows it, the
+application is verified, did not sign in with a terminal code, and its person agreed after it was
+allowed. API keys never get them. `details_available` says whether they can come, and `left_out` names
+each part that did not, with the reason: `off`, `unverified_application`, `not_consented`, `api_key` or
+`cut`. Secrets, login data, e-mail addresses, telephone numbers and names of people are taken out, and
+pentest, red team, bug bounty, incident and threat intelligence findings give nothing. More in
+[Details and evidence of findings](../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings).
+
+Without details, web addresses come without their query values, with `target_incomplete`, and an
+application cannot search, filter or sort findings by a text it is not sent; such a call is refused.
 
 ### Checking scope
 
@@ -301,7 +389,7 @@ program. Members of the program and organization owners get the full answer.
   to them with `get_pentest_finding` (any other finding answers `not_found`); the campaign-wide tools and prompts answer `not_found` to
   them.
 - **TLP limit.** An organization administrator sets the highest TLP sent to AI applications in
-  **Organization settings > People and access > AI assistants (MCP) > Policy** (default TLP:AMBER). A campaign above it
+  **Organization settings > AI > Outside AI apps (MCP) > Policy** (default TLP:AMBER). A campaign above it
   is refused by every pentest tool and prompt with the error `campaign_restricted`, and left out of
   `list_campaigns`, `my_work` and `list_findings` (the lists say how many they left out, with no
   names). A campaign lead can also tick **Keep this campaign away from AI assistants** on the
@@ -362,7 +450,9 @@ From v0.35.1, `exec_summary` and `attack_narrative` need `pentest:findings:read`
   `{"error": {"code", "message", "retryable"}}`. Codes: `invalid_argument` (the message names the
   argument), `not_found` (the item does not exist or you cannot read it: one answer for both),
   `forbidden`, `permission_denied` (the key lacks the tool's scope), `module_disabled`,
-  `campaign_restricted` (TLP limit or the lead's switch), `conflict` (the item changed, already has a
+  `campaign_restricted` (TLP limit or the lead's switch), from v0.38.0 `ai_act_off` (the organization
+  does not let AI do this) and `rate_limited` (too many changes), `not_confirmed` (a confirmation is
+  missing, refused, expired, used or for other arguments), `conflict` (the item changed, already has a
   pending request or has a duplicate title; read it again), `result_too_large`, `unavailable` and
   `internal_error` (retry later; no internal detail is returned).
 - **Audit.** Every `tools/call` is audit-logged with the tool name, the key or the connected
@@ -377,21 +467,27 @@ provider. Decide which scopes to grant with that in mind.
 
 ## Managing AI access (API)
 
-The console's **Organization settings > People and access > AI assistants (MCP)** page (tabs **Connect**, **Applications**,
+The console's **Organization settings > AI > Outside AI apps (MCP)** page (tabs **Connect**, **Applications**,
 **Connections**, **Policy**) uses these endpoints. They need a signed-in session; API keys and MCP
 tokens are refused. Changing the policy, the registered applications or an access request is a
 [sensitive action](authentication.md#step-up-for-sensitive-actions).
 
-![The Policy tab of AI assistants (MCP): the switch for AI assistants, what they may read or change, and the connection and TLP limits]({{ site.baseurl }}/assets/images/api/mcp-policy.png)
+![The Policy tab of Outside AI apps (MCP): the switch for AI assistants, what they may read or change, and the connection and TLP limits]({{ site.baseurl }}/assets/images/api/mcp-policy.png)
 
-![The Applications tab of AI assistants (MCP): an access request from a member waiting for a decision, and the approved publishers]({{ site.baseurl }}/assets/images/api/mcp-applications.png)
+![The Applications tab of Outside AI apps (MCP): an access request from a member waiting for a decision, and the approved publishers]({{ site.baseurl }}/assets/images/api/mcp-applications.png)
 
 | Endpoint | Who | Purpose |
 |---|---|---|
 | `GET`, `PUT /api/v1/mcp-access/settings` | `settings:read`; `settings:write` | The organization policy: on or off, approved publishers (at most 50), unverified applications, allowed scopes, API keys on MCP, DPoP, connection days, TLP limit |
+| `POST`, `DELETE /api/v1/mcp-access/settings/finding-details` | owner or administrator with `settings:write` | From v0.38.0: allow or stop details of findings. Allowing it always needs a fresh second factor |
+| `GET`, `PUT /api/v1/mcp-access/acts` | owner or administrator, `settings:read`; `settings:write` | From v0.38.0: when AI has to ask |
+| `GET /api/v1/mcp-access/status` | any member | Whether MCP, API keys and terminal sign-in are on |
+| `GET /api/v1/mcp-access/my-reach` | any member | From v0.38.0: how many assets an application you connect would see |
 | `GET`, `POST /api/v1/mcp-access/clients`, `DELETE .../{id}` | `settings:read`; `settings:write` | Applications registered by the organization; deleting one ends its connections |
 | `GET /api/v1/mcp-access/requests`, `POST .../{id}/approve`, `POST .../{id}/deny` | `settings:read`; `settings:write` | Members' access requests; approving adds the publisher host to the approved publishers |
 | `GET /api/v1/mcp-access/my-connections`, `DELETE .../{id}` | any member | Your own connected applications |
+| `POST`, `DELETE /api/v1/mcp-access/my-connections/{id}/ask-first` | the connection's person | From v0.38.0: make the application ask before each comment, or not. Not asking needs a recent sign-in |
+| `POST /api/v1/mcp-access/my-connections/{id}/without-details`, `POST /api/v1/mcp-access/connections/{id}/without-details` | the connection's person; owner or administrator | From v0.38.0: stop details of findings for one connection |
 | `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | owner or administrator | Every connection in the organization |
 | `GET /api/v1/mcp-access/confirmations/{id}`, `POST .../approve`, `POST .../deny` | the connection's person | Confirm or refuse a write action |
 | `GET /api/v1/oauth/requests/{id}`, `POST .../approve`, `POST .../deny` | any member | The consent page's own calls |

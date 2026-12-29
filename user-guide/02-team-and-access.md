@@ -437,41 +437,38 @@ Existing keys keep their expiry. A key made for longer than the current maximum
 is marked **Over the maximum** in the list (`exceeds_org_max` in the API). A week
 before a key expires, the person who made it gets one in-app notice.
 
-## AI assistants (MCP)
+## Outside AI apps (MCP)
 
-**Organization settings › People and access › AI assistants (MCP)** (`/settings/mcp`) connects an AI
-assistant (any Model Context Protocol client) to your organization's data, as
-the person who connects it and never beyond what that person can see. A strip
-under the title shows the state: **On** or **Off**, **Read-only** or **Read and
+**Organization settings › AI › Outside AI apps (MCP)** (`/settings/mcp`) connects an AI
+application (any Model Context Protocol client) to your organization's data, as
+the person who connects it and never beyond what that person can see. Before v0.38.0 the
+page is called **AI assistants (MCP)** and stands under **People and access**.
+
+From v0.38.0 only people on **Organization settings › AI › Who can use AI** can use a connection
+or a key. The list starts empty.
+
+A strip under the title shows the state: **On** or **Off**, **Read-only** or **Read and
 comment**, **Approved applications only**, how long connections last and the
-highest TLP. Reading the policy, the connected applications and the members' access requests is for owners and administrators. The tabs:
+highest TLP. The tabs:
 
-- **Connect**: the server URL and the **Client configuration** for your
-  assistant. Most people connect with the sign-in flow here: no key to copy. If
-  your organization has not approved the application, choose **Request access**
-  on the consent screen. For a script without a person, **Generate key** (the
-  button in the page header) creates an API key: give it a **Name** (for example
-  "Claude on my laptop"), pick the **Purpose** (**General read access** or
-  **Pentest report writing**) and an expiry, then copy the key (shown once) and
-  the snippet into your client.
-- **Applications** (people who can read settings): the **Access requests**
-  members made, which an administrator **Approves** (every member can then
-  connect applications from that publisher, each person still approving what it
-  may do) or **Declines**; the **Approved publishers** (host names, plus the
-  ones the platform trusts); and, under **Advanced**, whether **Allow
-  unverified applications** (not recommended).
+- **Connect**, for everyone: answer **Where does your AI run?** and follow the steps. Most people
+  sign in here, with no key to copy. If your organization has not approved the application, choose
+  **Request access** on the consent screen. For a script without a person choose **Make a key**: pick
+  **Read findings and assets** or **Write pentest reports** and an expiry, then copy the key (shown once).
+- **Applications** (owners and administrators): the **Access requests** members made, which an
+  administrator approves (every member can then connect applications from that publisher, each person still
+  approving what it may do) or declines; the **Approved publishers**; and, under **Advanced**, whether
+  **Allow unverified applications** (not recommended).
 - **Connections** (owners and administrators): every connected application in
   the organization, each of which can be disconnected.
-- **Policy** (people who can read settings; saving needs the settings write
-  permission and a recent sign-in): **AI assistants** on or off, **What
-  assistants may do** (what they may read; whether they may add comments), and
-  the limits **Connections last (days)**, **Highest TLP sent to AI applications**,
-  **API keys on the MCP server** and **Require proof of possession (DPoP)**.
-  Changes apply to existing connections at once.
+- **Policy** (owners and administrators; saving needs a recent sign-in): **AI assistants** on or off,
+  **What assistants may do**, and the limits **Connections last (days)**, **Highest TLP sent to AI
+  applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**. From v0.38.0 also
+  whether applications may read details and evidence of findings. Changes apply to existing connections at once.
 
-Your own connections are under **Organization settings › Your membership › Connected
-applications**. See [Connect an AI assistant](12-connect-an-ai-assistant.md) and
-[MCP server](../api/mcp.md).
+Your own connections are under **Organization settings › You in this organization › My connected AI
+apps**. See [Connect an AI application](12-connect-an-ai-assistant.md),
+[What your AI app can do](what-your-ai-app-can-do.md) and [MCP server](../api/mcp.md).
 
 ## Audit log
 

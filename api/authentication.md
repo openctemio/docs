@@ -14,7 +14,7 @@ OpenCTEM has one credential per audience. Use the one that matches what you are 
 |---|---|---|
 | A person in the web console | a session (cookies, managed by the console) | yes, within your role |
 | A script, report job or dashboard reading data | a tenant API key `oct_...` | no, keys are read-only |
-| An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments the person confirms, proposals and pentest drafts another person decides |
+| An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments, fixes the person confirms, and proposals and pentest drafts another person decides ([what it may change](../user-guide/what-your-ai-app-can-do.md#change-something)) |
 | An integration that needs its own identity (SIEM export, ticketing bridge) | an API key minted for a [service account](#service-accounts) | no, keys are read-only |
 | A scheduled job or scanner that sends scan reports | an [import-only key](#import-only-keys) of a service account (v0.35.0 and later) | only report uploads |
 | A sensor | a sensor key `octs_...` (obtained by pairing or an enrollment token `octe_...`) | sensor results only |
@@ -153,7 +153,7 @@ secret manager.
 ![The API keys page: Generate API key, the keys list and the maximum key lifetime]({{ site.baseurl }}/assets/images/api/api-keys.png)
 *Figure: Organization settings, API keys.*
 
-**Organization settings > People and access > AI assistants (MCP)** creates a key with the scopes the MCP tools need; see
+**Organization settings > AI > Outside AI apps (MCP)** creates a key with the scopes the MCP tools need; see
 [MCP server](mcp.md). Most assistants connect with OAuth and need no key.
 
 You need `integrations:api_keys:write` to create keys and `integrations:api_keys:read` to list

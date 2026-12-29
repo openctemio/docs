@@ -64,8 +64,10 @@ Masking lowers the risk. It does not remove it: product names, versions, paths a
 readable and may point to your organization. Read
 [what masking does not catch](../user-guide/ai-data-masking.md#residual-risk).
 
-An assistant connected over MCP is different. Its data is **not** masked: secrets are redacted and
-the rest goes to that application's model. An administrator limits or turns off these connections
+An application connected over MCP is different. Its data is **not** masked: secrets are redacted and
+the rest goes to that application's model. The description, code and recorded requests of a finding go
+only when an administrator and the person [allow it](../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings)
+(from v0.38.0). An administrator limits or turns off these connections
 in [the assistant policy](../user-guide/12-connect-an-ai-assistant.md#the-policy-fields).
 
 To keep everything in your own network:

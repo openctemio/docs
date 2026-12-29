@@ -909,9 +909,10 @@ up by an administrator under
 actions, ten per page;
 your signed-in devices are listed under **Security**.
 
-### Connected applications
+### My connected AI apps
 
-**Connected applications** (**Organization settings › Your membership ›
-Connected applications**, `/settings/me/connected-apps`) lists the AI applications
-you allowed to work with the organization's data as you. Disconnect one to end its access at once. See
+**My connected AI apps** (**Organization settings › You in this organization ›
+My connected AI apps**, `/settings/me/connected-apps`; **Connected applications** before v0.38.0) lists the AI
+applications you allowed to work with the organization's data as you. Disconnect one to end its access at
+once. From v0.38.0 you also choose here whether an application asks before each comment. See
 [Connect an AI assistant](12-connect-an-ai-assistant.md).
