@@ -137,7 +137,9 @@ can approve it. See [If your organization has not approved the application](#if-
 
 ### Claude Code
 
-Run these in a terminal on the computer where your browser is:
+Run these in a terminal on the computer where your browser is. If Claude Code runs somewhere else (a virtual
+machine, a server you reach with SSH, a container), use
+[Claude Code on another machine](#claude-code-on-another-machine-vm-ssh-container) instead.
 
 ```bash
 claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
@@ -176,6 +178,90 @@ The same server can be written into a project's `.mcp.json` file:
   }
 }
 ```
+
+### Claude Code on another machine (VM, SSH, container)
+
+After you choose **Allow**, the browser goes to an address that starts with `http://localhost`. `localhost` always means
+the computer the browser runs on. When Claude Code runs inside a virtual machine, on a server or in a container, the
+page fails to load there and Claude Code keeps waiting. Use one of the four ways below.
+
+#### First, on the machine where Claude Code runs
+
+OpenCTEM must be opened over `https`. With an `http` address an AI application cannot sign in, except at
+`http://localhost`. Check that this machine reaches OpenCTEM; the command must print `200`:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://openctem.example.com/.well-known/oauth-protected-resource/api/v1/mcp
+```
+
+If it says `Could not resolve host` or times out, the machine cannot reach OpenCTEM yet: ask whoever runs your network.
+
+If it says `SSL certificate problem`, your OpenCTEM uses a certificate from your own organization. Ask your
+administrator for the root certificate file, copy it to the machine, and tell Claude Code to trust it (bash):
+
+```bash
+scp your-root-ca.pem you@your-server:
+# then, on that machine
+echo 'export NODE_EXTRA_CA_CERTS=~/your-root-ca.pem' >> ~/.bashrc
+```
+
+Open a new terminal. To repeat the check, add `--cacert ~/your-root-ca.pem` to the `curl` command.
+
+#### 1. Paste the address back
+
+The terminal must accept typing: connect with `ssh -t`, or enter a container with `docker exec -it`.
+
+```bash
+claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+claude mcp login openctem --no-browser
+```
+
+1. Copy the address the second command prints, open it in the browser on your computer, sign in and choose **Allow**.
+2. The next page does not load. That is expected.
+3. Copy the **whole** address of that page from the address bar, paste it into the terminal and press Enter, **within one
+   minute**.
+4. `claude mcp list` then shows `openctem` as `Connected`.
+
+{: .warning }
+The address you paste holds your sign-in code. Paste it only into your own terminal and send it to nobody.
+
+From inside Claude Code the same works: run `/mcp`, select **openctem**, sign in, and when the page does not load, paste
+its address into the prompt Claude Code shows.
+
+#### 2. Forward one port over SSH
+
+Nothing to paste. This needs SSH to the very machine Claude Code runs on; for a container use way 1, because the
+forwarded port does not reach inside it. Connect with the port forwarded, and give Claude Code the same fixed port:
+
+```bash
+ssh -L 33418:127.0.0.1:33418 you@your-server
+# then, on that machine
+claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"callbackPort":33418,"scopes":"mcp:read mcp:work"}}'
+claude mcp login openctem --no-browser
+```
+
+Open the printed address on your computer and choose **Allow**: the page reaches Claude Code through SSH. If `openctem`
+was added before, run `claude mcp remove --scope user openctem` first.
+
+#### 3. Use a browser on that machine
+
+If the virtual machine has a desktop with a browser that opens OpenCTEM, sign in there: run the `add-json` command of
+way 1, then `claude mcp login openctem`, and finish in that browser.
+
+#### 4. Sign in with a code (reads only)
+
+The [code sign-in through a bridge](#an-assistant-on-a-server-in-a-container-or-over-ssh) needs no address and no port.
+A connection made this way, as written there, only reads: it cannot comment or file requests.
+
+#### If it does not work
+
+| You see | What to do |
+|---|---|
+| You chose **Allow**, the page at `http://localhost` does not open and Claude Code still waits | Claude Code runs on another machine. Paste the whole address (way 1) |
+| `the authorization code is invalid, expired or was already used` | The paste took more than one minute. Run `claude mcp login openctem --no-browser` again |
+| `this isn't an interactive terminal` | Connect again with `ssh -t` or `docker exec -it` |
+| `Protected resource ... does not match expected ...` | The URL in the command differs from the installation's address. Copy it from the **Connect** tab |
+| It reads but cannot comment or file a request | It was added without the `scopes` line. Run `claude mcp logout openctem` and `claude mcp remove --scope user openctem`, then add it again. If the sign-in page says your organization does not allow it, ask your administrator |
 
 ### Claude Desktop
 
@@ -219,7 +305,7 @@ The **Connect** tab prints the setup for each of them with your server URL:
 
 When the assistant runs where your browser is not (an SSH session on a server, a container, a remote
 desktop), the browser sign-in cannot return to it. Under the steps, open **The application runs on
-another machine**. It offers three ways:
+another machine**. It offers these ways:
 
 ![The Connect tab of Outside AI apps (MCP) with The application runs on another machine open: sign in with a code through the mcp-remote bridge, as a command and as an MCP server entry, and paste the address back]({{ site.baseurl }}/assets/images/api/mcp-remote.png)
 *Figure: Settings, Outside AI apps (MCP), Connect, The application runs on another machine.*
@@ -242,18 +328,8 @@ another machine**. It offers three ways:
 
    ![The Connect a terminal page: a Code field in the form XXXX-XXXX, the organization it connects to, and the warning to enter only a code you asked for]({{ site.baseurl }}/assets/images/api/mcp-device-code.png)
 
-2. **Paste the address back (Claude Code).** `claude mcp login openctem --no-browser` prints the
-   sign-in link instead of opening a browser. Open it on your computer and allow; the browser then
-   fails to load a page that starts with `http://localhost`. Copy that address and paste it into the
-   terminal.
-3. **Forward the sign-in port over SSH.** Connect with the port forwarded and give the client the
-   same fixed port, so the browser on your computer reaches the client on the server:
-
-   ```bash
-   ssh -L 33418:127.0.0.1:33418 you@your-server
-   claude mcp add-json openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"callbackPort":33418,"scopes":"mcp:read mcp:work"}}'
-   claude mcp login openctem
-   ```
+2. **Claude Code** has two more ways, without a code and with everything you allow: paste the address back, or forward
+   a port over SSH. See [Claude Code on another machine](#claude-code-on-another-machine-vm-ssh-container).
 
 CI jobs and containers with nobody at the keyboard use an [API key](../api/mcp.md#connect-a-client)
 kept in the job's secret store, never a code typed by a person.
