@@ -182,7 +182,7 @@ it (**Organization settings > Sign-in and security > Sign-in > Joining > Verifie
 
 | Setting | Meaning |
 |---|---|
-| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member (from v0.36.1 also Fixer) |
+| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member (from v0.36.1 also Remediator) |
 | **Show the organization to colleagues who sign up** | People with a verified address on the domain see the organization's name on the onboarding page |
 | **Require single sign-on for every account on the domain** | Password and social sign-up for these addresses are refused (403 `SSO_REQUIRED`); the person is sent to their organization's sign-in |
 | **Block new organizations for accounts on the domain** | People on the domain cannot create their own organizations |
@@ -193,7 +193,7 @@ it (**Organization settings > Sign-in and security > Sign-in > Joining > Verifie
 
 Everything is off until an owner turns it on, and stops at once when the domain claim lapses. Join
 requests wait under **Requests to join** on **Organization settings > People and access > Members**: an administrator approves them as
-viewer, Fixer or member, or rejects them. One request per person and organization is pending, a person may
+viewer, Remediator or member, or rejects them. One request per person and organization is pending, a person may
 ask 5 times a day, and requests expire after 30 days. Nobody becomes an administrator by request.
 
 ### The first owner of an organization

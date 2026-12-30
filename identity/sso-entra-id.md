@@ -119,7 +119,7 @@ domains and public suffixes are refused. OpenCTEM checks the record every day: i
 the domain stops admitting new people and the owners and admins are alerted.
 
 Each verified domain has a **New people...** action: **Admit new people** (on or off) and the **Role**
-they join with (**Identity provider default**, **Viewer**, **Fixer** or **Member**). Admitting more people or
+they join with (**Identity provider default**, **Viewer**, **Remediator** or **Member**). Admitting more people or
 with a higher role waits for an owner's approval; lowering applies at once. Administrators are
 never added this way.
 
@@ -196,7 +196,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
 3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
-   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Fixer** are the other choices. SSO never makes anyone an
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Remediator** are the other choices. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -268,7 +268,7 @@ open it and fill in:
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional, comma-separated. Narrows which verified domains may sign in. |
 | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Fixer** for people who join that way |
+| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Remediator** for people who join that way |
 | **Status** | **Active** to offer the provider (shown when editing) |
 
 Click **Configure** (a new provider) or **Save changes**. The toast says "Microsoft Entra ID

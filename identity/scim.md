@@ -133,7 +133,7 @@ Group membership in the identity provider can set a member's organization role:
 - A group whose display name is `member` or `viewer` (case-insensitive) maps its members to that role.
 - Any group can be mapped to a role under **Organization settings > People and access > Directory
   sync (SCIM)**, section **Group roles** (from v0.35.0): choose **Add group**, type the **Directory
-  group** as it is named in your identity provider, pick **Admin**, **Member**, **Fix lead**, **Fixer** or **Viewer**, and
+  group** as it is named in your identity provider, pick **Admin**, **Member**, **Remediation lead**, **Remediator** or **Viewer**, and
   save. Saving asks for a recent second factor.
 - The same over the API is `PUT /api/v1/scim-tokens/group-mappings`:
 

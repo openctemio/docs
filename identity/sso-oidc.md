@@ -65,7 +65,7 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
    | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
    | **Allowed email domains** | Optional narrowing of the verified domains |
-   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.1) **Fixer** |
+   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.1) **Remediator** |
 
    From v0.36.1, choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
    signed in or which setting to fix. A test saves nothing and signs nobody in. It works the same

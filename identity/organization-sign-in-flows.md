@@ -70,7 +70,7 @@ else's directory could open your account. This works with OpenID Connect, not ye
 flowchart TD
     A["A new person signs in<br/>at the provider"] --> B{"Auto-provision on, and<br/>email domain verified?"}
     B -->|Yes| C["Account and membership<br/>are created"]
-    C --> D["The person starts as<br/>viewer, fixer or member"]
+    C --> D["The person starts as<br/>viewer, remediator or member"]
     B -->|No| E["Refused"]
     E --> F["An owner or administrator<br/>sends an invitation"]
 ```

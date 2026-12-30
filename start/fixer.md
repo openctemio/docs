@@ -59,7 +59,7 @@ new one and turn the old one off.
 ## When you cannot or should not fix it
 
 Set the status to one of these. Each asks for a reason, and someone who may approve
-decides. You never approve your own request with the Fixer role.
+decides. You never approve your own request with the Remediator role.
 
 | Situation | Choose |
 |---|---|
@@ -85,13 +85,13 @@ from Jira. Unless your organization changed the mapping:
 Whether a failed check moves the ticket back depends on the settings of the
 connection. See [Ticket sync](../how-it-works/remediation/ticket-sync.md).
 
-## What the Fixer role allows
+## What the Remediator role allows
 
-**Fixer** is a built-in role from v0.36.1.
+**Remediator** is a built-in role. Before v0.38.2 it was called **Fixer**.
 
 | You can | Someone else does |
 |---|---|
-| Read the findings, assets and tasks you may open | Assign findings (a **Fix lead** can) |
+| Read the findings, assets and tasks you may open | Assign findings (a **Remediation lead** can) |
 | Comment | Change the severity |
 | Start a fix and mark it applied | Verify and close a finding |
 | Ask for a false positive or a risk acceptance | Decide the request |

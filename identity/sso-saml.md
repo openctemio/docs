@@ -158,7 +158,7 @@ one in the identity provider. Pending changes expire after 7 days.
 ### Who can join
 
 This section is folded. **Let people from verified domains join** gives them an account on their first sign-in. The default
-role is **Viewer**; **Member** and, from v0.36.1, **Fixer** are the other choices. Admins and owners are never provisioned by SSO.
+role is **Viewer**; **Member** and, from v0.36.1, **Remediator** are the other choices. Admins and owners are never provisioned by SSO.
 **Allowed email domains** is optional and comma-separated; blank allows any verified domain of the
 organization.
 

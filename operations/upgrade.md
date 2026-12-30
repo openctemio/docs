@@ -31,6 +31,15 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.1 to v0.38.2
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| The built-in roles Fixer and Fix lead are called **Remediator** and **Remediation lead**, in the console and in the names the API returns. Their values in the API (`fixer`, `fix_lead`), their permissions and the people who hold them are the same. Audit log entries written before the upgrade keep the old names. | A script that finds these roles by name needs the new names, or better their `slug`. |
+| The person a finding is assigned to is its **Assignee** everywhere in the console. In the CSV file of the findings list, the column **Assigned to** is now called **Assignee**. The API still calls it `assigned_to`. | A script that finds the column by its header needs the new one. |
+
 ## From v0.38.0 to v0.38.1
 
 A release of fixes. No new setting. Back up first. The `migrate` step makes one small change to the database and changes no
@@ -435,7 +444,7 @@ one-line [install command](../sensors/index.md) needs sensor v0.45.0 or later.
 | Content packs | With feeds delivered through a relay sensor, importing a pack from a URL is refused. | Upload the file. |
 | Campaign dates | A fix campaign with a due date before its start date is refused. | Correct the dates. |
 | Two-factor codes | Screens say **backup codes** instead of recovery codes. The codes are the same. | Nothing. |
-| Fixer and Fix lead | Two new built-in roles for people who fix findings. No member changes role. | Give them where they fit. |
+| Fixer and Fix lead | Two new built-in roles for people who fix findings. No member changes role. From v0.38.2 they are called Remediator and Remediation lead. | Give them where they fit. |
 | CI gate | **Fail the job when the platform cannot be reached** needs a CI runner release newer than v0.7.1. | Update the runner before you turn it on. |
 | Scans with targets by tag or filter | Versions before v0.36.1 do not know the rule. | If you go back to an older release, set the targets of such scans again. |
 | Open invitations | At most 500 per organization. | A platform administrator can change the limit under **Limits**. |

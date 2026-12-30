@@ -35,23 +35,29 @@ Every organization has four system roles (six from v0.36.1). They cannot be edit
 |---|---|---|---|
 | Owner | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
 | Administrator (`admin`) | 80 | yes | Everything an owner can do except the owner-only actions. |
-| Fix lead (`fix_lead`, from v0.36.1) | team role | no | A Fixer who also assigns findings and plans remediation tasks. |
-| Fixer (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
+| Remediation lead (`fix_lead`, from v0.36.1) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
+| Remediator (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
 | Member | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
 | Viewer | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
 
-The built-in roles other than Fixer and Fix lead nest: viewer within member within administrator within owner. The level is only a
-display and sort order. Beyond the built-in roles, the
+The built-in roles other than Remediator and Remediation lead nest: viewer within member within administrator within owner. The level is only a
+display and sort order.
+
+Before v0.38.2 the Remediator was called Fixer and the Remediation lead was called Fix lead. Only the names changed: the
+values in the API (`fixer`, `fix_lead`), the permissions and the people who hold the roles are the same. Audit log entries
+written before the upgrade keep the old names. A role your organization made keeps its own name.
+
+Beyond the built-in roles, the
 [role templates](authorization/roles-matrix.md) are starting points for custom roles.
 
 - Owners and admins pass every permission check. Actions reserved for owners are checked
   separately (for example deleting a group, deleting an assignment rule, deleting the organization,
   changing the 2FA requirement).
-- A system role (admin, member, viewer, Fixer or Fix lead) is changed only on the member (**Organization settings > People and access > Members**,
+- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Organization settings > People and access > Members**,
   change the role in the organization; `PATCH /api/v1/tenants/{tenant}/members/{id}`), never through
   the Roles API. Nobody is made owner by a role change: the owner hands the organization over with
   **Transfer ownership** on the Members page (to an active member with two-factor on, who accepts
-  within 72 hours with their own step-up). Invitations can offer admin, member, viewer and, from v0.36.1, Fixer or Fix lead; never owner.
+  within 72 hours with their own step-up). Invitations can offer admin, member, viewer and, from v0.36.1, Remediator or Remediation lead; never owner.
 - Making someone an admin needs an owner and a recent re-authentication
   ([step-up](two-factor.md#step-up-re-authentication)). Only an owner can change the role of
   another admin. An organization always keeps exactly one owner.

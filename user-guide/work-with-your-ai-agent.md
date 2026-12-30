@@ -81,7 +81,7 @@ sequenceDiagram
    agent what else it needs to know.
 3. **Check the scope.** The agent asks with `check_scope` before it sends anything. It finds
    this tool with `find_tools`. The answer
-   needs the right to see the scope. The Fixer and Fix lead roles do not have it, so an agent
+   needs the right to see the scope. The Remediator and Remediation lead roles do not have it, so an agent
    connected by one of them gets no answer and does not test.
 
    | Answer | The agent |
