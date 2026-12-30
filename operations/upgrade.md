@@ -39,6 +39,7 @@ Which sensor, SDK, CI runner and chart releases go with the current platform rel
 |---|---|
 | The built-in roles Fixer and Fix lead are called **Remediator** and **Remediation lead**, in the console and in the names the API returns. Their keys in the API, SCIM and the sign-in settings (`fixer`, `fix_lead`), their permissions and the people who hold them are the same. Audit log entries written before the upgrade keep the old names. | A script that finds these roles by name needs the new names, or better their key (`slug`). |
 | The person a finding is assigned to is its **Assignee** everywhere in the console. In the CSV file of the findings list, the column **Assigned to** is now called **Assignee**. The API still calls it `assigned_to`. | A script that finds the column by its header needs the new one. |
+| Ten role templates are offered, and Scan operator as an addition. Four of them allow more than before (Security analyst, Security lead, Application security engineer and Tester), and [eight are no longer offered](../identity/roles-and-permissions.md#role-templates). Roles and teams made earlier keep their permissions. | Where a role or team shows **Template update available** or **Update available**, review it and apply it if you want the new permissions. A script that creates roles or teams from a template that is no longer offered gets 400 `ROLE_TEMPLATE_NOT_OFFERED`: use the replacement. |
 
 ## From v0.38.0 to v0.38.1
 

@@ -192,7 +192,7 @@ System roles cannot be edited or deleted.
 ### Create a custom role
 
 1. Click **Create role**. Optionally **Start from a template** (for example
-   Security analyst, Remediation owner, AppSec engineer or Auditor): it fills in
+   Security analyst, Risk approver, Tester or Auditor): it fills in
    the description, permissions and data access, which you can still change.
    The templates are listed in the
    [role and permission matrix](../identity/authorization/roles-matrix.md).
@@ -261,8 +261,8 @@ loses both when they leave the team or their membership ends.
    rules and assigned assets) or choose **All assets** (only an owner can).
 3. Open **Let the team do more (optional)** and tick one or more **presets**. Each preset is a
    ready-made set of permissions for one kind of person, such as Security
-   analyst, Vulnerability manager, Remediation owner, Auditor or CTEM program
-   lead, and shows what it is for. Several presets combine: members get
+   analyst, Security lead, Risk approver, Auditor or Program
+   owner, and shows what it is for. Several presets combine: members get
    everything any of them allows. Tick none for a team that only scopes data.
 4. **Save access**, then add people on the **Members** tab, with an optional end
    date. A member's profile lists what they inherit under **Access from teams**.

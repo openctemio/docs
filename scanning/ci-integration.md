@@ -72,7 +72,7 @@ flowchart LR
 - **Owners and administrators** (`scans:ci:write`) set up trust, the CI
   settings and pull request feedback. They see refused pipelines.
 - **AppSec engineers** can run the gate without being administrators: the
-  **AppSec engineer** role template carries `scans:ci:read`,
+  **Application security engineer** role template carries `scans:ci:read`,
   `scans:ci:policy` (gate policies and expected scans) and
   `scans:ci:override` (break-glass). See
   [Roles and permissions](../identity/roles-and-permissions.md#custom-roles).

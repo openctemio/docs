@@ -97,11 +97,7 @@ and what it cost. A client of a pentest campaign gets no AI answers.
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under
 **Organization settings > People and access > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
-role templates (CTEM program lead, Security analyst, Vulnerability manager, Remediation owner,
-Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer,
-Validation lead, Detection engineer, External tester, Researcher, Bug-bounty triager, Threat
-intelligence analyst, Risk approver, Auditor, Executive viewer; see the
-[matrix](authorization/roles-matrix.md)). A template grants nothing until a role is created
+[role templates](#role-templates). A template grants nothing until a role is created
 from it. The role records the template and its version; when the template changes later the role
 shows **Template update available** with what it adds and removes, and your own edits are kept when
 you apply it. Every role shows a risk tier and what it views or changes.
@@ -116,13 +112,39 @@ A role that members still hold offers no delete: the dialog says how many hold i
 team), says to remove them first and opens the role's member list. Delete, with the role's name typed,
 is offered once nobody holds it.
 
-Three templates for leads, each also offered as a team preset:
+### Role templates
 
-| Template | For | Adds | Never |
-|---|---|---|---|
-| **Remediation lead** | Engineering managers, security champions | Everything a remediation owner does, plus the team's remediation tasks (create, split, merge, tracker issue, mark fixed, one exception), assignment within the team and bulk status | Severity, verifying a fix, approvals, triage, scans |
-| **Validation lead** | Pentest and red team leads | A validation engineer who also maintains methodology checklists and attacker profiles | Changing or approving scope, approving risk |
-| **Detection engineer** | Detection, SOC and purple team defenders | Reads simulations, control tests and observed campaigns; records compensating controls and their test results | Running attacks or scans, changing findings |
+From v0.38.2 you choose between ten templates, for a role and for a team:
+
+| Template | For |
+|---|---|
+| **Security analyst** | Triages findings, assigns them, plans remediation tasks and confirms fixes. Does not accept risk or run scans. |
+| **Security lead** (before: Vulnerability manager) | Everything a security analyst does, plus assignment rules, scans and deadlines. Does not accept risk. |
+| **Risk approver** | Accepts or refuses what others ask for. Does not change findings. |
+| **External tester** | Someone from another company: only the test campaigns they are a member of. |
+| **Application security engineer** (before: AppSec engineer) | Scans code and dependencies, triages what is found and runs the CI gate. |
+| **Tester** (before: Validation engineer) | Proves what can be exploited: test campaigns, simulations, targeted scans and retests. |
+| **Bug hunter** (before: Researcher) | Tests the bug-bounty programs of their teams and reports findings. |
+| **Executive** (before: Executive viewer) | Reads dashboards and reports of the assets their teams see, and changes nothing. |
+| **Program owner** (before: CTEM program lead) | Sees everything, sets priorities and deadlines, and decides on risk. |
+| **Auditor** | Reads everything, with the audit log and exports, and changes nothing. |
+
+**Scan operator** is an addition to another template: it creates and runs scans on approved scope and does not change
+findings. The [matrix](authorization/roles-matrix.md) lists the permissions of each.
+
+Eight templates can no longer be chosen for something new. Roles and teams made from them stay as they are.
+
+| No longer offered | Use instead |
+|---|---|
+| Bug-bounty triager, Threat intelligence analyst, Detection engineer | **Security analyst** |
+| Validation lead | **Tester** |
+| CI integrator, Sensor operator | the built-in role **Viewer**, or a custom role with the permissions you need |
+| Remediation owner | the built-in role **Remediator** |
+| Remediation lead (the template) | the built-in role **Remediation lead** |
+
+The two built-in roles hold less than the templates they replace. A team that carries a template that is no longer offered
+keeps it. Once you remove it and save, you cannot add it again. Through the API, using such a template for a new role or
+team answers 400 `ROLE_TEMPLATE_NOT_OFFERED` and names what to use instead.
 
 Roles and team presets created from an older template version keep their permissions and show
 **Template update available** until you apply it.
@@ -142,12 +164,12 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   (`scans:ci:write`: trust configurations, CI settings and code host connections, which admit
   upload credentials). The database refuses them too. CI gate policies and expected scans
   (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up when the organization asks for it on sensitive actions, and an alert to every
-  administrator) can be delegated: the **AppSec engineer** [role template](authorization/roles-matrix.md) carries both, with
+  administrator) can be delegated: the **Application security engineer** [role template](authorization/roles-matrix.md) carries both, with
   `scans:ci:read`. From v0.36.4 **View CI Runs Only** (`scans:ci:runs:read`) shows just the CI runs of the
   repositories a person has access to, and why each one failed; the **Security analyst** and
-  **Remediation owner** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
-  `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated (the
-  **Sensor operator** template), but the commands `collect`, `config_update` and `cancel` stay with
+  **Security lead** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
+  `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated
+  in a custom role, but the commands `collect`, `config_update` and `cancel` stay with
   owners and administrators.
 - A person can hold several roles. Their permissions are the union of all their roles, and they see
   all data if any of their roles has full data access.
