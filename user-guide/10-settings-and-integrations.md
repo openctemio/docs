@@ -200,7 +200,7 @@ opens the right tab.
 - **What is sent** (folded away until you open it) lists the data of one analysis: the finding's title,
   description, severity and score, source and tool, file path and line,
   CVE, CWE and OWASP ids, and whether the asset is internet-facing. The code
-  snippet is sent only when the use case allows **Restricted** data
+  snippet is sent only when the use case allows **Restricted** data for this AI connection
   ([use cases](ai-use-cases.md#settings-per-use-case)). Detected
   secrets are masked first. A pentest finding follows your AI data policy
   (**Organization settings › AI › Outside AI apps (MCP)**, Policy): a campaign above your TLP limit

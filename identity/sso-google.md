@@ -169,7 +169,6 @@ refused with "an account with this email already exists". What to do:
 | `404 SSO provider not configured` | Wrong or missing `?org=` slug, no active provider, or a pending change not yet approved by the owner. |
 | `invalid redirect URI` | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
 | `invalid_scope` from Google | The platform is older than the fix described under **Scopes** (step 3) and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Google Workspace with [SAML](sso-saml.md#google-workspace). |
-| Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is neither verified for the organization nor in the allowed domains. |
-| "You do not have access to this organization" | Just-in-time provisioning was not allowed: verify the domain, turn on auto-provision, or invite the user. |
-| "email is registered with a different login method" | The account belongs to another sign-in method or another Google user. This is the account-takeover guard. |
+| Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is not in the allowed domains. |
+| "You cannot sign in this way yet. ..." | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". An account with a password: sign in with it and link Google under **Account > Security**. No account or not a member: verify the domain, turn on auto-provision, or invite the user. An account of another sign-in method or another Google user: the account-takeover guard. |
 | "waiting for an administrator's approval" | **Approve new SSO members** is on. An administrator approves the person under **Organization settings > People and access > Members**. |

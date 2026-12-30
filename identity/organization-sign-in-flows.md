@@ -95,8 +95,8 @@ If the provider stops working, an owner signs in with password and second factor
 connection or asks the platform administrator to turn the requirement off.
 
 {: .warning }
-Do not remove the last connection while single sign-on is required. Members could not get in until an
-owner or the platform administrator repairs it.
+While single sign-on is required, OpenCTEM refuses to remove or turn off the last working connection. Turn the requirement
+off first.
 
 ## Somebody leaves
 

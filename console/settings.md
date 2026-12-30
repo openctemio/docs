@@ -438,7 +438,7 @@ setting. See [AI triage](../api/ai-triage.md).
 From v0.36.1 a super admin can mark a server at your own address set here (before v0.36.2 an
 OpenAI-compatible one) as internal and say who
 runs it (**Mark as internal**). Nothing is sent because of the mark. Each organization that uses the
-platform's model then chooses whether it gets real data. Another address or provider, or **Remove
+platform's model then chooses whether it gets real data, and may choose the data level **Restricted**. Another address or provider, or **Remove
 the mark**, ends every organization's choice. Marking needs a reason and a fresh confirmation, and
 every administrator is told.
 

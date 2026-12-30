@@ -168,7 +168,8 @@ shown (host `_openctem-verify.example.com`, value `openctem-domain-verification=
 **Verify now**. New people are admitted only from verified domains.
 
 **Remove SAML** deletes the configuration after you type the organization's short name; it applies at
-once and people can no longer sign in through the IdP.
+once and people can no longer sign in through the IdP. While single sign-on is required, the last working connection cannot be
+removed or turned off: turn **Require single sign-on** off first.
 
 ## The sign-in page
 
@@ -353,10 +354,9 @@ API log; its `error` field names the reason.
 | log `assertion has no email address` | Neither the NameID nor an email attribute carries an address. |
 | log `SAML login is not enabled` | Turn the connection on (step 4; an owner approves). |
 | log `the public URL of the API is not configured (set APP_URL)` | Set `APP_URL` and restart the API. |
-| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The domain is not verified for the organization, or not in the allowed email domains. |
-| "You do not have access to this organization." (`not_member`) | Not a member and joining on first sign-in is off or not allowed for the domain. |
+| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The domain is not in the allowed email domains. |
+| "This sign-in could not be completed. If you have a password here, sign in with it. Otherwise ask your administrator." (`saml_ask_admin`) | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". Not a member: verify the domain and allow joining, or invite the person. An account with a password: SAML cannot be linked to it yet, sign in with the password. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on; an administrator approves them under Members. |
-| "An account with this email already exists. ..." (`link_required`) | A password account owns the address, and SAML cannot be linked to it yet. Sign in with the password. The text about linking applies to OIDC providers. |
 | Sign-in works but lands on `localhost:3000` | `APP_URL` is not set. Set it (or `OAUTH_FRONTEND_CALLBACK_URL`) to the web app origin. |
 | The API does not start and the log says `APP_URL is required: SAML sign-in is enabled for N organization(s)` | A production server with SAML enabled needs `APP_URL` (from v0.24.0). Set it to the public origin of the installation, the one in the SP metadata your IdP has, and start again. |
 | Saving says "invalid SAML configuration" | An empty entity ID or SSO URL, a certificate that is not PEM, more than five certificates, or only expired ones. |

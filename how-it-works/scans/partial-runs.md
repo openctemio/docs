@@ -57,7 +57,8 @@ flowchart TD
    (`TOOL_DISABLED`), has no sensor (`NO_SENSOR_FOR_TOOL`) or whose capability
    no tool implements (`NO_MATCHING_TOOL`) is skipped with that reason, the
    steps that need its results are skipped as `DEPENDENCY_SKIPPED`, and the run
-   ends `partial`. Only a run in which no step can run is refused, with
+   ends `partial`. The step is skipped at once, when the run starts or when its
+   turn comes. If a sensor that could take it is only offline, the step waits. Only a run in which no step can run is refused, with
    `NO_RUNNABLE_STEPS`.
 
 ## When something fails
@@ -67,10 +68,12 @@ flowchart TD
 | A step is skipped for a missing tool | The step's card reads **Skipped** with the reason and code | Install or enable the tool, or pair a sensor that has it |
 | Hosts not fully covered | **Coverage gaps** in the task panel, with each host's reason | Allow the scanner addresses, or lower the rate |
 | Targets unfinished at the deadline | Run `partial`; the step says how many targets were not finished | Raise **Max duration**; the next scheduled run starts with them |
+| The platform accepted a report and could not save it | The step says "1 report could not be saved, so results are missing." | Usually nothing: the platform tries again by itself. See [Result delivery](../sensor-execution/result-delivery.md#when-something-fails) |
 | A partial run | The run counts as a success with coverage gaps | Read the gaps; findings on those hosts stay open |
 
 ## Security
 
+- A run with a report that could not be saved, or was saved later, never closes a finding either.
 - A partial look never closes a finding: only a complete scan by the same
   tool that covered the host can. See [Automatic closing](../results/auto-close.md).
 - Coverage gaps name hosts of your organization only, and only to people who

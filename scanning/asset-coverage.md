@@ -90,7 +90,8 @@ started, with **Show system runs**. The **Origin** filter (**People**,
 A check's batch starts when it fills one task of its tool, or when its
 oldest due asset has waited a tenth of the check's cadence (at most 6
 hours). So coverage starts a few full runs instead of many runs of a few
-targets. A scan a person starts is never held this way, and an exclusion
+targets. A new asset does not wait for this: its first checks start on the next
+pass, in about a minute, together with other checks that are due. A scan a person starts is never held this way, and an exclusion
 still stops the work at the claim.
 
 ## The Coverage section of an asset

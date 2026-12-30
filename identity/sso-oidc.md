@@ -97,7 +97,8 @@ enforcement and the redirect URI allow-list (`SSO_ALLOWED_REDIRECT_URIS`) work a
 | `404` "SSO provider not configured" | Wrong `?org=` slug, no active Okta provider, or a change still waiting for the owner. |
 | "The identity provider's response could not be verified." (`SSO_INVALID_ID_TOKEN`) | The ID token's issuer is not `<org-url>/oauth2/default` (a custom authorization server), or it is signed with an algorithm other than RS256, PS256 or ES256. |
 | "Your identity provider has not verified your email address." | The Okta user's email is not verified (`email_verified` false). |
-| "Your email domain is not allowed for this organization." or "You do not have access to this organization." | The domain is not verified for the organization, or joining on first sign-in is off: see [Who is admitted](sso-entra-id.md#who-is-admitted). |
+| "Your email domain is not allowed for this organization." | The domain is not in the allowed email domains of the connection or the organization. |
+| "You cannot sign in this way yet. ..." | The account is not linked yet, the domain is not verified for the organization, or joining on first sign-in is off: see [Who is admitted](sso-entra-id.md#who-is-admitted). The API log names the reason. |
 
 ### Back-channel logout
 

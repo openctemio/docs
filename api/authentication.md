@@ -74,18 +74,21 @@ another organization. The ones a client most often needs:
 | `ORGANIZATION_SUSPENDED` | 403 | The organization is suspended |
 | `MFA_ENROLLMENT_REQUIRED` | 403 | Two-factor authentication must be set up first |
 | `MFA_IDP_EVIDENCE_REQUIRED` | 403 | The organization requires the identity provider to prove a second factor |
-| `SSO_AWAITING_APPROVAL`, `SSO_NOT_A_MEMBER`, `SSO_DOMAIN_NOT_ALLOWED`, `SSO_DIFFERENT_METHOD`, `EMAIL_UNVERIFIED_AT_IDP` | 403 | Organization SSO refusals after the provider authenticated the person |
+| `SSO_AWAITING_APPROVAL`, `SSO_DOMAIN_NOT_ALLOWED`, `EMAIL_UNVERIFIED_AT_IDP` | 403 | Organization SSO refusals after the provider authenticated the person |
+| `SSO_NOT_CONFIGURED` | 404 | The organization has no connection that can be used: never set up, turned off or not complete. An organization that does not exist gets the same answer |
+| `LAST_SSO_CONNECTION` | 409 | Single sign-on is required, and the change would leave the organization without a working connection. Nothing changed |
 | `LIMIT_REACHED` | 403 | No free seat |
 | `OAUTH_ACCOUNT_EXISTS` | 409 | The address already has an account; sign in to it, then link the provider |
 | `OAUTH_NO_EMAIL` | 400 | The provider returned no address |
 | `OAUTH_INVALID_STATE` | 400 | The state is unknown, used, expired or from another browser |
-| `EMAIL_NOT_AUTHORITATIVE`, `ACCOUNT_LINK_REQUIRED` | 403 | The provider cannot prove the mailbox, or an account exists: sign in another way and link the provider |
+| `EMAIL_NOT_AUTHORITATIVE` | 403 | The provider cannot prove the mailbox: sign in another way and link the provider |
+| `ACCOUNT_LINK_REQUIRED` | 403 | The person cannot sign in this way yet. For an organization's sign-in it is one answer for every reason: no account, not a member, or an account that is not linked. It does not say whether an account exists. The API log names the reason |
 | `LINK_PROOF_REQUIRED`, `LINK_PROOF_FAILED`, `LINK_PROOF_UNAVAILABLE` | 403 | Linking or unlinking a sign-in method needs a typed authenticator code (or password) |
 | `LAST_SIGN_IN_METHOD` | 409 | The only way to sign in cannot be removed |
 | `INVITATION_ALREADY_MEMBER`, `INVITATION_MEMBERSHIP_SUSPENDED`, `MEMBERSHIP_SUSPENDED_REACTIVATE` | 400 | Invitation refusals |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many attempts; the sign-in form asks the person to wait a minute |
 
-A SAML failure redirects to `/login?error=<code>`. The full table is
+A SAML failure redirects to `/login?error=<code>`; where OpenID Connect answers `ACCOUNT_LINK_REQUIRED`, SAML uses `saml_ask_admin`. The full table is
 `server/internal/infra/http/handler/auth_error_codes.go` in the source.
 
 ### CSRF protection

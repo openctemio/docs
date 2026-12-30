@@ -78,6 +78,10 @@ from the last message). Leaving the organization deletes them.
 When you open an earlier conversation, your access is checked again. An answer
 that used a record you can no longer open is hidden.
 
+When you go on with a conversation, earlier answers are sent to the AI with your
+question. Answers written from more sensitive data than is allowed now are not
+sent. You can still read them.
+
 ## Turn it on
 
 Owners and administrators open **Organization settings > AI > AI settings >
@@ -87,7 +91,7 @@ Assistant**. AI must be on for the organization first (see
 | Setting | Default | What it does |
 |---|---|---|
 | **Members can ask** | off | Shows the **Ask** button to every member. |
-| **Most sensitive data sent** | Internal | *Public*: product help and the vulnerability catalog only. *Internal*: also findings, assets, scans and sensors. *Restricted*: also campaign write-ups; only with your own AI provider. |
+| **Most sensitive data sent** | Internal | *Public*: product help and the vulnerability catalog only. *Internal*: also findings, assets, scans and sensors. *Restricted*: also campaign write-ups. It can be chosen for your own AI provider, or for the platform's AI when it is marked as internal, and [ends when that connection changes](ai-use-cases.md#settings-per-use-case). |
 | **Questions an hour**, **Questions a day** | 30, 200 | For each person. 0 is unlimited. |
 | **Keep conversations (days)** | 30 | 1 to 365. |
 | **Keep the masked text sent to the AI provider** | off | Stores what was sent with each answer. |
@@ -96,7 +100,7 @@ The button shows only when the assistant is switched on and an AI provider is se
 up. Until then nobody sees it, owners and administrators included: set it up on
 this page. Under **Members can ask** it says when the assistant is off.
 
-Turning it on, or allowing more, asks you to confirm it is you and tells every
+Turning it on, or allowing more (every higher level of data too), asks you to confirm it is you and tells every
 owner and administrator.
 
 ## What is sent to the AI provider

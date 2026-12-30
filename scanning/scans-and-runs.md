@@ -197,11 +197,13 @@ run exists, for example `NO_TARGETS`, `ALL_TARGETS_EXCLUDED`,
 **A workflow runs as far as your tools and sensors support.** You can save and
 start one with steps that cannot run. At run time such a step is skipped with
 its reason and a code (`NO_MATCHING_TOOL`, `TOOL_NOT_INSTALLED`,
-`TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`), the steps that need its results are
+`TOOL_DISABLED` or `NO_SENSOR_FOR_TOOL`). It does not hold the run. Only when a
+sensor that could take it is offline does the step wait. The steps that need its results are
 skipped as `DEPENDENCY_SKIPPED`, the other steps run, and the run ends
 `partial`. Only when no step can run is the trigger refused, with
 `NO_RUNNABLE_STEPS` and the missing steps by name. The run API lists each
-step's `skip_reason`.
+step's `skip_reason`, and in `reports_not_saved` how many reports of the step
+[could not be saved](../how-it-works/sensor-execution/result-delivery.md#when-something-fails).
 
 The whole path of a run, from the trigger to its final status:
 
@@ -388,6 +390,9 @@ The **Run map** section of a run draws its steps as one flow:
   bottom, whichever fits, with each arrow labelled with what it hands to the
   next step. **View** switches between **Graph** and **List**. A chain of
   steps, and a phone screen, always get the list.
+- A step whose results could not be saved says "1 report could not be saved, so
+  results are missing." The platform tries again by itself; the message goes
+  away when they are saved.
 - A skipped step says which step it waited on, for example
   "Skipped: HTTP probe failed" or "Skipped: HTTP probe did not run".
 - Click a card (or press Enter on it) to open the step's panel: its tasks,

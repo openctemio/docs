@@ -76,8 +76,7 @@ The platform administrator can try the connection before turning it on with
 | The assertion fails a check, is replayed or too old | "Single sign-on could not be completed. Try again, or contact your administrator." | An administrator checks the certificates and the clock. |
 | The provider is disabled | The same message | Enable it in the organization's SSO settings. |
 | A certificate is close to expiry | Owners are alerted 30, 7 and 1 days before | Add the new certificate before the old one expires. |
-| You are not a member | Not a member | Ask an administrator to invite you. |
-| A password account exists with your email | Link required | Sign in with your password and link from **Account**. |
+| You are not a member, or your account has a password | "This sign-in could not be completed." and what to do. It is one answer, so that it does not tell who has an account | If you have a password, sign in with it. Otherwise ask an administrator to invite you. |
 
 ## Security
 

@@ -349,6 +349,10 @@ provider."). An **owner** can still sign in with a password **and their second f
 to the other owners and admins. If a verified domain later fails its daily DNS check, SSO stays
 required and the owners are alerted.
 
+**The last connection stays while single sign-on is required.** Deleting it, turning it off, or saving or approving a change
+that stops it from working is refused, and nothing changes. Turn **Require single sign-on** off first, or set up a second
+connection.
+
 The owner can grant time-limited exceptions to named members (at most 90 days, two-factor
 required) under **Organization settings > Sign-in and security > Sign-in**, **Personal accounts and SSO
 exceptions**.
@@ -435,13 +439,11 @@ failed`.
 | `AADSTS50105` | The user is not assigned to the enterprise application. Assign them under **Users and groups**. |
 | `AADSTS700016` | The **Identifier (Entity ID)** in Entra differs from the SP metadata. Upload it again. |
 | `AADSTS50011` | OIDC: the redirect URI in Entra does not exactly match `https://<app>/auth/sso/callback/entra_id`. |
-| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The email domain is not verified for the organization, or not in the allowed email domains. |
-| "You do not have access to this organization. Contact your administrator." (`not_member`) | Not a member and joining on first sign-in is not allowed: verify the domain, turn on **Auto-provision users** and **Admit new people** on the domain, or invite the person. |
+| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The email domain is not in the allowed email domains of the connection or the organization. |
+| OIDC: "You cannot sign in this way yet. If you have an account here, sign in with it, then link this sign-in under Account > Security. Otherwise ask your administrator." (`ACCOUNT_LINK_REQUIRED`)<br/>SAML: "This sign-in could not be completed. If you have a password here, sign in with it. Otherwise ask your administrator." (`saml_ask_admin`) | One answer for several reasons, so that it does not tell who has an account. The API log names the reason in the line "organization sign-in refused". **An account with a password:** with OIDC the person signs in with it and links the organization's sign-in; with SAML it cannot be linked yet, they keep using the password. **No account, or not a member:** verify the domain, turn on **Auto-provision users** and **Admit new people** on the domain, or invite the person. **An account of another sign-in method or another Entra user:** this is the account-takeover guard. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on. An administrator approves them under Members. |
-| "An account with this email already exists. Sign in with your password, then link this sign-in under Account > Security." (`link_required`) | The address belongs to a password account. With OIDC, the person signs in with it and links the organization's sign-in. With SAML it cannot be linked yet: they keep using the password. |
-| "This email is registered with a different sign-in method." (`different_method`) | The account is bound to another sign-in method or another Entra user. This is the account-takeover guard. |
 | "Your identity provider has not verified your email address." (`email_unverified_at_idp`) | OIDC: add the `xms_edov` optional claim; personal accounts and guests whose domain is not verified in the directory are refused. |
-| `404` "SSO provider not configured" (`SSO_NOT_CONFIGURED`) | Wrong `?org=` slug, no active `entra_id` provider, a change still waiting for the owner, or a provider without a Directory (tenant) ID GUID (**Needs directory ID**). |
+| `404` "SSO provider not configured" (`SSO_NOT_CONFIGURED`) | Wrong `?org=` slug, no active `entra_id` provider, a change still waiting for the owner, a client secret that can no longer be read (the console asks for it again), or a provider without a Directory (tenant) ID GUID (**Needs directory ID**). |
 | "Invalid redirect URI." (`SSO_INVALID_REDIRECT`) | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
 | "Your organization requires single sign-on." (`SSO_REQUIRED`) | SSO is required: sign in through the identity provider. Owners can use password and second factor. |
 | "This organization requires your identity provider to confirm a second factor." (`MFA_IDP_EVIDENCE_REQUIRED`) | The organization turned on **SSO must prove two-factor**. Enforce MFA for the application with Conditional Access and sign in again. |

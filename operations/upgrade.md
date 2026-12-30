@@ -62,7 +62,7 @@ What the seven changes do:
 | What behaves differently | What to do |
 |---|---|
 | An AI application connected with v0.38.1 keeps the access it had. It cannot confirm a finding or start work. | Each person [connects it again](../user-guide/12-connect-an-ai-assistant.md#connected-with-v0381-or-older), once. |
-| A limit with an end date goes back to the limit before it when it ends. For limits set before the upgrade that earlier limit is not known, so they end with no limit, as before. | Read the list at `GET /api/v1/admin/limits/without-previous` and [set the limit that comes after](../console/organizations-and-users.md#limits-with-an-end-date). |
+| A limit with an end date goes back to the limit before it when it ends. For limits set before the upgrade that earlier limit is not known. When they end, the limit set here is gone, as before. | Read the list at `GET /api/v1/admin/limits/without-previous` and [set the limit that comes after](../console/organizations-and-users.md#limits-with-an-end-date). |
 | A report that could not be saved is tried again after 1, 6 and 24 hours, and once after an update. Failed reports that are still kept run once now. They never replace newer results. | Nothing. Older scans can show results that were missing. |
 | A conversation with the assistant that began before the upgrade can still be read. Its earlier answers are not sent to the model, unless the level is **Restricted**. | Start a new conversation if the assistant misses something said before. |
 | The built-in roles Fixer and Fix lead are called **Remediator** and **Remediation lead**, in the console and in the names the API returns. Their keys in the API, SCIM and the sign-in settings (`fixer`, `fix_lead`), their permissions and the people who hold them are the same. Audit log entries written before the upgrade keep the old names. | A script that finds these roles by name needs the new names, or better their key (`slug`). |
@@ -75,7 +75,7 @@ Going back undoes the seven changes. This is what it means for your data:
 
 | What | After going back |
 |---|---|
-| Limits with an end date | One that has ended is replaced by the limit before it. One that still runs loses the note of the limit before it, so it ends with no limit. |
+| Limits with an end date | One that has ended is replaced by the limit before it. One that still runs loses the note of the limit before it: when it ends, the limit set here is gone. |
 | AI data level | **Restricted** holds for the platform's AI again where an organization had chosen it. Where the choice for an own provider had ended because the connection changed, the level becomes **Internal**. |
 | Answers of the assistant | They stay, without their data level. |
 | Reports that wait for another try | They are not tried again. |

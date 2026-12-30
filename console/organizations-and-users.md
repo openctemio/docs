@@ -203,6 +203,17 @@ Open an organization for its tabs:
   irreversible, asks you to type the organization's name and needs a second super
   admin's approval ([Approvals](security.md#approvals)).
 
+### Limits with an end date
+
+A limit can have an end date. From v0.38.2, when it ends, the limit it replaced applies again. Before, no limit set here
+applied afterwards. Removing such a limit early also brings the earlier one back.
+
+- **To choose what applies afterwards**, send `limit_after` with
+  `PUT /api/v1/admin/tenants/{tenantId}/limits/{key}` (-1 means no limit).
+- **Set before the upgrade to v0.38.2?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
+  these limits with their organization and end date (the first 500, and the total). For each, set a limit without an end date,
+  or set it again with `limit_after`.
+
 ### Suspend an organization
 
 In the **Danger zone** at the end of the **Overview** tab, **Suspend organization**
