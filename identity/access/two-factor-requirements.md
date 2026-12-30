@@ -36,6 +36,31 @@ and SSO-exception factor are applied to the caller's session on every request to
 organization the token was issued for. It fails closed: if
 the platform cannot read the person's roles or factor, it refuses.
 
+## Before you turn a rule on
+
+From v0.38.3, saving a stricter two-factor rule under **Organization settings > Sign-in and security >
+Sign-in** asks one question first. Nothing is stored before you answer. It says:
+
+- **Have to set it up**: how many of the people the rule covers would be refused as they sign in
+  today. **See the people** opens exactly those people in **Members**, in a new tab.
+- **Nothing changes**: how many sign in through the organization's own identity provider.
+- **Cannot set it up here**: how many have no password here and sign in only through another
+  organization. That organization has to confirm their two-factor.
+- How many AI connections of members without two-factor end, and whether to revoke the API keys of
+  the same members too.
+
+If the people cannot be counted, the question says so and you can still save.
+
+**You need your own second factor first.** A rule that would refuse your own session is not saved:
+choose **Set up now** in the same question, finish the set-up, then save. The API answers
+`409 TWO_FACTOR_SET_UP_YOURS_FIRST` and changes nothing, so a script that turns the rule on has to
+use a session that already meets it.
+
+If the same save also makes sign-in weaker, for example an emptied IP allowlist, the question lists
+both parts.
+
+Owners and administrators can filter **Members** by **Two-factor: not set up** at any time.
+
 ## What the person sees
 
 - Without a second factor, the person signs in to their account but cannot open the organization.
@@ -47,6 +72,9 @@ the platform cannot read the person's roles or factor, it refuses.
   your roles are privileged and you are outside the organization".
 - A person who already has two-factor turned on is asked for a code at every sign-in and notices
   nothing else.
+- From v0.38.3, choosing an organization that asks for two-factor in the organization switcher opens
+  the set-up page for that organization. Going back returns to the current organization, still signed
+  in.
 
 ## Recovering a blocked person
 
