@@ -12,7 +12,7 @@ You ask in your own words. The application picks the tools. You do not need to k
 are here for people who check a log or write their own AI agent. Arguments and answers are in the
 [MCP server reference](../api/mcp.md#tools).
 
-The column **From** says which version you need. Parts marked v0.38.0 are not there on v0.37.0.
+The column **From** says which version you need. Older versions do not have the part.
 
 1. TOC
 {:toc}
@@ -21,7 +21,7 @@ The column **From** says which version you need. Parts marked v0.38.0 are not th
 
 | You ask | Tools | From |
 |---|---|---|
-| Which findings are open, urgent, new, or on this server? | `list_findings`, `finding_stats` | all |
+| Which findings are open, urgent, new, or on this server? How many are open for each severity? | `list_findings`, `finding_stats` | all |
 | The same, through a view I saved on the Findings page | `list_saved_views`, `list_findings` | v0.38.0 |
 | Tell me about this finding. Why is it a priority? What can I do with it? | `get_finding`, `explain_finding_priority`, `list_finding_transitions` | all |
 | Is this finding real? (description, code, recorded requests) | `get_finding`, when [details are allowed](#details-and-evidence-of-findings) | v0.38.0 |
@@ -68,17 +68,33 @@ finding, lower a severity, read a password or change settings.
 | You ask | Tool | What happens | From |
 |---|---|---|---|
 | Write a comment | `add_finding_comment` | Saved at once when you allowed **Everyday work** or **Work for you**. Otherwise you confirm each one, as on v0.37.0. A comment that the client of a pentest will read always waits for you | all |
+| Confirm that this finding is real | `update_findings` | **You always confirm it.** The page shows the finding, its status before and after, and what follows: ticket updates, your automations, and whether it can be undone. One finding at a time | v0.38.2 |
+| Start work on this finding | `update_findings` | The same. Whoever fixes findings can start those assigned to them | v0.38.2 |
 | Say that I fixed these findings | `report_fix` | **You always confirm it.** The page shows the findings and what follows: a check, ticket updates, your automations. The findings stay open until the fix is checked. At most 200 at a time | v0.38.0 |
 | Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | Files a request in your name. Another person decides it, never you. The finding does not change | all |
 | Take my request back | `withdraw_request` | At once when the same application filed it. Otherwise you confirm it | v0.38.0 |
 | Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it | all |
 
+**Not possible through an application in this version:** assigning a finding, changing a severity, and creating or changing
+a remediation task. Do these in OpenCTEM. It also never gets the lines of code around a leaked secret, only its place.
+
+### Whose right is missing
+
+When something is refused, the answer says why, so that nobody asks an administrator for a right they already have:
+
+| The answer says | What helps |
+|---|---|
+| You do not have the right | An administrator can give it to you |
+| You have it, only this connection does not | Do it in OpenCTEM, or [connect again](12-connect-an-ai-assistant.md#connected-with-v0381-or-older) and allow more |
+| Your organization does not let AI applications use it | An administrator decides that in the [policy](12-connect-an-ai-assistant.md#the-policy-fields) |
+| No AI application may do it | Do it in OpenCTEM |
+
 ### When it asks you first
 
 Three choices decide this. The strictest one counts.
 
-1. **What cannot be switched off.** Reporting a fix, scanning, deleting, sending data out and changing
-   many things at once always ask. No tool scans, deletes, sends data out or changes many
+1. **What cannot be switched off.** Reporting a fix, changing a status, scanning, deleting, sending data out
+   and changing many things at once always ask. No tool scans, deletes, sends data out or changes many
    things at once; the rule already holds for tools that may come.
 2. **Your organization.** Under **Organization settings > AI > When AI has to ask** an administrator
    chooses **Ask before what is hard to take back** (the default), **Ask before every change** or
@@ -102,7 +118,8 @@ sent twice within ten minutes is stored once.
 ## What you allow when you connect
 
 The application asks for access, and you see each part on the
-[consent screen](12-connect-an-ai-assistant.md#what-each-line-of-the-consent-screen-means).
+[consent screen](12-connect-an-ai-assistant.md#what-each-line-of-the-consent-screen-means). There you also choose
+[how much of it](12-connect-an-ai-assistant.md#how-much-it-may-do) the application gets.
 
 | Access | What it covers | From |
 |---|---|---|
@@ -110,14 +127,15 @@ The application asks for access, and you see each part on the
 | **Tasks** | Remediation tasks | v0.38.0 |
 | **Read for you** | Everything you may read yourself, without administration and secrets. It follows your role: if you gain or lose a right, so does the application | v0.38.0 |
 | **Everyday work** | Comments, reported fixes, and your requests | v0.38.0 |
+| **Work on findings** | Everyday work, and the [changes to findings](#change-something) this version offers | v0.38.2 |
 | **Work for you** | The changes you may make yourself, without administration, approvals and secrets. It does not start your organization's own AI | v0.38.0 |
 
 **Read for you is a choice.** When the application also asks for single parts, a tick stands before
 **Read for you**. It is set at first. Take it away, and the application reads only the parts named under
 it. Your answer is kept for the next time you connect the same application.
 
-Existing connections keep exactly what you allowed. To let one use the new tools, disconnect it and
-connect it again.
+Existing connections keep exactly what you allowed. To let one do more,
+[connect it again](12-connect-an-ai-assistant.md#connected-with-v0381-or-older).
 
 ## Details and evidence of findings
 
@@ -136,7 +154,7 @@ API keys never read details.
 
 Even then OpenCTEM leaves out:
 
-- secrets, login data, e-mail addresses and telephone numbers. For a leaked secret only its place is sent;
+- secrets, login data, e-mail addresses and telephone numbers;
 - the names of people. They appear as `person 1`, `person 2`;
 - comments marked for your organization only. The application reads back only those it wrote itself;
 - everything for pentest, red team, bug bounty, incident and threat intelligence findings.
@@ -151,7 +169,7 @@ file or description is refused, and the answer says who can allow it.
 
 ## Why a tool is missing
 
-An application sees a short list of at most 18 tools. It finds the others with `find_tools`, by
+An application sees a short list of at most 19 tools. It finds the others with `find_tools`, by
 describing the job in English or Vietnamese, and runs them with `read_with` or `change_with`. The rights are
 those of the tool it runs. If your application says that something is not possible, ask it to look with
 `find_tools`.

@@ -62,15 +62,16 @@ sequenceDiagram
     end
 
     Note over P,A: 6 A person decides
-    P->>O: Read the comment and move the finding
+    P->>O: Read the comment and move the finding,<br/>or let the agent ask and confirm it
     Note over P,O: Another person approves or rejects the proposal
 ```
 
 1. **Connect.** Follow [Connect an AI assistant](12-connect-an-ai-assistant.md#connect-an-assistant).
-   The agent acts as you and never gets a right you do not have. To let it send results, allow
-   comments and proposals when it asks (also as **Everyday work**). When they are not offered, the organization's
-   [policy](12-connect-an-ai-assistant.md#the-policy-fields) leaves them out and the agent can only
-   read.
+   The agent acts as you and never gets a right you do not have. On the sign-in page you
+   [choose how much it may do](12-connect-an-ai-assistant.md#how-much-it-may-do). **Read, comment and propose** is enough
+   to send results. **Work on findings for you** also lets it confirm a finding or start work on it. When a choice is not
+   offered, the agent did not ask for it or the organization's
+   [policy](12-connect-an-ai-assistant.md#the-policy-fields) leaves it out.
    You must also be on the list of
    [who can use AI](12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
 2. **Pick the work.** Give the agent one finding. It reads the title, severity, status, CVE and asset.
@@ -94,10 +95,11 @@ sequenceDiagram
 5. **Send the result.** Real, or not enough evidence: a comment. Not real: a proposal to mark the
    finding as a false positive, with the reason. A proposal is refused for a pentest finding, and
    while another request on the finding waits. The agent can still comment.
-6. **A person decides.** You read the comment and decide about the finding. A proposal is decided by
-   another person, not by you and not by the agent.
+6. **A person decides.** You read the comment and decide about the finding. When it is real, you can also tell the agent
+   to confirm it or to start work on it: the agent gives you a link, and the status changes when you choose **Confirm** on
+   that page. A proposal is decided by another person, not by you and not by the agent.
 
-**Does the comment wait for you?** It is saved at once when you allowed **Everyday work** or **Work for you**,
+**Does the comment wait for you?** It is saved at once when you chose more than **Read only** for the agent,
 unless you or your organization chose to be asked. Otherwise you open a link and confirm the exact text
 within five minutes, and the agent sends it again. See
 [When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).

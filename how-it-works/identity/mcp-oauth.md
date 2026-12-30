@@ -34,9 +34,9 @@ sequenceDiagram
     AI->>AS: read metadata, PKCE S256 only
     AI->>AS: authorize, resource is this MCP server
     AS-->>C: consent request, 10 minutes
-    U->>C: review the application, scopes, unverified warning
+    U->>C: review the application, choose how much it may do
     U->>C: approve, step-up
-    C->>AS: grant equals organization policy and the person's permissions
+    C->>AS: grant equals the choice, organization policy and the person's permissions
     AS-->>AI: one-time code, 60 seconds
     AI->>AS: code and PKCE verifier
     AS-->>AI: access token 10 minutes, refresh token
@@ -49,19 +49,24 @@ sequenceDiagram
    organization registered, or, only when the installation enables it, by
    dynamic registration.
 2. The consent page shows who asks, what each scope allows, and which scopes
-   the organization or the person's role does not allow.
-3. The grant is the intersection of the organization's policy under
-   **Organization settings > AI > Outside AI apps (MCP)** and the person's own permissions.
-   The person must also be on the list of who can use AI.
+   the organization or the person's role does not allow. When the application
+   asks for more than reading, the person chooses how much of it the
+   application gets, down to reading only. An application nobody vouches for
+   starts at reading only.
+3. The grant is what all of these allow: the person's choice, the organization's policy under
+   **Organization settings > AI > Outside AI apps (MCP)**, and the person's own permissions.
+   Only a person on the list of who can use AI can approve; for others the page names whom to ask.
+   With proof-of-possession, connecting the same application again ends its earlier connection.
 4. Access tokens last 10 minutes. Refresh tokens rotate on every use; a
    reused refresh token revokes the grant. A grant lasts at most 90 days.
 5. Each tool call checks the token, that it was issued for this server, the
    person's membership, that they may use AI, the policy and the permission the tool needs. Reads
    stay inside the person's data scope.
-6. Five tools change something, and none of them closes a
+6. Six tools change something, and none of them closes a
    finding. A comment is saved at once when the person allowed that for the
    application; otherwise they confirm it in the console within
-   5 minutes. A reported fix always waits for that confirmation. A proposed
+   5 minutes. A reported fix and a change of status (confirm a finding, start work on it)
+   always wait for that confirmation. A proposed
    finding status becomes an approval request, and a pentest finding is saved as
    a draft; another person decides on both. By default the organization's policy
    lets members grant the write scopes too; an administrator can untick them, and
@@ -76,7 +81,9 @@ read tools only.
 |---|---|---|
 | The organization has not approved the application | "Your organization has not approved this application" | Ask an administrator. |
 | AI assistants are off | "AI assistants are turned off" | An administrator turns them on. |
-| A tool needs a scope you did not grant | Insufficient scope | Reconnect and grant it, if allowed. |
+| You have the right, the connection does not | The answer says that only this connection does not carry it | Do it in the console, or connect again and allow more. |
+| You do not have the right yourself | The answer says that an administrator can give it | Ask an administrator. Connecting again changes nothing. |
+| The organization does not let AI applications use the right | The answer says so | An administrator changes the policy, or do it in the console. |
 | A code or refresh token is reused | The connection is revoked | Connect again. |
 | Your organization requires two-factor and you have not set it up (from v0.36.4) | The connection stops, and a new one is refused | Set up two-factor, then connect again. |
 | You were suspended or removed from the organization | The connection is revoked | If your access is restored, connect again. |
