@@ -19,15 +19,18 @@ under **Account settings** in the same menu, see
 
 | Group | Pages |
 |---|---|
-| You in this organization | Membership, Notifications, Activity, My connected AI apps: your place in this organization, see [Your account](01-getting-started.md#your-account) |
+| You | Membership, Notifications, Activity, My connected AI apps: your place in this organization, see [Your account](01-getting-started.md#your-account) |
 | Organization | General, Modules, Usage and limits, Approval rules: who decides false positives and accepted risks |
 | AI | AI settings, Who can use AI, When AI has to ask, Knowledge, Outside AI apps (MCP). See [What your AI app can do](what-your-ai-app-can-do.md) |
-| People and access | Members, Teams, Roles, Service accounts, API keys, Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
-| Sign-in and security | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
+| People | Members, Teams, Roles, Service accounts, API keys, Directory sync (SCIM). See [Team and access](02-team-and-access.md) |
+| Security | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
 | Tools and sensors | Tools, Tool defaults, Tool capabilities, Sensor releases, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Template source credentials, Tool source keys |
 | Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.1), Import mappings, Notification channels, Event forwarding |
+
+In the menu, a page of an open group can have a shorter name: **Scope policy** is **Scope** under **Scanning**. The title of the
+page and the search use the full name.
 
 The rail is grouped by the task a page serves, so a page sits next to the others
 you use for that task. Only the rail, the settings overview and the command
@@ -305,20 +308,20 @@ formats, the test selects that provider and asks you to test again.
 [AI suggestions and approval](ai-suggestions-and-approval.md) says what AI triage
 shows and how a person decides what an AI agent proposes. See [AI triage](../api/ai-triage.md) for what the analysis returns.
 
-## People and access
+## People
 
 Members, teams, roles, service accounts, API keys, AI assistants and directory
 sync are described in [Team and access](02-team-and-access.md); service accounts
 are also below.
 
-## Sign-in and security
+## Security
 
 How people sign in and who may join, the security overview, the audit log and
 support access.
 
 ### Security overview
 
-**Organization settings › Sign-in and security › Security overview** (`/settings/security`, owners and
+**Organization settings › Security › Security overview** (`/settings/security`, owners and
 administrators) checks how well the organization is protected and lists what to
 fix first: two-factor for owners and administrators, members without a second
 factor, email verification, the IP allowlist, members who have not signed in for
@@ -335,7 +338,7 @@ top of the settings overview. Below the checks, **Rules you can tighten** (from 
 
 ### Sign-in
 
-**Organization settings › Sign-in and security › Sign-in** (`/settings/sign-in`) is
+**Organization settings › Security › Sign-in** (`/settings/sign-in`) is
 one page with two tabs. **Sign-in** holds two-factor authentication,
 re-verification, email verification for new accounts and the IP allowlist.
 **Joining** holds who may join and be invited, approval of new SSO members,
@@ -351,7 +354,7 @@ scan jobs may do on your sensors is on
 
 ### Verified domains
 
-**Organization settings › Sign-in and security › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
+**Organization settings › Security › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
 administrators read it) decides what the organization's verified single sign-on
 domains do to accounts on them. A platform administrator verifies the domains;
 everything here is off until an owner turns it on. For each verified domain
@@ -364,7 +367,7 @@ that is not verified, or that another organization also claims, has no effect.
 
 ### Trusted organizations
 
-**Organization settings › Sign-in and security › Sign-in**, **Joining** tab,
+**Organization settings › Security › Sign-in**, **Joining** tab,
 **Trusted organizations** (owners change trusts, administrators read them) lists partner organizations whose people sign in here with their own
 company's single sign-on, and organizations that trust this one. A trust
 applies only once both owners agree.
@@ -384,7 +387,7 @@ longer overwrite each other: an edit from an out-of-date copy is refused with
 
 ### Audit log
 
-**Organization settings › Sign-in and security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
+**Organization settings › Security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
 
 ### Service accounts
 
@@ -1036,7 +1039,7 @@ Done claims the fix.
 security alerts to **Slack**, **Microsoft Teams**, **Telegram**, **custom
 webhooks** and **email (SMTP)** for the whole organization. Your personal in-app
 notifications are set under
-[Organization settings › You in this organization › Notifications](01-getting-started.md#notifications-1).
+[Organization settings › You › Notifications](01-getting-started.md#notifications-1).
 
 ![The Notification channels page with a connected Slack channel]({{ site.baseurl }}/assets/images/user-guide/notification-channels.png)
 *Figure: Organization settings, Integrations, Notification channels.*

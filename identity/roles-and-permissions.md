@@ -55,7 +55,7 @@ Beyond the built-in roles, the
 - Owners and admins pass every permission check. Actions reserved for owners are checked
   separately (for example deleting a group, deleting an assignment rule, deleting the organization,
   changing the 2FA requirement).
-- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Organization settings > People and access > Members**,
+- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Organization settings > People > Members**,
   change the role in the organization; `PATCH /api/v1/tenants/{tenant}/members/{id}`), never through
   the Roles API. Nobody is made owner by a role change: the owner hands the organization over with
   **Transfer ownership** on the Members page (to an active member with two-factor on, who accepts
@@ -96,7 +96,7 @@ and what it cost. A client of a pentest campaign gets no AI answers.
 ## Custom roles
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under
-**Organization settings > People and access > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
+**Organization settings > People > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
 [role templates](#role-templates). A template grants nothing until a role is created
 from it. The role records the template and its version; when the template changes later the role
 shows **Template update available** with what it adds and removes, and your own edits are kept when
@@ -181,7 +181,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   administration is bound to a team, and the team's members changed, by the owner only, with a recent
   sign-in.
 
-Assign custom roles under **Organization settings > People and access > Members** (**Change roles**, which also has the role in the
+Assign custom roles under **Organization settings > People > Members** (**Change roles**, which also has the role in the
 organization), or with `PUT /api/v1/users/{userId}/roles` (replaces the custom roles, keeps the
 system role, accepts an empty list) and `POST /api/v1/roles/{roleId}/members/bulk`, which need
 `team:roles:assign`. A custom role can also be bound to a team (below).
@@ -218,7 +218,7 @@ access settings (**Organization settings > AI > Outside AI apps (MCP)**); see [M
 
 ## Groups and data scope
 
-Groups (shown as **Teams** under **Organization settings > People and access > Teams**) decide which assets their members can see. A
+Groups (shown as **Teams** under **Organization settings > People > Teams**) decide which assets their members can see. A
 team grants no permissions by itself, unless a custom role is bound to it (see below). A group has a
 type (`security_team`, `team`, `department`, `project`, `external`) and its own member roles (`owner`,
 `lead`, `member`). An inactive team grants nothing; switching a team on re-grants its bound roles, so
@@ -268,7 +268,7 @@ Notes:
 
 ### Teams that carry roles
 
-A custom role can be bound to a team (**Organization settings > People and access > Teams**, team roles; `POST
+A custom role can be bound to a team (**Organization settings > People > Teams**, team roles; `POST
 /api/v1/groups/{groupId}/roles`): every active member of the team holds it. Binding a role, and
 changing who is in a team that carries roles, are grants: the person acting must be able to grant each
 role and hold the team's assets, and nobody but the owner adds themselves. Only custom roles of the

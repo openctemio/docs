@@ -9,7 +9,7 @@ description: How a read-only API key or an import-only key is created, checked o
 # API key flow
 {: .no_toc }
 
-A member creates an API key in **Organization settings > People and access > API keys** to read data from a
+A member creates an API key in **Organization settings > People > API keys** to read data from a
 script. The key is shown once, belongs to that person in one organization,
 and can only read. Every request is checked against what the person may
 still do. To send scan reports from a script, use an

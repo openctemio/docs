@@ -507,7 +507,7 @@ connection ends when:
 
 ## Manage and disconnect your connections
 
-Open **Organization settings > You in this organization > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
+Open **Organization settings > You > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
 **Unverified** badge), the access it holds (for example **Findings** or **Read for you**),
 when it was connected, when it was last used and from which address, and when it ends.
 
@@ -678,7 +678,7 @@ who, which application, access, last use and expiry. Choose **Disconnect** to en
 
 ## Audit log
 
-OpenCTEM writes these events to **Organization settings > Sign-in and security > Audit log** (resource type `mcp_grant`
+OpenCTEM writes these events to **Organization settings > Security > Audit log** (resource type `mcp_grant`
 unless noted):
 
 | Event | When |

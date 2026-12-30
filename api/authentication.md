@@ -149,7 +149,7 @@ and acts as the user who created it.
 
 ### Create a key
 
-In the console: **Organization settings > People and access > API keys > Generate API key**. Choose a name, an expiry (within the
+In the console: **Organization settings > People > API keys > Generate API key**. Choose a name, an expiry (within the
 organization's maximum, see below) and the scopes. The secret (`oct_...`) is shown **once**; store it in your
 secret manager.
 
@@ -282,7 +282,7 @@ never signs in, starts with no role, takes custom roles and teams like a member,
 Owner or Administrator or hold full data access. It acts only through API keys minted for it; such
 a key carries at most what the account holds and is read-only on the REST API, unless it is an
 [import-only key](#import-only-keys).
-Create one in **Organization settings > People and access > Service accounts**.
+Create one in **Organization settings > People > Service accounts**.
 
 | Route | Needs |
 |---|---|

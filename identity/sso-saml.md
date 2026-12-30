@@ -151,7 +151,7 @@ sign-in URL or the certificate asks for a new test. **Turn on without testing** 
 
 If the organization has an owner, a save waits for that owner: "Submitted for approval: an owner of
 the organization must approve this change before it takes effect." The owner approves it in the
-organization's app under **Organization settings > Sign-in and security > Sign-in**, tab **Joining**,
+organization's app under **Organization settings > Security > Sign-in**, tab **Joining**,
 **SSO changes** (with step-up), after comparing the new certificate's SHA-256 fingerprint with the
 one in the identity provider. Pending changes expire after 7 days.
 

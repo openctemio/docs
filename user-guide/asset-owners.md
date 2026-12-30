@@ -191,7 +191,7 @@ An assignment rule sends each new finding that matches its conditions to a
 team. Rules never assign people or assets, and they do not change who can see
 a finding: the data scope still applies.
 
-1. Open **Organization settings › People and access › Teams** and select the
+1. Open **Organization settings › People › Teams** and select the
    **Assignment rules** tab (`/settings/teams?tab=assignment-rules`).
 2. Click **Create rule**. In **Create assignment rule**, fill in:
    - **Name** (2 to 200 characters), for example `Critical findings to

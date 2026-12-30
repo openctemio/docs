@@ -705,7 +705,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - You start watching when you comment, change the status of one finding or claim
   its fix, are assigned it, or request an approval on it. A bulk status change
   subscribes nobody. Stopping on one finding always wins over starting again.
-  **Organization settings › You in this organization › Notifications › Watch what I take part in** (on by
+  **Organization settings › You › Notifications › Watch what I take part in** (on by
   default) turns the automatic start off; the bell still works.
 - **Add** (for people who may assign findings) adds up to 10 watchers at once, all
   or none; the picker lists only members who can read the finding. A finding has

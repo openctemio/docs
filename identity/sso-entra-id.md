@@ -208,7 +208,7 @@ again.
 When the organization has an owner, every SAML or identity provider change waits for them. The
 owners are notified in the app and by email. An owner:
 
-1. Opens the organization's app, **Organization settings > Sign-in and security > Sign-in**, tab **Joining**.
+1. Opens the organization's app, **Organization settings > Security > Sign-in**, tab **Joining**.
 2. Under **SSO changes**, checks the **Proposed configuration** (for SAML, compares the new
    certificate's SHA-256 fingerprint with the one shown in Entra ID) and clicks **Approve**, then
    confirms their identity (step-up). **Reject** discards it.
@@ -300,7 +300,7 @@ a domain is verified for the organization, typing an email at that domain on `ht
 also offers the button.
 
 When it worked, the person is in the organization; the organization's audit log records the
-sign-in, and a person who joined on first sign-in appears under **Organization settings > People and access >
+sign-in, and a person who joined on first sign-in appears under **Organization settings > People >
 Members** with the default role.
 
 ### Who is admitted
@@ -318,7 +318,7 @@ Members** with the default role.
   (if set) and in the organization's allowed email domains (if set). They get the default role.
   Otherwise they must be [invited](sign-up-and-invitations.md).
 - When the owner turned on **Approve new SSO members**, a person who joins this way waits with no
-  access until an administrator approves them under **Organization settings > People and access > Members**.
+  access until an administrator approves them under **Organization settings > People > Members**.
 
 ## Step 9: Require single sign-on
 
@@ -354,7 +354,7 @@ that stops it from working is refused, and nothing changes. Turn **Require singl
 connection.
 
 The owner can grant time-limited exceptions to named members (at most 90 days, two-factor
-required) under **Organization settings > Sign-in and security > Sign-in**, **Personal accounts and SSO
+required) under **Organization settings > Security > Sign-in**, **Personal accounts and SSO
 exceptions**.
 
 ## Step 10: When someone leaves
@@ -365,7 +365,7 @@ To remove access as soon as someone is removed in Entra:
 
 - turn on [SCIM provisioning](scim.md#microsoft-entra-id): unassigning or deleting the user in Entra
   offboards their membership, effective on their next request;
-- or remove the member in OpenCTEM (**Organization settings > People and access > Members**), or revoke their
+- or remove the member in OpenCTEM (**Organization settings > People > Members**), or revoke their
   sessions.
 
 Otherwise a session ends when it expires (`AUTH_SESSION_DURATION`, 30 days by default) or its refresh

@@ -99,7 +99,7 @@ Three choices decide this. The strictest one counts.
 2. **Your organization.** Under **Organization settings > AI > When AI has to ask** an administrator
    chooses **Ask before what is hard to take back** (the default), **Ask before every change** or
    **Read only**, and can set one kind of work differently.
-3. **You.** Under **Organization settings > You in this organization > My connected AI apps** you switch
+3. **You.** Under **Organization settings > You > My connected AI apps** you switch
    **Ask before each comment** on or off for each application. It also covers taking back a request.
 
 An application you connected before v0.38.0 goes on asking before each comment until you switch that off

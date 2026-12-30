@@ -28,7 +28,7 @@ administrator; see [Microsoft Entra ID](sso-entra-id.md) and [SAML 2.0](sso-saml
 
 ## Where the settings are
 
-**Organization settings > Sign-in and security > Sign-in** (`/settings/sign-in`) has two tabs:
+**Organization settings > Security > Sign-in** (`/settings/sign-in`) has two tabs:
 
 - **Sign-in**: **Two-factor authentication** (**Require for owners and administrators**,
   **Require for everyone**, **SSO must prove two-factor**), **Re-verification**, **New accounts**
@@ -58,7 +58,7 @@ change is saved.
 
 ### Steps
 
-1. Open **Organization settings > Sign-in and security > Sign-in**, tab **Sign-in**, section
+1. Open **Organization settings > Security > Sign-in**, tab **Sign-in**, section
    **Network restriction**.
 2. Under **IP allowlist**, enter one IP address or CIDR range per line, for example
    `203.0.113.10` or `198.51.100.0/24` (IPv6 works the same, for example `2001:db8::/32`).
@@ -98,7 +98,7 @@ the request is refused rather than let through.
 
 ## Security overview
 
-**Organization settings > Sign-in and security > Security overview** (`/settings/security`, owners
+**Organization settings > Security > Security overview** (`/settings/security`, owners
 and administrators) checks how well the organization is protected and lists what to fix first:
 two-factor for owners and administrators, members without a second factor, email verification, the
 IP allowlist, members who have not signed in for 90 days, pending requests to join, API keys that

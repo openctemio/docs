@@ -8,7 +8,7 @@ nav_order: 2
 
 How to bring people into your organization and control what they can do and
 what they can see. These pages are in the settings area (**Organization settings** in the
-sidebar footer), under **People and access** and **Sign-in and security**. Most actions need an
+sidebar footer), under **People** and **Security**. Most actions need an
 **Admin** or **Owner** role; some are owner-only.
 
 Access control has three layers that work together:
@@ -25,7 +25,7 @@ explained in [Who can see and do what](../identity/access/index.md).
 
 ## Members
 
-**Organization settings › People and access › Members** (`/settings/members`) has three tabs, each with its count:
+**Organization settings › People › Members** (`/settings/members`) has three tabs, each with its count:
 **Current members**, **Pending invitations** and **Requests to join** (shown
 when the organization lets people ask to join). **Invite user** is the page's
 main action; **Add user** sits beside it.
@@ -71,7 +71,7 @@ Pending invitations are listed on the **Pending invitations** tab, with **Resend
 email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
-join (**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
+join (**Organization settings › Security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
 them: choose a role (viewer, member or, from v0.36.1, Remediator; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
@@ -152,7 +152,7 @@ organization. A service account cannot own an organization.
 
 ### Leave the organization
 
-Any member, whatever their role, can leave from **Organization settings › You in this organization ›
+Any member, whatever their role, can leave from **Organization settings › You ›
 Membership**, **Leave organization**: access
 ends at once and the member's API keys for this organization are revoked. From
 v0.32.0 leaving no longer signs you out: the sessions that organization's identity
@@ -168,7 +168,7 @@ the union of the permissions their roles grant. There are no deny rules.
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
 *Figure: Organization settings, Roles: the built-in roles and their permission counts.*
 
-**Organization settings › People and access › Roles** (`/settings/roles`) lists the roles. The cards
+**Organization settings › People › Roles** (`/settings/roles`) lists the roles. The cards
 **Roles**, **System roles** and **Custom roles** also act as filters. Columns:
 **Role**, **Risk** (a label from **Low risk** to **Full control** with a line
 such as "Changes assets, findings and 2 more"), **Data access**, **Level** and
@@ -217,7 +217,7 @@ never what they can do.
 
 See [Asset owners and assignment rules](asset-owners.md) for owners, direct access grants and assignment rules step by step.
 
-**Organization settings › People and access › Teams** (`/settings/teams`) organizes members into teams
+**Organization settings › People › Teams** (`/settings/teams`) organizes members into teams
 that control which assets they can see.
 
 > Members who are in no team see no assets or findings until you add them to a
@@ -280,7 +280,7 @@ owner and administrator are never granted through a team.
 
 When a preset's template changes, the team shows **Update available**; review it
 and choose **Apply update**. Nothing changes until you do. The role behind a
-preset is managed by the team: it does not appear in **Organization settings › People and access ›
+preset is managed by the team: it does not appear in **Organization settings › People ›
 Roles** and cannot be edited or assigned by hand. Under the presets, the **Access** tab
 lists the **Custom roles** you bound to the team by hand, each with its **Give
 the role to a person** action.
@@ -316,7 +316,7 @@ Rules can be **Active** or **Inactive**, edited and deleted.
 
 ## Sign-in policy
 
-**Organization settings › Sign-in and security › Sign-in** (`/settings/sign-in`) holds the
+**Organization settings › Security › Sign-in** (`/settings/sign-in`) holds the
 organization's sign-in rules. Administrators can read them; only the owner can
 change them, after signing in again (step-up). The page saves with the bar at
 the bottom, shows who changed it last, and lists any change that weakens
@@ -379,16 +379,16 @@ shared sensors) is on **Organization settings › Scanning ›
 **Single sign-on** (SAML or OIDC) and verified domains are configured per
 organization by the **platform administrator**, not on this page; the page says
 so and tells you whom to contact. When the platform administrator proposes an SSO
-change, an owner approves or rejects it under **Organization settings › Sign-in and security › Sign-in**,
+change, an owner approves or rejects it under **Organization settings › Security › Sign-in**,
 **Joining** tab, **SSO changes**; nothing takes effect until an owner
 approves it. Once a domain is verified for SSO, an owner decides under
-**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains** who may join with it (see
+**Organization settings › Security › Sign-in › Joining › Verified domains** who may join with it (see
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain)).
 See [Identity and access](../identity/index.md).
 
 ## Directory sync (SCIM)
 
-**Organization settings › People and access › Directory sync (SCIM)** (`/settings/scim`) lets your
+**Organization settings › People › Directory sync (SCIM)** (`/settings/scim`) lets your
 identity provider create and remove accounts automatically. Owners generate, rotate and revoke
 tokens; administrators see them.
 
@@ -408,7 +408,7 @@ group to Admin). See [SCIM](../identity/scim.md).
 
 ## API keys
 
-**Organization settings › People and access › API keys** (`/settings/api-keys`) creates keys for scripts
+**Organization settings › People › API keys** (`/settings/api-keys`) creates keys for scripts
 and tools that call the API.
 
 ![The API keys page: Generate API key, the keys list and the maximum key lifetime]({{ site.baseurl }}/assets/images/api/api-keys.png)
@@ -472,13 +472,13 @@ highest TLP. The tabs:
   applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**, and
   whether applications may read details and evidence of findings. Changes apply to existing connections at once.
 
-Your own connections are under **Organization settings › You in this organization › My connected AI
+Your own connections are under **Organization settings › You › My connected AI
 apps**. See [Connect an AI application](12-connect-an-ai-assistant.md),
 [What your AI app can do](what-your-ai-app-can-do.md) and [MCP server](../api/mcp.md).
 
 ## Audit log
 
-**Organization settings › Sign-in and security › Audit log** (`/settings/audit-log`) records who did
+**Organization settings › Security › Audit log** (`/settings/audit-log`) records who did
 what, when and with what result. Reading it needs the audit permission (owners
 and administrators) and **full data access**, because the log names assets and
 findings: without the permission the page shows **Access denied**, and with a

@@ -17,7 +17,7 @@ or let provisioned people set a password.
 
 ## 1. Create a SCIM token
 
-In the organization, **Organization settings > People and access > Directory sync (SCIM)** (the owner generates and revokes tokens; admins can view them):
+In the organization, **Organization settings > People > Directory sync (SCIM)** (the owner generates and revokes tokens; admins can view them):
 
 1. Select **Generate token**, give it a name (for example `Okta production`), choose when it
    expires (30, 90, 180 or 365 days; the API accepts 1 to 365 as `expires_in_days`) and confirm
@@ -131,7 +131,7 @@ that has no password gets none by email (see [Sign-up and invitations](sign-up-a
 Group membership in the identity provider can set a member's organization role:
 
 - A group whose display name is `member` or `viewer` (case-insensitive) maps its members to that role.
-- Any group can be mapped to a role under **Organization settings > People and access > Directory
+- Any group can be mapped to a role under **Organization settings > People > Directory
   sync (SCIM)**, section **Group roles** (from v0.35.0): choose **Add group**, type the **Directory
   group** as it is named in your identity provider, pick **Admin**, **Member**, **Remediation lead**, **Remediator** or **Viewer**, and
   save. Saving asks for a recent second factor.
