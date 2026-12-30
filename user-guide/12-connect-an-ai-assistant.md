@@ -155,6 +155,9 @@ The second command opens the sign-in page. You can also start `claude`, run `/mc
 opens on OpenCTEM for the same sign-in and consent steps. Claude Code runs on your computer, so the
 consent screen shows the extra notice [Only continue if you started this](#what-each-line-of-the-consent-screen-means).
 
+**You work in more than one organization?** Add OpenCTEM once for each: see
+[One Claude Code, several organizations](#one-claude-code-several-organizations).
+
 **It can only read?** A connection added with an earlier command asks for reading only, and signing in again does not
 change that. Remove it, then run the two commands above:
 
@@ -178,6 +181,32 @@ The same server can be written into a project's `.mcp.json` file:
   }
 }
 ```
+
+### One Claude Code, several organizations
+
+A connection belongs to one organization. To work in two, add OpenCTEM twice, each time under its own name:
+
+```bash
+claude mcp add-json --scope user openctem-first '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+claude mcp add-json --scope user openctem-second '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+```
+
+Use the names of your organizations instead of `first` and `second`. Then sign in to each, one after the other:
+
+```bash
+claude mcp login openctem-first
+claude mcp login openctem-second
+```
+
+On the sign-in page, choose the organization in the **Organization** list before you choose **Allow**: the first one the
+first time, the second one the second time. Each connection has its own access and its own end. Ending one leaves the
+other.
+
+When you ask Claude something, name the connection, for example "with openctem-first, which findings are overdue?". To
+check where a connection leads, ask "which organization is openctem-first connected to?".
+
+To have only one organization in a project, run its command inside the project's folder with `--scope local` instead of
+`--scope user`.
 
 ### Claude Code on another machine (VM, SSH, container)
 
@@ -717,6 +746,8 @@ persuaded, so use the assistant in a way that limits the damage.
 | `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Organization settings > AI > Who can use AI**. No new sign-in is needed. |
 | `ai_act_off` | Your organization does not let AI do this. | Do it in OpenCTEM, or ask an administrator about **When AI has to ask**. |
 | `rate_limited` on a change | The application made 100 changes in an hour or 500 in a day for you. | Wait for the time the answer names. |
+| The assistant says your account may not change a status, but you can in OpenCTEM | Up to v0.38.1 no tool changes a status directly, and the answer names your account although only the connection lacks the access. | Change it in OpenCTEM. |
+| It answers about the wrong organization | The connection was allowed for another organization. | Run `claude mcp logout` and `claude mcp login` with its name, and choose the right organization. See [One Claude Code, several organizations](#one-claude-code-several-organizations). |
 | A tool is missing | Only the most used tools are in the list. | Ask the application to use `find_tools`. If that finds nothing, you may not have the right, you did not allow it, or the application asked for reading only: see [Claude Code](#claude-code). |
 | `404`, "There is no MCP server here" | The address is wrong. Older versions answer 403. | Use the whole address, with `/api/v1/mcp`. |
 | `campaign_restricted` from a pentest tool | The campaign is above the organization's TLP limit, or its lead excluded it. | Ask an administrator (limit) or the campaign lead. |
