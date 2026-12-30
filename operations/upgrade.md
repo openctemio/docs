@@ -33,13 +33,53 @@ Which sensor, SDK, CI runner and chart releases go with the current platform rel
 
 ## From v0.38.1 to v0.38.2
 
+A release of fixes. No new required setting. Back up first. The `migrate` step makes seven small changes to the database, and
+the API does not need to stop for them. The site does not answer for a short time while the containers are replaced; reload a
+page that stays blank. Do not stop the migration while it runs. If you come from v0.37.0 or older, install v0.38.2 directly and
+read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380) and [From v0.38.0 to v0.38.1](#from-v0380-to-v0381) too.
+
+What the seven changes do:
+
+1. A scan step can say how many reports were not saved.
+2. A temporary limit of an organization keeps the limit it replaced. Limits that exist are not changed.
+3. An answer of the assistant keeps the data level it was written at.
+4. Where an organization chose **Restricted** for its own AI provider, the connection it was chosen for is noted.
+5. A report that failed keeps the time of its next try.
+6. An index for these tries. It is built while the table stays in use.
+7. Two built-in roles get their new names.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| read `finding_stats` with a script or an AI application | `by_severity` is now called `by_severity_all_states`. The new `open_by_severity` counts open findings only. |
+| react to the error codes of a refused organization sign-in | `ACCOUNT_LINK_REQUIRED` replaces `SSO_NOT_A_MEMBER` and `SSO_DIFFERENT_METHOD`. `SSO_NOT_CONFIGURED` replaces `SSO_PROVIDER_INACTIVE`. The exact reason is in the log of the API. |
+| limit what AI applications may do in your organization | The list has a new line, **Work on findings for you**. It is not ticked. Tick it under **Settings > AI > AI applications** if applications may confirm findings and start work for a person. |
+| use **Restricted** with the AI of the platform | It stops with the upgrade and **Internal** is sent, unless the platform's provider is marked as internal. If that provider runs in your own network, a platform administrator can mark it in the platform console under **System > AI provider** (**Mark as internal**). After that an administrator of the organization chooses **Restricted** again. The choice for an organization's own provider stays. |
+
 ### After the upgrade
 
 | What behaves differently | What to do |
 |---|---|
+| An AI application connected with v0.38.1 keeps the access it had. It cannot confirm a finding or start work. | Each person [connects it again](../user-guide/12-connect-an-ai-assistant.md#connected-with-v0381-or-older), once. |
+| A limit with an end date goes back to the limit before it when it ends. For limits set before the upgrade that earlier limit is not known, so they end with no limit, as before. | Read the list at `GET /api/v1/admin/limits/without-previous` and [set the limit that comes after](../console/organizations-and-users.md#limits-with-an-end-date). |
+| A report that could not be saved is tried again after 1, 6 and 24 hours, and once after an update. Failed reports that are still kept run once now. They never replace newer results. | Nothing. Older scans can show results that were missing. |
+| A conversation with the assistant that began before the upgrade can still be read. Its earlier answers are not sent to the model, unless the level is **Restricted**. | Start a new conversation if the assistant misses something said before. |
 | The built-in roles Fixer and Fix lead are called **Remediator** and **Remediation lead**, in the console and in the names the API returns. Their keys in the API, SCIM and the sign-in settings (`fixer`, `fix_lead`), their permissions and the people who hold them are the same. Audit log entries written before the upgrade keep the old names. | A script that finds these roles by name needs the new names, or better their key (`slug`). |
 | The person a finding is assigned to is its **Assignee** everywhere in the console. In the CSV file of the findings list, the column **Assigned to** is now called **Assignee**. The API still calls it `assigned_to`. | A script that finds the column by its header needs the new one. |
 | Ten role templates are offered, and Scan operator as an addition. Four of them allow more than before (Security analyst, Security lead, Application security engineer and Tester), and [eight are no longer offered](../identity/roles-and-permissions.md#role-templates). Roles and teams made earlier keep their permissions. | Where a role or team shows **Template update available** or **Update available**, review it and apply it if you want the new permissions. A script that creates roles or teams from a template that is no longer offered gets 400 `ROLE_TEMPLATE_NOT_OFFERED`: use the replacement. |
+
+### Before you go back to v0.38.1
+
+Going back undoes the seven changes. This is what it means for your data:
+
+| What | After going back |
+|---|---|
+| Limits with an end date | One that has ended is replaced by the limit before it. One that still runs loses the note of the limit before it, so it ends with no limit. |
+| AI data level | **Restricted** holds for the platform's AI again where an organization had chosen it. Where the choice for an own provider had ended because the connection changed, the level becomes **Internal**. |
+| Answers of the assistant | They stay, without their data level. |
+| Reports that wait for another try | They are not tried again. |
+| Role names | The two roles are called Fixer and Fix lead again. Who holds them does not change. |
 
 ## From v0.38.0 to v0.38.1
 
@@ -324,8 +364,9 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
-| v0.38.0 | v0.38.1 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381). |
-| v0.37.0 | v0.38.1 | Back up first. Read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380), then [From v0.38.0 to v0.38.1](#from-v0380-to-v0381). |
+| v0.38.1 | v0.38.2 | Back up first. Read [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |
+| v0.38.0 | v0.38.2 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381), then [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |
+| v0.37.0 | v0.38.2 | Back up first. Read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380), then [From v0.38.0 to v0.38.1](#from-v0380-to-v0381) and [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |
 | v0.36.1 | v0.36.2 | Back up first. Read [From v0.36.1 to v0.36.2](#from-v0361-to-v0362). |
 | v0.35.2 | v0.36.1 | Database migrations run in the `migrate` step; the API does not need to stop. Read [From v0.35 to v0.36](#from-v035-to-v036) first: GitHub workflow issues, SCIM groups, out-of-scope counts and a few scripts behave differently. There is no v0.36.0 to install. |
 | v0.35.1 | v0.35.2 | A patch release, no database migration; the API does not need to stop. The bundled sensor stays v0.44.1. **Do you name an AI model yourself?** (`AI_PLATFORM_MODEL`, the platform console, or **Settings > AI** of an organization): your value is kept, so check that the provider still has it. `claude-sonnet-4-20250514`, the former default, no longer works: remove the variable to use the new default, or name a current model, then restart the API. **After you upgrade** a Docker Compose install, make the [recovery kit](backup-restore.md#recovery-kit) with `./openctem recovery-kit create` and keep it off the server: the images of v0.32.0 to v0.35.1 did not have this command. **Tenable.sc:** the Compose install now runs connector v0.4.0 by default; before, it ran v0.3.0. If `.env` sets `TENABLE_CONNECTOR_VERSION`, that version still wins: set it to v0.4.0 or later, or remove it. Fixed: AI features work with the current models of Anthropic, OpenAI and Google. Every change: {% include release-link.html v="v0.35.2" %}. |
