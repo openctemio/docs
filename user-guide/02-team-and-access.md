@@ -8,7 +8,7 @@ nav_order: 2
 
 How to bring people into your organization and control what they can do and
 what they can see. These pages are in the settings area (**Organization settings** in the
-sidebar footer), under **People and access** and **Sign-in and security**. Most actions need an
+sidebar footer), under **People** and **Security**. Most actions need an
 **Admin** or **Owner** role; some are owner-only.
 
 Access control has three layers that work together:
@@ -25,7 +25,7 @@ explained in [Who can see and do what](../identity/access/index.md).
 
 ## Members
 
-**Organization settings › People and access › Members** (`/settings/members`) has three tabs, each with its count:
+**Organization settings › People › Members** (`/settings/members`) has three tabs, each with its count:
 **Current members**, **Pending invitations** and **Requests to join** (shown
 when the organization lets people ask to join). **Invite user** is the page's
 main action; **Add user** sits beside it.
@@ -71,8 +71,8 @@ Pending invitations are listed on the **Pending invitations** tab, with **Resend
 email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
-join (**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
-them: choose a role (viewer, member or, from v0.36.1, Fixer; never administrator) and **Approve**
+join (**Organization settings › Security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
+them: choose a role (viewer, member or, from v0.36.1, Remediator; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
 
@@ -119,21 +119,23 @@ Protections:
   reset an administrator's or owner's two-factor authentication. Other
   administrators see these actions disabled with that explanation.
 
-### Fixer and Fix lead
+### Remediator and Remediation lead
+<a id="fixer-and-fix-lead"></a>
 
 From v0.36.1 two built-in roles are for people who fix findings, such as
 developers and system owners. Choose them like any role: for a member, in an
 invitation or in a directory group mapping. Nobody gets them by the upgrade.
+Before v0.38.2 they were called Fixer and Fix lead.
 
-- **Fixer** sees the findings assigned to them and those on assets they or
+- **Remediator** sees the findings assigned to them and those on assets they or
   their team own. They comment, start a fix, mark it applied with a note, and
   ask security for a false positive or a risk acceptance. They cannot close,
   verify, dismiss, re-score, assign or delete a finding, and they have no access
   to scans, sensors, integrations, members or settings.
-- **Fix lead** also assigns findings and plans remediation tasks, in the same
+- **Remediation lead** also assigns findings and plans remediation tasks, in the same
   data.
 
-A fixer without access to dashboards lands on **My work** after signing in. Send them
+A Remediator without access to dashboards lands on **My work** after signing in. Send them
 [Fixing findings](../start/fixer.md), a one-page introduction. See
 [Built-in roles](../identity/roles-and-permissions.md#built-in-roles).
 
@@ -150,7 +152,7 @@ organization. A service account cannot own an organization.
 
 ### Leave the organization
 
-Any member, whatever their role, can leave from **Organization settings › You in this organization ›
+Any member, whatever their role, can leave from **Organization settings › You ›
 Membership**, **Leave organization**: access
 ends at once and the member's API keys for this organization are revoked. From
 v0.32.0 leaving no longer signs you out: the sessions that organization's identity
@@ -166,7 +168,7 @@ the union of the permissions their roles grant. There are no deny rules.
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
 *Figure: Organization settings, Roles: the built-in roles and their permission counts.*
 
-**Organization settings › People and access › Roles** (`/settings/roles`) lists the roles. The cards
+**Organization settings › People › Roles** (`/settings/roles`) lists the roles. The cards
 **Roles**, **System roles** and **Custom roles** also act as filters. Columns:
 **Role**, **Risk** (a label from **Low risk** to **Full control** with a line
 such as "Changes assets, findings and 2 more"), **Data access**, **Level** and
@@ -180,17 +182,17 @@ The built-in **system roles**:
 | **Admin** | Manage members, roles and most settings |
 | **Member** | Create and edit resources (assets, findings, scans, ...) |
 | **Viewer** | Read only |
-| **Fixer** | Work on the findings assigned to them or on their and their team's assets |
-| **Fix lead** | Fixer, plus assigning findings and planning remediation tasks |
+| **Remediator** (`fixer`) | Work on the findings assigned to them or on their and their team's assets |
+| **Remediation lead** (`fix_lead`) | Remediator, plus assigning findings and planning remediation tasks |
 
-Fixer and Fix lead are new in v0.36.1 (see [Fixer and Fix lead](#fixer-and-fix-lead)).
+Remediator and Remediation lead are new in v0.36.1 (see [Remediator and Remediation lead](#remediator-and-remediation-lead)).
 
 System roles cannot be edited or deleted.
 
 ### Create a custom role
 
 1. Click **Create role**. Optionally **Start from a template** (for example
-   Security analyst, Remediation owner, AppSec engineer or Auditor): it fills in
+   Security analyst, Risk approver, Tester or Auditor): it fills in
    the description, permissions and data access, which you can still change.
    The templates are listed in the
    [role and permission matrix](../identity/authorization/roles-matrix.md).
@@ -215,7 +217,7 @@ never what they can do.
 
 See [Asset owners and assignment rules](asset-owners.md) for owners, direct access grants and assignment rules step by step.
 
-**Organization settings › People and access › Teams** (`/settings/teams`) organizes members into teams
+**Organization settings › People › Teams** (`/settings/teams`) organizes members into teams
 that control which assets they can see.
 
 > Members who are in no team see no assets or findings until you add them to a
@@ -259,8 +261,8 @@ loses both when they leave the team or their membership ends.
    rules and assigned assets) or choose **All assets** (only an owner can).
 3. Open **Let the team do more (optional)** and tick one or more **presets**. Each preset is a
    ready-made set of permissions for one kind of person, such as Security
-   analyst, Vulnerability manager, Remediation owner, Auditor or CTEM program
-   lead, and shows what it is for. Several presets combine: members get
+   analyst, Security lead, Risk approver, Auditor or Program
+   owner, and shows what it is for. Several presets combine: members get
    everything any of them allows. Tick none for a team that only scopes data.
 4. **Save access**, then add people on the **Members** tab, with an optional end
    date. A member's profile lists what they inherit under **Access from teams**.
@@ -278,7 +280,7 @@ owner and administrator are never granted through a team.
 
 When a preset's template changes, the team shows **Update available**; review it
 and choose **Apply update**. Nothing changes until you do. The role behind a
-preset is managed by the team: it does not appear in **Organization settings › People and access ›
+preset is managed by the team: it does not appear in **Organization settings › People ›
 Roles** and cannot be edited or assigned by hand. Under the presets, the **Access** tab
 lists the **Custom roles** you bound to the team by hand, each with its **Give
 the role to a person** action.
@@ -314,7 +316,7 @@ Rules can be **Active** or **Inactive**, edited and deleted.
 
 ## Sign-in policy
 
-**Organization settings › Sign-in and security › Sign-in** (`/settings/sign-in`) holds the
+**Organization settings › Security › Sign-in** (`/settings/sign-in`) holds the
 organization's sign-in rules. Administrators can read them; only the owner can
 change them, after signing in again (step-up). The page saves with the bar at
 the bottom, shows who changed it last, and lists any change that weakens
@@ -377,16 +379,16 @@ shared sensors) is on **Organization settings › Scanning ›
 **Single sign-on** (SAML or OIDC) and verified domains are configured per
 organization by the **platform administrator**, not on this page; the page says
 so and tells you whom to contact. When the platform administrator proposes an SSO
-change, an owner approves or rejects it under **Organization settings › Sign-in and security › Sign-in**,
+change, an owner approves or rejects it under **Organization settings › Security › Sign-in**,
 **Joining** tab, **SSO changes**; nothing takes effect until an owner
 approves it. Once a domain is verified for SSO, an owner decides under
-**Organization settings › Sign-in and security › Sign-in › Joining › Verified domains** who may join with it (see
+**Organization settings › Security › Sign-in › Joining › Verified domains** who may join with it (see
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain)).
 See [Identity and access](../identity/index.md).
 
 ## Directory sync (SCIM)
 
-**Organization settings › People and access › Directory sync (SCIM)** (`/settings/scim`) lets your
+**Organization settings › People › Directory sync (SCIM)** (`/settings/scim`) lets your
 identity provider create and remove accounts automatically. Owners generate, rotate and revoke
 tokens; administrators see them.
 
@@ -401,12 +403,12 @@ tokens; administrators see them.
 
 The list shows each token's status (**Active**, **Expired**, **Revoked**), when it was created, last
 used and when it expires. Under **Group roles** a group of your identity provider gives its members
-the Admin, Member, Fix lead, Fixer or Viewer role (only the owner can map a
+the Admin, Member, Remediation lead, Remediator or Viewer role (only the owner can map a
 group to Admin). See [SCIM](../identity/scim.md).
 
 ## API keys
 
-**Organization settings › People and access › API keys** (`/settings/api-keys`) creates keys for scripts
+**Organization settings › People › API keys** (`/settings/api-keys`) creates keys for scripts
 and tools that call the API.
 
 ![The API keys page: Generate API key, the keys list and the maximum key lifetime]({{ site.baseurl }}/assets/images/api/api-keys.png)
@@ -470,13 +472,13 @@ highest TLP. The tabs:
   applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**, and
   whether applications may read details and evidence of findings. Changes apply to existing connections at once.
 
-Your own connections are under **Organization settings › You in this organization › My connected AI
+Your own connections are under **Organization settings › You › My connected AI
 apps**. See [Connect an AI application](12-connect-an-ai-assistant.md),
 [What your AI app can do](what-your-ai-app-can-do.md) and [MCP server](../api/mcp.md).
 
 ## Audit log
 
-**Organization settings › Sign-in and security › Audit log** (`/settings/audit-log`) records who did
+**Organization settings › Security › Audit log** (`/settings/audit-log`) records who did
 what, when and with what result. Reading it needs the audit permission (owners
 and administrators) and **full data access**, because the log names assets and
 findings: without the permission the page shows **Access denied**, and with a

@@ -31,27 +31,35 @@ Every organization has four system roles (six from v0.36.1). They cannot be edit
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
 *Figure: The built-in roles.*
 
-| Role | Level (sort order) | Sees all data | Summary |
+| Role (its key) | Level (sort order) | Sees all data | Summary |
 |---|---|---|---|
-| Owner | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
+| Owner (`owner`) | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
 | Administrator (`admin`) | 80 | yes | Everything an owner can do except the owner-only actions. |
-| Fix lead (`fix_lead`, from v0.36.1) | team role | no | A Fixer who also assigns findings and plans remediation tasks. |
-| Fixer (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
-| Member | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
-| Viewer | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
+| Remediation lead (`fix_lead`, from v0.36.1) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
+| Remediator (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
+| Member (`member`) | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
+| Viewer (`viewer`) | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
 
-The built-in roles other than Fixer and Fix lead nest: viewer within member within administrator within owner. The level is only a
-display and sort order. Beyond the built-in roles, the
+The built-in roles other than Remediator and Remediation lead nest: viewer within member within administrator within owner. The level is only a
+display and sort order.
+
+The API, SCIM and the sign-in settings use the key.
+
+Before v0.38.2 the Remediator was called Fixer and the Remediation lead was called Fix lead. Only the names changed: the
+keys, the permissions and the people who hold the roles are the same. Audit log entries written before the upgrade keep
+the old names. A role your organization made keeps its own name.
+
+Beyond the built-in roles, the
 [role templates](authorization/roles-matrix.md) are starting points for custom roles.
 
 - Owners and admins pass every permission check. Actions reserved for owners are checked
   separately (for example deleting a group, deleting an assignment rule, deleting the organization,
   changing the 2FA requirement).
-- A system role (admin, member, viewer, Fixer or Fix lead) is changed only on the member (**Organization settings > People and access > Members**,
+- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Organization settings > People > Members**,
   change the role in the organization; `PATCH /api/v1/tenants/{tenant}/members/{id}`), never through
   the Roles API. Nobody is made owner by a role change: the owner hands the organization over with
   **Transfer ownership** on the Members page (to an active member with two-factor on, who accepts
-  within 72 hours with their own step-up). Invitations can offer admin, member, viewer and, from v0.36.1, Fixer or Fix lead; never owner.
+  within 72 hours with their own step-up). Invitations can offer admin, member, viewer and, from v0.36.1, Remediator or Remediation lead; never owner.
 - Making someone an admin needs an owner and a recent re-authentication
   ([step-up](two-factor.md#step-up-re-authentication)). Only an owner can change the role of
   another admin. An organization always keeps exactly one owner.
@@ -88,12 +96,8 @@ and what it cost. A client of a pentest campaign gets no AI answers.
 ## Custom roles
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under
-**Organization settings > People and access > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
-role templates (CTEM program lead, Security analyst, Vulnerability manager, Remediation owner,
-Remediation lead, AppSec engineer, CI integrator, Scan operator, Sensor operator, Validation engineer,
-Validation lead, Detection engineer, External tester, Researcher, Bug-bounty triager, Threat
-intelligence analyst, Risk approver, Auditor, Executive viewer; see the
-[matrix](authorization/roles-matrix.md)). A template grants nothing until a role is created
+**Organization settings > People > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
+[role templates](#role-templates). A template grants nothing until a role is created
 from it. The role records the template and its version; when the template changes later the role
 shows **Template update available** with what it adds and removes, and your own edits are kept when
 you apply it. Every role shows a risk tier and what it views or changes.
@@ -108,13 +112,39 @@ A role that members still hold offers no delete: the dialog says how many hold i
 team), says to remove them first and opens the role's member list. Delete, with the role's name typed,
 is offered once nobody holds it.
 
-Three templates for leads, each also offered as a team preset:
+### Role templates
 
-| Template | For | Adds | Never |
-|---|---|---|---|
-| **Remediation lead** | Engineering managers, security champions | Everything a remediation owner does, plus the team's remediation tasks (create, split, merge, tracker issue, mark fixed, one exception), assignment within the team and bulk status | Severity, verifying a fix, approvals, triage, scans |
-| **Validation lead** | Pentest and red team leads | A validation engineer who also maintains methodology checklists and attacker profiles | Changing or approving scope, approving risk |
-| **Detection engineer** | Detection, SOC and purple team defenders | Reads simulations, control tests and observed campaigns; records compensating controls and their test results | Running attacks or scans, changing findings |
+From v0.38.2 you choose between ten templates, for a role and for a team:
+
+| Template | For |
+|---|---|
+| **Security analyst** | Triages findings, assigns them, plans remediation tasks and confirms fixes. Does not accept risk or run scans. |
+| **Security lead** (before: Vulnerability manager) | Everything a security analyst does, plus assignment rules, scans and deadlines. Does not accept risk. |
+| **Risk approver** | Accepts or refuses what others ask for. Does not change findings. |
+| **External tester** | Someone from another company: only the test campaigns they are a member of. |
+| **Application security engineer** (before: AppSec engineer) | Scans code and dependencies, triages what is found and runs the CI gate. |
+| **Tester** (before: Validation engineer) | Proves what can be exploited: test campaigns, simulations, targeted scans and retests. |
+| **Bug hunter** (before: Researcher) | Tests the bug-bounty programs of their teams and reports findings. |
+| **Executive** (before: Executive viewer) | Reads dashboards and reports of the assets their teams see, and changes nothing. |
+| **Program owner** (before: CTEM program lead) | Sees everything, sets priorities and deadlines, and decides on risk. |
+| **Auditor** | Reads everything, with the audit log and exports, and changes nothing. |
+
+**Scan operator** is an addition to another template: it creates and runs scans on approved scope and does not change
+findings. The [matrix](authorization/roles-matrix.md) lists the permissions of each.
+
+Eight templates can no longer be chosen for something new. Roles and teams made from them stay as they are.
+
+| No longer offered | Use instead |
+|---|---|
+| Bug-bounty triager, Threat intelligence analyst, Detection engineer | **Security analyst** |
+| Validation lead | **Tester** |
+| CI integrator, Sensor operator | the built-in role **Viewer**, or a custom role with the permissions you need |
+| Remediation owner | the built-in role **Remediator** |
+| Remediation lead (the template) | the built-in role **Remediation lead** |
+
+The two built-in roles hold less than the templates they replace. A team that carries a template that is no longer offered
+keeps it. Once you remove it and save, you cannot add it again. Through the API, using such a template for a new role or
+team answers 400 `ROLE_TEMPLATE_NOT_OFFERED` and names what to use instead.
 
 Roles and team presets created from an older template version keep their permissions and show
 **Template update available** until you apply it.
@@ -134,12 +164,12 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   (`scans:ci:write`: trust configurations, CI settings and code host connections, which admit
   upload credentials). The database refuses them too. CI gate policies and expected scans
   (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up when the organization asks for it on sensitive actions, and an alert to every
-  administrator) can be delegated: the **AppSec engineer** [role template](authorization/roles-matrix.md) carries both, with
+  administrator) can be delegated: the **Application security engineer** [role template](authorization/roles-matrix.md) carries both, with
   `scans:ci:read`. From v0.36.4 **View CI Runs Only** (`scans:ci:runs:read`) shows just the CI runs of the
   repositories a person has access to, and why each one failed; the **Security analyst** and
-  **Remediation owner** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
-  `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated (the
-  **Sensor operator** template), but the commands `collect`, `config_update` and `cancel` stay with
+  **Security lead** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
+  `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated
+  in a custom role, but the commands `collect`, `config_update` and `cancel` stay with
   owners and administrators.
 - A person can hold several roles. Their permissions are the union of all their roles, and they see
   all data if any of their roles has full data access.
@@ -151,7 +181,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   administration is bound to a team, and the team's members changed, by the owner only, with a recent
   sign-in.
 
-Assign custom roles under **Organization settings > People and access > Members** (**Change roles**, which also has the role in the
+Assign custom roles under **Organization settings > People > Members** (**Change roles**, which also has the role in the
 organization), or with `PUT /api/v1/users/{userId}/roles` (replaces the custom roles, keeps the
 system role, accepts an empty list) and `POST /api/v1/roles/{roleId}/members/bulk`, which need
 `team:roles:assign`. A custom role can also be bound to a team (below).
@@ -188,7 +218,7 @@ access settings (**Organization settings > AI > Outside AI apps (MCP)**); see [M
 
 ## Groups and data scope
 
-Groups (shown as **Teams** under **Organization settings > People and access > Teams**) decide which assets their members can see. A
+Groups (shown as **Teams** under **Organization settings > People > Teams**) decide which assets their members can see. A
 team grants no permissions by itself, unless a custom role is bound to it (see below). A group has a
 type (`security_team`, `team`, `department`, `project`, `external`) and its own member roles (`owner`,
 `lead`, `member`). An inactive team grants nothing; switching a team on re-grants its bound roles, so
@@ -238,7 +268,7 @@ Notes:
 
 ### Teams that carry roles
 
-A custom role can be bound to a team (**Organization settings > People and access > Teams**, team roles; `POST
+A custom role can be bound to a team (**Organization settings > People > Teams**, team roles; `POST
 /api/v1/groups/{groupId}/roles`): every active member of the team holds it. Binding a role, and
 changing who is in a team that carries roles, are grants: the person acting must be able to grant each
 role and hold the team's assets, and nobody but the owner adds themselves. Only custom roles of the

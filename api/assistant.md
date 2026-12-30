@@ -17,8 +17,9 @@ The assistant is off by default. An owner or administrator turns it on with
 ([settings of Ask](../user-guide/ask.md#turn-it-on)). It uses the organization's AI provider, masking
 rules and monthly AI budget. The same request sets:
 
-- the most sensitive data sent, **Internal** by default. Code (**Restricted**) goes only to the
-  organization's own provider;
+- the most sensitive data sent, **Internal** by default. **Restricted** can be chosen only for the
+  organization's own provider or a platform model marked as internal (otherwise `400 AI_RESTRICTED_NEEDS_OWN_PROVIDER`), and
+  only until that connection changes;
 - how long a conversation is kept after its last message: 30 days by default, 1 to 365;
 - the questions one person may ask: 30 an hour and 200 a day by default (0 means no limit).
 
@@ -35,6 +36,8 @@ A question is at most 4,000 characters.
 | `GET /api/v1/assistant/conversations` and `.../{id}` | list and reopen your conversations |
 | `DELETE /api/v1/assistant/conversations` and `.../{id}` | delete them |
 
+- From v0.38.2 an earlier answer is sent back to the AI model only while the data it was written from may still be sent.
+  `not_sent_up_to`, in the conversation and in the `answer` event, is the id of the last message that is left out.
 - An answer whose records you can no longer open is hidden when you reopen the conversation.
 - Counts and lists follow the default of the Findings page, and the answer says when some were left
   out or when it covers only part of the data.

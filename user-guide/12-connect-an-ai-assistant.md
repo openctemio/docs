@@ -35,6 +35,9 @@ An application or an API key works only for a person on the list **Organization 
 Who can use AI**. The list is empty after an upgrade and in a new organization, for owners and administrators too, until
 an owner or administrator adds people or groups. **Use AI** is enough.
 
+Only people on the list can connect an application. Everyone else sees on the sign-in page whom to ask. An owner or
+administrator can add themselves there.
+
 Connections made before the upgrade stay. Until their person is on the list, every call answers `403` with the code
 `AI_ACCESS_REQUIRED`. Afterwards they work again, without a new sign-in.
 
@@ -43,7 +46,7 @@ Connections made before the upgrade stay. Until their person is on the list, eve
 | It can | It cannot |
 |---|---|
 | Read what you allowed: findings, vulnerabilities, assets, attack paths, compliance and pentest campaigns. Also tasks, threats, knowledge and figures. | Approve or reject anything, close a finding, lower a severity, read a password or change settings. |
-| Comment, file and take back requests in your name, draft a pentest finding, and report a fix, each only if you allowed it. | Decide its own requests. Another person decides a false positive or an accepted risk, and another campaign member confirms a pentest draft. |
+| Comment, file and take back requests in your name, draft a pentest finding, confirm a finding as real, start work on it, and report a fix, each only if you allowed it. | Decide its own requests. Another person decides a false positive or an accepted risk, and another campaign member confirms a pentest draft. |
 | See what **you** can see in that organization: your role, your teams and your data scope apply exactly as in the console. | See more than you can. An administrator's bypass never applies to an assistant, and the assistant never gets a permission you do not hold. |
 | Keep working until the connection ends (see [how long a connection lasts](#how-long-a-connection-lasts)). | Keep working after you lose access. If you are suspended or removed from the organization, or lose a permission, the assistant loses it at the next request. |
 | Read the description, code and recorded requests of a finding, only when an administrator and you [allowed it](#details-and-evidence-of-findings). | Open attached files, or read details of a pentest finding beyond its report fields. |
@@ -71,7 +74,7 @@ shows only the steps of your answer, with values to copy:
 
 | Answer | For |
 |---|---|
-| **In a ready-made AI application** | Claude, Codex, Cursor, VS Code and others. **Which application do you use?** then shows how to connect it, add the [skills](#skills), update and remove. It says which steps we have not tried |
+| **In a ready-made AI application** | Claude, Codex, Cursor, VS Code and others. **Which application do you use?** has two groups, **Runs on your computer** and **Calls from the internet**, and then shows how to connect it, add the [skills](#skills), update and remove. It says which steps we have not tried |
 | **In your own AI agent** | An agent you build or run yourself. An administrator [registers it](#register-an-organization-application) first |
 | **In a job without a person** | CI or a script, with an [API key](../api/mcp.md#connect-a-client) that only reads |
 
@@ -85,8 +88,12 @@ The URL always has this form:
 https://openctem.example.com/api/v1/mcp
 ```
 
-Use the host name you use to open the OpenCTEM console, followed by `/api/v1/mcp`. No key is needed:
-the assistant opens OpenCTEM in your browser and you sign in.
+Use the **Address of this installation** that the tab shows, followed by `/api/v1/mcp`. It can differ from the address you
+opened the console with, and only this one works. No key is needed: the assistant opens OpenCTEM in your browser and you
+sign in.
+
+**AI applications cannot sign in here** means that the public address of the installation does not start with `https`. The
+platform administrator must change it.
 
 ![The Outside AI apps (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
 *Figure: Organization settings, AI, Outside AI apps (MCP), Connect tab.*
@@ -101,9 +108,11 @@ It depends on where the application calls from. The browser you sign in with doe
 | Custom connectors of claude.ai, Claude Desktop, Cowork and the Claude mobile apps | Anthropic's cloud, not your device | An address reachable from the internet, or at least from the addresses Anthropic publishes, on port 443. Another port does not connect |
 
 - **Only an internal address?** Use Claude Code. The custom connectors cannot reach it, even when your browser can.
-- **Your own certificate authority?** Claude Code trusts the certificate store of your operating system. If the certificate
-  is not there, name its file before you start Claude Code: `export NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. Never turn
-  certificate checking off.
+- **Your own certificate?** When the installation made its certificate itself, the **Connect** tab starts with
+  **Trust this installation's certificate**: download the file, compare its SHA-256 with the one your administrator gives
+  you, and run the command shown for your application. Claude Code, Gemini CLI and OpenCode read the file named in
+  `NODE_EXTRA_CA_CERTS`, Codex the one in `CODEX_CA_CERTIFICATE`. For the certificate of another authority, name its file in
+  the same way: `export NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. Never turn certificate checking off.
 - **A cloud session of Claude Code** does not run on your computer, so do not expect it to reach an internal address.
 - **The server has no way to the internet?** From v0.38.1 it uses a stored copy of the page on which the publisher
   describes the application, and the consent screen says from which day. Copies for Claude Code, Claude and Visual Studio
@@ -142,13 +151,12 @@ machine, a server you reach with SSH, a container), use
 [Claude Code on another machine](#claude-code-on-another-machine-vm-ssh-container) instead.
 
 ```bash
-claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:write"}}'
 claude mcp login openctem
 ```
 
-The first command works in bash, zsh and PowerShell 7.3 or later. It asks for two things: to read, and to comment, report
-fixes and file requests (a false positive or an accepted risk, which another person decides). The consent screen shows
-both, and you allow each or not. For reading only, name `mcp:read` alone.
+The first command works in bash, zsh and PowerShell 7.3 or later. It lets Claude Code ask for what you may do yourself. On
+the sign-in page you choose how much of that it gets, down to **Read only**: see [How much it may do](#how-much-it-may-do).
 
 The second command opens the sign-in page. You can also start `claude`, run `/mcp`, select
 **openctem** and choose **Authenticate**. A browser window
@@ -158,15 +166,19 @@ consent screen shows the extra notice [Only continue if you started this](#what-
 **You work in more than one organization?** Add OpenCTEM once for each: see
 [One Claude Code, several organizations](#one-claude-code-several-organizations).
 
-**It can only read?** A connection added with an earlier command asks for reading only, and signing in again does not
-change that. Remove it, then run the two commands above:
+#### Connected with v0.38.1 or older
+
+A connection keeps the access it had, so it cannot confirm a finding or start work. Signing in again does not change what
+Claude Code asks for. End the connection and remove the entry, then run the two commands above:
 
 ```bash
 claude mcp logout openctem
 claude mcp remove --scope user openctem
 ```
 
-If you added it without `--scope user`, leave that option out here too.
+Run `logout` first: it ends the old connection in OpenCTEM too, so none is left in **My connected AI apps**. If you added it
+without `--scope user`, leave that option out here too. The **Connect** tab shows these commands under **You connected
+Claude Code before**.
 
 The same server can be written into a project's `.mcp.json` file:
 
@@ -176,7 +188,7 @@ The same server can be written into a project's `.mcp.json` file:
     "openctem": {
       "type": "http",
       "url": "https://openctem.example.com/api/v1/mcp",
-      "oauth": { "scopes": "mcp:read mcp:work" }
+      "oauth": { "scopes": "mcp:read mcp:write" }
     }
   }
 }
@@ -187,8 +199,8 @@ The same server can be written into a project's `.mcp.json` file:
 A connection belongs to one organization. To work in two, add OpenCTEM twice, each time under its own name:
 
 ```bash
-claude mcp add-json --scope user openctem-first '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
-claude mcp add-json --scope user openctem-second '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+claude mcp add-json --scope user openctem-first '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:write"}}'
+claude mcp add-json --scope user openctem-second '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:write"}}'
 ```
 
 Use the names of your organizations instead of `first` and `second`. Then sign in to each, one after the other:
@@ -241,7 +253,7 @@ Open a new terminal. To repeat the check, add `--cacert ~/your-root-ca.pem` to t
 The terminal must accept typing: connect with `ssh -t`, or enter a container with `docker exec -it`.
 
 ```bash
-claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:work"}}'
+claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:write"}}'
 claude mcp login openctem --no-browser
 ```
 
@@ -265,7 +277,7 @@ forwarded port does not reach inside it. Connect with the port forwarded, and gi
 ```bash
 ssh -L 33418:127.0.0.1:33418 you@your-server
 # then, on that machine
-claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"callbackPort":33418,"scopes":"mcp:read mcp:work"}}'
+claude mcp add-json --scope user openctem '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"callbackPort":33418,"scopes":"mcp:read mcp:write"}}'
 claude mcp login openctem --no-browser
 ```
 
@@ -290,11 +302,12 @@ A connection made this way, as written there, only reads: it cannot comment or f
 | `the authorization code is invalid, expired or was already used` | The paste took more than one minute. Run `claude mcp login openctem --no-browser` again |
 | `this isn't an interactive terminal` | Connect again with `ssh -t` or `docker exec -it` |
 | `Protected resource ... does not match expected ...` | The URL in the command differs from the installation's address. Copy it from the **Connect** tab |
-| It reads but cannot comment or file a request | It was added without the `scopes` line. Run `claude mcp logout openctem` and `claude mcp remove --scope user openctem`, then add it again. If the sign-in page says your organization does not allow it, ask your administrator |
+| It reads but changes nothing | It was added without the `scopes` line, or you chose **Read only**. [Connect it again](#connected-with-v0381-or-older). If the sign-in page says your organization does not allow it, ask your administrator |
 
 ### Claude Desktop
 
-Add the server as a custom connector in **Settings > Connectors**, as for Claude on the web. If your
+Add the server as a custom connector in **Settings > Connectors**, as for Claude on the web. A connector made
+before v0.38.2 only reads: disconnect it and connect it again to choose [how much it may do](#how-much-it-may-do). If your
 version of Claude Desktop only reads a configuration file, use the same block as above in its MCP
 configuration file and restart the app; it starts the sign-in the first time a tool is used.
 
@@ -324,8 +337,8 @@ The **Connect** tab prints the setup for each of them with your server URL:
 
 | Client | Setup |
 |---|---|
-| **Codex CLI** | `codex mcp add openctem --url <server URL>`, then `codex mcp login openctem --scopes mcp:read,mcp:work` (without `--scopes` it only reads); or the `[mcp_servers.openctem]` block in `~/.codex/config.toml` |
-| **Gemini CLI** | Needs an application ID: an administrator [registers one](#register-an-organization-application) with the redirect address `http://localhost:33418/oauth/callback`. Put the ID in `clientId` in `~/.gemini/settings.json`, then run `/mcp auth openctem` |
+| **Codex CLI** | `codex mcp add openctem --url <server URL>`, then `codex mcp login openctem --scopes mcp:read,mcp:write`; or the `[mcp_servers.openctem]` block in `~/.codex/config.toml` |
+| **Gemini CLI** | Needs an application ID: an administrator [registers one](#register-an-organization-application) with the redirect address `http://localhost:33418/oauth/callback`. Put the block of the **Connect** tab, with this ID in `clientId`, in `~/.gemini/settings.json`, then run `/mcp auth openctem` |
 | **VS Code** | A `servers.openctem` entry of type `http` in `.vscode/mcp.json` (or your user MCP settings); VS Code opens the sign-in page when the server starts |
 | **opencode** | Needs a client ID that an administrator [registers](#register-an-organization-application) first. The steps on the **Connect** tab do not sign it in |
 | **Cursor** | A `mcpServers.openctem` entry with the URL in `~/.cursor/mcp.json`; Cursor offers to sign in when the server first connects |
@@ -391,8 +404,8 @@ in OpenCTEM.
 
 **Test connection** on the **Connect** tab checks, from your browser, that the server answers the
 sign-in discovery (clients can find how to sign in), whether terminal sign-in with a code is offered,
-and names your newest connection. If nothing is connected yet, set a client up, sign in, and test
-again.
+and names your newest connection. It says so when the server accepts only another address than the one on
+this page. If nothing is connected yet, set a client up, sign in, and test again.
 
 ### What each line of the consent screen means
 
@@ -409,8 +422,10 @@ The consent screen is the one place where you decide. Read it before you choose 
 | **Unverified: registered itself** with an **Unverified** badge | Nobody vouches for the name. See [Unverified applications](#unverified-applications). |
 | **Organization** | The organization the connection is for. If you belong to several, choose the right one in this list. The assistant sees only this organization's data. |
 | **It will be able to, as you:** | The access you grant, one line per permission group: for example **Read findings, vulnerabilities, priorities and remediation groups**, **Read assets**, **Read attack paths**, **Read compliance posture**, **Read pentest campaigns, findings, retests and templates**. A line with a check mark is granted. A struck-through line is not: you do not hold that access in this organization, or **(not allowed by your organization)**. A line with the **Changes data** badge lets it change something; [when it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first) depends on what it does. |
+| The choice above these lines | [How much it may do](#how-much-it-may-do). The lines change with your choice. |
 | **Read what you may read yourself** | The access **Read for you**: all you may read, without administration and secrets. When the application also asks for single parts, this line has a tick you can take away; it then reads only the parts named there. |
 | **Comment, report fixes, send requests** | The access **Everyday work**. Comments and your requests then happen at once; a reported fix still waits for you. |
+| **Work on findings for you** | The access **Work on findings**: work on findings as you may yourself. What an application can do with it in this version is under [Change something](what-your-ai-app-can-do.md#change-something). |
 | **Make changes you may make yourself** | The access **Work for you**: also covers **Everyday work**. Not included: administration, approvals, secrets and starting your organization's AI. |
 | **Allow details and evidence of findings** | Shown only when the organization allows it and the application is verified. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
 | **Allow access to all organization data** | Shown only if your role has access to all organization data (owner, administrator, or a role with full data access). Off by default: the assistant then sees only the assets your own groups give you. If you turn it on, OpenCTEM asks you to confirm your identity, the assistant sees every asset and finding of the organization (private bug-bounty program assets you are not a member of stay hidden, as for you), and the connection ends sooner: after 7 days, with a refresh token that expires after 24 hours unused and an access token that lasts 5 minutes. It stops seeing everything the moment your role loses this access, and the organization's audit log records that you allowed it. API keys never get this access. |
@@ -427,6 +442,24 @@ do. You can disconnect it at any time.
 A connection with the all-data option shows an **All organization data** badge in **My connected AI apps** (your own list) and in
 the organization's list of connected applications. Choose **Limit to own data** there to set it back to the
 scoped view without disconnecting it (you, or an organization administrator); **Disconnect** ends it.
+
+### How much it may do
+
+When the application asks for more than reading, the page lets you choose how much it gets:
+
+| Choice | The application can |
+|---|---|
+| **Do whatever you may do** | make the changes you may make yourself, without administration, approvals and secrets |
+| **Work on findings for you** | confirm a finding or start work on it, comment, report fixes and send requests |
+| **Read, comment and propose** | read, comment, report fixes and send requests |
+| **Read only** | read. It takes no work either |
+
+The page lists only the choices that differ. The first one is called **All it asks for** when the application asks for less
+than you may do. It starts at the first choice, or at **Read only** for an application nobody vouches for. No choice gives
+more than your role, your organization's policy and the application's own request.
+
+To choose again, connect the application again. What waits for you on a page of OpenCTEM is the same with every choice:
+[When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
 ### Consent for a terminal sign-in
 
@@ -475,7 +508,7 @@ connection ends when:
 
 ## Manage and disconnect your connections
 
-Open **Organization settings > You in this organization > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
+Open **Organization settings > You > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
 **Unverified** badge), the access it holds (for example **Findings** or **Read for you**),
 when it was connected, when it was last used and from which address, and when it ends.
 
@@ -488,6 +521,9 @@ nothing to switch.
 
 Choose **Disconnect** and confirm **Disconnect {name}?**. The application loses access at once; to
 use it again, connect it again from the application.
+
+**Connected twice?** An application that signs its requests with its own key (DPoP) replaces its old connection when you
+connect it again. For others the old one stays until you sign out in the application, disconnect it here, or it ends.
 
 If a row looks wrong (an application you do not recognize, or use from an unexpected address),
 disconnect it and tell your administrator.
@@ -506,7 +542,7 @@ Administrators manage MCP under **Organization settings > AI > Outside AI apps (
 You need the `settings:write` permission (Owner and Administrator roles) to change anything; anyone
 with `settings:read` can look. Changes that allow more need a recent sign-in, and the page asks for
 it when required. A status line under the title summarizes the policy (for example **On**,
-**Approved applications only**, **Read-only** or **Read and comment**, **Connections last 90 days**, **Up to TLP:AMBER**) and
+**Approved applications only**, **Read-only**, **Read and comment** or **Read and change**, **Connections last 90 days**, **Up to TLP:AMBER**) and
 warns when unverified applications are allowed or access is off.
 
 ### The default is closed to unknown applications
@@ -583,7 +619,7 @@ On the **Policy** tab, **Save changes** saves the whole form. It applies to exis
 |---|---|---|---|
 | **Access** | **AI assistants** | Off: no application or API key can use the MCP server, and existing connections stop working. | On |
 | **What assistants may do** | **Read** | The kinds of access a member can let an assistant have: findings, assets, attack paths, compliance, pentest, the scope check, remediation tasks and **Read what you may read yourself**. While that last one is ticked, the narrower ones are ticked and locked; to allow single parts only, untick it. Unticking one removes it from new consent screens (shown as **(not allowed by your organization)**) and from existing connections. At least one must stay ticked. | All read access |
-| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests** and **Make changes you may make yourself**. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (from v0.33.1, unless the policy was saved with fewer) |
+| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (from v0.33.1, unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
 | **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: from v0.36.4 the page says so and offers to turn them off. | Off |
@@ -605,7 +641,7 @@ Every change to the policy is written to the audit log.
 | **Ask before every change** | Every change waits for the person |
 | **Read only** | Connected applications change nothing |
 
-Under **Kinds of work** you can set one kind differently. Reporting fixes, scanning, deleting, sending data out and changing
+Under **Kinds of work** you can set one kind differently. Reporting fixes, changing a status, scanning, deleting, sending data out and changing
 many at once always ask, whatever you choose. Approving, passwords and administration are never possible through an AI. A
 change needs an administrator and holds from the next call.
 
@@ -643,14 +679,14 @@ who, which application, access, last use and expiry. Choose **Disconnect** to en
 
 ## Audit log
 
-OpenCTEM writes these events to **Organization settings > Sign-in and security > Audit log** (resource type `mcp_grant`
+OpenCTEM writes these events to **Organization settings > Security > Audit log** (resource type `mcp_grant`
 unless noted):
 
 | Event | When |
 |---|---|
 | `mcp_grant.authorized` / `mcp_grant.denied` | A person chose **Allow** or **Cancel** on the consent screen. |
 | `mcp_grant.token_issued` | An application received its first tokens. |
-| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application. From v0.36.4 the entry says why. |
+| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application, or replaced when the person connected the application again. From v0.36.4 the entry says why. |
 | `mcp_grant.proof_refused` | From v0.36.4: a real code or token was presented without its proof. One entry an hour for each. |
 | `mcp_grant.code_reused`, `mcp_grant.refresh_reused` | A one-time code or a rotated token was presented twice, which indicates theft. The connection is revoked. |
 | `mcp_settings.updated` | The organization policy changed, including publishers and the unverified switch. |
@@ -746,9 +782,13 @@ persuaded, so use the assistant in a way that limits the damage.
 | `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Organization settings > AI > Who can use AI**. No new sign-in is needed. |
 | `ai_act_off` | Your organization does not let AI do this. | Do it in OpenCTEM, or ask an administrator about **When AI has to ask**. |
 | `rate_limited` on a change | The application made 100 changes in an hour or 500 in a day for you. | Wait for the time the answer names. |
-| The assistant says your account may not change a status, but you can in OpenCTEM | Up to v0.38.1 no tool changes a status directly, and the answer names your account although only the connection lacks the access. | Change it in OpenCTEM. |
+| "The user has this right; only this connection does not carry it" | You may do it, the application may not. | Do it in OpenCTEM, or [connect the application again](#connected-with-v0381-or-older) and [allow more](#how-much-it-may-do). |
+| "The user does not have this right" | Your role does not allow it. | Ask an administrator for the right. Connecting again changes nothing. |
+| "Their organization does not let AI applications use it" | The policy leaves this access out. | Do it in OpenCTEM, or ask an administrator to tick it under Policy > **What assistants may do**. |
+| The sign-in page has no **Allow** and says whom to ask | You are not on the list of who can use AI. | Ask the person it names. |
+| **AI applications cannot sign in here** | The public address of the installation has no `https`. | The platform administrator sets one. |
 | It answers about the wrong organization | The connection was allowed for another organization. | Run `claude mcp logout` and `claude mcp login` with its name, and choose the right organization. See [One Claude Code, several organizations](#one-claude-code-several-organizations). |
-| A tool is missing | Only the most used tools are in the list. | Ask the application to use `find_tools`. If that finds nothing, you may not have the right, you did not allow it, or the application asked for reading only: see [Claude Code](#claude-code). |
+| A tool is missing | Only the most used tools are in the list. | Ask the application to use `find_tools`. If that finds nothing, you may not have the right, you did not allow it, or the application asked for reading only: see [How much it may do](#how-much-it-may-do). |
 | `404`, "There is no MCP server here" | The address is wrong. Older versions answer 403. | Use the whole address, with `/api/v1/mcp`. |
 | `campaign_restricted` from a pentest tool | The campaign is above the organization's TLP limit, or its lead excluded it. | Ask an administrator (limit) or the campaign lead. |
 | A tool answers `not_found` for something you know exists | You cannot read it with your access (the same answer is given for "does not exist"). | Check your campaign membership and data scope. |
@@ -789,10 +829,10 @@ For security reviewers.
   once (replay cache), and a stolen token alone is useless. **Require proof of possession (DPoP)**
   makes this mandatory for the organization; bearer-only clients are then refused at token issue and
   at refresh, and existing bearer grants stop working.
-- **Writes.** Five tools change something, each behind an access the policy allows or not. An
+- **Writes.** Six tools change something, each behind an access the policy allows or not. An
   organization that never narrowed the policy allows every access (from v0.33.1), and an application gets one only when it
-  asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied, after the
-  person confirmed it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
+  asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied and
+  `update_findings` confirms one finding or starts work on it, each after the person confirmed it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
   decides; `draft_pentest_finding` saves a draft that another campaign member confirms. None of them closes a finding or
   changes its severity. A confirmation is bound to the connection, the tool and the exact arguments, lasts 5 minutes and
   is used once. API keys change nothing.

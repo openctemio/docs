@@ -126,7 +126,7 @@ If the organization has an owner, the change now waits for approval. Until then 
 
 1. Open OpenCTEM itself, `https://app.example.com`, not the console. Sign in as an owner of the
    organization.
-2. Open **Organization settings > Sign-in and security > Sign-in**, tab **Joining**.
+2. Open **Organization settings > Security > Sign-in**, tab **Joining**.
 3. Under **SSO changes**, open **Proposed configuration** and compare the client ID and the directory ID
    with step 1.
 4. Click **Approve** and confirm with your authenticator code.
@@ -187,7 +187,7 @@ Your password still works. Making Microsoft the only way in is a separate choice
 
 | You see | Do this |
 |---|---|
-| "You do not have access to this organization. Contact your administrator." | The Microsoft account is not linked yet. Sign in with your password and do step 7. If you have no account, ask for an [invitation](sign-up-and-invitations.md). |
+| "You cannot sign in this way yet. ..." | The Microsoft account is not linked yet. Sign in with your password and do step 7. If you have no account, ask for an [invitation](sign-up-and-invitations.md). |
 | No Microsoft button on the sign-in page | Open the address with `?org=`, or do step 6. Check that the owner approved the change (step 5). |
 | The row still reads **Not set up** | The change waits for the owner. Do step 5 and reload the page. |
 | "The e-mail address is not proven. Add the optional claim xms_edov to the ID token." | First check that the person has an **Email** in Entra. Entra leaves the claim out when the address is empty. Then check step 2. |

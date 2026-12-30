@@ -65,10 +65,12 @@ The settings rail has new groups. Every page keeps its address, except the
 merged pages, whose old addresses open the new page. v0.38.0 renamed some groups again: **Your
 membership** is **You in this organization**, **Sign-in and oversight** is **Sign-in and security**,
 **Approvals** is **Organization › Approval rules**, **Sensor products** is **Sensor releases**, and **AI** is a group of its own.
+v0.38.2 made three names shorter: **You in this organization** is **You**, **People and access** is **People**, and
+**Sign-in and security** is **Security**. The search finds the old names too.
 
 | Before | Now |
 |---|---|
-| **Access & security** › Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM) | **People and access**. From v0.38.0 AI assistants (MCP) is **AI › Outside AI apps (MCP)** |
+| **Access & security** › Members, Teams, Roles, Service accounts, API keys, AI assistants (MCP), Directory sync (SCIM) | **People**. From v0.38.0 AI assistants (MCP) is **AI › Outside AI apps (MCP)** |
 | **Access & security** › Authentication, Domains, Trusted organizations, SSO approvals | One page, **Sign-in and oversight › Sign-in**, with two tabs: **Sign-in** (two-factor, re-verification, email verification, IP allowlist) and **Joining** (who may join, personal accounts, verified domains, trusted organizations, SSO changes) |
 | **Access & security** › Security overview, Audit log, Support access | **Sign-in and oversight** |
 | **Findings & assets** › Finding approvals | **Approvals**, a group of its own |
@@ -89,8 +91,8 @@ Findings, assets, scans, runs, vulnerabilities, exposures, components,
 remediation tasks, approvals and the other lists now share one pattern:
 
 - **A title row** names what you are looking at, with one count, **Refresh**
-  and, where it applies, **Export**. When you change a saved view or a quick
-  view, the row says **Modified** and offers **Save view** and **Reset**.
+  and, where it applies, **Export**. When you change a saved or a
+  built-in view, the row says **Modified** and offers **Save view** and **Reset**.
 - **One toolbar.** On findings, assets and scans, a **Basic** | **Query** switch
   comes first. Then the search box, the list's fixed choices (on findings,
   **Practice** and **State**), **Add filter** (or the <kbd>F</kbd> key) and

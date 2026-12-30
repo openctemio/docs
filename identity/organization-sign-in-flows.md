@@ -70,7 +70,7 @@ else's directory could open your account. This works with OpenID Connect, not ye
 flowchart TD
     A["A new person signs in<br/>at the provider"] --> B{"Auto-provision on, and<br/>email domain verified?"}
     B -->|Yes| C["Account and membership<br/>are created"]
-    C --> D["The person starts as<br/>viewer, fixer or member"]
+    C --> D["The person starts as<br/>viewer, remediator or member"]
     B -->|No| E["Refused"]
     E --> F["An owner or administrator<br/>sends an invitation"]
 ```
@@ -95,8 +95,8 @@ If the provider stops working, an owner signs in with password and second factor
 connection or asks the platform administrator to turn the requirement off.
 
 {: .warning }
-Do not remove the last connection while single sign-on is required. Members could not get in until an
-owner or the platform administrator repairs it.
+While single sign-on is required, OpenCTEM refuses to remove or turn off the last working connection. Turn the requirement
+off first.
 
 ## Somebody leaves
 

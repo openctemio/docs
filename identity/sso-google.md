@@ -74,7 +74,7 @@ providers: click **Google Workspace** to open it. **Set up at the identity provi
 | **Client ID**, **Client secret** | From step 1. The secret is stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)); the first one is also sent to Google as the `hd` hint. |
 | **Auto-provision users** | On to create memberships at the first sign-in (just in time) |
-| **Default role** | **Viewer** (default), **Member** or (from v0.36.1) **Fixer**. SSO never provisions admins or owners. |
+| **Default role** | **Viewer** (default), **Member** or (from v0.36.1) **Remediator**. SSO never provisions admins or owners. |
 
 Click **Configure**.
 
@@ -85,7 +85,7 @@ change nothing.
 
 If the organization already has an owner, the change is **pending** ("Submitted for approval: an
 owner of the organization must approve this change before it takes effect.") until an owner approves
-it in the organization under **Organization settings > Sign-in and security > Sign-in**, tab **Joining**, **SSO
+it in the organization under **Organization settings > Security > Sign-in**, tab **Joining**, **SSO
 changes** (with step-up re-authentication). Pending changes expire after 7 days. An organization with
 no owner yet gets the change applied directly.
 
@@ -117,7 +117,7 @@ email domain is in the organization's allowed email domains, when it has any.
   Otherwise they must be [invited](sign-up-and-invitations.md). The platform administrator can also set,
   per verified domain, whether new people are admitted and in which role.
 - An owner can turn on **Approve new SSO members**: first-time people wait with no access until an
-  administrator approves them under **Organization settings > People and access > Members**.
+  administrator approves them under **Organization settings > People > Members**.
 
 ## Linking an account that has a password
 
@@ -169,7 +169,6 @@ refused with "an account with this email already exists". What to do:
 | `404 SSO provider not configured` | Wrong or missing `?org=` slug, no active provider, or a pending change not yet approved by the owner. |
 | `invalid redirect URI` | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
 | `invalid_scope` from Google | The platform is older than the fix described under **Scopes** (step 3) and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Google Workspace with [SAML](sso-saml.md#google-workspace). |
-| Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is neither verified for the organization nor in the allowed domains. |
-| "You do not have access to this organization" | Just-in-time provisioning was not allowed: verify the domain, turn on auto-provision, or invite the user. |
-| "email is registered with a different login method" | The account belongs to another sign-in method or another Google user. This is the account-takeover guard. |
-| "waiting for an administrator's approval" | **Approve new SSO members** is on. An administrator approves the person under **Organization settings > People and access > Members**. |
+| Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is not in the allowed domains. |
+| "You cannot sign in this way yet. ..." | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". An account with a password: sign in with it and link Google under **Account > Security**. No account or not a member: verify the domain, turn on auto-provision, or invite the user. An account of another sign-in method or another Google user: the account-takeover guard. |
+| "waiting for an administrator's approval" | **Approve new SSO members** is on. An administrator approves the person under **Organization settings > People > Members**. |

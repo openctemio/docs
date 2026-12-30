@@ -65,7 +65,7 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
    | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
    | **Allowed email domains** | Optional narrowing of the verified domains |
-   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.1) **Fixer** |
+   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.1) **Remediator** |
 
    From v0.36.1, choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
    signed in or which setting to fix. A test saves nothing and signs nobody in. It works the same
@@ -74,7 +74,7 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    Click **Configure**.
 
 3. An organization owner approves the change in the organization's app under **Organization
-   settings > Sign-in and security > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
+   settings > Security > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
    yet).
 
 **Scopes.** A provider created in the console asks Okta for `openid email profile`. An older
@@ -97,7 +97,8 @@ enforcement and the redirect URI allow-list (`SSO_ALLOWED_REDIRECT_URIS`) work a
 | `404` "SSO provider not configured" | Wrong `?org=` slug, no active Okta provider, or a change still waiting for the owner. |
 | "The identity provider's response could not be verified." (`SSO_INVALID_ID_TOKEN`) | The ID token's issuer is not `<org-url>/oauth2/default` (a custom authorization server), or it is signed with an algorithm other than RS256, PS256 or ES256. |
 | "Your identity provider has not verified your email address." | The Okta user's email is not verified (`email_verified` false). |
-| "Your email domain is not allowed for this organization." or "You do not have access to this organization." | The domain is not verified for the organization, or joining on first sign-in is off: see [Who is admitted](sso-entra-id.md#who-is-admitted). |
+| "Your email domain is not allowed for this organization." | The domain is not in the allowed email domains of the connection or the organization. |
+| "You cannot sign in this way yet. ..." | The account is not linked yet, the domain is not verified for the organization, or joining on first sign-in is off: see [Who is admitted](sso-entra-id.md#who-is-admitted). The API log names the reason. |
 
 ### Back-channel logout
 

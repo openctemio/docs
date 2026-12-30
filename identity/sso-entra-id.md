@@ -119,7 +119,7 @@ domains and public suffixes are refused. OpenCTEM checks the record every day: i
 the domain stops admitting new people and the owners and admins are alerted.
 
 Each verified domain has a **New people...** action: **Admit new people** (on or off) and the **Role**
-they join with (**Identity provider default**, **Viewer**, **Fixer** or **Member**). Admitting more people or
+they join with (**Identity provider default**, **Viewer**, **Remediator** or **Member**). Admitting more people or
 with a higher role waits for an owner's approval; lowering applies at once. Administrators are
 never added this way.
 
@@ -196,7 +196,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
 3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
-   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Fixer** are the other choices. SSO never makes anyone an
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Remediator** are the other choices. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -208,7 +208,7 @@ again.
 When the organization has an owner, every SAML or identity provider change waits for them. The
 owners are notified in the app and by email. An owner:
 
-1. Opens the organization's app, **Organization settings > Sign-in and security > Sign-in**, tab **Joining**.
+1. Opens the organization's app, **Organization settings > Security > Sign-in**, tab **Joining**.
 2. Under **SSO changes**, checks the **Proposed configuration** (for SAML, compares the new
    certificate's SHA-256 fingerprint with the one shown in Entra ID) and clicks **Approve**, then
    confirms their identity (step-up). **Reject** discards it.
@@ -268,7 +268,7 @@ open it and fill in:
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional, comma-separated. Narrows which verified domains may sign in. |
 | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Fixer** for people who join that way |
+| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Remediator** for people who join that way |
 | **Status** | **Active** to offer the provider (shown when editing) |
 
 Click **Configure** (a new provider) or **Save changes**. The toast says "Microsoft Entra ID
@@ -300,7 +300,7 @@ a domain is verified for the organization, typing an email at that domain on `ht
 also offers the button.
 
 When it worked, the person is in the organization; the organization's audit log records the
-sign-in, and a person who joined on first sign-in appears under **Organization settings > People and access >
+sign-in, and a person who joined on first sign-in appears under **Organization settings > People >
 Members** with the default role.
 
 ### Who is admitted
@@ -318,7 +318,7 @@ Members** with the default role.
   (if set) and in the organization's allowed email domains (if set). They get the default role.
   Otherwise they must be [invited](sign-up-and-invitations.md).
 - When the owner turned on **Approve new SSO members**, a person who joins this way waits with no
-  access until an administrator approves them under **Organization settings > People and access > Members**.
+  access until an administrator approves them under **Organization settings > People > Members**.
 
 ## Step 9: Require single sign-on
 
@@ -349,8 +349,12 @@ provider."). An **owner** can still sign in with a password **and their second f
 to the other owners and admins. If a verified domain later fails its daily DNS check, SSO stays
 required and the owners are alerted.
 
+**The last connection stays while single sign-on is required.** Deleting it, turning it off, or saving or approving a change
+that stops it from working is refused, and nothing changes. Turn **Require single sign-on** off first, or set up a second
+connection.
+
 The owner can grant time-limited exceptions to named members (at most 90 days, two-factor
-required) under **Organization settings > Sign-in and security > Sign-in**, **Personal accounts and SSO
+required) under **Organization settings > Security > Sign-in**, **Personal accounts and SSO
 exceptions**.
 
 ## Step 10: When someone leaves
@@ -361,7 +365,7 @@ To remove access as soon as someone is removed in Entra:
 
 - turn on [SCIM provisioning](scim.md#microsoft-entra-id): unassigning or deleting the user in Entra
   offboards their membership, effective on their next request;
-- or remove the member in OpenCTEM (**Organization settings > People and access > Members**), or revoke their
+- or remove the member in OpenCTEM (**Organization settings > People > Members**), or revoke their
   sessions.
 
 Otherwise a session ends when it expires (`AUTH_SESSION_DURATION`, 30 days by default) or its refresh
@@ -435,13 +439,11 @@ failed`.
 | `AADSTS50105` | The user is not assigned to the enterprise application. Assign them under **Users and groups**. |
 | `AADSTS700016` | The **Identifier (Entity ID)** in Entra differs from the SP metadata. Upload it again. |
 | `AADSTS50011` | OIDC: the redirect URI in Entra does not exactly match `https://<app>/auth/sso/callback/entra_id`. |
-| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The email domain is not verified for the organization, or not in the allowed email domains. |
-| "You do not have access to this organization. Contact your administrator." (`not_member`) | Not a member and joining on first sign-in is not allowed: verify the domain, turn on **Auto-provision users** and **Admit new people** on the domain, or invite the person. |
+| "Your email domain is not allowed for this organization." (`domain_not_allowed`) | The email domain is not in the allowed email domains of the connection or the organization. |
+| OIDC: "You cannot sign in this way yet. If you have an account here, sign in with it, then link this sign-in under Account > Security. Otherwise ask your administrator." (`ACCOUNT_LINK_REQUIRED`)<br/>SAML: "This sign-in could not be completed. If you have a password here, sign in with it. Otherwise ask your administrator." (`saml_ask_admin`) | One answer for several reasons, so that it does not tell who has an account. The API log names the reason in the line "organization sign-in refused". **An account with a password:** with OIDC the person signs in with it and links the organization's sign-in; with SAML it cannot be linked yet, they keep using the password. **No account, or not a member:** verify the domain, turn on **Auto-provision users** and **Admit new people** on the domain, or invite the person. **An account of another sign-in method or another Entra user:** this is the account-takeover guard. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on. An administrator approves them under Members. |
-| "An account with this email already exists. Sign in with your password, then link this sign-in under Account > Security." (`link_required`) | The address belongs to a password account. With OIDC, the person signs in with it and links the organization's sign-in. With SAML it cannot be linked yet: they keep using the password. |
-| "This email is registered with a different sign-in method." (`different_method`) | The account is bound to another sign-in method or another Entra user. This is the account-takeover guard. |
 | "Your identity provider has not verified your email address." (`email_unverified_at_idp`) | OIDC: add the `xms_edov` optional claim; personal accounts and guests whose domain is not verified in the directory are refused. |
-| `404` "SSO provider not configured" (`SSO_NOT_CONFIGURED`) | Wrong `?org=` slug, no active `entra_id` provider, a change still waiting for the owner, or a provider without a Directory (tenant) ID GUID (**Needs directory ID**). |
+| `404` "SSO provider not configured" (`SSO_NOT_CONFIGURED`) | Wrong `?org=` slug, no active `entra_id` provider, a change still waiting for the owner, a client secret that can no longer be read (the console asks for it again), or a provider without a Directory (tenant) ID GUID (**Needs directory ID**). |
 | "Invalid redirect URI." (`SSO_INVALID_REDIRECT`) | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
 | "Your organization requires single sign-on." (`SSO_REQUIRED`) | SSO is required: sign in through the identity provider. Owners can use password and second factor. |
 | "This organization requires your identity provider to confirm a second factor." (`MFA_IDP_EVIDENCE_REQUIRED`) | The organization turned on **SSO must prove two-factor**. Enforce MFA for the application with Conditional Access and sign in again. |

@@ -149,7 +149,7 @@ integration, ask only when the organization turns that on (off by default). See
 
 Three layers apply to every organization request:
 
-1. **Roles and permissions**: built-in roles (owner, admin, member, viewer and, from v0.36.1, Fix lead and Fixer) and custom
+1. **Roles and permissions**: built-in roles (owner, admin, member, viewer and, from v0.36.1, Remediation lead and Remediator) and custom
    roles made of 186 permissions. Custom roles cannot hold more than their creator holds. The permissions that
    hand out or change sensor credentials, scan zones and CI trust configurations are reserved for the
    built-in owner and admin roles, and the owner role is never assigned through the Roles API: a

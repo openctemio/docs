@@ -119,7 +119,7 @@ flowchart LR
 ```
 
 - Each person sets **In-app notifications**, the **Minimum severity** and
-  the **Notification types** under **Organization settings > You in this organization > Notifications**. With no
+  the **Notification types** under **Organization settings > You > Notifications**. With no
   settings saved, everything is shown.
 - The same rule decides the list, the unread count and the live push, so
   they never disagree. A notice about a finding or an asset reaches only
@@ -143,7 +143,7 @@ they fixed comes back, or something of theirs is due within 3 days or overdue.
   comments.
 - **Who gets it:** the organization has it on (**Organization settings >
   Integrations > Notification channels**, **Personal email**) and the person has
-  not switched it off (**Organization settings > You in this organization >
+  not switched it off (**Organization settings > You >
   Notifications**, **Email me about my work**). Only people who can still open
   the item get it, and never the person who did it.
 - **How often:** events within 5 minutes come as one e-mail; at most one every

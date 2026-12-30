@@ -47,7 +47,7 @@ flowchart LR
 - An **organization** (a *tenant* in engineering documents) is the unit of
   isolation. Everything below belongs to exactly one organization.
 - **Members** belong to one or more organizations. Their **role** (owner, admin,
-  member, viewer, Fix lead, Fixer, or a custom role) decides what they can do. **Teams**
+  member, viewer, Remediation lead, Remediator, or a custom role) decides what they can do. **Teams**
   decide which assets, and so which findings, a member can see. Owners and
   admins see everything in their organization.
 - People get an account from an invitation, from a platform administrator, from

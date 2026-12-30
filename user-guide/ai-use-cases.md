@@ -48,6 +48,12 @@ steps and summaries as comments in both modes. A person decides each request. Se
 | **Restricted** | Also the code snippet. |
 | **Stays in your organization** | Anything not classified: never sent. |
 
+**Restricted belongs to one AI connection.** It can be chosen for your organization's own AI provider, or for the platform's
+AI when a platform administrator has marked it as internal. The choice counts for the provider, address and model it was made
+for. When one of them changes, or the mark is removed, **Internal** is sent until an owner or administrator chooses
+**Restricted** again. The page then says that Restricted is off. Going back to the earlier connection does not bring the choice
+back. A new API key changes nothing.
+
 Fields above the ceiling are withheld and recorded as withheld in the run's provenance (see [AI suggestions and approval](ai-suggestions-and-approval.md#what-is-sent)).
 A finding for a leaked secret never sends its snippet, whatever the ceiling.
 
@@ -60,7 +66,7 @@ CWE or OWASP id), AI triage sends nothing and says so.
 ## Who can change it, and when you sign in again
 
 Saving needs an owner or administrator with the `settings:write` permission. Turning
-**Auto-apply** on, raising the ceiling above **Internal**, or lowering the minimum confidence while
+**Auto-apply** on, raising the ceiling (also from **Public** to **Internal**, and while the use case is off), or lowering the minimum confidence while
 **Auto-apply** is on also needs a recent sign-in, so you may be asked to sign in again. These
 changes are recorded in the audit log (`ai_use_case.updated`) as critical events, and every owner
 and administrator is told. Turning a use case off or back to **Suggest**, or lowering the ceiling,
@@ -91,6 +97,7 @@ the downgrade. Check first why people were overriding the results.
 
 `GET /api/v1/organization/settings/ai/use-cases` and
 `PUT /api/v1/organization/settings/ai/use-cases/{use_case}` (`triage`, `remediation` or `summary`).
-A request for AI triage while **Triage** is off is refused with `AI_USE_CASE_OFF`.
+A request for AI triage while **Triage** is off is refused with `AI_USE_CASE_OFF`. Choosing `restricted` where it cannot be
+chosen answers `400 AI_RESTRICTED_NEEDS_OWN_PROVIDER`.
 See `server/docs/architecture/ai-analysis.md` in the
 [openctem repository](https://github.com/openctemio/openctem).

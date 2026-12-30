@@ -70,7 +70,7 @@ sequenceDiagram
 6. A person who is already a member gets a session. A new person joins only
    when just-in-time sign-up is on for the provider, their email domain is a
    verified domain of the organization, and it is allowed for that domain.
-   They join as **Member**, **Fixer** or **Viewer**, never higher.
+   They join as **Member**, **Remediator** or **Viewer**, never higher.
 
 ### Who gets in
 
@@ -79,12 +79,11 @@ flowchart TD
     T["ID token valid"] --> K{"Account with this issuer and subject?"}
     K -- "yes" --> M{"Member of this organization?"}
     K -- "no" --> E{"Account with this email?"}
-    E -- "password account" --> L["Refused, link required. Sign in with the password and link from Account"]
-    E -- "bound to another provider" --> D["Refused, different sign-in method"]
+    E -- "password account, or bound to another provider" --> L["Refused: you cannot sign in this way yet"]
     E -- "account without a password, on a verified domain" --> AD["Identity bound to that account after the ownership checks"]
     AD --> M
     E -- "no account" --> J{"Just-in-time sign-up allowed for this verified domain?"}
-    J -- "no" --> NM["Refused, not a member. Nothing created"]
+    J -- "no" --> L
     J -- "yes" --> NEW["Account and membership created as Member or Viewer"]
     M -- "yes" --> S["Session"]
     M -- "awaiting approval" --> AW["Refused, awaiting approval. Owners notified"]
@@ -92,15 +91,17 @@ flowchart TD
     NEW --> S
 ```
 
+The refusal is the same for every reason, and it comes no faster for one than for another. So a sign-in does not tell whether
+an address has an account. Only the log of the platform says why.
+
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
 | The state is used twice, expired or from another browser | The sign-in page shows an error | Start the sign-in again from the same browser. |
 | The provider's token fails a check | Sign-in refused | An administrator checks the client id, the directory id and the clock. |
-| You are not a member and just-in-time sign-up does not apply | "You do not have access to this organization. Contact your administrator." | Ask an administrator to invite you. |
-| A password account exists with your email | Link required | Sign in with your password, then link the provider under **Account**. |
-| Your email domain is not allowed | Domain not allowed | An administrator adds and verifies the domain. |
+| You have an account that is not linked, or you are not a member | "You cannot sign in this way yet." and what to do | Sign in to your account, then link the provider under **Account > Security**. Without an account, ask an administrator to invite you. |
+| Your email domain is not allowed | Domain not allowed | An administrator adds the domain to the allowed domains. |
 | Microsoft has not verified the email | Email not verified by the provider | Fix the email in the directory. |
 | The organization has no free seat | No seat | An owner frees a seat or raises the limit. |
 

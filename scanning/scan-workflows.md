@@ -275,7 +275,7 @@ The new-scan wizard ends with a preview (`POST /api/v1/scans/workflow-preview`):
 for each step the capability, tier, the tool that would run and whether a
 sensor in the scan's zone can run it; the zone routing of a sample of the
 targets, with the targets left out by exclusions; and which targets would
-wait for a scan window. A step no sensor can run is marked as skipped with the
+wait for a scan window. A step that needs something none of your sensors has is marked as skipped with the
 reason, and so are the steps that depend on it
 ([Starting a run](scans-and-runs.md#starting-a-run)).
 

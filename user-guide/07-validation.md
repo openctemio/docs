@@ -320,6 +320,13 @@ A campaign's page (`/campaigns/{id}`) has the tabs **Overview**,
 **Rules**. The header carries the phase actions (the next step first, for
 example **Finish testing**), **Export** and **Import**.
 
+- **Export** holds at most 10,000 findings. When a campaign has more, the page
+  says so before the download, and so does the file name.
+- **Import** saves findings as drafts and then shows **Import notes**: first the
+  rows that failed, each with its reason, then the skipped rows, summed up for
+  each reason, and then the rows saved with severity **Medium** because the file
+  had no severity for them, or one that is not known. Check the severity of those.
+
 A **status stepper** under the header shows the campaign's phase and the next
 action in words:
 
@@ -525,7 +532,8 @@ a summary card that shows what is still missing (**Ready to submit**).
   description, classification, steps, impact and remediation. Fields you
   already wrote stay; switching to another template replaces only the text the
   previous one filled in.
-- **Title**, **Severity** (one click) and the **Campaign**.
+- **Title**, **Severity** (one click) and the **Campaign**. A new finding has no
+  severity until you choose one; until then the text stays in this browser.
 - **Affected targets**: URLs, hosts, endpoints or files. Type a target, or
   search your inventory: assets in the campaign's scope come first, each with
   why it matches (named in the campaign, in a campaign asset group, covered by a
@@ -591,9 +599,22 @@ A finding's evidence has roles and an order, set from the finding's **Evidence**
 tab (see [Exposures and findings](05-exposures-and-findings.md#the-full-page)).
 Saving a pentest finding records its **evidence version**. When evidence is added,
 removed, re-roled or reordered afterwards, the finding sheet and the editor show
-**Evidence changed since this write-up** until the finding is saved again. If you
-opened the editor before new evidence arrived, saving is refused as a conflict
-(`409`): reload, check the text against the current evidence, and save again.
+**Evidence changed since this write-up** until the finding is saved again. If
+evidence changed while you had the editor open, saving stops and says so: check
+that your text still fits the evidence, then save again.
+
+#### Two people edit the same finding
+
+When somebody else saved the finding after you opened it, your save stops with
+**Someone else changed this finding** and shows what they changed. Fields only
+they changed keep their text. For a field you both changed, choose **Yours** or
+**Theirs**. What you typed stays in the form. A comment, or another change
+outside the form, does not stop you.
+
+API clients: a pentest finding has a `row_version`. Send it as `If-Match` with
+`PUT /api/v1/pentest/findings/{findingId}`; when the finding changed since, the
+answer is `409 FINDING_CHANGED` and nothing is stored. Without the header the
+save overwrites.
 
 HTTP requests and responses recorded on a pentest finding (through the API, the
 Burp Suite import or an AI application's draft) are stored as evidence, not in

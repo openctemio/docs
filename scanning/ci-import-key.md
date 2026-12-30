@@ -24,10 +24,10 @@ tokens: it stores no secret at all.
 
 Owners and administrators only.
 
-1. **Organization settings > People and access > Service accounts**: create a service account for the job (for
+1. **Organization settings > People > Service accounts**: create a service account for the job (for
    example `Nightly scan import`).
 2. Give it a role with **Update findings**, **Manage assets**, **Import
-   assets** and **View findings** (**Organization settings > People and access > Roles**).
+   assets** and **View findings** (**Organization settings > People > Roles**).
 3. Open the service account, **Generate key**, and set **Key can** to
    **Import only**.
 4. Optional: **Asset group** (findings land only on that group's assets) and

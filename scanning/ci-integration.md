@@ -65,14 +65,14 @@ flowchart LR
   what blocked it. **Details** opens the run in the console. A developer sees
   the runs, pipelines and coverage of the repositories in their data scope.
   The usual way to give a team its runs: assign the repository asset to the
-  team, which makes the team an owner of it (**Organization settings › People and access ›
+  team, which makes the team an owner of it (**Organization settings › People ›
   Teams**, open the team, **Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
   Leaving the team takes the runs away. Anyone else sees "This run is not available to you", and an
   administrator can grant access to the repository.
 - **Owners and administrators** (`scans:ci:write`) set up trust, the CI
   settings and pull request feedback. They see refused pipelines.
 - **AppSec engineers** can run the gate without being administrators: the
-  **AppSec engineer** role template carries `scans:ci:read`,
+  **Application security engineer** role template carries `scans:ci:read`,
   `scans:ci:policy` (gate policies and expected scans) and
   `scans:ci:override` (break-glass). See
   [Roles and permissions](../identity/roles-and-permissions.md#custom-roles).

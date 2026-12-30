@@ -48,7 +48,7 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Organization settings and audit](features/organization.md) | `priority_rules` | 135 |
 | [MCP and AI clients](features/mcp.md) | `ai_triage` | 48 |
 | [Sign-in and own account](features/account.md) |  | 94 |
-| [Platform admin console](features/admin-console.md) |  | 268 |
+| [Platform admin console](features/admin-console.md) |  | 269 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes

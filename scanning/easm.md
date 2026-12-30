@@ -129,7 +129,8 @@ The takeover check step of the **Subdomains** and **Deep recon** workflows runs
 the capability `check.takeover` (active, T1) on domains and subdomains. Nuclei
 runs it with the `takeover` templates only: the platform fixes the template set
 when it dispatches the job and the sensor checks it again, so the step cannot
-run other templates. Any sensor version takes the job. A match on a name that
+run other templates. A sensor that has nuclei and its takeover templates takes
+the job. A match on a name that
 has an open dangling CNAME raises a confirmed subdomain takeover.
 
 The DNS check does not resolve an open `dangling_cname` (or a confirmed

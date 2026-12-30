@@ -44,7 +44,7 @@ has its own setup page.
 |---|---|---|---|
 | Proves | Knowledge of the password (and the second factor, if enrolled) | Control of an account at Google, GitHub or Microsoft with a **verified email** | Membership of the organization's directory |
 | Creates an account | When the sign-up policy or an invitation allows it | Only when the sign-up policy admits it or the person has a pending invitation | Yes, just in time, for email domains the organization has proven with DNS, if enabled |
-| Adds the person to an organization | Through an invitation | **Never** | Just in time, for verified domains, as viewer, Fixer or member only |
+| Adds the person to an organization | Through an invitation | **Never** | Just in time, for verified domains, as viewer, Remediator or member only |
 | Counts as the organization's SSO (enforcement) | No | **No** | Yes |
 | Counts as the organization's 2FA | Only with a second factor | **No** | Yes, unless the organization turned on **SSO must prove two-factor** |
 
@@ -52,11 +52,12 @@ has its own setup page.
 
 - Accounts are matched by the provider's stable identity (issuer and subject), not by email alone.
   A sign-in whose email matches an existing account created another way is refused (social sign-in:
-  `409 OAUTH_ACCOUNT_EXISTS`; organization SSO: "this email is registered with a different sign-in
-  method", `SSO_DIFFERENT_METHOD`), so a verified email at one provider cannot take over an account
+  `409 OAUTH_ACCOUNT_EXISTS`; organization SSO: `403 ACCOUNT_LINK_REQUIRED`), so a verified email at one provider cannot take over an account
   made at another. A sign-in never links itself to an existing account; linking always needs the
   person's typed code or password. Details: [Existing accounts](social-login.md#existing-accounts)
   and [Link your organization's sign-in](#link-your-organizations-sign-in-to-a-password-account).
+- Organization SSO gives the same answer to a person without an account, one who is not a member and one whose account is not
+  linked, so it does not tell whether an address has an account. An administrator finds the reason in the API log.
 - Only provider-verified emails are accepted: Google `email_verified`, a verified GitHub primary
   email, and for Microsoft the `xms_edov` claim. A verified email proves the mailbox only where the
   provider runs it (Gmail, the account's own Workspace domain, Microsoft); a personal Google account on

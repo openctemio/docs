@@ -171,7 +171,7 @@ What to expect:
 - The per-file entry holds the detected format, counts (assets, findings by severity, components,
   VEX statements, skipped records) and parse problems with line and column.
 - The files are stored encrypted for your organization until they are applied, then deleted
-  (kept 7 days after a failure so it can be investigated); they are never served back.
+  (kept 30 days after a failure so it can be investigated); they are never served back.
 - Back-pressure: an organization with too many unfinished ingest jobs
   (`INGEST_MAX_PENDING_PER_TENANT`) gets `429` with code `INGEST_QUEUE_FULL` and a `Retry-After`
   computed from how fast its jobs drain; send the same upload again after that many seconds. If

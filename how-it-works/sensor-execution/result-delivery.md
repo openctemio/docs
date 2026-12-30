@@ -53,7 +53,8 @@ sequenceDiagram
 2. The queue sends the result. A large result goes in parts, and parts the
    platform already has are not sent again after a restart.
 3. When the platform answers that it stored the result, the sensor deletes
-   it. That answer means stored and queued, not yet processed.
+   it. That answer means stored and queued, not yet processed. If the
+   platform then cannot save it, it keeps the encrypted result and tries again.
 4. Busy or unreachable: the queue waits with growing, randomized delays
    between 2 seconds and 5 minutes, or as long as the platform asks.
 5. A result the platform refuses for good is kept aside as a dead letter
@@ -87,6 +88,7 @@ and every 10 minutes.
 | The platform is unreachable for a while | The queue grows. The Sensors page shows queued results and their age | Fix the network path. The queue sends everything when it is back. |
 | The sensor's key is refused | Delivery pauses until a heartbeat is accepted again | Re-pair the sensor if its key was revoked. |
 | The disk fills up | The sensor stops taking jobs and says so on its heartbeat | Free disk space or give the volume more room. |
+| The platform took the result but could not save it, for example because its disk was full | The step of the run says that a report could not be saved | Fix the cause. The platform tries again 1, 6 and 24 hours after the failure, and once after an update. It keeps the result for 30 days from the failure. An older result never replaces newer ones. |
 | A result is refused for good | The job fails. The result stays in dead letters for 7 days | Read the reason in the sensor log. |
 
 ## Security

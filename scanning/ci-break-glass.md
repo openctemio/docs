@@ -22,7 +22,7 @@ those, use an exception or a suppression
 ## Rules
 
 - You need `scans:ci:override`. Owners and administrators have it, and so does
-  the **AppSec engineer** role template; it can be put on any custom role. You
+  the **Application security engineer** role template; it can be put on any custom role. You
   confirm your identity when your organization re-verifies
   [sensitive actions](ci-integration.md#who-sees-what).
 - It names the **full** commit id (40 or 64 characters) and covers exactly that

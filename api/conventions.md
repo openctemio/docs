@@ -134,8 +134,10 @@ with the request's own parameters overriding it field by field.
 
 `GET /api/v1/findings/export` (or `POST` with a filter document) streams CSV or NDJSON in the
 list's `sort` order from one database snapshot, at most 10,000 rows, and needs `findings:export`.
-`X-Export-Max-Rows` states the cap and the `X-Export-Truncated` trailer reports a cut: narrow the
-filter for a larger set. Rows (CSV and NDJSON alike) carry only 40 allowlisted columns: no
+`X-Export-Max-Rows` states the cap. After the last row come the trailers `X-Export-Rows`, the number of
+rows, and `X-Export-Truncated`, which reports a cut: narrow the filter for a larger set. An export that
+breaks off ends with a transfer error, never like a whole file, so check for it in a script (curl exits
+with an error). Rows (CSV and NDJSON alike) carry only 40 allowlisted columns: no
 evidence, scanner output, descriptions, free-form metadata or secret details. An unknown filter
 parameter answers `400 INVALID_FILTER`. One export per user runs at a time. Exports are
 audit-logged.

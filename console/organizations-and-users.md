@@ -188,7 +188,7 @@ Open an organization for its tabs:
   revokes the existing user API keys and AI connections unless you keep them; an owner can still
   sign in with a password and their second factor, audited. SAML and identity provider changes to
   an organization that has an owner apply only after that owner approves them in the organization's
-  app under **Organization settings > Sign-in and security > Sign-in**, tab **Joining**, **SSO changes**; the tab
+  app under **Organization settings > Security > Sign-in**, tab **Joining**, **SSO changes**; the tab
   shows **Waiting for an owner's approval** meanwhile. Step-by-step:
   [Microsoft Entra ID](../identity/sso-entra-id.md), [SAML 2.0](../identity/sso-saml.md),
   [Okta](../identity/sso-oidc.md#organization-sso-with-okta),
@@ -202,6 +202,17 @@ Open an organization for its tabs:
   admin can re-sign (rebaseline) the chain when every break is explained; this is
   irreversible, asks you to type the organization's name and needs a second super
   admin's approval ([Approvals](security.md#approvals)).
+
+### Limits with an end date
+
+A limit can have an end date. From v0.38.2, when it ends, the limit it replaced applies again. Before, no limit set here
+applied afterwards. Removing such a limit early also brings the earlier one back.
+
+- **To choose what applies afterwards**, send `limit_after` with
+  `PUT /api/v1/admin/tenants/{tenantId}/limits/{key}` (-1 means no limit).
+- **Set before the upgrade to v0.38.2?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
+  these limits with their organization and end date (the first 500, and the total). For each, set a limit without an end date,
+  or set it again with `limit_after`.
 
 ### Suspend an organization
 
@@ -360,7 +371,7 @@ need Redis; without it events are still recorded.
 
 **Support access** (roles that hold `platform.support.access`: platform owner,
 platform admin, support) lists the organizations whose owner granted you read-only
-access to help them (an owner grants it under **Organization settings > Sign-in and security > Support
+access to help them (an owner grants it under **Organization settings > Security > Support
 access**, naming any active platform administrator, for a case and a limited time;
 only an administrator whose roles hold support access can use it). **Open support session** reads that organization's assets and
 findings read-only: the owners are emailed, every member sees a banner and every

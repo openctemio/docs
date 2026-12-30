@@ -38,31 +38,35 @@ workbench for every finding in the organization, whatever its source (static
 analysis, dependency scanning, dynamic scanning, secrets, infrastructure as
 code, containers, attack-surface scanning, pentest, imports, manual).
 
-![The findings list: the quick views in the sidebar, the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list, from an earlier version with the quick views in the sidebar: the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 *Figure: The findings list.*
 
-### Header and quick views
+### Header and views
 
 - **Triage** is the page's main button. **T** does the same. It opens
   [triage mode](#triage-mode) on the **Needs triage** queue. With nothing to
   triage it stays, as a plain button.
 - **+ Finding** (**Add finding**) records a finding by hand (title, description,
-  severity, source, asset and location).
+  severity, source, asset and location). No severity is chosen for you: saving
+  asks for one.
 - The **More actions** menu (**⋯**) has **Import results**, which loads a scanner
   report (see [Import results](#import-results)), **Approvals**, which opens the
   [approval requests](#approval-requests), and, under **This view**, **Copy
   link**. **Approvals** is also an entry in the sidebar, with the number of
   requests waiting for you when you are an approver.
-- The title row of the list names the view you are looking at (a quick view,
-  your saved view, or **All findings**) and how many findings it holds, counted
+- The title of the list names the view you are looking at (a built-in view,
+  a saved view, or **All findings**). Click it to [change the view](#views). Beside it
+  is how many findings the view holds, counted
   in your data scope, followed by **Refresh**, **Export** and **Task from
   filters**. When the list differs from that view (a filter or a search on
   top), a **Modified** mark appears with **Save view** and **Reset**. When fixes
   wait for a verifier and you may verify, an **Awaiting verification** button
   there opens the [verify view](#verify-fixes).
 
-**Quick views.** While the findings list is open, the sidebar lists seven
-built-in views under **Findings**, each with a live count:
+#### Views
+
+Click the title of the list to open the views. On a phone they open as a sheet
+from the bottom. The built-in views come first, each with a live count:
 
 | View | What it shows |
 | --- | --- |
@@ -70,20 +74,26 @@ built-in views under **Findings**, each with a live count:
 | **Needs triage** | findings with status New |
 | **My queue** | open findings assigned to you |
 | **SLA breached** | open findings past their remediation deadline (the count is red when above zero) |
-| **Pending approval** | findings with a false-positive or acceptance request waiting |
 | **Accepted, expiring soon** | accepted risks that lapse within 30 days |
 | **Closed** | fixed and dismissed findings together |
 
-A view is a link to the list with its own filter (**Pending approval** opens the
-[approval requests](#approval-requests) instead), so its count is exactly the
-number of rows the list then shows, in your own data scope: a teammate with
-access to fewer assets sees smaller numbers. A view with no findings shows no
-number. The counts replace the metric cards and the state tabs the list used to
-have; the dashboard keeps the organization-wide figures.
+Below them are **My views** and the views shared with you, by your groups or with
+the whole organization. **Save current filters as a view** keeps what you see now.
+Every view has a button to pin it. Your own views also have one to delete them,
+and views of others one to duplicate them.
 
-**Pinned.** Point at a sidebar row to get its pin button (**Pin ... to the top**)
-and pin a page, a quick view or a saved view to the **Pinned** section at the top
-of the sidebar. You can pin up to 12 items per organization and keep them in your
+A view is a link to the list with its own filter, so its count is exactly the
+number of rows the list then shows, in your own data scope: a teammate with
+access to fewer assets sees smaller numbers. The counts follow the **Practice**
+you chose, and changing the view keeps that practice. A view with no findings
+shows no number. The dashboard keeps the organization-wide figures.
+
+Requests that wait for approval have their own page, **Approvals**, in the
+sidebar.
+
+**Pinned.** Pin a view in the list of views, or point at a sidebar row to get its
+pin button (**Pin ... to the top**). Pinned pages and views are in the **Pinned**
+section at the top of the sidebar. You can pin up to 12 items per organization and keep them in your
 own order. A pinned view shows its live count, computed for you, so it equals the
 list it opens. A pinned saved view disappears from your sidebar while you can no
 longer see that view. Pins are yours alone. The phone drawer shows your pins but
@@ -99,8 +109,8 @@ has no pin button.
   compliance; **Compliance**, each other practice that holds findings, and
   **All**) and **State** (**Open**, the default; **Fixed**, **Dismissed**,
   **Closed** and **All**). **Dismissed** findings are false positives, accepted
-  risks and duplicates; a dismissed finding is never counted as fixed. A quick
-  view sets the state for you. On a phone both are at the top of the **Filters**
+  risks and duplicates; a dismissed finding is never counted as fixed. A
+  built-in view sets the state for you. On a phone both are at the top of the **Filters**
   sheet.
 - The filter panel (**Add filter › Show the filter panel**, or **Filters** on a
   narrow screen): **Assigned to me** (yours, on assets you own, or your
@@ -161,9 +171,9 @@ has no pin button.
   type or family (findings sharing one fix). Each group shows its progress (open, fixing, applied,
   resolved). Groups count only the findings that match the list's search and
   every filter, and the search box stays available in the grouped view.
-- **Views**: save the current filters, sort, grouping, columns and density as a
-  view (**Save view** in the title row, or the **Views** menu), for yourself or
-  shared with your groups. Organization-wide views need the
+- **Save a view**: save the current filters, sort, grouping, columns and density as a
+  view (**Save view** in the title row, or **Save current filters as a view** in the
+  [list of views](#views)), for yourself or shared with your groups. Organization-wide views need the
   **Share Saved Views With the Organization** permission (`findings:views:share`). A view shares the filters, never the
   findings: everyone sees the rows they are allowed to see. When the list differs
   from the view you opened (a filter on top, other columns, another density), the
@@ -174,7 +184,9 @@ has no pin button.
   **Export**). The server exports every matching finding in the list's sort
   order (up to 10,000 rows; narrow the filter for more; audit-logged). An export
   carries 48 listed columns only: no evidence, scanner output, descriptions, fix
-  code or secret details. One export per person runs at a time.
+  code or secret details. One export per person runs at a time. If an export
+  breaks off, the browser reports a failed download and saves no file: start it
+  again.
 
 ### When the list is empty, or fails
 
@@ -229,10 +241,13 @@ drawer, which shows everything a cell cuts. On a phone, each card shows the
 title, the asset and the place on it, the id and the time left. From v0.37.0 the
 card starts with the priority, the severity and the time left.
 
-**Whose turn it is.** Under its status a finding says who has to act: the
-reviewer, the fixer or an approver, or that it is being retested. The list has the
+**Whose turn it is.** Under its status a finding says what it waits for: **Waiting
+for review**, **Waiting for a fix**, **Waiting for approval**, or that it is being
+retested. **No assignee yet** means that nobody was given it. The list has the
 filter **Whose turn** and a column of that name, which you turn on under
-**Display**. The person who fixes a finding is called **Fixer** on its page.
+**Display**. The person a finding is assigned to is its **Assignee**, on its page,
+in the filters and in the CSV file. Before v0.38.2 the page said **Fixer**, and
+the filter and the CSV header said **Assigned to**.
 
 The list shows **10,000+** when more findings match. Up to 10,000 the number is
 exact.
@@ -690,7 +705,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - You start watching when you comment, change the status of one finding or claim
   its fix, are assigned it, or request an approval on it. A bulk status change
   subscribes nobody. Stopping on one finding always wins over starting again.
-  **Organization settings › You in this organization › Notifications › Watch what I take part in** (on by
+  **Organization settings › You › Notifications › Watch what I take part in** (on by
   default) turns the automatic start off; the bell still works.
 - **Add** (for people who may assign findings) adds up to 10 watchers at once, all
   or none; the picker lists only members who can read the finding. A finding has

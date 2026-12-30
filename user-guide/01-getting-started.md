@@ -182,7 +182,7 @@ When you may create another organization, **Create a new organization** is also 
 on **Select an organization** and **Create organization** in the organization switcher.
 
 To leave an organization yourself, use **Leave organization** on
-**Organization settings > You in this organization > Membership**: every member can,
+**Organization settings > You > Membership**: every member can,
 whatever their role. The only owner cannot leave and the button says why;
 transfer ownership first (see
 [Team and access](02-team-and-access.md#transfer-ownership)).
@@ -235,9 +235,9 @@ Nobody becomes an owner without accepting. The invitation lasts seven days.
   licenses. Error pages offer **Report this problem** and **Copy diagnostics**
   (version, browser, error code and request ID; no organization names, e-mail
   addresses or data).
-- A **Pinned** section at the top holds the pages, findings quick views and saved
+- A **Pinned** section at the top holds the pages, built-in findings views and saved
   views you pinned (up to 12 per organization), each view with its live count; see
-  [Exposures and findings](05-exposures-and-findings.md#header-and-quick-views).
+  [Exposures and findings](05-exposures-and-findings.md#views).
 - Some pages have sub-pages shown as tabs at the top of the page (for example
   **Assets**: Inventory, Needs attention, Groups, Activity).
 
@@ -298,7 +298,7 @@ this guide, you most likely do not have the permission, or the module is off.
 Every list follows the same pattern:
 
 - **A title row** names what the list shows (the list, or the saved view you
-  chose) with one count, then **Refresh** and, where the list has them,
+  chose) with one count (on **Findings**, click the title to change the view), then **Refresh** and, where the list has them,
   **Export** and other list actions; on a phone the extra actions are under one
   **More** menu.
 - **The toolbar.** On **Findings**, **Assets** and **Scans** a **Basic** |
@@ -787,7 +787,7 @@ open **Account settings** from the avatar menu. It has four pages, **Profile**,
 belong to, your invitations and new organizations), and **Back to your
 organization** at the top returns to the app. What concerns you inside one
 organization (your role, leaving it, your notifications, your activity and
-connected applications) is under **Organization settings › You in this organization**.
+connected applications) is under **Organization settings › You**.
 
 ### Profile
 
@@ -878,7 +878,7 @@ sets the saved language before the first page).
 
 ### Notifications
 
-**Notifications** (**Organization settings › You in this organization › Notifications**,
+**Notifications** (**Organization settings › You › Notifications**,
 `/settings/me/notifications`) decides which notifications you
 receive:
 
@@ -906,14 +906,14 @@ up by an administrator under
 
 ### Activity
 
-**Activity** (**Organization settings › You in this organization › Activity**,
+**Activity** (**Organization settings › You › Activity**,
 `/settings/me/activity`) is a read-only log of your recent account
 actions, ten per page;
 your signed-in devices are listed under **Security**.
 
 ### My connected AI apps
 
-**My connected AI apps** (**Organization settings › You in this organization ›
+**My connected AI apps** (**Organization settings › You ›
 My connected AI apps**, `/settings/me/connected-apps`; **Connected applications** before v0.38.0) lists the AI
 applications you allowed to work with the organization's data as you. Disconnect one to end its access at
 once. You also choose here whether an application asks before each comment. See
