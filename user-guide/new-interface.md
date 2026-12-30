@@ -89,8 +89,8 @@ Findings, assets, scans, runs, vulnerabilities, exposures, components,
 remediation tasks, approvals and the other lists now share one pattern:
 
 - **A title row** names what you are looking at, with one count, **Refresh**
-  and, where it applies, **Export**. When you change a saved view or a quick
-  view, the row says **Modified** and offers **Save view** and **Reset**.
+  and, where it applies, **Export**. When you change a saved or a
+  built-in view, the row says **Modified** and offers **Save view** and **Reset**.
 - **One toolbar.** On findings, assets and scans, a **Basic** | **Query** switch
   comes first. Then the search box, the list's fixed choices (on findings,
   **Practice** and **State**), **Add filter** (or the <kbd>F</kbd> key) and

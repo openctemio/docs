@@ -235,9 +235,9 @@ Nobody becomes an owner without accepting. The invitation lasts seven days.
   licenses. Error pages offer **Report this problem** and **Copy diagnostics**
   (version, browser, error code and request ID; no organization names, e-mail
   addresses or data).
-- A **Pinned** section at the top holds the pages, findings quick views and saved
+- A **Pinned** section at the top holds the pages, built-in findings views and saved
   views you pinned (up to 12 per organization), each view with its live count; see
-  [Exposures and findings](05-exposures-and-findings.md#header-and-quick-views).
+  [Exposures and findings](05-exposures-and-findings.md#views).
 - Some pages have sub-pages shown as tabs at the top of the page (for example
   **Assets**: Inventory, Needs attention, Groups, Activity).
 
@@ -298,7 +298,7 @@ this guide, you most likely do not have the permission, or the module is off.
 Every list follows the same pattern:
 
 - **A title row** names what the list shows (the list, or the saved view you
-  chose) with one count, then **Refresh** and, where the list has them,
+  chose) with one count (on **Findings**, click the title to change the view), then **Refresh** and, where the list has them,
   **Export** and other list actions; on a phone the extra actions are under one
   **More** menu.
 - **The toolbar.** On **Findings**, **Assets** and **Scans** a **Basic** |
