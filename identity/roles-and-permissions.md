@@ -31,21 +31,23 @@ Every organization has four system roles (six from v0.36.1). They cannot be edit
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
 *Figure: The built-in roles.*
 
-| Role | Level (sort order) | Sees all data | Summary |
+| Role (its key) | Level (sort order) | Sees all data | Summary |
 |---|---|---|---|
-| Owner | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
+| Owner (`owner`) | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
 | Administrator (`admin`) | 80 | yes | Everything an owner can do except the owner-only actions. |
 | Remediation lead (`fix_lead`, from v0.36.1) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
 | Remediator (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
-| Member | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
-| Viewer | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
+| Member (`member`) | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
+| Viewer (`viewer`) | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
 
 The built-in roles other than Remediator and Remediation lead nest: viewer within member within administrator within owner. The level is only a
 display and sort order.
 
+The API, SCIM and the sign-in settings use the key, and the key does not change when a name does.
+
 Before v0.38.2 the Remediator was called Fixer and the Remediation lead was called Fix lead. Only the names changed: the
-values in the API (`fixer`, `fix_lead`), the permissions and the people who hold the roles are the same. Audit log entries
-written before the upgrade keep the old names. A role your organization made keeps its own name.
+keys, the permissions and the people who hold the roles are the same. Audit log entries written before the upgrade keep
+the old names. A role your organization made keeps its own name.
 
 Beyond the built-in roles, the
 [role templates](authorization/roles-matrix.md) are starting points for custom roles.

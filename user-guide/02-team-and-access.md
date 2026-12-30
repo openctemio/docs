@@ -182,8 +182,8 @@ The built-in **system roles**:
 | **Admin** | Manage members, roles and most settings |
 | **Member** | Create and edit resources (assets, findings, scans, ...) |
 | **Viewer** | Read only |
-| **Remediator** | Work on the findings assigned to them or on their and their team's assets |
-| **Remediation lead** | Remediator, plus assigning findings and planning remediation tasks |
+| **Remediator** (`fixer`) | Work on the findings assigned to them or on their and their team's assets |
+| **Remediation lead** (`fix_lead`) | Remediator, plus assigning findings and planning remediation tasks |
 
 Remediator and Remediation lead are new in v0.36.1 (see [Remediator and Remediation lead](#remediator-and-remediation-lead)).
 
