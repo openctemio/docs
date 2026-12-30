@@ -230,7 +230,8 @@ its address into the prompt Claude Code shows.
 
 #### 2. Forward one port over SSH
 
-Nothing to paste. Connect with the port forwarded, and give Claude Code the same fixed port:
+Nothing to paste. This needs SSH to the very machine Claude Code runs on; for a container use way 1, because the
+forwarded port does not reach inside it. Connect with the port forwarded, and give Claude Code the same fixed port:
 
 ```bash
 ssh -L 33418:127.0.0.1:33418 you@your-server
