@@ -43,7 +43,7 @@ Every organization has four system roles (six from v0.36.1). They cannot be edit
 The built-in roles other than Remediator and Remediation lead nest: viewer within member within administrator within owner. The level is only a
 display and sort order.
 
-The API, SCIM and the sign-in settings use the key, and the key does not change when a name does.
+The API, SCIM and the sign-in settings use the key.
 
 Before v0.38.2 the Remediator was called Fixer and the Remediation lead was called Fix lead. Only the names changed: the
 keys, the permissions and the people who hold the roles are the same. Audit log entries written before the upgrade keep
