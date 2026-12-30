@@ -306,7 +306,8 @@ A connection made this way, as written there, only reads: it cannot comment or f
 
 ### Claude Desktop
 
-Add the server as a custom connector in **Settings > Connectors**, as for Claude on the web. If your
+Add the server as a custom connector in **Settings > Connectors**, as for Claude on the web. A connector made
+before v0.38.2 only reads: disconnect it and connect it again to choose [how much it may do](#how-much-it-may-do). If your
 version of Claude Desktop only reads a configuration file, use the same block as above in its MCP
 configuration file and restart the app; it starts the sign-in the first time a tool is used.
 
@@ -336,7 +337,7 @@ The **Connect** tab prints the setup for each of them with your server URL:
 
 | Client | Setup |
 |---|---|
-| **Codex CLI** | `codex mcp add openctem --url <server URL>`, then `codex mcp login openctem --scopes mcp:read,mcp:write` (without `--scopes` it only reads); or the `[mcp_servers.openctem]` block in `~/.codex/config.toml` |
+| **Codex CLI** | `codex mcp add openctem --url <server URL>`, then `codex mcp login openctem --scopes mcp:read,mcp:write`; or the `[mcp_servers.openctem]` block in `~/.codex/config.toml` |
 | **Gemini CLI** | Needs an application ID: an administrator [registers one](#register-an-organization-application) with the redirect address `http://localhost:33418/oauth/callback`. Put the block of the **Connect** tab, with this ID in `clientId`, in `~/.gemini/settings.json`, then run `/mcp auth openctem` |
 | **VS Code** | A `servers.openctem` entry of type `http` in `.vscode/mcp.json` (or your user MCP settings); VS Code opens the sign-in page when the server starts |
 | **opencode** | Needs a client ID that an administrator [registers](#register-an-organization-application) first. The steps on the **Connect** tab do not sign it in |
