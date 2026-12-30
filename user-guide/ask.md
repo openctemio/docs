@@ -92,12 +92,9 @@ Assistant**. AI must be on for the organization first (see
 | **Keep conversations (days)** | 30 | 1 to 365. |
 | **Keep the masked text sent to the AI provider** | off | Stores what was sent with each answer. |
 
-Until somebody has set it up, only owners and administrators see the button, and
-it leads to these settings.
-
-Saving it as off is a decision for the whole organization: nobody sees the button
-any more, owners and administrators included, and nobody is reminded. This page is
-the place to turn it on again; under **Members can ask** it says that it is off.
+The button shows only when the assistant is switched on and an AI provider is set
+up. Until then nobody sees it, owners and administrators included: set it up on
+this page. Under **Members can ask** it says when the assistant is off.
 
 Turning it on, or allowing more, asks you to confirm it is you and tells every
 owner and administrator.
