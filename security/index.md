@@ -200,11 +200,11 @@ exists:
   assets); **Strict** asks two distinct approvers and a justification for every scan a rule catches.
   The approval covers the scan definition, so a later change needs a new approval. Off by default.
 - **Unclassified assets.** An inventory asset that no entry covers, and that nobody excluded or
-  marked not ours, is scanned in full by your own sensors. The platform sensors of the hosted service
-  give it low-impact checks by default (a short list of common ports at a low rate, the home page and
-  `/.well-known/`, informational nuclei templates; never intrusive). The organization
-  can set this to Off or Full; Strict scan approval forces Off. Platform guardrails keep such an
-  asset passive in every mode when its address is on a CDN, shared-hosting or cloud network, nothing
+  marked not ours, is by default scanned in full by your own sensors and by every sensor of a platform
+  you host yourself. The platform sensors of the hosted service give it low-impact checks (a short list
+  of common ports at a low rate, the home page and `/.well-known/`, informational nuclei templates;
+  never intrusive). The setting Off, or Strict scan approval, keeps it passive on every sensor.
+  Platform guardrails keep such an asset passive in every mode when its address is on a CDN, shared-hosting or cloud network, nothing
   is known about its network, names of three or more domains point at it, or a name is under none of
   the organization's domains; a failed lookup holds everything (fail closed).
 - **Exclusions** win over every entry and setting. They are checked when the job is created, again

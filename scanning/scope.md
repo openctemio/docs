@@ -12,9 +12,11 @@ See how it works: [Signed jobs](../how-it-works/scans/signed-jobs.md).
 
 - An **active scope entry** authorizes the full scan of what it covers.
 - An inventory asset that no entry covers, and that nobody excluded or
-  marked "Not ours", is **unclassified**. Your own sensors scan it in full;
-  the platform sensors of the hosted service give it low-impact checks only
-  by default. Platform guardrails keep shared, CDN, cloud and unknown
+  marked "Not ours", is **unclassified**. By default your own sensors, and
+  every sensor of a platform you host yourself, scan it in full; the platform
+  sensors of the hosted service give it low-impact checks only. The setting
+  Off, or Strict scan approval, keeps it passive on every sensor. Platform
+  guardrails keep shared, CDN, cloud and unknown
   networks and names outside your domains passive
   ([Unclassified assets](#unclassified-assets)).
 - **Exclusions** and **Not ours** always win.
