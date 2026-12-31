@@ -25,7 +25,7 @@ header name is kept.
 | Layer | Where | Who | At most |
 |---|---|---|---|
 | Platform | Console **Scanning > Scan identification** | platform administrators | a User-Agent or a rotation list, 4 headers, a query parameter; each optionally **Enforced** |
-| Organization | **Organization settings > Scanning > Scan identification** | the organization owner | a User-Agent or a rotation list, 6 headers, a query parameter |
+| Organization | **Settings > Scanning > Scan identification** | the organization owner | a User-Agent or a rotation list, 6 headers, a query parameter |
 | Bug-bounty program | the program's rules | the program | a User-Agent or a rotation list, 10 headers |
 | Sensor host | the sensor's local policy (`http.user_agent` or `http.user_agents`, `http.headers`) | whoever runs the sensor | a User-Agent or a rotation list, 4 headers |
 
@@ -45,9 +45,9 @@ over a header the platform enforces:
 Nothing is sent unless someone configures it, and no default names your
 organization.
 
-## Organization settings
+## Settings
 
-**Organization settings > Scanning > Scan identification** (owner only, with a recent
+**Settings > Scanning > Scan identification** (owner only, with a recent
 sign-in; the change is audited with the security settings):
 
 - **User-Agent of scan tools**: sent by your scan tools instead of their own.

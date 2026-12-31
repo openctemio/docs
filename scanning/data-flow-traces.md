@@ -73,7 +73,7 @@ reaches comes from the finding's CWE). Steps close together in one file share
 one code block, with a numbered marker per step. When the report carried the
 lines around a step, the block shows them with their real line numbers.
 
-The CI job sends those lines from openctemio/ci v0.5.0 on
+The CI job sends those lines
 ([Code shown with findings](ci-reference.md#code-shown-with-findings)); the
 finding's own code, with the lines around it, is under **Evidence** >
 **Code context**. A step stored before keeps the single-line view until the
@@ -88,8 +88,8 @@ never points at a branch or at a later commit, which could show other code.
 - `GET /api/v1/findings/{id}` returns the trace as `data_flow`; each trace
   carries `commit_sha`, the commit it was reported for, and each location
   carries `context_snippet` (the lines around the step) and
-  `context_start_line` (the line they start at) when the report had them
-  (platform v0.29.0 and later). The finding's own `snippet`,
+  `context_start_line` (the line they start at) when the report had them.
+  The finding's own `snippet`,
   `context_snippet` and `context_start_line` hold the code of the flagged
   lines.
 - `GET /api/v1/findings/{id}/dataflows` returns the traces.

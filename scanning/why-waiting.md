@@ -84,11 +84,11 @@ with `withheld_at`.
 
 | Reason | What to do |
 |---|---|
-| It waits for its scan window to open. | Nothing: it starts by itself when the window opens (**Organization settings > Scanning > Scan windows**). |
+| It waits for its scan window to open. | Nothing: it starts by itself when the window opens (**Settings > Scanning > Scan windows**). |
 | Another task is scanning one of its hosts. | Nothing: it starts when that task is done with those hosts. See below. |
 | The sensor that took it is still scanning one of its hosts, so it handed the task back. | Nothing: it runs when that host is free on that sensor, or on another sensor. |
 | The task expired before a sensor took it. | Run the scan again. |
-| The job signer's rate limit was reached (v0.36.1 and later). | Nothing: the task goes out when the limit has refilled. If it happens often, spread large scans over time. The task is not failed for it. |
+| The job signer's rate limit was reached. | Nothing: the task goes out when the limit has refilled. If it happens often, spread large scans over time. The task is not failed for it. |
 
 ## Reasons that rule out one sensor
 

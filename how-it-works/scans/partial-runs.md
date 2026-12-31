@@ -51,7 +51,6 @@ flowchart TD
    `partial`.
 4. **Skipped steps.** A step skipped because of the scan's intensity, its
    depth or a condition does not change the outcome.
-
 5. **Missing tools.** A scan runs as far as your tools and sensors support. A
    step whose tool is not installed (`TOOL_NOT_INSTALLED`), is turned off
    (`TOOL_DISABLED`), has no sensor (`NO_SENSOR_FOR_TOOL`) or whose capability
