@@ -1032,7 +1032,8 @@ const shots: Shot[] = [
 
   // The AI screens. The answers are stored results written into the scratch
   // database (demo-seed/sql/60-ai.sql); no AI provider is called.
-  { section: 'website', name: 'ai-result', width: 1360, route: () => codeFindingId && `/findings/${codeFindingId}`, phone: { from: (p) => p.getByText(T("The AI's answer", 'AI trả lời'), { exact: true }).first(), max: 720 } },
+  // In Vietnamese it ends above the reason of the priority, part of which is still English in the product.
+  { section: 'website', name: 'ai-result', width: 1360, max: LANG === 'vi' ? 306 : 660, route: () => codeFindingId && `/findings/${codeFindingId}`, phone: { from: (p) => p.getByText(T("The AI's answer", 'AI trả lời'), { exact: true }).first(), max: LANG === 'vi' ? 230 : 720 } },
   { section: 'website', name: 'ai-work', width: 1360, route: `/ai-work/${checkId}/results` },
   { section: 'website', name: 'connect-agent', width: 1360, max: 900, route: '/settings/mcp' },
   { section: 'website', name: 'assistant', page: true, assistant: true, width: 1440, height: 900, route: '/findings', open: openQuestion, phone: { open: openQuestion, from: (p) => dialog(p).getByRole('heading').first(), height: 800, toBottom: true } },
