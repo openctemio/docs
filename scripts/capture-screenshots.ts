@@ -703,6 +703,8 @@ const flowCard = (page: Page) => page.locator('[data-widget-index]').filter({ ha
 const postureCard = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: page.locator('a[href*="posture"]') }).last()
 const maskingCard = (page: Page) => [page.locator('#ai-masking [data-slot="card-title"]').first(), page.getByTestId('ai-masking-secrets').locator('xpath=..')]
 const stageHealth = (page: Page) => page.getByText(T('CTEM stage health', 'Tình trạng các giai đoạn CTEM'), { exact: true })
+// In Vietnamese the phone card ends above the closed findings, where a label is cut.
+const flowEnd = (page: Page) => (LANG === 'vi' ? page.getByText('Đã đóng trong 30 ngày', { exact: true }).last() : stageHealth(page))
 const refreshDashboard = async (page: Page) => {
   await page.getByRole('button', { name: /^(refresh|làm mới)/i }).first().click()
   await page.waitForTimeout(5000)
@@ -998,8 +1000,8 @@ const shots: Shot[] = [
   // The website (openctemio/website, src/assets/shots). Each entry is also
   // taken in Vietnamese and at phone size (SHOT_LANG, SHOT_SIZE).
   { section: 'website', name: 'dashboard-dark', route: '/', dark: true, page: true, width: 1440, height: 1240, open: openOperations, phone: { height: 1000, max: 780, atRow: true } },
-  { section: 'website', name: 'exposure-flow-light', width: 1440, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
-  { section: 'website', name: 'exposure-flow-dark', width: 1440, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'exposure-flow-light', width: 1440, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: flowEnd } },
+  { section: 'website', name: 'exposure-flow-dark', width: 1440, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: flowEnd } },
   { section: 'website', name: 'scope-entries', width: 1360, route: '/scope' },
   { section: 'website', name: 'assets-domains', width: LANG === 'vi' ? 1480 : 1360, route: '/assets?types=domain,subdomain' },
   // One path of several steps, with the findings on it.
@@ -1015,7 +1017,7 @@ const shots: Shot[] = [
   { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, width: 1360, max: 960, phone: { from: (p) => p.getByText(T('Data flow path', 'Đường đi của dữ liệu')).first(), height: 1200, max: 545 } },
 
   // The website's use-case pictures: one part of a screen each.
-  { section: 'website/use-cases', name: 'programme', width: 1360, max: LANG === 'vi' ? 760 : 660, route: '/insights/program-health', phone: { height: 1400, max: 900, atRow: true } },
+  { section: 'website/use-cases', name: 'programme', width: 1360, max: LANG === 'vi' ? 526 : 660, route: '/insights/program-health', phone: { height: 1400, max: 900, atRow: true } },
   { section: 'website/use-cases', name: 'attack-surface', width: LANG === 'vi' ? 1480 : 1360, max: 900, route: '/attack-surface/posture' },
   {
     section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`, width: 1440, height: 900,
@@ -1028,7 +1030,7 @@ const shots: Shot[] = [
     phone: { from: (p) => p.locator('main h1').first(), lead: 6, max: 700 },
   },
   { section: 'website/use-cases', name: 'my-work', width: 1360, route: '/my-work', phone: { from: (p) => p.locator('main h1').first(), max: 640 } },
-  { section: 'website/use-cases', name: 'organizations', as: 'adminro', width: 1360, route: '/organizations', phone: { from: (p) => p.locator('main h1').first(), max: 640 } },
+  { section: 'website/use-cases', name: 'organizations', as: 'adminro', width: 1360, max: LANG === 'vi' ? 506 : 660, route: '/organizations', phone: { from: (p) => p.locator('main h1').first(), max: 640 } },
 
   // The AI screens. The answers are stored results written into the scratch
   // database (demo-seed/sql/60-ai.sql); no AI provider is called.
