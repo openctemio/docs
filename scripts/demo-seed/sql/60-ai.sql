@@ -79,15 +79,15 @@ WITH c AS (
   INSERT INTO ai_assistant_conversations (id, tenant_id, user_id, title, created_at, updated_at, expires_at)
   VALUES ('a1c00000-0000-4000-8000-000000000002', :'t', :'alex', 'What should we fix first this week?', now() - interval '4 minutes', now() - interval '3 minutes', now() + interval '29 days') RETURNING id
 ), top AS (
-  SELECT f.*, a.name AS asset, row_number() OVER (ORDER BY f.is_in_kev DESC, f.cvss_score DESC NULLS LAST, f.title) AS n
+  SELECT f.*, a.name AS asset, row_number() OVER (ORDER BY f.is_in_kev DESC, f.sla_deadline, f.cvss_score DESC NULLS LAST, f.title) AS n
   FROM (SELECT DISTINCT ON (title) * FROM findings WHERE tenant_id = :'t' AND severity = 'critical' AND status IN ('confirmed', 'in_progress') AND pentest_campaign_id IS NULL AND tool_name = 'nessus' ORDER BY title, id) f JOIN assets a ON a.id = f.asset_id
 ), three AS (SELECT * FROM top WHERE n <= 3), q AS (
   INSERT INTO ai_assistant_messages (id, conversation_id, tenant_id, user_id, role, content, created_at, page)
   SELECT gen_random_uuid(), id, :'t', :'alex', 'user', 'What should we fix first this week?', now() - interval '4 minutes', '' FROM c)
 INSERT INTO ai_assistant_messages (id, conversation_id, tenant_id, user_id, role, content, citations, steps, provider, model, created_at)
 SELECT gen_random_uuid(), (SELECT id FROM c), :'t', :'alex', 'assistant',
-  'Start with these three. Each is critical and on a system that others depend on:' || E'\n\n'
-  || string_agg(n || '. **' || title || '** on ' || asset || ' [[finding:' || id || ']]', E'\n' ORDER BY n),
+  'Start with these three. Each is critical, already used by attackers, and the first to pass its due date: '
+  || string_agg('[[finding:' || id || ']]', ' ' ORDER BY n),
   jsonb_agg(jsonb_build_object('type', 'finding', 'id', id, 'label', title, 'href', '/findings/' || id, 'severity', severity, 'asset', asset, 'row', true) ORDER BY n),
-  '[{"tool":"list_findings","rows":25,"read":25,"total":25},{"tool":"list_remediation_tasks","rows":12,"read":12,"total":12}]', 'openai_compatible', 'example-model', now() - interval '3 minutes'
+  '[{"tool":"list_findings","rows":25,"read":25,"total":25},{"tool":"list_tasks","rows":12,"read":12,"total":12}]', 'openai_compatible', 'example-model', now() - interval '3 minutes'
 FROM three;

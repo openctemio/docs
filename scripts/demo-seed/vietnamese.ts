@@ -103,7 +103,7 @@ export const words: Record<string, string> = {
   'The backup file is still served after the first fix.': 'Sau lần sửa đầu, máy chủ vẫn trả về tệp sao lưu.',
   'The backup file can be downloaded without signing in.': 'Ai cũng tải được tệp sao lưu mà không cần đăng nhập.',
   'What should we fix first this week?': 'Tuần này nên sửa gì trước?',
-  'Start with these three. Each is critical and on a system that others depend on:': 'Hãy bắt đầu với ba phát hiện này. Cả ba đều nghiêm trọng và nằm trên hệ thống mà nơi khác phụ thuộc:',
+  'Start with these three. Each is critical, already used by attackers, and the first to pass its due date:': 'Hãy bắt đầu với ba phát hiện này. Cả ba đều nghiêm trọng, đã bị kẻ tấn công lợi dụng và đến hạn sớm nhất:',
 }
 
 // Where those texts are kept: a plain column, or text inside a longer one.

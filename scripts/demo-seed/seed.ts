@@ -901,6 +901,11 @@ await step('new names', async () => sql('59-new-names.sql'))
 await step('held results', async () => sql('54-held-results.sql'))
 await step('settle', async () => sql('80-settle.sql'))
 await step('ai', async () => sql('60-ai.sql'))
+// The assistant, whose answer beside the findings list the website shows.
+await step('assistant', async () => {
+  await call('POST', '/api/v1/auth/step-up', { totp: await freshCode(st, 'alex@example.com') }, T).catch(() => {})
+  await api('PUT', '/api/v1/organization/settings/ai/assistant', { enabled: true, ceiling: 'internal', keep_prompts: true, retention_days: 30, hourly_limit: 0, daily_limit: 0 })
+})
 await step('who can use ai', async () => {
   await call('POST', '/api/v1/auth/step-up', { totp: await freshCode(st, 'alex@example.com') }, T).catch(() => {})
   const people = await list(alex, `/api/v1/tenants/${alex.tenantId}/members?include=user&per_page=100`)

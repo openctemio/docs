@@ -626,6 +626,9 @@ const openQuestion = async (page: Page) => {
   await page.getByRole('button', { name: T('Conversations', 'Cuộc trò chuyện') }).first().click()
   await page.getByText(T('What should we fix first this week?', 'Tuần này nên sửa gì trước?')).first().click()
   await page.waitForTimeout(1500)
+  // From the question on.
+  await page.locator('[data-slot="assistant-window"], [role="dialog"]').last().evaluate((w) => w.querySelectorAll('*').forEach((e) => (e.scrollTop = 0)))
+  await page.waitForTimeout(300)
 }
 const openKinds = async (page: Page) => {
   await page.getByRole('button', { name: T('Kinds of work', 'Từng loại việc') }).first().click()
