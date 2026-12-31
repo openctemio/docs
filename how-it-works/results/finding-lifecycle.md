@@ -47,21 +47,22 @@ stateDiagram-v2
 1. **New**: the first report from a scan, an import or an integration.
 2. **Confirmed, In progress, Fix applied**: moved by people with the
    status permission. Claiming a fix needs the fix permission, a note, and
-   being someone who owns the fix (assignee, assigned group or asset owner).
+   being someone who owns the fix (assignee, assigned group, asset owner or
+   owner of its remediation task).
 3. **Resolved** by a person needs the verify permission and a note. Your
    organization can ask for more under
    [Proof needed to close](../../user-guide/closing-findings.md#proof-needed-to-close)
    (off by default): a completed checklist or a passing retest for a high
    finding, and for a critical one a passing retest or a checklist completed by
-   another person. From v0.36.1 a person verifies a fix only when somebody else
-   marked it applied, and **Proof needed to close** has a level **Every
-   finding**. When the person who marked a fix applied closes the finding alone,
+   another person. The level **Every finding** asks for proof on all of them.
+   A person verifies a fix only when somebody else
+   marked it applied. When the person who marked a fix applied closes the finding alone,
    it says "Closed by the person who fixed it".
 4. **Resolved** by the platform: a covered scan of the same tool no longer
    sees it ([Automatic closing](auto-close.md)), the source says it is
    mitigated, or a retest passes. Your closing mode decides whether it closes,
    waits for a person or stays open.
-   From v0.36.4 a scan does not close a finding that a person kept open in
+   A scan does not close a finding that a person kept open in
    **Ready to close**, until a scan finds it again.
 5. **False positive** and **Risk accepted** need an approved request (unless
    your approval levels let the request apply at once) or an approved
@@ -70,6 +71,13 @@ stateDiagram-v2
 6. **Seen again**: a resolved finding reopens as Confirmed, or as New when
    nobody had triaged it. A false positive, accepted risk or duplicate stays
    as decided.
+
+**Assignee and reviewer.** The assignee fixes the finding. The reviewer decides
+whether it is real and whether the fix holds. Whoever holds the **Verify
+Findings** permission can take a free reviewer place; giving it to somebody else
+also needs the permission to assign. The first decision fills an empty place.
+Being the reviewer gives no access, and others who may decide still can. Pentest
+findings have their reviewers in the campaign instead.
 
 Not drawn: suppression rules can also move findings that are in progress,
 and lifting a rule returns them to New. Ticket integrations can only set

@@ -68,7 +68,7 @@ sequenceDiagram
    counted), and those of new and shared sensors wait in the
    [results quarantine](../../sensors/operate.md#review-held-results) for a person.
    To hold every unsolicited report, turn on **Hold results for review**
-   (**Organization settings > Scanning > Sensor job safety**, or
+   (**Settings > Scanning > Sensor job safety**, or
    `PUT /api/v1/sensors/result-policy` with mode `quarantine`).
 5. When your organization already has a lot queued, the sensor is asked to
    try again later; it keeps the report and retries.
@@ -91,7 +91,8 @@ queue and get the same checks and receipt.
 | The queue is full | The sensor retries later; results arrive late | Nothing; if it persists, the operator adds ingest workers |
 | The task was taken back | The newer run's results are the record. The sensor that held the lost lease may send its results late: they are added as observations, audited as `sensor.late_results_applied`; items outside the task wait in the quarantine (reason `late_run`). Any other sender is refused | Review held items under the sensor's quarantine |
 | Applying keeps failing | The import or run shows the report as failed | Read the receipt errors; contact the operator |
-| A code scan could not be stored because the database could not be read (v0.36.1 and later) | Nothing at first: it is stored again. After five attempts the CI run shows as failed, and no finding opens or closes because of it | Run the job again; contact the operator if it repeats |
+| A code scan could not be stored because the database could not be read | Nothing at first: it is stored again. After five attempts the CI run shows as failed, and no finding opens or closes because of it | Run the job again; contact the operator if it repeats |
+| Your organization is at its asset limit | Known assets are updated. New ones are stored up to the room left; the rest is refused with its findings and listed on the receipt (`over_limit`). Such a report closes nothing | Archive assets you do not need, or ask for a higher limit |
 | A tool reports asset types it should not | The report waits in the results quarantine | Review it under **Discovery > Sensors > Held results** |
 
 ## Security
