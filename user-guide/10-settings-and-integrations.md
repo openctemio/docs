@@ -8,8 +8,8 @@ nav_order: 10
 
 See how it works: [Creating tickets](../how-it-works/remediation/tickets.md), [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md), [Notification delivery](../how-it-works/remediation/notifications.md), [Outgoing webhooks](../how-it-works/remediation/outgoing-webhooks.md), [SIEM ingest](../how-it-works/integrations/siem-ingest.md).
 
-**Organization settings** (in the sidebar footer, and in the menu under your
-avatar) is where you shape the platform to your organization: its details, how it
+**Settings** (at the bottom of the sidebar; in the menu under your avatar it is
+**Settings of** and your organization's name) is where you shape the platform to your organization: its details, how it
 is protected, who may sign in, the policies it applies, how scanning is set up, and
 how it connects to your other tools. Inside the settings area the sidebar is
 replaced by the settings rail, with a link back to the app at its top. Your own
@@ -26,21 +26,18 @@ under **Account settings** in the same menu, see
 | Security | Sign-in (with the **Sign-in** and **Joining** tabs), Security overview, Audit log, Support access |
 | Findings and assets | Finding lifecycle, Branch status, Leaked credentials, SLA policies, Pentest methodology. **Risk and threats**: Risk scoring, Vulnerability matching, Emerging threats, License policy. **Assets**: Asset sources, Asset lifecycle |
 | Scanning | Scope policy, Scan approval, Scan windows, Sensor job safety, Scan identification, Scan profiles |
-| Tools and sensors | Tools, Tool defaults, Tool capabilities, Sensor releases, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Scanner content**: Content freshness, Template source credentials, Tool source keys |
-| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it from v0.36.1), Import mappings, Notification channels, Event forwarding |
+| Tools and sensors | Tools, Tool defaults, Tool capabilities, Sensor releases, Proxies. **Detection content**: Content catalog, Scanner templates, Detection rules, Wordlists. **Freshness and keys**: Content freshness, Template source credentials, Tool source keys |
+| Integrations | All integrations, Source control, Vulnerability scanners, Ticketing (field mapping is inside it), Import mappings, Notification channels, Event forwarding |
 
-In the menu, a page of an open group can have a shorter name: **Scope policy** is **Scope** under **Scanning**. The title of the
-page and the search use the full name.
+**Settings** opens **General**, or the first page you may open. The menu shows one group at a time:
+opening a group closes the other. On a phone or a tablet, the **Settings menu** button above the page opens it.
 
-The rail is grouped by the task a page serves, so a page sits next to the others
-you use for that task. Only the rail, the settings overview and the command
-palette follow this grouping: almost every page keeps its address, permission and
-module gate. The pages that were merged keep working from their old addresses:
-`/settings/authentication`, `/settings/domains`, `/settings/trusted-organizations`
-and `/settings/sso-approvals` open **Sign-in**, and `/settings/finding-approvals`
-opens **Approvals**. **Wordlists** (`/settings/scanning/wordlists`) is described in
-[EASM](../scanning/easm.md), and **Emerging threats** (`/settings/emerging-threats`)
-is on the same rail.
+This guide uses the title of a page. In the menu, a page of an open group can have a shorter name:
+**Scope policy** is **Scope** under **Scanning**, and **AI settings** is **General** under **AI**.
+
+A name you knew from an earlier release: [Where things moved](new-interface.md#settings).
+**Wordlists** (`/settings/scanning/wordlists`) is described in
+[EASM](../scanning/easm.md).
 
 Pages that depend on a module or a limit appear only when it applies: for
 example **Usage and limits** is listed only while a limit applies to your
@@ -48,10 +45,7 @@ organization, and a page whose module is off is hidden.
 
 ### Find a setting
 
-The settings overview (`/settings`) starts with a search box and **Needs
-attention** (the security overview in brief), then lists the page names of each
-group (a page's one-line description shows on hover and is searched); the settings
-rail has the same search. Both find pages and the settings inside them: typing `ip allowlist`, `2fa` or
+**Search settings** at the top of the menu finds pages and the settings inside them: typing `ip allowlist`, `2fa` or
 `interactsh` lists the page and the setting (for example **Sign-in ›
 IP allowlist**). Opening a setting goes to its page, scrolls to it and outlines
 it for a moment. The command palette (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>)
@@ -162,6 +156,33 @@ out of the role editor.
 If a page in this guide is missing for your organization, its module is probably
 off here.
 
+### Approval rules
+{: #approvals }
+
+**Settings › Organization › Approval rules** (`/settings/approvals`) decides who approves false positives and
+accepted risks, and who is told. The page is a short list of rows. Each row
+says in plain words what is set now and has a **Change** button; its rules are
+below with the other finding settings. An organization that never saved a
+false positive or risk acceptance level has one person decide (from v0.33.1);
+the page says so, and **Always** asks for a second person. The switch
+**High-risk automations and AI knowledge need a second person** sits on this page
+too; it is off by default and only the owner changes it.
+
+- **Who approves** has one row per approval type: **False positives**,
+  **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
+  shows the scan approval mode in force and links to its own page.
+  **What the tiers mean** is folded; open it to read it.
+  From v0.36.4 the **Suppression rules** row follows the two levels above it, and a
+  raised level also applies to [exceptions already in force](exceptions.md#when-the-approval-level-is-raised).
+- **For every request** has three more rows: **Approvers**, **Deadline and high
+  risk** and **Backup contact**.
+- **Change** opens that row's editor, a bottom sheet on a phone, with one
+  **Save**. Without `settings:write` the button reads **View** and opens the
+  same editor read-only, with no **Save**.
+- Changes that are waiting to take effect (see below) are listed together above
+  the rows, each with its time, with one **Cancel the waiting changes** button.
+  The row they affect says when the lower setting takes effect.
+
 ### Usage and limits
 
 **Settings › Organization › Usage and limits** (`/settings/limits`, owners and
@@ -171,7 +192,7 @@ only while a limit applies. Limits are set by a platform administrator; see
 [Platform administration](11-platform-administration.md#organizations). A limit
 never removes anything: new additions over it are refused.
 
-### AI
+## AI
 
 **Settings › AI › AI settings** (`/settings/ai`, shown while the AI triage module is
 on) decides whether this organization's findings may be sent to an AI provider
@@ -194,11 +215,9 @@ opens the right tab.
 | **Provider** | The consent to AI triage and the **AI source**, with its connection test. |
 | **Use cases** | What each AI result may do and how much data it may see ([use cases](ai-use-cases.md)), and the limits on changes without a person. |
 | **Features** | **Automatic triage** and **AI agents**. |
-| **Assistant** | From v0.37.0: whether members can [ask questions](ask.md#turn-it-on), what may be sent, how many questions, and how long conversations are kept. |
-| **Knowledge** | The sources AI agents cite, for people who may read them (`ai_knowledge:read`). From v0.37.0 a page of its own. |
+| **Assistant** | Whether members can [ask questions](ask.md#turn-it-on), what may be sent, how many questions, and how long conversations are kept. |
 | **Limits and data** | **Use and limits** (this month's use against the monthly limit, and the highest TLP sent to AI, with a link to the policy) and **Data masking**. |
 | **Activity** | The latest AI events from the audit log, for people who may read it. |
-
 
 - **What is sent** (folded away until you open it) lists the data of one analysis: the finding's title,
   description, severity and score, source and tool, file path and line,
@@ -224,25 +243,25 @@ opens the right tab.
   empty keeps the saved key. A saved key is sent only to the provider and address
   it was entered for: changing either removes it, and **Remove the saved key**
   removes it on demand. **Test connection** makes a small request with no
-  finding data and answers with a fixed reason when it fails. From v0.36.2 it
+  finding data and answers with a fixed reason when it fails. It
   tests the values on the page before you save, and the reason says what to do:
   key refused, no permission, quota used up, wrong address, a base URL without
   `/v1`, model not found, certificate not trusted, no answer in time, too many
-  requests, model still loading, or an answer in another format. From v0.37.0
+  requests, model still loading, or an answer in another format.
   **Model** comes after the address and the key and lists the models the provider has;
   you can still type any name.
-- **Requests at the same time** (from v0.36.1, own provider): how many questions
-  the model gets at once, 1 to 100 (from v0.36.2 under **Advanced**). Left empty,
-  v0.36.1 uses 5 for a cloud provider and 2 for a server at your own address.
-  From v0.36.2 the connection starts there, tries up to 16 while requests wait,
+- **Requests at the same time** (own provider, under **Advanced**): how many questions
+  the model gets at once, 1 to 100. Left empty, the connection starts at 5 for a
+  cloud provider and 2 for a server at your own address, tries up to 16 while requests wait,
   and uses fewer after late answers. A number you enter is a hard limit. Others
   wait their turn, and people who ask something themselves come first.
 - **Use and limits** (**Limits and data** tab) shows the tokens AI triage used
   this month against the monthly limit ("N of M tokens used this month", or
-  "No monthly limit is set"). The limit is set by the platform administrator
-  and counts your organization's tokens whichever key pays for them, so it also
-  limits an organization on its own provider. At the limit, new analyses wait
-  until next month or until the platform administrator raises it.
+  "No monthly limit is set"). The limit is set by the platform administrator. At
+  the limit, new analyses wait until next month or until the platform administrator
+  raises it. From v0.38.4 it does not apply to an organization on its own
+  provider: that organization can set **Monthly stopping point (tokens)** here;
+  left empty, there is no stop.
 - **Automatic triage** (**Features** tab, owners and administrators) sends new
   findings of the chosen **Severities** to the AI provider without anyone asking,
   after **Wait before triage (seconds)** (0 to 3600; it gives duplicate findings
@@ -252,7 +271,7 @@ opens the right tab.
   is told. Turning it off, fewer severities and a different delay apply at once.
   The policy is also read and written with `GET` and `PUT
   /api/v1/organization/settings/ai/auto-triage`.
-- **Knowledge sources** (**Knowledge** tab): see
+- The sources AI agents cite are on a page of their own:
   [Settings > AI > Knowledge](ai-knowledge-sources.md).
 - If the platform administrator turns off own providers for the installation
   (Console › **AI provider**), a saved own provider stops at its next call and
@@ -261,11 +280,10 @@ opens the right tab.
 - Saving fails with a message when someone else saved a change in the meantime;
   reload and apply yours again.
 
-#### A server or gateway of your own
+### A server or gateway of your own
 {: #ai-server-of-your-own }
 
-From v0.36.2 the **Provider** list has four kinds for a server at an address you
-enter. Before v0.36.2 there is only the first.
+The **Provider** list has four kinds for a server at an address you enter.
 
 | Provider | For a server that speaks |
 |---|---|
@@ -310,9 +328,39 @@ shows and how a person decides what an AI agent proposes. See [AI triage](../api
 
 ## People
 
-Members, teams, roles, service accounts, API keys, AI assistants and directory
+Members, teams, roles, service accounts, API keys and directory
 sync are described in [Team and access](02-team-and-access.md); service accounts
 are also below.
+
+### Service accounts
+
+**Service accounts** (`/settings/service-accounts`) are identities for
+integrations, such as a SIEM export or a ticketing bridge, so no integration
+borrows a person's key. A new account holds no permission. Open it (it opens by
+itself after you create it) to give it a role (**Add role**) and assets through a
+team (**Add to team**), and to see how many assets it sees and its keys. It acts
+only through API keys created on this page; the secret is shown once, and only scopes you hold yourself can be
+given. A service account is never an owner or administrator, never has full data
+access and never signs in.
+
+- **Who can manage them.** Creating or deleting a service account and creating or
+  deleting its keys needs the `service_accounts:manage` permission, which owners
+  and administrators hold and a custom role can carry. If a custom role created
+  service accounts through member management before, add `service_accounts:manage`
+  to it. The API keys of an account (prefixes, scopes, creators) are visible to
+  owners and administrators only, and the last-used address of a key is shown to
+  administrators only.
+- **Read-only or import-only keys.** **Key can** has two choices: read (with the
+  read scopes you tick) or **Import only** (from v0.35.0), which sends scan reports
+  and does nothing else ([Import with an API key](../scanning/ci-import-key.md)). A
+  key with a write scope is refused.
+- **No full data through a team.** A service account cannot be given full data
+  access by joining a team or a team role either; the platform refuses it.
+- **Keys end with the person who made them.** When a member who created keys is
+  offboarded or leaves, or an administrator or owner is demoted to member or
+  viewer, the active keys they created are revoked and audited. The member access
+  report lists them and the offboarding result counts them; recreate those keys
+  under a person who stays.
 
 ## Security
 
@@ -329,9 +377,8 @@ factor, email verification, the IP allowlist, members who have not signed in for
 directory sync tokens, sensor job opt-ins, a verified domain and active support
 access. Each check says **Passed**, **Warning**, **Risk** or **Information**,
 with a link to the page that fixes it, and the page shows a score out of 100
-(the two two-factor checks weigh three times as much as the others; information checks do not count). The same
-score and the first three things to fix are shown under **Needs attention** at the
-top of the settings overview. Below the checks, **Rules you can tighten** (from v0.33.2) lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
+(the two two-factor checks weigh three times as much as the others; information checks do not count).
+Below the checks, **Rules you can tighten** lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
 
 ![The security overview: a score out of 100 and the checks grouped by area]({{ site.baseurl }}/assets/images/user-guide/settings-security-overview.png)
 *Figure: Settings, Security overview.*
@@ -343,8 +390,7 @@ one page with two tabs. **Sign-in** holds two-factor authentication,
 re-verification, email verification for new accounts and the IP allowlist.
 **Joining** holds who may join and be invited, approval of new SSO members,
 personal accounts, verified domains, trusted organizations and the SSO changes
-waiting for an owner. Earlier these were four pages (Authentication, Domains,
-Trusted organizations and SSO approvals); their old addresses open this page. See
+waiting for an owner. See
 [Team and access › Sign-in policy](02-team-and-access.md#sign-in-policy). The
 **Re-verification** section sets how often people confirm their identity again before critical,
 sensitive and routine actions: see
@@ -389,68 +435,12 @@ longer overwrite each other: an edit from an out-of-date copy is refused with
 
 **Settings › Security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
 
-### Service accounts
-
-**Service accounts** (`/settings/service-accounts`) are identities for
-integrations, such as a SIEM export or a ticketing bridge, so no integration
-borrows a person's key. A new account holds no permission: give it a role under
-**Roles** and assets through a team. It acts only through API keys created
-on this page; the secret is shown once, and only scopes you hold yourself can be
-given. A service account is never an owner or administrator, never has full data
-access and never signs in.
-
-- **Who can manage them.** Creating or deleting a service account and creating or
-  deleting its keys needs the `service_accounts:manage` permission, which owners
-  and administrators hold and a custom role can carry. If a custom role created
-  service accounts through member management before, add `service_accounts:manage`
-  to it. The API keys of an account (prefixes, scopes, creators) are visible to
-  owners and administrators only, and the last-used address of a key is shown to
-  administrators only.
-- **Read-only or import-only keys.** **Key can** has two choices: read (with the
-  read scopes you tick) or **Import only** (from v0.35.0), which sends scan reports
-  and does nothing else ([Import with an API key](../scanning/ci-import-key.md)). A
-  key with a write scope is refused.
-- **No full data through a team.** A service account cannot be given full data
-  access by joining a team or a team role either; the platform refuses it.
-- **Keys end with the person who made them.** When a member who created keys is
-  offboarded or leaves, or an administrator or owner is demoted to member or
-  viewer, the active keys they created are revoked and audited. The member access
-  report lists them and the offboarding result counts them; recreate those keys
-  under a person who stays.
-
-## Approvals
-
-**Settings › Organization › Approval rules** (`/settings/approvals`, earlier **Finding
-approvals** under Findings and assets) decides who approves false positives and
-accepted risks, and who is told. The page is a short list of rows. Each row
-says in plain words what is set now and has a **Change** button; its rules are
-below with the other finding settings. An organization that never saved a
-false positive or risk acceptance level has one person decide (from v0.33.1);
-the page says so, and **Always** asks for a second person. The switch
-**High-risk automations and AI knowledge need a second person** sits on this page
-too; it is off by default and only the owner changes it.
-
-- **Who approves** has one row per approval type: **False positives**,
-  **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
-  shows the scan approval mode in force and links to its own page.
-  **What the tiers mean** is folded; open it to read it.
-  From v0.36.4 the **Suppression rules** row follows the two levels above it, and a
-  raised level also applies to [exceptions already in force](exceptions.md#when-the-approval-level-is-raised).
-- **For every request** has three more rows: **Approvers**, **Deadline and high
-  risk** and **Backup contact**.
-- **Change** opens that row's editor, a bottom sheet on a phone, with one
-  **Save**. Without `settings:write` the button reads **View** and opens the
-  same editor read-only, with no **Save**.
-- Changes that are waiting to take effect (see below) are listed together above
-  the rows, each with its time, with one **Cancel the waiting changes** button.
-  The row they affect says when the lower setting takes effect.
-
 ## Findings and assets
 
 - **Finding lifecycle** (`/settings/finding-lifecycle`): your own
   sub-statuses, the moves between statuses and the requirements each move
   needs. See [Exposures and findings](05-exposures-and-findings.md).
-- **Approvals** (`/settings/approvals`): who decides false
+- [**Approval rules**](#approvals) (`/settings/approvals`): who decides false
   positives and accepted risks, and who is told. The **False positives** and
   **Accepted risks** rows set, separately, whether a second person approves:
   **Never** (the default: one person with the approve permission decides), **Only for serious findings** or **Always** (see
@@ -491,6 +481,19 @@ too; it is off by default and only the owner changes it.
   [Mobilization › SLA policies](08-mobilization.md#sla-policies).
 - **Pentest methodology** (`/settings/pentest`): see
   [Validation](07-validation.md#pentest-methodology-and-the-finding-library).
+
+### Leaked credentials
+
+**Leaked credentials** (**Settings > Findings and assets > Leaked credentials**, API `/api/v1/organization/settings/credentials`; owners and
+administrators; from v0.20.0) decides whether the values of leaked secrets found
+for your organization are kept. When it is off, an import keeps only the masked
+form, the credential type and the fingerprint, and nothing can be revealed; values
+already kept stay. The fingerprint of a leaked secret is keyed per organization
+from v0.20.0, so the same password leaked for two organizations no longer has the
+same fingerprint; stored fingerprints are re-keyed on the first start after the
+upgrade, with nothing to do. While the platform default (**Settings > Leaked
+credentials** in the platform console) is unset, values are kept on a self-managed install
+and not kept on a managed service.
 
 ### License policy
 
@@ -718,9 +721,10 @@ are managed by the platform and cannot be added, and at most 50 products can be
 recorded. See
 [How the console judges a sensor's version](../sensors/operate.md#how-the-console-judges-a-sensors-version).
 
-### Capabilities
+### Tool capabilities
+{: #capabilities }
 
-**Capabilities** (`/settings/scanning/capabilities`) is the taxonomy of what
+**Tool capabilities** (`/settings/scanning/capabilities`) is the taxonomy of what
 tools can do; tools are matched to scan steps by capability. The **Platform** tab
 lists built-in capabilities (read-only); the **Custom** tab lists yours. **Add
 capability** (on the Custom tab) sets a display name, a code name, a description,
@@ -785,11 +789,6 @@ creating a break-glass ask for a recent sign-in. See
   GitLab group with a group access token, so the gate shows as a check or
   commit status with comments on the pull request.
 
-### Scanner content
-
-The rules, templates and other content your sensors scan with, and where they
-come from.
-
 ### Content catalog
 
 **Settings › Tools and sensors › Content catalog** (`/settings/content`) is the
@@ -840,22 +839,10 @@ credentials on their own pages.
   and adding or changing a secret needs two-factor authentication set up on
   your account (otherwise the request is refused with `MFA_ENROLLMENT_REQUIRED`).
 
-### Leaked credentials
+### Content freshness
+{: #scanner-content }
 
-**Leaked credentials** (**Settings > Findings and assets > Leaked credentials**, API `/api/v1/organization/settings/credentials`; owners and
-administrators; from v0.20.0) decides whether the values of leaked secrets found
-for your organization are kept. When it is off, an import keeps only the masked
-form, the credential type and the fingerprint, and nothing can be revealed; values
-already kept stay. The fingerprint of a leaked secret is keyed per organization
-from v0.20.0, so the same password leaked for two organizations no longer has the
-same fingerprint; stored fingerprints are re-keyed on the first start after the
-upgrade, with nothing to do. While the platform default (**Settings > Leaked
-credentials** in the platform console) is unset, values are kept on a self-managed install
-and not kept on a managed service.
-
-### Scanner content
-
-**Scanner content** (`/settings/scanning/content`) sets how fresh the
+**Content freshness** (`/settings/scanning/content`) sets how fresh the
 vulnerability databases, templates and rules your sensors scan with must be: how
 often sensors check for updates, and for the Trivy databases, Nuclei templates and
 SAST rules a **Maximum age (hours)**, an optional **Pinned version** and, for
@@ -969,8 +956,7 @@ Step by step, with the permissions, the webhook and troubleshooting:
 1. Click **Connect Jira**. Enter a **Connection name**, the **Jira base URL**
    (for example `https://jira.example.com`), the **Atlassian account
    email**, an optional **Default project key** (for example `SEC`) and an **API
-   token**. The connection is tested when you create it. In v0.35.2 and earlier
-   a good test does not prove the token or its rights: see
+   token**. The connection is tested when you create it: see
    [Check that the rights are right](connect-jira.md#check-that-the-rights-are-right).
 2. **Configure** the connection:
    - the **Default project**;
@@ -984,8 +970,7 @@ Step by step, with the permissions, the webhook and troubleshooting:
    their findings and get check results as comments, and **Changes from Jira**
    (bottom of the page) lets ticket moves reach findings, with or without a
    webhook. See [Connect Jira](connect-jira.md#5-bring-jira-status-changes-back).
-4. **Field mapping** (a button on the connection; in v0.35.x the menu entry
-   **Ticket field mapping**) maps
+4. **Field mapping** (a button on the connection) maps
    OpenCTEM attributes to Jira fields, the Jira fields that come back and the
    status mapping, per project and issue type. Without a mapping, tickets use
    the built-in fields: summary, description, priority (from v0.36.1 from the
@@ -1075,7 +1060,7 @@ it on. See
 
 ### Event forwarding
 
-**Event forwarding** (`/settings/integrations/siem`, called SIEM before) forwards findings, exposures and
+**Event forwarding** (`/settings/integrations/siem`) forwards findings, exposures and
 SLA breaches to **Splunk** through the HTTP Event Collector (HEC).
 
 1. Click **Add Splunk event collector**.
