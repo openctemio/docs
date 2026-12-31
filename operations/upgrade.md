@@ -59,6 +59,7 @@ page.
 | If you | Do this |
 |---|---|
 | have a database outside the Compose stack (`DB_HOST`) | Take a backup with `pg_dump` or your provider's snapshots before you upgrade: backups `backup.sh` took until now hold no data. Take a new one with `backup.sh` afterwards. |
+| run `backup.sh` as a user other than root | After the upgrade, run the `sudo chown` command it prints for `backup-status`, once. Until now a folder owned by root made a good backup end as failed. |
 | want AI applications to ask before they change anything | Choose **Ask before every change** under [When AI has to ask](../user-guide/12-connect-an-ai-assistant.md#when-ai-has-to-ask). From this release the default makes changes at once, for connections that already exist too. |
 | rely on the platform's monthly token limit to cap the spend of your own AI key | Set your own stop under **Settings > AI > Limits** right after the upgrade. |
 | collect the organization's audit log with a program | A platform administrator's entries now carry `platform-admin` as `actor_email`, and no `actor_id` or address. |
@@ -71,6 +72,8 @@ page.
 | A connected AI application makes the changes its person may make [at once](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). Deleting and widening the scan scope still ask; approving, secrets and administration stay out of reach. | Each person can switch on **Ask before each change** for an application. |
 | Skills for AI applications are added [by name](../user-guide/12-connect-an-ai-assistant.md#skills) and updated from there. | People who installed them from the zip file can add them by name. |
 | Organization dashboards name in their lists only what the reader can open. Totals are unchanged. | Nothing. |
+| On dashboards, a reader who sees only part of the data gets named groups of 1 to 4 under **Other**. | Nothing. |
+| The pgBackRest overlay does not start when `DB_HOST` names a database outside the Compose file. | Back that database up with `backup.sh`, `pg_dump` or your provider's snapshots. |
 | Sensor reports left unfinished more than 30 days ago are marked lost at the first start. Their data is kept 30 more days. | The `migrate` step says how many there are. |
 
 ### Before you go back to v0.38.3
