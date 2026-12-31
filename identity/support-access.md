@@ -31,7 +31,7 @@ limited time. Nobody from the platform can read your data without such a grant.
 
 ## Grant access
 
-1. Open **Organization settings > Security > Support access** (`/settings/support-access`).
+1. Open **Settings > Security > Support access** (`/settings/support-access`).
 2. Click **Grant access**. The **Grant support access** dialog opens.
 3. Fill in:
 

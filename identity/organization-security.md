@@ -28,7 +28,7 @@ administrator; see [Microsoft Entra ID](sso-entra-id.md) and [SAML 2.0](sso-saml
 
 ## Where the settings are
 
-**Organization settings > Security > Sign-in** (`/settings/sign-in`) has two tabs:
+**Settings > Security > Sign-in** (`/settings/sign-in`) has two tabs:
 
 - **Sign-in**: **Two-factor authentication** (**Require for owners and administrators**,
   **Require for everyone**, **SSO must prove two-factor**), **Re-verification**, **New accounts**
@@ -58,7 +58,7 @@ change is saved.
 
 ### Steps
 
-1. Open **Organization settings > Security > Sign-in**, tab **Sign-in**, section
+1. Open **Settings > Security > Sign-in**, tab **Sign-in**, section
    **Network restriction**.
 2. Under **IP allowlist**, enter one IP address or CIDR range per line, for example
    `203.0.113.10` or `198.51.100.0/24` (IPv6 works the same, for example `2001:db8::/32`).
@@ -98,7 +98,7 @@ the request is refused rather than let through.
 
 ## Security overview
 
-**Organization settings > Security > Security overview** (`/settings/security`, owners
+**Settings > Security > Security overview** (`/settings/security`, owners
 and administrators) checks how well the organization is protected and lists what to fix first:
 two-factor for owners and administrators, members without a second factor, email verification, the
 IP allowlist, members who have not signed in for 90 days, pending requests to join, API keys that
@@ -106,7 +106,11 @@ expire soon or are unused, idle directory sync tokens, sensor job opt-ins, a ver
 active support access. Each check says **Passed**, **Warning**, **Risk** or **Information**, with a
 link to the page that fixes it, and the page shows a score out of 100 (the two two-factor checks
 weigh three times as much as the others; information checks do not count). The same score and the
-first three things to fix appear under **Needs attention** at the top of the settings overview. Below the checks, **Rules you can tighten** (from v0.33.2) lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
+first three things to fix appear under **Needs attention** at the top of the settings overview.
+
+Below the checks, **Rules you can tighten** lists the rules that block work and are off by default, for
+example approval levels, scan approval, review before inventory and API key lifetime. Each row shows the
+value in force, who last changed it and a link to its page. These rows do not change the score.
 
 ## Security notes
 
