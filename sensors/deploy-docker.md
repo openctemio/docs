@@ -94,7 +94,8 @@ internet-facing sensor with `docker run`:
 {% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-For a sensor that scans internal networks, add `SENSOR_ALLOW_PRIVATE_TARGETS=1`. To pin the host to
+For a sensor that scans internal networks, run `sudo touch /etc/openctem/allow-private` on the host or
+add `SENSOR_ALLOW_PRIVATE_TARGETS=1` ([Private addresses](network.md#what-targets-need)). To pin the host to
 the networks you list (here `10.20.0.0/16`), add `SENSOR_ALLOWED_RANGES` too:
 
 ```bash
@@ -108,19 +109,19 @@ steps in its comments):
 {% include generated/snippets/sensor/console/internet/compose.yaml %}
 ```
 
-No mode or tool flags are needed: the image's default command is `-verbose`,
-the sensor runs as the daemon that takes platform commands, and it enables
-every tool in the image whose binary passes its check. Optional additions:
+No mode or tool flags are needed: the sensor runs as the daemon that takes
+platform commands, and it enables every tool in the image whose binary passes
+its check. Docker shows it as `healthy` or `unhealthy`
+([Is this sensor healthy?](operate.md#is-this-sensor-healthy)). Optional additions:
 `--stop-timeout 45` (Compose: `stop_grace_period: 45s`), `--dns-search .`
 (Compose: `dns_search: .`), and `-e SENSOR_SANDBOX_NETWORK=required` so that no
 tool contacts a target unless its network is confined (see below).
 
-- The image's default command is `-verbose`: the sensor runs as the daemon and
-  takes platform commands. Without `SENSOR_API_URL` the container exits with
+- Without `SENSOR_API_URL` the container exits with
   code 2 and prints the credentials help. To run only scheduled scans and take
   no platform commands, pass `-enable-commands=false` (or `-standalone`).
-- `-daemon`, `-enable-commands` and `SENSOR_TOOLS` / `-tools` still work for
-  one release with a deprecation warning; you no longer need them. To narrow
+- `-daemon`, `-enable-commands` and `SENSOR_TOOLS` / `-tools` are deprecated
+  and still work with a warning; you no longer need them. To narrow
   the tools, use the local policy's `tools.allow`. `-enable-recon`,
   `-enable-vulnscan`, `-enable-secrets`, `-enable-assets`, `-enable-pipeline`
   and `-bootstrap-token` are ignored with a warning. `-agent-id` (use
@@ -246,8 +247,8 @@ Notes:
   sends jobs that need confinement only to such sensors; without one, the
   task waits, and its **Why waiting?** panel says that it needs a sensor whose
   tool network is confined.
-- The profile is Docker's default profile with one rule added (namespace
-  flags for `clone` and `unshare`); the scanners themselves cannot use it. See
+- The profile is Docker's default profile with two rules added
+  ([Tool confinement](security.md#tool-confinement)). See
   the sensor's
   [`docker/seccomp/README.md`](https://github.com/openctemio/sensor/blob/main/docker/seccomp/README.md).
 - Download the profile of the release you run, again at each upgrade.
@@ -272,7 +273,7 @@ cache to other storage).
 
 A **named volume** (as above) is created with the sensor's owner. A **bind
 mount** of a host directory is not: `chown -R 999:999` it first (1001 on the
-per-tool images, 65532 on the slim image), or the sensor stops at start with
+per-tool images), or the sensor stops at start with
 the path, the owner and the fix. See [Run the sensor](run-the-sensor.md#a-bind-mount-instead-of-a-named-volume).
 
 Other mounts:
@@ -298,8 +299,7 @@ it, and when to do so, is in [Back up and restore](operate.md#back-up-and-restor
 
 Sensors installed with a volume on each of `/var/lib/openctem/state`,
 `/var/lib/openctem/outbox` and `/var/lib/openctem/content` keep working
-unchanged. To move one to a single volume (sensor v0.16.0 or later; an older
-image puts unnamed volumes on `outbox/` and `content/` on top of it):
+unchanged. To move one to a single volume:
 
 ```bash
 docker stop openctem-sensor                 # or: docker compose stop sensor
@@ -376,7 +376,7 @@ for it, which it receives over the pinned HTTPS connection.
 |---|---|---|
 | `SENSOR_API_URL` | none (required) | The platform URL. Must reach the API directly; the sensor refuses redirects. |
 | `SENSOR_ALLOWED_RANGES` | none | What the sensor may scan (a shorthand local policy). |
-| `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets. Only `1` or `0` is accepted. Loopback, link-local, cloud metadata and CGNAT addresses stay blocked. |
+| `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets, `0` refuses them; unset, the host file `/etc/openctem/allow-private` decides. Only `1` or `0` is accepted. Loopback, link-local, cloud metadata and CGNAT addresses stay blocked. |
 | `SENSOR_NAME` | `sensor-<hostname>` | Name the sensor proposes; the approver may change it. |
 | `SENSOR_JOIN` | none | The join value of the console's command (organization and platform fingerprints). Not a secret. |
 | `SENSOR_PAIRING_CODE` | none | A single-use pairing code (`XXXX-XXXX`) made ahead of time, for automation. Ignored once paired. |
