@@ -126,6 +126,20 @@ files, restart the gateway (`docker compose restart gateway`). The gateway runs 
 1000 in Compose and 1004 in the all-in-one image, and must be able to read both files. If the issuing CA
 is private, clients must trust it as described for `internal`.
 
+### Moving from `internal` to `acme` or `files`
+
+The gateway leaves its old root certificate in place, and the platform goes on
+handing it to sensors that pair. A new sensor or relay then refuses to pair:
+its log shows `pairing_answer_unsigned`. After the change, move the old root
+aside in the folder `openctem` is in:
+
+```bash
+mv ca/openctem-root-ca.crt ca/openctem-root-ca.crt.unused
+```
+
+Then pair again. Skip this if you put your own root certificate at that path.
+If you go back to `internal`, the gateway writes its root there again.
+
 ### `http`: behind your own TLS proxy
 
 Only when an existing proxy or load balancer already terminates TLS for
