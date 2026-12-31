@@ -63,10 +63,9 @@ sequenceDiagram
    person's membership, that they may use AI, the policy and the permission the tool needs. Reads
    stay inside what the person may read at that moment.
 6. Six tools change something, and none of them closes a
-   finding. A comment is saved at once when the person allowed that for the
-   application; otherwise they confirm it in the console within
-   5 minutes. A reported fix and a change of status (confirm a finding, start work on it)
-   always wait for that confirmation. A proposed
+   finding. From v0.38.4 a change is made at once; it waits for a confirmation in
+   the console only when the organization or the person asked for that (before,
+   a reported fix and a change of status always waited). A proposed
    finding status becomes an approval request, and a pentest finding is saved as
    a draft; another person decides on both. By default the organization's policy
    lets members grant the write scopes too; an administrator can untick them, and

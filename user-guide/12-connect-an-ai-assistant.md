@@ -386,7 +386,7 @@ administrator turned off **Terminal sign-in with a code** in the [policy](#the-p
 ### Skills
 
 From v0.37.0 OpenCTEM comes with skills: short instructions in the open Agent Skills format that show an AI application
-how to work with it. v0.38.3 has eight; earlier releases have the first two.
+how to work with it. From v0.38.3 there are eight; earlier releases have the first two.
 
 | Skill | What it does |
 |---|---|
@@ -399,13 +399,36 @@ how to work with it. v0.38.3 has eight; earlier releases have the first two.
 | `openctem-weekly-report` | Writes a short report on the security work of a week or a month |
 | `openctem-setup` | Gets the connection working and explains why something cannot be seen or done |
 
-**Download the skills** on the **Connect** tab gives you a zip file. It comes from your own server, so it works without
-internet access; the README in it has the steps for each application. When nothing can be installed, tell the application to
-call the tool `get_guide` first: it reads the same instructions over the connection.
+From v0.38.4 you add the skills **by name** from
+[github.com/openctemio/skills](https://github.com/openctemio/skills). The **Connect** tab shows the commands for each
+application.
 
-The skills give no extra rights: a change still goes through the rights of the connection, and you confirm what needs
-confirming. None of them closes a finding, accepts a risk or approves a request. They also work for a team that tracks its
-findings only in Jira. `get_guide` returns the instructions of a skill first, and its other files one by one with `file`.
+| Application | Add the skills | Update later |
+|---|---|---|
+| Claude Code | `claude plugin marketplace add openctemio/skills`, then `claude plugin install openctem@openctem` | `claude plugin marketplace update openctem`, then `claude plugin update openctem@openctem` |
+| Codex | `codex plugin marketplace add openctemio/skills`, then `codex plugin add openctem@openctem` | `codex plugin marketplace upgrade openctem` |
+| Copilot CLI | `copilot plugin marketplace add openctemio/skills`, then `copilot plugin install openctem@openctem` | `copilot plugin update openctem` |
+| Gemini CLI | `gemini extensions install https://github.com/openctemio/skills` | `gemini extensions update openctem` |
+| VS Code | **Chat: Install Plugin from Source**, with the repository address | From the same place |
+
+Cursor, OpenCode, goose and other applications read a skills folder:
+
+```sh
+git clone https://github.com/openctemio/skills openctem-skills
+mkdir -p ~/.agents/skills
+cp -R openctem-skills/skills/. ~/.agents/skills/
+```
+
+Kiro reads `~/.kiro/skills` instead. The Claude app is set up as the **Connect** tab says.
+
+**Without internet access**, download the zip file on the same tab, or in v0.38.3 and older with **Download the
+skills**. It comes from your own server; the README in it has the steps for each application. When nothing can be
+installed, tell the application to call the tool `get_guide` first: it reads the same instructions over the connection.
+
+The skills give no rights of their own: a change still goes through the rights of the connection, and through
+[your choice to be asked](what-your-ai-app-can-do.md#when-it-asks-you-first) when you or your organization made one.
+None of them closes a finding, accepts a risk or approves a request. They also work for a team that tracks its findings
+only in Jira. `get_guide` returns the instructions of a skill first, and its other files one by one with `file`.
 
 ### Test the connection
 
@@ -431,7 +454,8 @@ The consent screen is the one place where you decide. Read it before you choose 
 | **It will be able to, as you:** | The access you grant, one line per permission group: for example **Read findings, vulnerabilities, priorities and remediation groups**, **Read assets**, **Read attack paths**, **Read compliance posture**, **Read pentest campaigns, findings, retests and templates**. A line with a check mark is granted. A struck-through line is not: you do not hold that access in this organization, or **(not allowed by your organization)**. A line with the **Changes data** badge lets it change something; [when it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first) depends on what it does. |
 | The choice above these lines | [How much it may do](#how-much-it-may-do). The lines change with your choice. |
 | **Read what you may read yourself** | The access **Read for you**: all you may read, without administration and secrets. When the application also asks for single parts, this line has a tick you can take away; it then reads only the parts named there. |
-| **Comment, report fixes, send requests** | The access **Everyday work**. Comments and your requests then happen at once; a reported fix still waits for you. |
+| **Comment, report fixes, send requests** | The access **Everyday work**. From v0.38.4 these changes happen at once unless you or your organization asked to be asked. In v0.38.3 and older a reported fix waits for you. |
+| **Ask me before each change** | From v0.38.4: a box you can tick, not ticked at first. The application then asks on a page of OpenCTEM before every change. |
 | **Work on findings for you** | The access **Work on findings**: work on findings as you may yourself. What an application can do with it in this version is under [Change something](what-your-ai-app-can-do.md#change-something). |
 | **Make changes you may make yourself** | The access **Work for you**: also covers **Everyday work**. Not included: administration, approvals, secrets and starting your organization's AI. |
 | **Allow details and evidence of findings** | Shown only when the organization allows it, for a verified application or, from v0.38.3, a sign-in with a code from a terminal. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
@@ -478,7 +502,7 @@ The page lists only the choices that differ. The first one is called **All it as
 than you may do. It starts at the first choice, or at **Read only** for an application nobody vouches for. No choice gives
 more than your role, your organization's policy and the application's own request.
 
-To choose again, connect the application again. What waits for you on a page of OpenCTEM is the same with every choice:
+To choose again, connect the application again. Whether it asks you first is a separate choice:
 [When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
 ### Consent for a terminal sign-in
@@ -536,8 +560,8 @@ when it was connected, when it was last used and from which address, and when it
 A connection made with a code carries the **Terminal sign-in** badge. One that reads details of findings
 carries **Details of findings**; **Stop details of findings** ends that without disconnecting it.
 
-**Ask before each comment** decides for each application whether it asks you before it comments or takes
-back a request. Only you can change it. Where your organization asks before every change, the row says so and there is
+**Ask before each change** (from v0.38.4; **Ask before each comment** before) decides for each application whether it
+asks you first. Only you can change it. Where your organization asks before every change, the row says so and there is
 nothing to switch.
 
 Choose **Disconnect** and confirm **Disconnect {name}?**. The application loses access at once; to
@@ -654,19 +678,21 @@ Every change to the policy is written to the audit log.
 
 ### When AI has to ask
 
-**Organization settings > AI > When AI has to ask** is one choice for the whole organization:
+**Organization settings > AI > When AI has to ask** is one choice for the whole organization. From v0.38.4:
 
 | Choice | What happens |
 |---|---|
-| **Ask before what is hard to take back** (default) | Reading, comments and requests happen at once. The rest waits for the person |
-| **Ask before every change** | Every change waits for the person |
+| **Make changes at once** (default) | A connected application makes the changes its person may make. Only deleting and widening the scan scope ask first |
+| **Ask before every change** | Every change waits for the person on a page of OpenCTEM |
 | **Read only** | Connected applications change nothing |
 
-Under **Kinds of work** you can set one kind differently. Reporting fixes, changing a status, scanning, deleting, sending data out and changing
-many at once always ask, whatever you choose. Approving, passwords and administration are never possible through an AI. A
-change needs an administrator and holds from the next call.
+Under **Kinds of work** you can set one kind to ask or never. Approving, passwords and administration are never possible
+through an AI. A change needs an administrator and holds from the next call. A choice your organization saved before the
+upgrade keeps its meaning.
 
-A connection made before v0.38.0 goes on asking before each comment until its person decides otherwise.
+The default also applies to connections made before the upgrade, unless the organization or the person asks to be asked.
+In v0.38.3 and older the default is **Ask before what is hard to take back**: reading, comments and requests happen at
+once, and reporting fixes and changing a status always ask.
 
 ### Details and evidence of findings
 
@@ -741,8 +767,10 @@ OpenCTEM reduces the risk, and cannot remove it:
 - Hidden characters (invisible text that a person cannot see but a model can read) are removed, and
   secrets such as keys, tokens and passwords are replaced with `[REDACTED]`. Very long fields and very
   large results are cut.
-- The assistant cannot approve anything. What it does at once is small: a comment marked with its name, or a request
-  another person decides. Whatever starts a check, changes a ticket or closes work waits for you on a page of OpenCTEM.
+- The assistant cannot approve anything or close a finding. From v0.38.4 it makes the other changes you may make at once,
+  marked with its name and yours: a reported fix or a change of status can start a check, update a ticket or run your
+  automations, and a ticket already sent or a scan already started cannot be called back. To read each change before it
+  is made, turn on **Ask before each change**.
 
 What stays with you is what the assistant does with the text it reads. A model may still be
 persuaded, so use the assistant in a way that limits the damage.
@@ -753,7 +781,7 @@ persuaded, so use the assistant in a way that limits the damage.
 - **Do not combine OpenCTEM with tools that can send data out in the same session**: web browsing or
   fetching, email, chat, code execution or file upload. If you must, set your client to ask for your
   approval before every call to those tools. Without a way out, injected text cannot move your data.
-- Approve a write action only on the OpenCTEM page, at your own OpenCTEM address, and read the exact
+- When you are asked, approve a write action only on the OpenCTEM page, at your own OpenCTEM address, and read the exact
   text shown. Never approve from a link that came from a finding or from the assistant's answer.
 - Prefer clients that show each tool call and its arguments and ask before running a tool.
 
@@ -771,8 +799,8 @@ persuaded, so use the assistant in a way that limits the damage.
   permissions. Turn off **API keys on the MCP server** if you do not use them.
 - Review the connections of everyone regularly and end the ones you do not recognize. **AI
   assistants** (Policy > Access) is the switch that turns all assistants off at once.
-- If people should read each comment before it is saved, choose **Ask before every change** under
-  [When AI has to ask](#when-ai-has-to-ask).
+- If people should read each change before it is made, choose **Ask before every change** under
+  [When AI has to ask](#when-ai-has-to-ask). Without it, changes are made at once.
 - Leave [details and evidence](#details-and-evidence-of-findings) off unless you accept that they reach the model providers of
   these applications.
 - Watch the audit log for unusual volumes of MCP tool calls.
@@ -853,10 +881,11 @@ For security reviewers.
 - **Writes.** Six tools change something, each behind an access the policy allows or not. An
   organization that never narrowed the policy allows every access (from v0.33.1), and an application gets one only when it
   asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied and
-  `update_findings` confirms one finding or starts work on it, each after the person confirmed it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
+  `update_findings` confirms one finding or starts work on it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
   decides; `draft_pentest_finding` saves a draft that another campaign member confirms. None of them closes a finding or
-  changes its severity. A confirmation is bound to the connection, the tool and the exact arguments, lasts 5 minutes and
-  is used once. API keys change nothing.
+  changes its severity. From v0.38.4 a change is made at once unless the person or the organization asked to be asked. A
+  confirmation is bound to the connection, the tool and the exact arguments and is used once; it waits 15 minutes for the
+  person's answer, and the application then has 5 minutes to carry it out. API keys change nothing.
 - **Network and abuse controls.** The browser-origin guard, the organization's IP allowlist and a
   per-address rate limit run before authentication; each connection is limited to 3600 requests per
   hour, and so is each person over all their connections. List tools return at most 100 rows per page and say whether there are more (`has_more`,

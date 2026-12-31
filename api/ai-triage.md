@@ -32,7 +32,8 @@ finding data. Saving needs an owner or administrator with `settings:write` and a
 is audited without the key. (A "recent sign-in" on this page is a
 [sensitive action](authentication.md#step-up-for-sensitive-actions): it is asked for only when the
 organization turned that on.) An own provider is subject to the same consent, data-egress policy,
-monthly token cap and rate limit as platform mode; each result records the provider and model.
+rate limit as platform mode; each result records the provider and model. Up to v0.38.3 the platform's monthly token cap
+applies too. From v0.38.4 it does not: the organization sets its own monthly stop, or none.
 
 Platform mode needs a provider set by the operator, in the platform console or with
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (provider and model:
@@ -208,7 +209,7 @@ AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
   request over that is refused as a whole with `429` `AI_QUEUE_FULL_PERSON` or
   `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
   Before v0.36.1 the limit was 10 requests a minute per organization.
-- Use is limited by the organization's monthly token limit (2,000,000 by default,
+- Use of the platform's AI is limited by the organization's monthly token limit (2,000,000 by default,
   `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`). From v0.36.3 a platform administrator can set another limit
   for one organization. When the monthly count cannot be read, automatic triage waits and an AI
   agent's own run is refused (`budget_unavailable`).

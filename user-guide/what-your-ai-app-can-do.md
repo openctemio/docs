@@ -67,12 +67,12 @@ finding, lower a severity, read a password or change settings.
 
 | You ask | Tool | What happens | From |
 |---|---|---|---|
-| Write a comment | `add_finding_comment` | Saved at once when you allowed **Everyday work** or **Work for you**. Otherwise you confirm each one, as on v0.37.0. A comment that the client of a pentest will read always waits for you | all |
-| Confirm that this finding is real | `update_findings` | **You always confirm it.** The page shows the finding, its status before and after, and what follows: ticket updates, your automations, and whether it can be undone. One finding at a time | v0.38.2 |
+| Write a comment | `add_finding_comment` | Saved at once, unless you or your organization [ask to be asked](#when-it-asks-you-first). A comment for the client of a pentest is saved at once only when the application names that audience; otherwise it is refused | all |
+| Confirm that this finding is real | `update_findings` | Done at once, unless you are asked. It can update tickets and run your automations. One finding at a time. In v0.38.3 and older you always confirm it | v0.38.2 |
 | Start work on this finding | `update_findings` | The same. Whoever fixes findings can start those assigned to them | v0.38.2 |
-| Say that I fixed these findings | `report_fix` | **You always confirm it.** The page shows the findings and what follows: a check, ticket updates, your automations. The findings stay open until the fix is checked. At most 200 at a time | v0.38.0 |
+| Say that I fixed these findings | `report_fix` | Done at once, unless you are asked. It can start a check, update tickets and run your automations. The findings stay open until the fix is checked. At most 200 at a time. In v0.38.3 and older you always confirm it | v0.38.0 |
 | Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | Files a request in your name. Another person decides it, never you. The finding does not change | all |
-| Take my request back | `withdraw_request` | At once when the same application filed it. Otherwise you confirm it | v0.38.0 |
+| Take my request back | `withdraw_request` | At once, unless you are asked. In v0.38.3 and older only when the same application filed it | v0.38.0 |
 | Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it | all |
 
 **Not possible through an application in this version:** assigning a finding, changing a severity, and creating or changing
@@ -91,24 +91,26 @@ When something is refused, the answer says why, so that nobody asks an administr
 
 ### When it asks you first
 
-Three choices decide this. The strictest one counts.
+From v0.38.4 a connected application makes changes at once, in your name. This includes applications you connected
+before. It asks you first only when:
 
-1. **What cannot be switched off.** Reporting a fix, changing a status, scanning, deleting, sending data out
-   and changing many things at once always ask. No tool scans, deletes, sends data out or changes many
-   things at once; the rule already holds for tools that may come.
-2. **Your organization.** Under **Organization settings > AI > When AI has to ask** an administrator
-   chooses **Ask before what is hard to take back** (the default), **Ask before every change** or
-   **Read only**, and can set one kind of work differently.
-3. **You.** Under **Organization settings > You > My connected AI apps** you switch
-   **Ask before each comment** on or off for each application. It also covers taking back a request.
+1. **Your organization asks.** Under **Organization settings > AI > When AI has to ask** an administrator chooses
+   **Make changes at once** (the default), **Ask before every change** or **Read only**, and can set one kind of work to
+   ask or never.
+2. **You ask.** Tick **Ask me before each change** when you connect, or switch **Ask before each change** on for the
+   application under **Organization settings > You > My connected AI apps**.
+3. **It would delete for good or widen what is scanned.** These always ask. No tool does either in this version.
 
-An application you connected before v0.38.0 goes on asking before each comment until you switch that off
-or connect it again and allow **Everyday work** or **Work for you**. You see these two only when the application
-asks for them.
+Approving, secrets and administration are never possible through an application. Each change is written to the audit log
+and the history with your name and the application's.
 
-To confirm, open the link the application gives you, read the page and choose **Confirm** or **Refuse**.
-You and the application together have five minutes from the moment it asked. If a finding changed in the
-meantime, nothing is done and the page says what changed.
+In v0.38.3 and older, comments and requests happen at once when you allowed it, and reporting a fix or changing a status
+always waits for you.
+
+When you are asked, open the link the application gives you, read the page and choose **Confirm** or **Refuse**. From
+v0.38.4 the request waits 15 minutes for your answer, and the application has 5 minutes after you confirm to carry it
+out (before: five minutes from the moment it asked). If a finding changed in the meantime, nothing is done and the page
+says what changed.
 
 ### Limits on changes
 

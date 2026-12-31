@@ -17,9 +17,9 @@ See how it works: [Backup and restore flow](../how-it-works/operations/backup-re
 ## What to back up
 
 {: .warning }
-`backup.sh` saves the database that comes with the Compose file. If your installation uses a database outside it
-(`DB_HOST`), back that database up with its own tools (`pg_dump`, or your provider's snapshots) until a later release does
-it for you.
+If your installation uses a database outside the Compose file (`DB_HOST`): from v0.38.4 `backup.sh` saves and restores that
+database. In v0.38.3 and older it saved the unused bundled database and reported success, so **those backups hold no data**.
+Upgrade, then take a new backup.
 
 | What | Where | Why |
 |---|---|---|

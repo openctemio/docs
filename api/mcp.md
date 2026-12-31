@@ -17,13 +17,14 @@ campaign". What a person can ask, in everyday words, is in
 It reuses the same tenant-scoped read services as the REST API. Six tools change something, and none of them closes a finding or approves anything:
 
 - `add_finding_comment` adds a comment;
-- `report_fix` (v0.38.0) says that findings are fixed. The person always confirms it;
-- `update_findings` (v0.38.2) confirms one finding as real or starts work on it. The person always confirms it;
+- `report_fix` (v0.38.0) says that findings are fixed;
+- `update_findings` (v0.38.2) confirms one finding as real or starts work on it;
 - `propose_finding_status` files a false positive or accepted risk that another person decides;
 - `withdraw_request` (v0.38.0) takes such a request back;
 - `draft_pentest_finding` saves a draft that another campaign member confirms.
 
-Each runs only for a person's OAuth connection that was given its write scope; API keys cannot change
+From v0.38.4 a change is made at once unless the person or the organization asked to be asked
+([when a change waits](#when-a-change-waits)). Each runs only for a person's OAuth connection that was given its write scope; API keys cannot change
 anything. By default the organization's policy lets members give write scopes; an administrator
 unticks them on the **Policy** tab.
 
@@ -297,9 +298,9 @@ A tool without a version in its row is in every version.
 | `campaign_report_stats` | `campaign_id` | working counts by severity and status (drafts included), CVSS, progress | `pentest:campaigns:read` |
 | `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below); not available while the scope module is off | `attack_surface:scope:read` |
 | `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment ([when it asks](#adding-a-comment)) | `findings:comment` |
-| `report_fix` | `finding_ids` (1 to 200), `note` (what was changed, at most 2000 characters), `commit`, `confirmation_id` | from v0.38.0: says that findings in progress are fixed, after the person confirms it. They stay open as `fix_applied` until the fix is checked. For findings assigned to the person or their group, or on an asset they own | `findings:fix_apply` |
-| `update_findings` | `finding_ids` (exactly one), `status` (`confirmed` or `in_progress`), `reason` (at most 1000 characters), `confirmation_id` | from v0.38.2: confirms a finding as real or starts work on it, after the person confirms it ([more](#changing-a-status)) | `findings:status`; or `findings:fix_apply` to start work on a finding of one's own. The connection needs `mcp:findings.work` or `mcp:write` |
-| `withdraw_request` | `approval_id`, `confirmation_id` | from v0.38.0: takes back a pending request of the person; at once when the same application filed it and need not ask, otherwise after they confirm it | `findings:write` or `findings:request` |
+| `report_fix` | `finding_ids` (1 to 200), `note` (what was changed, at most 2000 characters), `commit`, `confirmation_id` | from v0.38.0: says that findings in progress are fixed ([when it asks](#when-a-change-waits)). They stay open as `fix_applied` until the fix is checked. For findings assigned to the person or their group, or on an asset they own | `findings:fix_apply` |
+| `update_findings` | `finding_ids` (exactly one), `status` (`confirmed` or `in_progress`), `reason` (at most 1000 characters), `confirmation_id` | from v0.38.2: confirms a finding as real or starts work on it ([more](#changing-a-status)) | `findings:status`; or `findings:fix_apply` to start work on a finding of one's own. The connection needs `mcp:findings.work` or `mcp:write` |
+| `withdraw_request` | `approval_id`, `confirmation_id` | from v0.38.0: takes back a pending request of the person; at once unless the person is asked ([when](#when-a-change-waits)) | `findings:write` or `findings:request` |
 | `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), all required; `expires_at` (accepted only). `closure_reason` for `false_positive`: `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code`. For `accepted`: `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` | an approval request in the person's name, decided by another person (see below) | `findings:write`; from v0.37.0 also `findings:request`, which the Remediator and Remediation lead roles hold |
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
@@ -324,22 +325,31 @@ person whose role reads it in the web console.
 
 `get_asset` and `search_assets` return console links only when the operator set `APP_URL`.
 
+### When a change waits
+
+From v0.38.4 a change of a connected application is made at once. It waits for the person when the organization chose
+**Ask before every change** or set that kind of work to ask, or when the person asked to
+[be asked first](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). This also covers connections made
+before the upgrade. In v0.38.3 and older `report_fix` and `update_findings` always wait, and comments and taking back a
+request wait unless the person allowed `mcp:work` or `mcp:write`.
+
+A change that waits takes two calls:
+
+1. The first call returns a link to `/mcp/confirm/<id>` in OpenCTEM. The person who connected the application checks the
+   exact change there and chooses **Confirm** or **Refuse**.
+2. The second call has the same arguments plus `confirmation_id`.
+
+A confirmation is bound to the connection, the tool and the arguments and is used once. From v0.38.4 it waits 15 minutes
+for the person's answer and the application has 5 minutes after that to use it; before, five minutes from the request.
+
 ### Adding a comment
 
-From v0.38.0 a comment is saved at once when the person allowed `mcp:work` or `mcp:write` for this
-application, and neither the person nor the organization asked to
-[be asked first](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). A comment for the
-client of a pentest always waits. Everywhere else, and always on v0.37.0 and older, the person confirms it:
-`add_finding_comment` does not write on its first call. It returns a link to
-`/mcp/confirm/<id>` in OpenCTEM; the person who connected the application checks the exact comment
-and its visibility there and chooses **Confirm** or **Refuse**. The assistant then calls the tool
-again with the same arguments plus `confirmation_id`. A confirmation is bound to the connection, the
-tool and the arguments, lasts five minutes from the request and is used once. `report_fix` and `update_findings` always work this way. The comment is internal and never sent
-to integrations; on a pentest finding it is visible to the campaign team only, unless `visibility`
-is `client`, which only the campaign lead or a reviewer may set. Text with hidden characters is
-refused. From v0.36.4 the page shows the whole text and, as a field of its own, who can read it; a change
-that cannot be shown in full is refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`, `mcp_action.confirmed`,
-`mcp_action.refused`).
+The comment is internal and never sent to integrations. On a pentest finding it is visible to the campaign team only,
+unless `visibility` is `client`, which only the campaign lead or a reviewer may set. From v0.38.4 such a comment is saved
+at once only when the application names that audience; otherwise it is refused. Text with hidden characters is refused.
+From v0.36.4 the confirmation page shows the whole text and, as a field of its own, who can read it; a change that cannot
+be shown in full is refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`,
+`mcp_action.confirmed`, `mcp_action.refused`).
 
 From v0.38.0 one application makes at most 100 changes an hour and 500 a day for a person, and the same
 comment sent twice within ten minutes is stored once.
@@ -347,14 +357,11 @@ comment sent twice within ten minutes is stored once.
 ### Changing a status
 
 From v0.38.2 `update_findings` sets one finding to `confirmed` or `in_progress`, as the status button of the console does. It
-never closes, dismisses or reopens a finding. It works in two calls, like a comment that waits:
+never closes, dismisses or reopens a finding. When the change [waits](#when-a-change-waits), the page shows the finding,
+its status before and after, the reason, what follows (linked tickets, automations) and whether it can be undone.
 
-1. The first call returns a link. The page shows the finding, its status before and after, the reason, what follows
-   (linked tickets, automations) and whether it can be undone. The person chooses **Confirm** or **Refuse**.
-2. The second call has the same arguments plus `confirmation_id`.
-
-The person is not asked when the change cannot be made: the finding already has the status, is closed, the move does not
-exist from its status, or the organization asks for a longer reason. The answer then says why. Read
+The change is refused, and nobody is asked, when it cannot be made: the finding already has the status, is closed, the
+move does not exist from its status, or the organization asks for a longer reason. The answer then says why. Read
 `list_finding_transitions` first to see the moves.
 
 ### Details of a finding
@@ -506,7 +513,7 @@ tokens are refused. Changing the policy, the registered applications or an acces
 | `GET /api/v1/mcp-access/requests`, `POST .../{id}/approve`, `POST .../{id}/deny` | `settings:read`; `settings:write` | Members' access requests; approving adds the publisher host to the approved publishers |
 | `GET /api/v1/mcp-access/my-connections`, `DELETE .../{id}` | any member | Your own connected applications |
 | `POST /api/v1/mcp-access/my-connections/{id}/person-reach` | the connection's person | From v0.38.3: let an older connection read what its person reads. Needs a recent sign-in |
-| `POST`, `DELETE /api/v1/mcp-access/my-connections/{id}/ask-first` | the connection's person | From v0.38.0: make the application ask before each comment, or not. Not asking needs a recent sign-in |
+| `POST`, `DELETE /api/v1/mcp-access/my-connections/{id}/ask-first` | the connection's person | From v0.38.0: make the application ask before each change (before v0.38.4: each comment), or not. Not asking needs a recent sign-in |
 | `POST /api/v1/mcp-access/my-connections/{id}/without-details`, `POST /api/v1/mcp-access/connections/{id}/without-details` | the connection's person; owner or administrator | From v0.38.0: stop details of findings for one connection |
 | `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | `ai_connections:manage` (owners and administrators; before v0.38.3 the role) | Every connection in the organization |
 | `GET /api/v1/mcp-access/confirmations/{id}`, `POST .../approve`, `POST .../deny` | the connection's person | Confirm or refuse a write action |

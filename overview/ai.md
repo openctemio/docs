@@ -98,7 +98,8 @@ the administrator allows it.
 4. Leave the use cases on **Suggest**.
 5. Open a finding and press **AI triage**.
 
-Costs are bounded by a monthly token limit per organization
+On the platform's AI, costs are bounded by a monthly token limit per organization. From v0.38.4 an organization on its own
+AI key or AI worker is not under that limit, and sets its own monthly stop if it wants one
 ([AI settings](../user-guide/10-settings-and-integrations.md#ai)).
 
 ## Read next

@@ -31,6 +31,78 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.3 to v0.38.4
+
+No new required setting. Back up first. The `migrate` step makes fifteen changes to the database, and the API does not
+need to stop for them. Do not stop the migration while it runs. Take the Compose file and the images from the same release.
+If you come from v0.38.2 or older, install v0.38.4 directly and read the sections below too.
+
+What the changes do:
+
+1. A finding can name a reviewer beside the person who fixes it (three empty columns and one index on findings).
+2. The package list of a host keeps the time it was read.
+3. The search of the audit log gets a new index, and the old one is dropped. About 25 seconds and 11 MB for a million
+   entries; the log stays in use.
+4. A connected AI application's connection records how it makes changes.
+5. An organization on its own AI key counts its tokens apart. The tokens it used this month are copied to the new count.
+6. A sensor report left unfinished keeps the time it was found.
+7. One platform setting about who sets up sign-in, without effect yet.
+
+### Known issues
+
+The pgBackRest overlay backs up only the bundled PostgreSQL. With `DB_HOST` naming another database, use `backup.sh`.
+
+Asking to join an organization by e-mail domain still fails when the domain asks for approval and gives the role
+**Remediator**, as in v0.38.3. Let the person join as **Viewer** or **Member**, then change their role on the **Members**
+page.
+
+A relay sensor for vulnerability data registers, but the platform does not recognise that it can relay, as in v0.38.3.
+**Feed delivery** says "it does not report that it can relay" and does not offer the sensor. Until this is fixed, a server
+without internet access can load the data from
+[a mirror on your network](vulnerability-feed-setup.md#option-2-set-a-mirror) or, on Docker Compose, from
+[a bundle directory](vulnerability-feed-setup.md#option-3-provide-a-bundle-directory).
+
+To use the relay sensor now, add the missing capability on the server. Replace `openctem-postgres-1` if your database
+container has another name:
+
+```bash
+echo "INSERT INTO capabilities (name, display_name, description, category, is_builtin) VALUES ('feed.relay@1','Feed relay','Relays the signed feeds','platform',true) ON CONFLICT DO NOTHING;" \
+  | docker exec -i openctem-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+```
+
+1. Within a minute the sensor is offered under **Feed delivery**. Tick it, choose **Relay** and save.
+2. Restart the relay sensor's container. Otherwise it can wait up to 15 minutes before it asks again.
+3. The first full import takes about 20 to 45 minutes.
+
+Keep this row until you run a release that fixes the fault. Removing it earlier stops the relay.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| have a database outside the Compose stack (`DB_HOST`) | Take a backup with `pg_dump` or your provider's snapshots before you upgrade: backups `backup.sh` took until now hold no data. Take a new one with `backup.sh` afterwards. |
+| run `backup.sh` as a user other than root | If it ends "FAILED" with a complete backup, `server/deploy/backup-status` belongs to root. Give the folder to that user with `sudo chown`. |
+| want AI applications to ask before they change anything | Choose **Ask before every change** under [When AI has to ask](../user-guide/12-connect-an-ai-assistant.md#when-ai-has-to-ask). From this release the default makes changes at once, for connections that already exist too. |
+| rely on the platform's monthly token limit to cap the spend of your own AI key | Set your own stop under **Settings > AI > Limits** right after the upgrade. |
+| collect the organization's audit log with a program | A platform administrator's entries now carry `platform-admin` as `actor_email`, and no `actor_id` or address. |
+| read the export of compliance controls with a script | A control nobody assessed is now **Not assessed**, with an empty priority. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| A connected AI application makes the changes its person may make [at once](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). Deleting and widening the scan scope still ask; approving, secrets and administration stay out of reach. | Each person can switch on **Ask before each change** for an application. |
+| Skills for AI applications are added [by name](../user-guide/12-connect-an-ai-assistant.md#skills) and updated from there. | People who installed them from the zip file can add them by name. |
+| Organization dashboards name in their lists only what the reader can open. Totals are unchanged. | Nothing. |
+| On dashboards, a reader who sees only part of the data gets named groups of 1 to 4 under **Other**. | Nothing. |
+| Sensor reports left unfinished more than 30 days ago are marked lost at the first start. Their data is kept 30 more days. | The `migrate` step says how many there are. |
+
+### Before you go back to v0.38.3
+
+Going back does not undo the database changes: start v0.38.3 without its `db-check` and `migrate` steps, as under
+[Rollback](#rollback). Connections keep working, and the older server asks before a reported fix and a change of status
+again.
+
 ## From v0.38.2 to v0.38.3
 
 No new required setting. Back up first. The `migrate` step makes six changes to the database, and the API does not need to
@@ -51,7 +123,7 @@ What the six changes do:
 
 Asking to join an organization by e-mail domain fails when the domain asks for approval and gives the role
 **Remediator**. Approving a join request as Remediator fails too. Let the person join as **Viewer** or **Member**, then
-change their role on the **Members** page. This is fixed in the next release.
+change their role on the **Members** page.
 
 ### Check before you upgrade
 

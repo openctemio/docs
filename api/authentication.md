@@ -14,7 +14,7 @@ OpenCTEM has one credential per audience. Use the one that matches what you are 
 |---|---|---|
 | A person in the web console | a session (cookies, managed by the console) | yes, within your role |
 | A script, report job or dashboard reading data | a tenant API key `oct_...` | no, keys are read-only |
-| An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments, fixes the person confirms, and proposals and pentest drafts another person decides ([what it may change](../user-guide/what-your-ai-app-can-do.md#change-something)) |
+| An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments, reported fixes and status changes (at once, or confirmed by the person when asked for), and proposals and pentest drafts another person decides ([what it may change](../user-guide/what-your-ai-app-can-do.md#change-something)) |
 | An integration that needs its own identity (SIEM export, ticketing bridge) | an API key minted for a [service account](#service-accounts) | no, keys are read-only |
 | A scheduled job or scanner that sends scan reports | an [import-only key](#import-only-keys) of a service account (v0.35.0 and later) | only report uploads |
 | A sensor | a sensor key `octs_...` (obtained by pairing or an enrollment token `octe_...`) | sensor results only |
