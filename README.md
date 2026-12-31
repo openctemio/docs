@@ -148,6 +148,8 @@ A release needs no commit in this repository:
 - **What changed.** `scripts/release_pages.py` writes `operations/releases/<version>.md` for
   the recent releases from the changelog entries of each release tag (upgrade notes first).
   The hand-written per-release guides in `operations/upgrade.md` explain what needs judgement.
+- **Picture sizes.** `scripts/image_sizes.py` gives every picture its width and height right before
+  Jekyll runs, so the text does not jump while pictures load. Do not write them by hand.
 - **When.** The site rebuilds on every push, every 6 hours, and when the platform's Release
   Feed run sends `release-published`. `versions-monitor` fails and opens a `stale-versions`
   issue when the published site lags the latest release for more than a day.

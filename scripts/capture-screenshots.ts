@@ -1004,8 +1004,8 @@ const shots: Shot[] = [
   { section: 'website', name: 'exposure-flow-dark', width: 1440, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: flowEnd } },
   { section: 'website', name: 'scope-entries', width: 1360, route: '/scope' },
   { section: 'website', name: 'assets-domains', width: LANG === 'vi' ? 1480 : 1360, route: '/assets?types=domain,subdomain' },
-  // One path of several steps, with the findings on it.
-  { section: 'website', name: 'exposure-chains', clip: { x: 257, y: 0, width: 1183, height: 820 }, width: 1440, height: 820, route: '/attack-paths', open: openPath, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 620 } },
+  // The list with every route; on the phone one path with its steps.
+  { section: 'website', name: 'exposure-chains', width: 1360, route: '/attack-paths', phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 620 } },
   // One finding with its retests.
   { section: 'website', name: 'retest-queue', width: 1360, route: () => retestedId && `/findings/${retestedId}`, open: openValidationTab, phone: { from: (p) => p.getByRole('tablist').first(), max: 720 } },
   { section: 'website', name: 'remediation', width: 1360, route: '/remediation' },

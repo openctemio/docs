@@ -60,6 +60,9 @@ jobs:
       - name: Pages take every release from the generated data
         run: python3 scripts/check_versions.py .
 
+      - name: Width and height of every picture
+        run: python3 scripts/image_sizes.py .
+
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
