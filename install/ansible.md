@@ -457,7 +457,8 @@ A relay sensor downloads the signed feeds so the API makes no outbound feed requ
 - **On another host:** `sudo openctem-relay-command` prints one block to paste there. **Issue token** in the
   console is not for relays.
 
-Details: `docs/FEED-RELAY.md` in the openctem-ansible repository.
+Full steps and checks: [Feed relay, step by step](../operations/feed-relay-guide.md). Kit details:
+`docs/FEED-RELAY.md` in the openctem-ansible repository.
 
 ## Monitoring
 

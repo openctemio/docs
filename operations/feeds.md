@@ -142,7 +142,7 @@ with is a **relay token**: the platform designates its sensor as soon as it enro
 reports the feed relay, up to three relays, and writes a critical audit entry. A fourth is
 enrolled but not used, and the card names it. **Issue token** in the console is not for relays. The relay's job-signing key is read on the
 platform server, never from the API. Step by step:
-[Option 4](vulnerability-feed-setup.md#option-4-relay-through-a-sensor).
+[Feed relay, step by step](feed-relay-guide.md).
 
 Requirements and the console step:
 
