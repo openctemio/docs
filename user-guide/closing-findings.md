@@ -25,7 +25,7 @@ Nothing else counts as proof of a fix. These never close a finding:
 - A scan whose template release changed since the finding was raised. The
   results of two releases are not comparable, so this does not prove a fix.
 
-From v0.37.0, for a finding on an internal address, also a scan that took another way through the network than the scan
+For a finding on an internal address, also a scan that took another way through the network than the scan
 that last saw it: directly, or through another [proxy pool](../sensors/proxies.md#where-a-pool-leads). The timeline says
 why the finding stays open. An automatic retest that took another way is inconclusive; a retest a person starts counts. An organization that
 never had a proxy pool sees no change.
@@ -297,7 +297,7 @@ Retests also need evidence that survives a second look:
 
 ### A check without a result
 
-From v0.38.3 a finding stays open when the check that found it has no result, because it was not sent or got no answer. Its
+A finding stays open when the check that found it has no result, because it was not sent or got no answer. Its
 timeline says why.
 
 - A sensor that confines its tools sends only web checks with nuclei: findings of other ports and protocols, and of your own

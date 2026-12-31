@@ -225,7 +225,7 @@ see which steps did not finish and why. Details: [Scans and scan runs](scanning/
 - **Assets**: the subdomains, addresses, services and certificates the scan found, merged into one
   inventory.
 - **Findings**: each weakness on an asset, with its severity, priority and evidence. Open one to
-  triage it, assign it or ask for a retest. A finding closes when a retest or a later scan confirms
+  triage it, assign it or ask for a [retest](user-guide/07-validation.md). A finding closes when a retest or a later scan confirms
   the fix, or when a person who may verify fixes closes it with a note.
 - **Discovery > Exposures**: attack-surface changes such as new subdomains, open ports or expiring
   certificates.

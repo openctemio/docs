@@ -108,7 +108,7 @@ It depends on where the application calls from. The browser you sign in with doe
   `NODE_EXTRA_CA_CERTS`, Codex the one in `CODEX_CA_CERTIFICATE`. For the certificate of another authority, name its file in
   the same way: `export NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. Never turn certificate checking off.
 - **A cloud session of Claude Code** does not run on your computer, so do not expect it to reach an internal address.
-- **The server has no way to the internet?** From v0.38.1 it uses a stored copy of the page on which the publisher
+- **The server has no way to the internet?** It uses a stored copy of the page on which the publisher
   describes the application, and the consent screen says from which day. Copies for Claude Code, Claude and Visual Studio
   Code come with the release. We tried this to the end with Claude Code only.
 
@@ -393,7 +393,7 @@ how to work with it.
 | `openctem-weekly-report` | Writes a short report on the security work of a week or a month |
 | `openctem-setup` | Gets the connection working and explains why something cannot be seen or done |
 
-From v0.38.4 you add the skills **by name** from
+You add the skills **by name** from
 [github.com/openctemio/skills](https://github.com/openctemio/skills). The **Connect** tab shows the commands for each
 application.
 
@@ -447,11 +447,11 @@ The consent screen is the one place where you decide. Read it before you choose 
 | **It will be able to, as you:** | The access you grant, one line per permission group: for example **Read findings, vulnerabilities, priorities and remediation groups**, **Read assets**, **Read attack paths**, **Read compliance posture**, **Read pentest campaigns, findings, retests and templates**. A line with a check mark is granted. A struck-through line is not: you do not hold that access in this organization, or **(not allowed by your organization)**. A line with the **Changes data** badge lets it change something; [when it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first) depends on what it does. |
 | The choice above these lines | [How much it may do](#how-much-it-may-do). The lines change with your choice. |
 | **Read what you may read yourself** | The access **Read for you**: all you may read, without administration and secrets. When the application also asks for single parts, this line has a tick you can take away; it then reads only the parts named there. |
-| **Comment, report fixes, send requests** | The access **Everyday work**. From v0.38.4 these changes happen at once unless you or your organization asked to be asked. In v0.38.3 and older a reported fix waits for you. |
-| **Ask me before each change** | From v0.38.4: a box you can tick, not ticked at first. The application then asks on a page of OpenCTEM before every change. |
+| **Comment, report fixes, send requests** | The access **Everyday work**. These changes happen at once unless you or your organization asked to be asked. |
+| **Ask me before each change** | A box you can tick, not ticked at first. The application then asks on a page of OpenCTEM before every change. |
 | **Work on findings for you** | The access **Work on findings**: work on findings as you may yourself. What an application can do with it in this version is under [Change something](what-your-ai-app-can-do.md#change-something). |
 | **Make changes you may make yourself** | The access **Work for you**: also covers **Everyday work**. Not included: administration, approvals, secrets and starting your organization's AI. |
-| **Allow details and evidence of findings** | Shown only when the organization allows it, for a verified application or, from v0.38.3, a sign-in with a code from a terminal. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
+| **Allow details and evidence of findings** | Shown only when the organization allows it, for a verified application or a sign-in with a code from a terminal. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
 | **You will be sent back to** | The address your browser returns to after you choose. For Claude on the web it is a `claude.ai` address; for an application on your computer it is `127.0.0.1` or `localhost`. If it is a host you do not recognize, choose **Cancel**. |
 | **Only continue if you started this** | The application runs on your own computer, where any program could use the same name. Continue only if you just asked the assistant to connect. |
 | **Your organization has not approved this application** | The organization has not approved the application's publisher. **Allow** is disabled. Members see **Request access**; administrators see **Allow {host} for {organization}**. See [the next section](#if-your-organization-has-not-approved-the-application). |
@@ -464,7 +464,7 @@ time.
 
 ### What a connection reads
 
-From v0.38.3 a connection made in the browser or with a code reads what its person may read, checked at every request.
+A connection made in the browser or with a code reads what its person may read, checked at every request.
 
 - An owner, an administrator or a role with full data access reads through it what they read in the console. When the person
   loses the role, the next request reads less.
@@ -553,7 +553,7 @@ when it was connected, when it was last used and from which address, and when it
 A connection made with a code carries the **Terminal sign-in** badge. One that reads details of findings
 carries **Details of findings**; **Stop details of findings** ends that without disconnecting it.
 
-**Ask before each change** (from v0.38.4; **Ask before each comment** before) decides for each application whether it
+**Ask before each change** decides for each application whether it
 asks you first. Only you can change it. Where your organization asks before every change, the row says so and there is
 nothing to switch.
 
@@ -671,7 +671,7 @@ Every change to the policy is written to the audit log.
 
 ### When AI has to ask
 
-**Settings > AI > When AI has to ask** is one choice for the whole organization. From v0.38.4:
+**Settings > AI > When AI has to ask** is one choice for the whole organization:
 
 | Choice | What happens |
 |---|---|
@@ -684,12 +684,11 @@ through an AI. A change needs an administrator and holds from the next call. A c
 upgrade keeps its meaning.
 
 The default also applies to connections made before the upgrade, unless the organization or the person asks to be asked.
-In v0.38.3 and older the default is **Ask before what is hard to take back**: reading, comments and requests happen at
-once, and reporting fixes and changing a status always ask.
+
 
 ### Details and evidence of findings
 
-On the **Policy** tab, **Allow details and evidence** lets verified applications, and from v0.38.3 sign-ins with a code, read the description, place,
+On the **Policy** tab, **Allow details and evidence** lets verified applications and sign-ins with a code read the description, place,
 code, recorded requests, comments and history of findings. It is off by default. Turning it on needs a recent sign-in and
 saves at once, apart from the rest of the policy. Each person then decides for each application on the consent screen, and
 people who are connected already have to connect again. If you turn it off and on again, everybody is asked anew.
@@ -760,7 +759,7 @@ OpenCTEM reduces the risk, and cannot remove it:
 - Hidden characters (invisible text that a person cannot see but a model can read) are removed, and
   secrets such as keys, tokens and passwords are replaced with `[REDACTED]`. Very long fields and very
   large results are cut.
-- The assistant cannot approve anything or close a finding. From v0.38.4 it makes the other changes you may make at once,
+- The assistant cannot approve anything or close a finding. It makes the other changes you may make at once,
   marked with its name and yours: a reported fix or a change of status can start a check, update a ticket or run your
   automations, and a ticket already sent or a scan already started cannot be called back. To read each change before it
   is made, turn on **Ask before each change**.
@@ -876,7 +875,7 @@ For security reviewers.
   asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied and
   `update_findings` confirms one finding or starts work on it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
   decides; `draft_pentest_finding` saves a draft that another campaign member confirms. None of them closes a finding or
-  changes its severity. From v0.38.4 a change is made at once unless the person or the organization asked to be asked. A
+  changes its severity. A change is made at once unless the person or the organization asked to be asked. A
   confirmation is bound to the connection, the tool and the exact arguments and is used once; it waits 15 minutes for the
   person's answer, and the application then has 5 minutes to carry it out. API keys change nothing.
 - **Network and abuse controls.** The browser-origin guard, the organization's IP allowlist and a

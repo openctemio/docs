@@ -12,68 +12,68 @@ You ask in your own words. The application picks the tools. You do not need to k
 are here for people who check a log or write their own AI agent. Arguments and answers are in the
 [MCP server reference](../api/mcp.md#tools).
 
-The column **From** says which version you need. Older versions do not have the part.
+
 
 1. TOC
 {:toc}
 
 ## Find out
 
-| You ask | Tools | From |
-|---|---|---|
-| Which findings are open, urgent, new, or on this server? How many are open for each severity? | `list_findings`, `finding_stats` | all |
-| The same, through a view I saved on the Findings page | `list_saved_views`, `list_findings` | v0.38.0 |
-| Tell me about this finding. Why is it a priority? What can I do with it? | `get_finding`, `explain_finding_priority`, `list_finding_transitions` | all |
-| Is this finding real? (description, code, recorded requests) | `get_finding`, when [details are allowed](#details-and-evidence-of-findings) | v0.38.0 |
-| Does this CVE touch us, and what do we upgrade to? | `get_vulnerability` | v0.38.0 |
-| Which CVEs are most dangerous for us? | `list_active_cves`; `list_vulnerabilities` with every filter of the page | all; v0.38.0 |
-| Which machines do we have? What runs on this one, and which team owns it? | `search_assets`, `list_assets`, `get_asset` | all; teams and technologies v0.38.0 |
-| How could an attacker reach our important systems? | `get_exposure_chains` | all |
-| What new threat concerns us? | `list_threats`, `get_threat` | v0.38.0 |
-| Did we see this indicator? What is known about this threat group? | `list_indicators`, `list_threat_actors` | v0.38.0 |
-| Which of our accounts appeared in a leak? (names and counts, never a password) | `list_leaked_accounts` | v0.38.0 |
-| How do we do this here? | `search_knowledge`: the approved knowledge of your organization and your teams, never a restricted folder | v0.38.0 |
-| How fast do we fix, and is it getting better? | `get_program_figures` | v0.38.0 |
-| Where do we stand on compliance? | `compliance_posture` | all |
-| What did our organization's own AI say about a finding? | `get_ai_answer`, `list_ai_questions` | v0.38.0 |
+| You ask | Tools |
+|---|---|
+| Which findings are open, urgent, new, or on this server? How many are open for each severity? | `list_findings`, `finding_stats` |
+| The same, through a view I saved on the Findings page | `list_saved_views`, `list_findings` |
+| Tell me about this finding. Why is it a priority? What can I do with it? | `get_finding`, `explain_finding_priority`, `list_finding_transitions` |
+| Is this finding real? (description, code, recorded requests) | `get_finding`, when [details are allowed](#details-and-evidence-of-findings) |
+| Does this CVE touch us, and what do we upgrade to? | `get_vulnerability` |
+| Which CVEs are most dangerous for us? | `list_active_cves`; `list_vulnerabilities` with every filter of the page |
+| Which machines do we have? What runs on this one, and which team owns it? | `search_assets`, `list_assets`, `get_asset` |
+| How could an attacker reach our important systems? | `get_exposure_chains` |
+| What new threat concerns us? | `list_threats`, `get_threat` |
+| Did we see this indicator? What is known about this threat group? | `list_indicators`, `list_threat_actors` |
+| Which of our accounts appeared in a leak? (names and counts, never a password) | `list_leaked_accounts` |
+| How do we do this here? | `search_knowledge`: the approved knowledge of your organization and your teams, never a restricted folder |
+| How fast do we fix, and is it getting better? | `get_program_figures` |
+| Where do we stand on compliance? | `compliance_posture` |
+| What did our organization's own AI say about a finding? | `get_ai_answer`, `list_ai_questions` |
 
 "Nothing found" means nothing that this connection can see. It does not prove that you are safe.
 
 ## Get through your day
 
-| You ask | Tools | From |
-|---|---|---|
-| What needs me today? | `my_work` | all; more than pentest campaigns from v0.37.0 |
-| What changed on my findings since last time? | `my_work` | v0.38.0 |
-| Which remediation tasks are mine, and what is in this one? | `list_tasks`, `get_task` | v0.38.0 |
-| Which fix solves the most findings? | `list_remediation_groups` | all |
-| Was my request decided? | `get_status` | v0.38.0 |
+| You ask | Tools |
+|---|---|
+| What needs me today? | `my_work` |
+| What changed on my findings since last time? | `my_work` |
+| Which remediation tasks are mine, and what is in this one? | `list_tasks`, `get_task` |
+| Which fix solves the most findings? | `list_remediation_groups` |
+| Was my request decided? | `get_status` |
 
 ## Work on a pentest
 
 You see only campaigns you are a member of, also as an administrator.
 
-| You ask | Tools | From |
-|---|---|---|
-| Show my campaigns, their rules and their findings | `list_campaigns`, `get_campaign`, `list_campaign_findings`, `get_pentest_finding` | all |
-| How are the retests going? | `list_retests` | all |
-| Help me write the report | `campaign_report_stats`, `list_finding_templates`, and four [prompts](../api/mcp.md#prompts) | all |
-| May I test this target? | `check_scope` | all |
+| You ask | Tools |
+|---|---|
+| Show my campaigns, their rules and their findings | `list_campaigns`, `get_campaign`, `list_campaign_findings`, `get_pentest_finding` |
+| How are the retests going? | `list_retests` |
+| Help me write the report | `campaign_report_stats`, `list_finding_templates`, and four [prompts](../api/mcp.md#prompts) |
+| May I test this target? | `check_scope` |
 
 ## Change something
 
 An application never gets more than you may do yourself. It cannot approve or reject anything, close a
 finding, lower a severity, read a password or change settings.
 
-| You ask | Tool | What happens | From |
-|---|---|---|---|
-| Write a comment | `add_finding_comment` | Saved at once, unless you or your organization [ask to be asked](#when-it-asks-you-first). A comment for the client of a pentest is saved at once only when the application names that audience; otherwise it is refused | all |
-| Confirm that this finding is real | `update_findings` | Done at once, unless you are asked. It can update tickets and run your automations. One finding at a time. In v0.38.3 and older you always confirm it | v0.38.2 |
-| Start work on this finding | `update_findings` | The same. Whoever fixes findings can start those assigned to them | v0.38.2 |
-| Say that I fixed these findings | `report_fix` | Done at once, unless you are asked. It can start a check, update tickets and run your automations. The findings stay open until the fix is checked. At most 200 at a time. In v0.38.3 and older you always confirm it | v0.38.0 |
-| Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | Files a request in your name. Another person decides it, never you. The finding does not change | all |
-| Take my request back | `withdraw_request` | At once, unless you are asked. In v0.38.3 and older only when the same application filed it | v0.38.0 |
-| Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it | all |
+| You ask | Tool | What happens |
+|---|---|---|
+| Write a comment | `add_finding_comment` | Saved at once, unless you or your organization [ask to be asked](#when-it-asks-you-first). A comment for the client of a pentest is saved at once only when the application names that audience; otherwise it is refused |
+| Confirm that this finding is real | `update_findings` | Done at once, unless you are asked. It can update tickets and run your automations.  One finding at a time |
+| Start work on this finding | `update_findings` | The same. Whoever fixes findings can start those assigned to them |
+| Say that I fixed these findings | `report_fix` | Done at once, unless you are asked. It can start a check, update tickets and run your automations. The findings stay open until the fix is checked.  At most 200 at a time |
+| Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | Files a request in your name. Another person decides it, never you. The finding does not change |
+| Take my request back | `withdraw_request` | At once, unless you are asked |
+| Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it |
 
 **Not possible through an application in this version:** assigning a finding, changing a severity, and creating or changing
 a remediation task. Do these in OpenCTEM. It never gets the value of a leaked secret.
@@ -91,7 +91,7 @@ When something is refused, the answer says why, so that nobody asks an administr
 
 ### When it asks you first
 
-From v0.38.4 a connected application makes changes at once, in your name. This includes applications you connected
+A connected application makes changes at once, in your name. This includes applications you connected
 before. It asks you first only when:
 
 1. **Your organization asks.** Under **Settings > AI > When AI has to ask** an administrator chooses
@@ -104,12 +104,10 @@ before. It asks you first only when:
 Approving, secrets and administration are never possible through an application. Each change is written to the audit log
 and the history with your name and the application's.
 
-In v0.38.3 and older, comments and requests happen at once when you allowed it, and reporting a fix or changing a status
-always waits for you.
 
-When you are asked, open the link the application gives you, read the page and choose **Confirm** or **Refuse**. From
-v0.38.4 the request waits 15 minutes for your answer, and the application has 5 minutes after you confirm to carry it
-out (before: five minutes from the moment it asked). If a finding changed in the meantime, nothing is done and the page
+
+When you are asked, open the link the application gives you, read the page and choose **Confirm** or **Refuse**. The
+request waits 15 minutes for your answer, and the application has 5 minutes after you confirm to carry it out. If a finding changed in the meantime, nothing is done and the page
 says what changed.
 
 ### Limits on changes
@@ -123,14 +121,14 @@ The application asks for access, and you see each part on the
 [consent screen](12-connect-an-ai-assistant.md#what-each-line-of-the-consent-screen-means). There you also choose
 [how much of it](12-connect-an-ai-assistant.md#how-much-it-may-do) the application gets.
 
-| Access | What it covers | From |
-|---|---|---|
-| Findings, Assets, Compliance, Pentest, Scope check, Attack paths | Only that part. **Findings** does not cover vulnerability details, threats, knowledge or figures | all |
-| **Tasks** | Remediation tasks | v0.38.0 |
-| **Read for you** | Everything you may read yourself, without administration and secrets. It follows your role: if you gain or lose a right, so does the application | v0.38.0 |
-| **Everyday work** | Comments, reported fixes, and your requests | v0.38.0 |
-| **Work on findings** | Everyday work, and the [changes to findings](#change-something) this version offers | v0.38.2 |
-| **Work for you** | The changes you may make yourself, without administration, approvals and secrets. It does not start your organization's own AI | v0.38.0 |
+| Access | What it covers |
+|---|---|
+| Findings, Assets, Compliance, Pentest, Scope check, Attack paths | Only that part. **Findings** does not cover vulnerability details, threats, knowledge or figures |
+| **Tasks** | Remediation tasks |
+| **Read for you** | Everything you may read yourself, without administration and secrets. It follows your role: if you gain or lose a right, so does the application |
+| **Everyday work** | Comments, reported fixes, and your requests |
+| **Work on findings** | Everyday work, and the [changes to findings](#change-something) this version offers |
+| **Work for you** | The changes you may make yourself, without administration, approvals and secrets. It does not start your organization's own AI |
 
 **Read for you is a choice.** When the application also asks for single parts, a tick stands before
 **Read for you**. It is set at first. Take it away, and the application reads only the parts named under
@@ -149,12 +147,12 @@ An application reads the description, the place, the lines of code, the recorded
 
 - an owner or administrator turned on **Allow details and evidence** in the
   [policy](12-connect-an-ai-assistant.md#details-and-evidence-of-findings). It is off by default;
-- the application is a verified one, or, from v0.38.3, was signed in with a code from a terminal;
+- the application is a verified one, or was signed in with a code from a terminal;
 - you ticked **Allow details and evidence of findings** when you connected it, after it was turned on.
 
 API keys never read details.
 
-From v0.38.3, with details allowed, a leaked secret comes with its rule, file, line and the lines around it with the value
+With details allowed, a leaked secret comes with its rule, file, line and the lines around it with the value
 hidden, and whether it is still in the files or only in the history. Where the value cannot be hidden in the right place,
 the lines stay out and the answer says why. Descriptions and comments of a leaked key or token come with possible values
 hidden; those of a password stay inside OpenCTEM. An owner or administrator stops this under **Outside AI apps (MCP)**,
@@ -186,7 +184,7 @@ A tool is offered only when you may use it, you allowed it, and your organizatio
 OpenCTEM turned on.
 
 `about_connection` says which organization and person the connection works for and how many
-assets it sees. `get_guide` reads the [built-in guides](12-connect-an-ai-assistant.md#skills) (from v0.37.0).
+assets it sees. `get_guide` reads the [built-in guides](12-connect-an-ai-assistant.md#skills) .
 With `describe_agent` an AI agent says which kinds of work it can do. That alone gives it nothing, and
 there is no tool yet with which it takes work.
 
