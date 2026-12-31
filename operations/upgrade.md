@@ -56,6 +56,12 @@ Asking to join an organization by e-mail domain still fails when the domain asks
 **Remediator**, as in v0.38.3. Let the person join as **Viewer** or **Member**, then change their role on the **Members**
 page.
 
+A relay sensor for vulnerability data registers, but the platform does not recognise that it can relay, as in v0.38.3.
+**Feed delivery** says "it does not report that it can relay" and does not offer the sensor. Until this is fixed, a server
+without internet access can load the data from
+[a mirror on your network](vulnerability-feed-setup.md#option-2-set-a-mirror) or, on Docker Compose, from
+[a bundle directory](vulnerability-feed-setup.md#option-3-provide-a-bundle-directory).
+
 ### Check before you upgrade
 
 | If you | Do this |
