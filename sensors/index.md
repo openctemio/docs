@@ -203,9 +203,9 @@ also **Assign networks** and **Add to scope** there. See
 ### 6. Run a first scan
 
 1. Put a target in scope: **Scoping > Scope**, add the domain or range (for
-   example `app.example.com`). A scope entry allows a full scan; an asset no
-   entry covers gets at most low-impact checks. See
-   [Scope](../scanning/scope.md).
+   example `app.example.com`). A scope entry allows a full scan; what an
+   asset no entry covers gets is under
+   [Unclassified assets](../scanning/scope.md#unclassified-assets).
 2. **Discovery > Scans > New scan**, target `app.example.com`, workflow
    **Subdomains**, keep **Run immediately** and choose **Start scan**.
 3. The run's **Tasks** tab shows the task on your sensor; the sensor's log

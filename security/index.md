@@ -200,8 +200,9 @@ exists:
   assets); **Strict** asks two distinct approvers and a justification for every scan a rule catches.
   The approval covers the scan definition, so a later change needs a new approval. Off by default.
 - **Unclassified assets.** An inventory asset that no entry covers, and that nobody excluded or
-  marked not ours, gets low-impact checks by default (a short list of common ports at a low rate, the
-  home page and `/.well-known/`, informational nuclei templates; never intrusive). The organization
+  marked not ours, is scanned in full by your own sensors. The platform sensors of the hosted service
+  give it low-impact checks by default (a short list of common ports at a low rate, the home page and
+  `/.well-known/`, informational nuclei templates; never intrusive). The organization
   can set this to Off or Full; Strict scan approval forces Off. Platform guardrails keep such an
   asset passive in every mode when its address is on a CDN, shared-hosting or cloud network, nothing
   is known about its network, names of three or more domains point at it, or a name is under none of
