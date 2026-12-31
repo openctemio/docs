@@ -80,6 +80,8 @@ sequenceDiagram
    The description, the code and the recorded requests come only when an administrator and
    you [allowed details](what-your-ai-app-can-do.md#details-and-evidence-of-findings). Otherwise tell the
    agent what else it needs to know.
+   For a finding in code, or a leaked secret,
+   [let it read the source code](let-your-ai-app-read-code.md).
 3. **Check the scope.** The agent asks with `check_scope` before it sends anything. It finds
    this tool with `find_tools`. The answer
    needs the right to see the scope. The Remediator and Remediation lead roles do not have it, so an agent
@@ -216,5 +218,6 @@ OpenCTEM later, the space stays and the steps above become [OpenCTEM with Jira](
 
 - [Connect an AI assistant (MCP)](12-connect-an-ai-assistant.md)
 - [What your AI app can do](what-your-ai-app-can-do.md)
+- [Let your AI application read the source code](let-your-ai-app-read-code.md)
 - [MCP server reference](../api/mcp.md)
 - [AI in OpenCTEM](../overview/ai.md)
