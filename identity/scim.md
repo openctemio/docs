@@ -17,7 +17,7 @@ or let provisioned people set a password.
 
 ## 1. Create a SCIM token
 
-In the organization, **Organization settings > People > Directory sync (SCIM)** (the owner generates and revokes tokens; admins can view them):
+In the organization, **Settings > People > Directory sync (SCIM)** (the owner generates and revokes tokens; admins can view them):
 
 1. Select **Generate token**, give it a name (for example `Okta production`), choose when it
    expires (30, 90, 180 or 365 days; the API accepts 1 to 365 as `expires_in_days`) and confirm
@@ -35,8 +35,7 @@ Every token expires. Before it does, select **Rotate** on its row (or
 `POST /api/v1/scim-tokens/{id}/rotate`, optionally with `expires_in_days`): a new token with the
 same name is shown once, and the old one keeps working for 24 hours so you can paste the new
 value into the identity provider. The list shows each token's expiry; an expired token shows as
-**Expired** and is refused like an unknown one. Tokens created before expiry existed expire 90 days
-after the upgrade that introduced it: rotate them before then. Revoke a token when the
+**Expired** and is refused like an unknown one. Revoke a token when the
 integration is retired. One token belongs to one organization, and the organization is always
 taken from the token, never from the request.
 
@@ -55,8 +54,7 @@ non-gallery one, **Enterprise applications > New application > Create your own a
 1. **Provisioning**, then **Get started** (or **New configuration**). **Provisioning Mode**:
    **Automatic**.
 2. **Admin Credentials**: **Tenant URL** `https://<app>/scim/v2?aadOptscim062020`, **Secret Token**
-   the `oct_scim_...` token. The `aadOptscim062020` flag makes Entra send `active` as a true or false
-   value, which OpenCTEM needs to suspend people. Click **Test Connection**, then **Save**.
+   the `oct_scim_...` token. Click **Test Connection**, then **Save**.
 3. **Mappings > Provision Microsoft Entra ID Users**: keep `userName`, `active`,
    `emails[type eq "work"].value` and `externalId`. OpenCTEM reads the email (else `userName`) and
    `active`; it refuses updates of other attributes (`400 invalidPath`), which then show as failures
@@ -68,7 +66,7 @@ non-gallery one, **Enterprise applications > New application > Create your own a
    40 minutes; **Provision on demand** pushes one user at once for a test.
 
 Unassigning a user (or disabling them) makes Entra send `active:false`, which suspends the
-membership at once; deleting them later sends `DELETE`, which offboards the member.
+membership at once; deleting them later sends `DELETE`, which removes the member.
 
 ### Okta
 
@@ -88,19 +86,18 @@ Supported:
 | Groups | `GET /Groups` (paged; `filter` takes `displayName eq "..."` or `externalId eq "..."`), `POST /Groups`, `GET`, `PUT`, `PATCH`, `DELETE /Groups/{id}` |
 
 Lists page with `startIndex` and `count`. The default `count` is 100 and the maximum 200, as
-ServiceProviderConfig advertises (v0.28.0 and later; before it, `/Groups` returned every group and a
-very large `count` returned every member). A negative `count` returns no resources. On groups, only
+ServiceProviderConfig advertises. A negative `count` returns no resources. On groups, only
 `displayName eq` and `externalId eq` filters work, which is the lookup an identity provider makes
 before it creates a group; any other filter answers `400 invalidFilter`.
 
 Renaming a group from Okta or Microsoft Entra ID (a `replace` on `displayName`) renames it, keeps its
-members and re-derives their roles for the new name (v0.28.0 and later). A members `replace` that
+members and re-derives their roles for the new name. A members `replace` that
 contains an unreadable id is refused instead of emptying the group.
 
 Bulk operations are not supported. On users, `PUT` and `PATCH` change only `active`; other attribute
 changes are ignored or refused with `400 invalidPath`. `PATCH` on groups accepts both member-array
 and `members[value eq "..."]` filter styles. A group keeps only the organization's own active
-members (v0.18.0 and later): creating or replacing a group and both member patches drop any other
+members: creating or replacing a group and both member patches drop any other
 id as if it were unknown, so a SCIM client cannot use a group to probe for, or pre-assign roles to,
 accounts outside the organization. If the membership lookup fails, the change is refused.
 
@@ -119,11 +116,10 @@ provider's service); the token is the boundary.
 | `POST /Users` | Normalises the email to lower case, finds or creates a passwordless account, and adds an active membership with the `viewer` role (least privilege: no data until a team includes the person), unless an identity-provider group maps them higher. Re-sending an existing active member is idempotent. An email that already has an account but is not a member is attached only when the organization has DNS-verified that email domain; otherwise the answer is `409 uniqueness` and the person must be invited. The organization's allowed email domains apply. |
 | `PATCH active:false` | Suspends the membership: sessions are revoked, connected AI applications are ended and cached permissions are cleared at once. |
 | `PATCH active:true` | Re-activates the membership. |
-| `DELETE /Users/{id}` | Offboards the member (access, keys, groups and grants removed). If the person still owns work that must be reassigned, the membership is suspended instead and the organization's admins are notified to finish offboarding. |
+| `DELETE /Users/{id}` | Removes the member (access, keys, groups and grants removed). If the person still owns work that must be reassigned, the membership is suspended instead and the organization's admins are notified to finish it. |
 
 The account itself (global to the installation) is kept; other organizations are not affected.
-Provisioned people sign in through the organization's SSO. Before v0.24.2 they could also set a
-password with **Forgot password**; from v0.24.2 an account the organization's SSO signed in and
+Provisioned people sign in through the organization's SSO. An account the organization's SSO signed in and
 that has no password gets none by email (see [Sign-up and invitations](sign-up-and-invitations.md)).
 
 ## Roles from groups
@@ -131,8 +127,8 @@ that has no password gets none by email (see [Sign-up and invitations](sign-up-a
 Group membership in the identity provider can set a member's organization role:
 
 - A group whose display name is `member` or `viewer` (case-insensitive) maps its members to that role.
-- Any group can be mapped to a role under **Organization settings > People > Directory
-  sync (SCIM)**, section **Group roles** (from v0.35.0): choose **Add group**, type the **Directory
+- Any group can be mapped to a role under **Settings > People > Directory
+  sync (SCIM)**, section **Group roles**: choose **Add group**, type the **Directory
   group** as it is named in your identity provider, pick **Admin**, **Member**, **Remediation lead**, **Remediator** or **Viewer**, and
   save. Saving asks for a recent second factor.
 - The same over the API is `PUT /api/v1/scim-tokens/group-mappings`:
@@ -145,14 +141,15 @@ Group membership in the identity provider can set a member's organization role:
 - A member's role is the highest role among their mapped groups (`admin` > `member` > `fix_lead` > `fixer` > `viewer`). With
   no mapped group nothing is raised: a provisioned person stays `viewer`. To give SCIM users the
   member role, map a group to `member`.
-- From v0.36.1, a person who leaves the group that gave their role, and is in no other role group,
-  falls back to `viewer`. Before, only administrators were lowered, to `member`. A role given by
+- A person who leaves the group that gave their role, and is in no other role group,
+  falls back to `viewer`, administrators too. A role given by
   hand stays unless it is the same as the one the group gives. The owner is never changed. The
   audit entry names the group that was left.
 - **Admin is the owner's decision.** Only an owner can add, change or remove a mapping to `admin`, and
   only an owner-configured mapping grants admin. SCIM never demotes an administrator who was
   appointed by hand until the owner has configured at least one admin mapping.
 - `owner` can never be assigned through SCIM, and the owner's role is never changed by SCIM.
+- Service accounts are never changed by SCIM.
 - Saving mappings re-applies them to current group members immediately and is audited.
 
 ## Audit
@@ -169,6 +166,6 @@ id and prefix in the metadata. Role changes are high severity. See [Audit log](.
 | Admin group members are not promoted | The admin mapping was not saved by an owner. Have an owner save the mappings again. |
 | `403` when saving mappings | Only an owner may change a mapping to `admin`. |
 | `409 uniqueness` on create | The email already has an account on the installation and the domain is not verified for the organization. Invite the person instead. |
-| Entra provisioning log: `400 invalidPath` "only 'active' replace is supported" | Entra sent an update of another attribute (remove that mapping), or sent `active` as text: add `?aadOptscim062020` to the Tenant URL. |
+| Entra provisioning log: `400 invalidPath` "only 'active' replace is supported" | Entra sent an update of another attribute (remove that mapping). |
 | Entra **Test Connection** fails | The Tenant URL is not `https://<app>/scim/v2` (check that the address answers from the internet) or the token is wrong, revoked or expired. |
 | A deprovisioned user still appears | Deactivation suspends the membership; the global account remains. |

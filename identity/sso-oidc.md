@@ -65,22 +65,19 @@ asks you to **Confirm it is you** at most every five minutes. The details are in
    | **Okta Org URL** | Your Okta org URL, for example `https://example.okta.com` (required: it locates the endpoints and signing keys). It must use https and end in `.okta.com` or `.oktapreview.com`; a custom Okta domain is refused. |
    | **Client ID**, **Client secret** | From Okta. The secret is stored encrypted with `APP_ENCRYPTION_KEY`; on a later edit leave it empty to keep it. |
    | **Allowed email domains** | Optional narrowing of the verified domains |
-   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or (from v0.36.1) **Remediator** |
+   | **Auto-provision users**, **Default role** | Joining on first sign-in; default role **Viewer**, **Member** or **Remediator** |
 
-   From v0.36.1, choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
+   Choose **Test sign-in** first: Okta opens in a pop-up, and the console shows who
    signed in or which setting to fix. A test saves nothing and signs nobody in. It works the same
    for Microsoft Entra ID and Google Workspace.
 
    Click **Configure**.
 
-3. An organization owner approves the change in the organization's app under **Organization
-   settings > Security > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
+3. An organization owner approves the change in the organization's app under 
+   **Settings > Security > Sign-in**, tab **Joining**, **SSO changes** (unless the organization has no owner
    yet).
 
-**Scopes.** A provider created in the console asks Okta for `openid email profile`. An older
-platform also asked for Microsoft's `User.Read`, which Okta's authorization server does not know, so
-Okta answered `invalid_scope` and the sign-in stopped at Okta. Upgrading the platform fixes a
-provider saved before: the platform no longer sends `User.Read` to Okta, and you change nothing.
+**Scopes.** A provider asks Okta for `openid email profile`.
 
 Users sign in at `https://<app>/login?org=<organization-slug>`. The email comes from Okta's
 userinfo endpoint and must be verified there (`email_verified`). Admission, account binding, SSO
@@ -91,7 +88,7 @@ enforcement and the redirect URI allow-list (`SSO_ALLOWED_REDIRECT_URIS`) work a
 
 | What you see | Cause and fix |
 |---|---|
-| Okta shows `invalid_scope` | The platform is older than the fix described under **Scopes** above and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Okta with [SAML](sso-saml.md#okta). |
+| Okta shows `invalid_scope` | The platform is an old release that asks for Microsoft's `User.Read`. Upgrade it. |
 | Okta shows `redirect_uri` is not allowed | The sign-in redirect URI in Okta is not exactly `https://<app>/auth/sso/callback/okta`. |
 | Saving says the Okta org URL must use https or end with `.okta.com` or `.oktapreview.com` | Use the `https://<org>.okta.com` address, not a custom domain. |
 | `404` "SSO provider not configured" | Wrong `?org=` slug, no active Okta provider, or a change still waiting for the owner. |
@@ -140,7 +137,7 @@ first). Organization identity providers are never trusted for the admin console.
 | `oidc` | The API accepts only access tokens issued by one Keycloak realm. |
 | `hybrid` | Both. |
 
-The default is `local` (up to v0.8.0 it was `oidc`). The web console signs
+The default is `local`. The web console signs
 in through the built-in accounts only, so the external mode is for API clients that obtain tokens from
 your realm.
 

@@ -63,7 +63,7 @@ invitation, join an organization by its domain or take over an account an admini
 
 ## Step 3: Configure OpenCTEM
 
-### Option A: platform console (from v0.16.0)
+### Option A: platform console
 
 1. Sign in to the platform console as a **Platform owner** and elevate (see [Roles and elevation](../console/index.md#roles-and-elevation)).
 2. Open **Settings > Sign-in and sign-up > Social login** and go to the **Google** section.

@@ -20,7 +20,7 @@ has its own setup page.
 | Method | Who it is for | Who sets it up | Where it is configured | Setup page |
 |---|---|---|---|---|
 | **Email and password** (local account, optional authenticator-app 2FA) | Everyone by default | Nobody; users create their own password after an invitation or sign-up | Built in | [Two-factor authentication](two-factor.md) |
-| **Social login** (Google, GitHub, Microsoft) | The whole installation: a convenience button on the login page | The operator of the installation | Platform console (**Settings > Sign-in and sign-up > Social login**, from v0.16.0) or API environment variables | [Social login](social-login.md) |
+| **Social login** (Google, GitHub, Microsoft) | The whole installation: a convenience button on the login page | The operator of the installation | Platform console (**Settings > Sign-in and sign-up > Social login**) or API environment variables | [Social login](social-login.md) |
 | **Organization SSO** (OpenID Connect with Google Workspace, Microsoft Entra ID or Okta; SAML 2.0) | The members of one organization, with that organization's own directory | A platform administrator, approved by the organization owner | Platform console, organization, **Single sign-on** tab | [Google Workspace](sso-google.md), [Entra ID](sso-entra-id.md), [Okta](sso-oidc.md), [SAML 2.0](sso-saml.md) |
 | **Platform administrator sign-in** | The people who run the installation | The first administrator, then a platform owner who invites the others | The platform console's own sign-in page; optional identity provider under **Settings > Sign-in and sign-up > Admin sign-in** | [Admin sign-in](../console/security.md#admin-sign-in) |
 
@@ -46,7 +46,7 @@ has its own setup page.
 | Creates an account | When the sign-up policy or an invitation allows it | Only when the sign-up policy admits it or the person has a pending invitation | Yes, just in time, for email domains the organization has proven with DNS, if enabled |
 | Adds the person to an organization | Through an invitation | **Never** | Just in time, for verified domains, as viewer, Remediator or member only |
 | Counts as the organization's SSO (enforcement) | No | **No** | Yes |
-| Counts as the organization's 2FA | Only with a second factor | **No** | Yes, unless the organization turned on **SSO must prove two-factor** |
+| Counts as the organization's 2FA | Only with a second factor | Only with your own authenticator code | Yes, unless the organization turned on **SSO must prove two-factor** |
 
 ## Security notes
 
@@ -79,19 +79,19 @@ has its own setup page.
 
 A member whose account has a password (for example the organization's first owner, who signed up
 with email and password) is not signed in by the organization's SSO on the strength of a matching
-email: the sign-in is refused with "an account with this email already exists". The member links the
+email: the sign-in is refused with "You cannot sign in this way yet." The member links the
 organization's sign-in from their own account instead (OpenID Connect providers: Microsoft Entra ID,
 Okta, Google Workspace; SAML is not supported yet, so with SAML the member keeps using the password):
 
 1. Sign in with your password (and your second factor).
-2. Open **Account > Security**. The **Organization sign-in** card lists every organization you belong
+2. Open **Account settings > Security**. The **Organization sign-in** card lists every organization you belong
    to that has single sign-on.
 3. Select **Link** next to the organization and confirm with the code from your authenticator app, or
    with your password if two-factor authentication is off. An account with neither must turn on
    two-factor authentication first.
 4. Sign in at your organization's identity provider. It asks you to sign in again even if you are
    already signed in there.
-5. You return to **Account > Security**. From now on you can sign in through the organization's
+5. You return to **Account settings > Security**. From now on you can sign in through the organization's
    identity provider. Your password keeps working until the organization requires single sign-on.
 
 The console does this with `GET /api/v1/me/sso-links` (the organizations you can link),

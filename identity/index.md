@@ -16,7 +16,7 @@ can do there.
   account can belong to several organizations.
 - An **organization** (a tenant) holds assets, findings, scans, sensors and settings. Everything an
   organization owns is isolated from every other organization.
-- A **membership** links an account to an organization with a role (owner, admin, member or viewer; from v0.36.1 also Remediator or Remediation lead,
+- A **membership** links an account to an organization with a role (owner, admin, member, viewer, Remediator or Remediation lead,
   plus optional custom roles). See [Roles, groups and permissions](roles-and-permissions.md).
 
 Signing in proves who you are and gives you a session for your account. The session is then
@@ -47,7 +47,7 @@ domain is verified for the organization, by typing an email at that domain on `/
 offers that organization's sign-in options: its OIDC providers and its SAML connection, as a button
 each. A SAML connection can also be started at its own **Login URL**,
 `/api/v1/auth/saml/<connection key>/login`, and the assertion is posted to
-`/api/v1/auth/saml/<connection key>/acs` (before v0.24.2 the key was the slug); see
+`/api/v1/auth/saml/<connection key>/acs`; see
 [SAML 2.0](sso-saml.md). The diagram shows OpenID Connect; SAML follows the same
 admission checks.
 
@@ -98,7 +98,7 @@ another browser or a forged state is refused. Details:
 | Account created by an organization admin (with a one-time set-password link) | organization owners and admins |
 | Just-in-time provisioning at the first SSO sign-in, for email domains the organization has proven with DNS | platform administrator (SSO) and organization owner (approval) |
 | SCIM 2.0 provisioning from the identity provider | organization owner (token), identity provider admin |
-| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (console **Settings > Sign-in and sign-up > Sign-up**) |
+| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (platform console, **Settings > Sign-in and sign-up > Sign-up**) |
 
 See [Sign-up and invitations](sign-up-and-invitations.md) and [SCIM provisioning](scim.md).
 
