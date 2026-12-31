@@ -87,9 +87,8 @@ A deny wins over the default.
 ## Enroll a shared sensor
 
 A shared sensor enrolls with a **single-use instance enrollment token** instead
-of an approval in an organization. For a **feed relay sensor** do not use this
-token: add it from the platform server instead ([Option 4](../operations/vulnerability-feed-setup.md#option-4-relay-through-a-sensor)),
-which also gives it the job-signing key and designates it when it enrolls.
+of an approval in an organization. This token is not for a feed relay sensor: see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 1. In the platform console open **Sensors and scanning > Platform sensors** (needs the
    `platform.sensors.read` permission), use the enrollment card, give
@@ -181,8 +180,8 @@ back. The platform verifies every file with each feed's own pinned key, so a
 relay can delay a feed but never change it. `SENSOR_FEED_RELAY=0` turns the
 role off on a sensor; `1` requires it and is a usage error on a sensor that
 cannot relay; any sensor that is not a shared sensor with a pinned key never
-relays. An administrator designates one to three relays and switches the
-delivery mode in the console: see [Feeds](../operations/feeds.md).
+relays. To add a relay, see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 ### The bundled sensor of the Compose install
 

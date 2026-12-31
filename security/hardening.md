@@ -113,6 +113,8 @@ See [TLS and the gateway](../install/tls-and-gateway.md) for the full setup.
   platform's own services (database, cache, web, gateway, admin console, the API itself): the server
   refuses them like loopback and cloud metadata. List more hosts to refuse in
   `OPENCTEM_HTTPSEC_PLATFORM_HOSTS`.
+- A platform that must make no outbound call for the vulnerability feed can receive it through a
+  relay sensor or a folder: see [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 - Sensors using protocol v3 reach the API's mTLS listener (`:9443`) through the gateway: with the
   sensor overlay (`{{ site.data.versions.backend_dir }}/deploy/docker-compose.sensor-passthrough.yml`) the gateway passes TLS
   connections that offer the sensor ALPN id through on the main HTTPS port, and can route a

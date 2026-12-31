@@ -62,8 +62,8 @@ web screenshots turned on. The default image carries no browser.
 signed feeds for a platform without outbound access: it carries no tool, reports only `feed.relay@1`,
 and the platform never places a scan on it. It must be a shared sensor of the instance with a pinned
 job-signing key, and refuses to start otherwise or with `SENSOR_FEED_RELAY=0`. Give it about
-256 MiB and half a CPU, and HTTPS to the platform and the feed origins only
-([Shared sensors](shared-sensors.md), [Feed relay sensors](../how-it-works/sensors/feed-relay.md)).
+256 MiB and half a CPU, and HTTPS to the platform and the feed origins only. To start one, see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 Release images are signed with cosign (keyless). Verify before you run. The
 signatures use the Sigstore bundle format: use cosign v3 (cosign v2.4 and

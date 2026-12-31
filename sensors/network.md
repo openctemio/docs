@@ -19,6 +19,9 @@ and no route from the platform into your network.
 | DNS | The resolvers in `/etc/resolv.conf` (the platform host name and targets), or `SENSOR_DNS_RESOLVERS` (dnsx, naabu and subfinder) | Resolving the platform and targets. dnsx, naabu and subfinder never use their built-in public resolver lists. To make the platform connection independent of DNS, pin the platform host ([Platform name resolution](host-requirements.md#platform-name-resolution)) |
 | Scan | Your targets | The scans themselves |
 
+A sensor that relays the platform's signed feeds also needs HTTPS to the feed
+origins: see [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
+
 ## Edge sensors and the relay
 
 An [edge sensor](external-scanning/index.md) runs outside your network and
