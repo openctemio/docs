@@ -330,7 +330,8 @@ The **Sign-in** tab has **Two-factor authentication**, **Re-verification**,
 join**, **Personal accounts**, **Verified domains**, **Trusted organizations**
 and **SSO changes**.
 
-On the **Sign-in** tab:
+On the **Sign-in** tab (what each two-factor rule asks of whom:
+[Two-factor requirements](../identity/access/two-factor-requirements.md)):
 
 - **Require for everyone**: members who sign in with a password
   must set up an authenticator app at their next sign-in. Members who sign in
@@ -484,10 +485,10 @@ administrator to widen your data access.
 ![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
 *Figure: Settings, Audit log.*
 
-- Cards for the last seven days: **Events (7 days)**, **Successful**, **Failed**
-  and **Denied**.
 - Search by actor, action or resource, hide events performed by the system
-  itself, and filter by **Result** and **Severity**.
+  itself, and filter by period, result and severity.
+- What a platform administrator changed for the organization is listed with its reason, under the
+  name **Platform administrator**.
 - Click an event to see who did it and when, the request (IP address, request
   ID), the changes and the metadata. Request and resource IDs can be copied.
 - **Export** downloads the events that match the current filters as **CSV** or

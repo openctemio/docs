@@ -117,17 +117,17 @@ The release also carries, for installs without containers and for private regist
   `openctem-console-...` for linux amd64 and arm64;
 - `bootstrap-admin-<version>-<os>-<arch>.tar.gz` (`.zip` on Windows) for linux, macOS and Windows;
 - `openctem-image-kit-<version>.tar.gz`, which builds the images from those archives;
-- `docs-snippets-<version>.tar.gz` (from v0.32.0): the commands the public documentation includes
+- `docs-snippets-<version>.tar.gz`: the commands the public documentation includes
   (every command of the console's **Add sensor** dialog, the one-command install of the Compose
   bundle, the help of `install.sh`, `setup.sh`, `bootstrap-admin` and the sensor, and the web
   console's English strings), rendered by the code that renders them in the product, so the docs
   keep no hand-written copies;
-- `first-day-<version>.json` (from v0.32.0): the timings of the first-day test below;
+- `first-day-<version>.json`: the timings of the first-day test below;
 - one SPDX SBOM per archive, and `checksums-sha256.txt` with its Sigstore bundle
   `checksums-sha256.txt.sigstore.json`. Build provenance is attested too
   (`gh attestation verify <archive> --owner openctemio`).
 
-From v0.32.0 the documented first day is a release gate. A CI job runs the
+The documented first day is a release gate. A CI job runs the
 [quickstart](../quickstart.md) on two throwaway hosts: the one-command install from the release's
 docs snippets, the first administrator, organization and owner, a scope entry, a sensor paired
 with the console's **Add sensor** command (approved with the fingerprint pick and an authenticator

@@ -333,8 +333,7 @@ still open, triage, assign or ticket it by hand, but until it is checked it stay
 At most one notice per scan command, `finding_held_critical` (on by default for new
 integrations), says how many critical findings that command held.
 
-A finding has a **verification state**: `unchecked` (the default, and every finding that existed
-before v0.23.0), `held`, `verified` or `not_reproduced`. A held finding has one or more
+A finding has a **verification state**: `unchecked` (the default), `held`, `verified` or `not_reproduced`. A held finding has one or more
 **hold reasons**: `target_throttled` is set today; `edge_block_page`, `throttled_response`,
 `soft_404`, `timing_based` and `oob_weak` are reserved. A held sighting never downgrades a finding
 that was already there or was verified.
@@ -476,9 +475,7 @@ means exactly a benchmark check result.
 - **Their own SLA.** SLA policies apply either to vulnerabilities or to compliance (**Settings > Findings
   and assets > SLA policies**); compliance findings follow only compliance policies (platform defaults P1 30,
   P2 90, P3 180 days) and leave vulnerability dashboard figures.
-- **Existing installations:** findings stored before v0.21.0 read as practice `other` and keep
-  their old compliance severity until an operator runs the commands in the upgrade guide
-  ([From v0.20 to v0.21](../operations/upgrade.md)).
+
 
 ## A single finding
 

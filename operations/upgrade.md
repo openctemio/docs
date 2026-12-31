@@ -157,7 +157,7 @@ What the seven changes do:
 | read `finding_stats` with a script or an AI application | `by_severity` is now called `by_severity_all_states`. The new `open_by_severity` counts open findings only. |
 | react to the error codes of a refused organization sign-in | `ACCOUNT_LINK_REQUIRED` replaces `SSO_NOT_A_MEMBER` and `SSO_DIFFERENT_METHOD`. `SSO_NOT_CONFIGURED` replaces `SSO_PROVIDER_INACTIVE`. The exact reason is in the log of the API. |
 | limit what AI applications may do in your organization | The list has a new line, **Work on findings for you**. It is not ticked. Tick it under **Settings > AI > Outside AI apps (MCP)**, tab **Policy**, if applications may confirm findings and start work for a person. |
-| use **Restricted** with the AI of the platform | It stops with the upgrade and **Internal** is sent, unless the platform's provider is marked as internal. If that provider runs in your own network, a platform administrator can mark it in the platform console under **System > AI provider** (**Mark as internal**). After that an administrator of the organization chooses **Restricted** again. The choice for an organization's own provider stays. |
+| use **Restricted** with the AI of the platform | It stops with the upgrade and **Internal** is sent, unless the platform's provider is marked as internal. If that provider runs in your own network, a platform administrator can mark it in the platform console under **Settings > AI provider** (**Mark as internal**). After that an administrator of the organization chooses **Restricted** again. The choice for an organization's own provider stays. |
 
 ### After the upgrade
 
@@ -243,7 +243,7 @@ several minutes on very large ones. The full list of changes is in the [v0.38.0 
 | Page monitoring looks for keys and tokens in the pages it watches, so new exposures can appear. | Check them as usual. |
 | A vulnerability whose findings are all accepted risks reads "Affected", no longer "Not affected". | Nothing. |
 | **Organization settings** in the sidebar is called **Settings**, and AI has its own group in it. | Nothing. Old links work. |
-| Leaked accounts imported by an old version can hold extra fields in clear text. The console says how many. | Encrypt them under **System > Leaked credentials** in the platform console. |
+| Leaked accounts imported by an old version can hold extra fields in clear text. The console says how many. | Encrypt them under **Settings > Leaked credentials** in the platform console. |
 
 ### Before you go back to v0.37.0
 
@@ -323,7 +323,7 @@ does not need to stop. The full list of changes is in the [v0.36.4 changes](#eve
 | add repositories through the API with the code host's branch name | Send `default_branch_source: "code_host"`. Without it the name counts as chosen by a person, and a rename at the code host is not followed. |
 | do not want lines of code around a leaked secret to leave the machine | Set `OPENCTEM_CODE_SNIPPETS=false` in the CI job and `SENSOR_CODE_SNIPPETS=false` on the sensor before you update the CI runner or the sensor. This upgrade alone sends no such lines. |
 | require two-factor sign-in and have members who connected AI applications | A connection of a member who has not set up two-factor stops within about 10 minutes of its next use. Ask these members to set it up, then connect the application again. API keys keep working. |
-| connected an AI application that publishes its description on a private address | It keeps its connections, but nobody can connect it anew. An owner or administrator registers it under Settings, AI assistants (MCP), Applications. |
+| connected an AI application that publishes its description on a private address | It keeps its connections, but nobody can connect it anew. An owner or administrator registers it under **Settings > AI > Outside AI apps (MCP)**. |
 | have your own AI application or script on the MCP endpoint | An argument the tool does not list is refused, `tenant_id` included. Use the names from `tools/list`. |
 | compare `content_sha256` of evidence with your own hash | The value is now the hash of the masked item. |
 | ask for approval of exceptions | An exception approved by too few people stops closing new findings. Open findings can rise and a pipeline can block. Get the missing approvals. |

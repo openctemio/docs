@@ -67,7 +67,7 @@ or connection) it goes on by itself. Otherwise a person continues it, or an admi
 over. If personal e-mail is on, the person gets an e-mail with counts and a link.
 
 The monthly tokens of an organization are set by the
-[platform administrator](../console/organizations-and-users.md#organizations). From v0.38.4 that number does not apply to an
+[platform administrator](../console/organizations-and-users.md#organizations). That number does not apply to an
 organization on its own AI key, which can set its own monthly stop under **Settings > AI > AI settings**, tab **Limits and data**.
 
 ## Related

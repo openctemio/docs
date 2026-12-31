@@ -176,11 +176,11 @@ controls it satisfies.
 1. The counts: **Frameworks** and **Controls** (with the number implemented on the
    Controls tab).
 2. The **Frameworks** tab shows one card per framework with its score and the
-   number of controls **Implemented**, **Partial**, **Missing** and **N/A**.
-   Click a card to see its controls.
+   number of controls **Implemented**, **Partial**, **Missing**  and **N/A**,
+   or **Not assessed yet** while no control has been assessed. Click a card to see its controls.
 3. The **Controls** tab lists controls with their framework, status, priority and
-   evidence. Search, and filter by framework and status (Implemented, Partial,
-   Not implemented, N/A).
+   evidence. Search, and filter by framework and status  (Implemented, Partial,
+   Not implemented, Not assessed, N/A).
 4. Click a control for its description, evidence, open findings, owner, due
    date, last assessment and notes.
 5. **Update status** sets the **Status**, **Priority**, **Owner**, **Due date**

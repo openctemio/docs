@@ -11,7 +11,7 @@ See how it works: [Notification delivery](../how-it-works/remediation/notificati
 
 Notification channels send an organization's events (new findings, SLA
 breaches, approvals, offline sensors and more) to Slack, Microsoft Teams,
-Telegram, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
+Telegram, Mattermost, Discord, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
 in the web console; the operator needs no environment variables for them beyond
 a working [encryption key](environment-variables.md#encryption-keys). A Splunk
 event collector is added on its own page, **Settings >
@@ -41,6 +41,7 @@ shown again; to change one, enter a new value.
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
 | Microsoft Teams | The URL of a Workflows webhook (see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
+| Mattermost, Discord | Incoming webhook URL | The Slack format. For Discord the console adds `/slack` to the address. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |

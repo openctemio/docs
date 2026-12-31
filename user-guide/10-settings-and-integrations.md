@@ -197,7 +197,9 @@ never removes anything: new additions over it are refused.
 **Settings › AI › AI settings** (`/settings/ai`, shown while the AI triage module is
 on) decides whether this organization's findings may be sent to an AI provider
 for triage, and which provider reads them. Everyone with settings access can read
-the page; only owners and administrators can change it, and a change needs a
+the page. Owners and administrators change it; a role with one of the
+[permissions for the care of AI](../identity/roles-and-permissions.md)
+can pause AI, lower limits or manage who uses it. A change needs a
 recent sign-in and is recorded in the [audit log](02-team-and-access.md#audit-log)
 (never the key). Nothing is sent until **Turn on AI triage for this
 organization** is on; turning it on asks you to confirm what is sent. The result
@@ -259,7 +261,7 @@ opens the right tab.
   this month against the monthly limit ("N of M tokens used this month", or
   "No monthly limit is set"). The limit is set by the platform administrator. At
   the limit, new analyses wait until next month or until the platform administrator
-  raises it. From v0.38.4 it does not apply to an organization on its own
+  raises it. It does not apply to an organization on its own
   provider: that organization can set **Monthly stopping point (tokens)** here;
   left empty, there is no stop.
 - **Automatic triage** (**Features** tab, owners and administrators) sends new

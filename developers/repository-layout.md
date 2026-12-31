@@ -68,7 +68,7 @@ flowchart LR
 openctem/
 ├── Makefile            root targets: setup, generate, dev-api, dev-web, build, test, lint, check
 ├── versions.yaml       the released versions the platform pins (sensor, SDK, CI runner)
-├── server/             Go module github.com/openctemio/openctem/server (api/ up to v0.20.x)
+├── server/             Go module github.com/openctemio/openctem/server 
 │   ├── cmd/            server, openctem-migrate, bootstrap-admin, rekey, refingerprint,
 │   │                   asset-canonical, seed, content-bundle, release-feed, chainaudit, signer,
 │   │                   code generators (gen-modules, envdoc, ...)
