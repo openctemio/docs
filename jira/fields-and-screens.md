@@ -118,13 +118,13 @@ only when someone presses that transition.
 | Reopen count | Number | | | re-open rule | Security tab |
 | Retest fail count | Number | | | retest rule | Security tab |
 | Review by | Date | The exception's end date while Risk Accepted | | exception rule | Security tab |
-| Waiting on | Select list | Reporter, Security, Fixer, System owner, Vendor | Ask security | the person asking | transition screen |
-| Fix reference | Short text | Version, commit, change id | Request retest, unless an "is resolved by" link exists | the fixer | transition screen |
-| Fixed in environment | Select list (multiple choices) | Dev, UAT, Staging, Production | Request retest | the fixer | transition screen |
+| Waiting on | Select list | Reporter, Security, Remediator, System owner, Vendor | Ask security | the person asking | transition screen |
+| Fix reference | Short text | Version, commit, change id | Request retest, unless an "is resolved by" link exists | the assignee | transition screen |
+| Fixed in environment | Select list (multiple choices) | Dev, UAT, Staging, Production | Request retest | the assignee | transition screen |
 | Retest result | Select list | Passed, Failed, Partially fixed, Not testable | Retest passed, Retest failed | Security | transition screen |
 | Retest date | Date | | Retest passed, Retest failed | Security | transition screen |
 | Root cause | Select list | Coding flaw, Missing patch, Misconfiguration, Design, Third party or vendor, Process or human, Unknown | Retest passed | Security | transition screen |
-| Compensating control | Paragraph | | Mitigation applied | the fixer, Security | transition screen |
+| Compensating control | Paragraph | | Mitigation applied | the assignee, Security | transition screen |
 | Risk owner | User picker (single user) | Defaults to the system owner | Request risk acceptance | the requester, a rule | transition screen |
 
 Full also adds fields to other types:
@@ -164,7 +164,7 @@ then reads plain fields.
 | System code | (the key) | Must equal the option name in Affected system | Essentials |
 | Business unit | Business unit | Reports and filters per business unit | Essentials |
 | System owner (Atlassian account id) | Participants (Full: also Risk owner) | Risk owner, approver for Medium and Low exceptions, overdue notices | Essentials |
-| Delivery lead (account id) | Assignee, when empty | Default fixer | Full |
+| Delivery lead (account id) | Assignee, when empty | Default assignee | Full |
 | Crown jewel (Yes, No) | Crown jewel | Raises Priority | Full |
 | Internet-facing (Yes, No, Partly) | Internet-facing (Security can change it at triage) | Raises Priority | Full |
 | Delivery space (key) | not copied | Suggested space for the "Create fix ticket" button | Full |

@@ -8,9 +8,9 @@ description: Connect OpenCTEM to the CTEM space, map fields and statuses, set up
 # Connect OpenCTEM
 {: .no_toc }
 
-With OpenCTEM connected, the security team works in OpenCTEM and the fixers
-keep working in Jira. OpenCTEM creates the Jira issues, moves them when its
-verdicts change, and learns from Jira when a fixer starts work, claims a fix
+With OpenCTEM connected, the security team works in OpenCTEM and the people who
+fix keep working in Jira. OpenCTEM creates the Jira issues, moves them when its
+verdicts change, and learns from Jira when an assignee starts work, claims a fix
 or asks to accept a risk. The CTEM space stays the same: same issue types,
 workflows, screens and roles.
 
@@ -25,9 +25,9 @@ steps on the OpenCTEM side are in [Connect Jira](../user-guide/connect-jira.md).
 | Decision | Made by | Where |
 |---|---|---|
 | Is it real, how severe, who owns it | Security | OpenCTEM |
-| Start the fix, ask a question, say it is fixed, ask to accept the risk | The fixer | Jira |
+| Start the fix, ask a question, say it is fixed, ask to accept the risk | The assignee | Jira |
 | Is it really fixed (retest or scan), is it a false positive, is the risk accepted | Security | OpenCTEM, then pushed to Jira as a transition |
-| Assign the fixer in Jira | Security | Jira, at Triage |
+| Set the assignee in Jira | Security | Jira, at Triage |
 
 Two rules keep this safe:
 
@@ -35,7 +35,7 @@ Two rules keep this safe:
   Ready for Retest tells OpenCTEM "fixed, please check". OpenCTEM then
   retests, waits for a scan or a reviewer. A Jira risk or false positive
   status can only open a request that a second person approves in OpenCTEM.
-- **Fixers cannot close their own findings in Jira.** The verdict transitions
+- **Assignees cannot close their own findings in Jira.** The verdict transitions
   belong to Security verdicts, which holds the security team and the OpenCTEM
   account.
 
@@ -157,11 +157,11 @@ the editor do not update issues today.
 Remove the preset's **Assignee** row. OpenCTEM cannot match its users to Jira
 accounts today, so the row leaves the issue unassigned. Only its **Fallback
 account id** has an effect: it gives every new issue to that one Jira account.
-Security assigns the fixer in Jira at Triage (or, in Full, the system table rule
+Security sets the assignee in Jira at Triage (or, in Full, the system table rule
 fills the delivery lead).
 
 **Data sent** limits how much of a finding leaves OpenCTEM: **Title only**,
-**Summary** or **Full**. Choose the smallest level your fixers can work with.
+**Summary** or **Full**. Choose the smallest level your remediators can work with.
 Every issue also passes the outbound check: secrets are never sent (only
 their location), findings that expose personal data send only severity, status and
 location, and pentest findings follow their campaign's TLP. See
@@ -284,7 +284,7 @@ marked done**, with the Jira status, the resolution and the Jira account. See
 
 | Step | Where |
 |---|---|
-| The fixer presses Request risk acceptance | Jira: the finding moves to Risk review |
+| The assignee presses Request risk acceptance | Jira: the finding moves to Risk review |
 | OpenCTEM opens a risk-acceptance request | OpenCTEM |
 | An approver decides | OpenCTEM (a second person) |
 | Approved: OpenCTEM moves the finding to Risk Accepted with resolution Risk accepted | Jira |
@@ -323,7 +323,7 @@ still create an issue for any finding. Details:
 [Decide when automations file issues](../user-guide/connect-jira.md#4-decide-when-automations-file-issues).
 
 Issues OpenCTEM creates start in **New**. Security presses **Triage** in Jira
-to assign the fixer; after that the issue moves with the finding.
+to set the assignee; after that the issue moves with the finding.
 
 ## What crosses each way
 

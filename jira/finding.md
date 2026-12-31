@@ -37,9 +37,9 @@ is a duplicate, out of scope, a false positive or an accepted risk.
 | New | To Do | Reported, waiting for Security to triage | Essentials |
 | Needs info | To Do | Waiting for someone's answer. That person is @-mentioned in the comment | Essentials |
 | Triaged | To Do | Confirmed, assigned, has a due date | Essentials |
-| In fixing | In Progress | The fixer is working on it | Essentials |
+| In fixing | In Progress | The assignee is working on it | Essentials |
 | Mitigated | In Progress | Not fixed yet, but a temporary control is in place. The due date does not move | Full |
-| Ready for Retest | In Progress | The fixer says it is fixed. Security has to check | Essentials |
+| Ready for Retest | In Progress | The assignee says it is fixed. Security has to check | Essentials |
 | Risk review | In Progress | Someone asked to accept the risk | Essentials |
 | Closed | Done | Ended. The resolution says why (Fixed, Duplicate, Out of scope, Won't Do, Incomplete) | Essentials |
 | False Positive | Done | Not a real weakness | Essentials |

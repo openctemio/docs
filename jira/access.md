@@ -24,7 +24,7 @@ Three layers decide who can do what in the CTEM space:
 | Project role | Members | Used for |
 |---|---|---|
 | **Security verdicts** | the security team group, the "Automation for Jira" user, the OpenCTEM account if connected | Condition on the verdict transitions: Triage, Retest passed, Retest failed, Approve, Reject, Mark false positive, Close, Re-open, Expire, Revoke |
-| **Members** | developers, fixers, system owners, the security lead, risk approvers, business unit contacts | Browse, create, comment and the fixer transitions |
+| **Members** | developers, operators, system owners, the security lead, risk approvers, business unit contacts | Browse, create, comment and the remediator transitions |
 | **Administrators** | Jira administrators | Schemes, field options, delete and move |
 | Automation only | the "Automation for Jira" user | Condition on the hidden Revert transitions |
 
@@ -54,7 +54,7 @@ OpenCTEM account stays in Security verdicts.
 | CISO | CISO | Approve Critical exceptions, see Confidential issues |
 | Business unit security contact | Business unit contact | See and report on their business unit; take work that has no owner |
 | System owner | System owner | Approve Medium and Low exceptions for their systems, own the risk, Re-open |
-| Fixer (developer, operator) | Members | Start fix, Ask security, Claim false positive, Wrong owner, Mitigation applied, Request retest, Request risk acceptance |
+| Remediator (developer, operator) | Members | Start fix, Ask security, Claim false positive, Wrong owner, Mitigation applied, Request retest, Request risk acceptance |
 | Delivery lead | Delivery lead | Reassign within the team, Wrong owner, Cancel a Remediation Task, receive escalations |
 | Scope owner | Scope owner | Approve new system codes, the quarterly system-table review |
 | Jira administrator | Administrators | Schemes, field options, imports, delete and move |
