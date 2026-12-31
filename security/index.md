@@ -149,8 +149,8 @@ integration, ask only when the organization turns that on (off by default). See
 
 Three layers apply to every organization request:
 
-1. **Roles and permissions**: built-in roles (owner, admin, member, viewer and, from v0.36.1, Remediation lead and Remediator) and custom
-   roles made of 186 permissions. Custom roles cannot hold more than their creator holds. The permissions that
+1. **Roles and permissions**: built-in roles (owner, admin, member, viewer, Remediation lead and Remediator) and custom
+   roles made of 192 permissions. Custom roles cannot hold more than their creator holds. The permissions that
    hand out or change sensor credentials, scan zones and CI trust configurations are reserved for the
    built-in owner and admin roles, and the owner role is never assigned through the Roles API: a
    system role reaches a person only through their membership. The audit log needs a role with full
@@ -262,7 +262,7 @@ checked against it, and a missing grant withholds every job. Widening a grant is
 **Results.** The organization always comes from the sensor's identity. A report is bound to a job when
 it names a job assigned to that sensor, and a bound report can change only the existing assets its
 job covers. Unsolicited reports are accepted from collector and CI roles; from other sensors they are
-quarantined for review, or applied with limits and audited, by organization policy; from v0.33.1 an
+quarantined for review, or applied with limits and audited, by organization policy. An
 organization that never saved the policy applies the reports of its own trusted sensors (new, shared and
 other organizations' sensors stay quarantined). Unsolicited reports never reopen findings a person resolved and never close
 findings. A scan closes findings by coverage only on the assets its job covered. Sensor-supplied text is
@@ -276,9 +276,9 @@ one the platform sends, and the platform cannot change it. The sensor always ref
 link-local and cloud metadata addresses, and private ranges unless explicitly allowed. An organization
 can require an enforced local policy before private targets are dispatched.
 
-A sensor paired by sensor v0.12.0 or later fails closed without a policy: it refuses network jobs
-until a policy file (or an allowed-ranges setting) is in place. Sensors paired earlier, and API-key
-sensors, run any target outside the built-in deny list; the Sensors page flags every sensor without a
+A paired sensor fails closed without a policy: it refuses network jobs
+until a policy file (or an allowed-ranges setting) is in place. Sensors with an API key,
+and sensors paired before sensor v0.12.0, run any target outside the built-in deny list; the Sensors page flags every sensor without a
 local policy so its owner can add one. See the sensor's
 [local policy reference](https://github.com/openctemio/sensor/blob/main/docs/LOCAL_POLICY.md).
 

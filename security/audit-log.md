@@ -12,7 +12,7 @@ OpenCTEM keeps two audit trails:
 
 | Trail | What it records | Who reads it |
 |---|---|---|
-| Organization audit log (`audit_logs`) | Actions inside an organization, and sign-in events | Organization owners and admins (`audit:read`) whose data access is full, because entries name assets and findings; every user sees their own actions under **Organization settings > You > Activity** |
+| Organization audit log (`audit_logs`) | Actions inside an organization, and sign-in events | Organization owners and admins (`audit:read`) whose data access is full, because entries name assets and findings; every user sees their own actions under **Settings > You > Activity** |
 | Administrators' audit log, also called the platform audit log (`admin_audit_logs`) | Actions taken in the platform console, and sign-in events of the console | Platform administrators (any console role), in the platform console under **Security and audit > Admin activity**. The network address, user agent and request body are returned only to roles that read the administrators or the Users directory (platform owner, platform admin, support, security auditor) |
 
 The two are separate on purpose. The organization log belongs to the organization and is read by its
@@ -31,7 +31,7 @@ The main groups of actions are:
 | Area | Examples |
 |---|---|
 | Authentication | sign-in success and failure, 2FA enabled, disabled, reset or failed, backup code used, password changed, session revoked, step-up success and failure |
-| Members and access | invitations, member created, suspended, re-enabled, offboarded or erased, role changes, custom role changes, group membership, SCIM token and group-mapping changes, API key create, revoke and delete |
+| Members and access | invitations, member created, suspended, re-enabled, removed or erased, role changes, custom role changes, group membership, SCIM token and group-mapping changes, API key create, revoke and delete |
 | Organization settings | security settings (2FA requirement, IP allowlist, allowed domains, SSO enforcement), SSO configuration and SSO change approvals, module changes |
 | Sensors | pairing approved, denied and completed, key revoked, grant narrowed or widened, refused claims and pushes, identity policy changes, refusals by a sensor's local policy |
 | Scanning and scope | scope targets and exclusions (including approvals of widening), scans, scan workflows, scan profiles, scan zones, tools, scanner templates, commands created over the API |
@@ -42,7 +42,7 @@ Each entry records:
 
 - the actor (user id and email, or `system`; API key and SCIM requests also carry the key or token
   id and prefix in `metadata`), with IP address and user agent;
-- from v0.36.1, when the change was made by a connected AI application, an AI agent or with an
+- when the change was made by a connected AI application, an AI agent or with an
   API key: a label in `metadata.via_label` that says which one and for whom. It cannot be changed
   or removed through the product, and the audit log can be filtered on it (`via`);
 - the action, resource type, resource id and name;
@@ -52,27 +52,29 @@ Each entry records:
   and the client address (trusted-proxy rule applied) even when the code that wrote it did not pass
   them; work done in the background records neither.
 
-From v0.36.4 the log also records every step of a suppression rule (created, edited, rejected,
+The log also records every step of a suppression rule (created, edited, rejected,
 ended, approved at creation), the result of a control test (`control_test.result_recorded`), each
 change of a repository's default branch made with a repository request, and why a connected
 application ended.
 
 Actions taken by a platform administrator inside an organization (for example creating the first
-owner or rebaselining the chain) are written to that organization's log with the actor
-`platform-admin:<email>`, and to the platform audit log.
+owner or rebaselining the chain) are written to that organization's log and to the platform audit log.
+The organization's log says "Platform administrator", never who: the API and the export give
+`platform-admin` as `actor_email` and no `actor_id` or address. Only entries of
+[support access](../identity/support-access.md) name the person (`actor_name`). The administrators'
+log names everybody.
 
 Secrets are never written to audit entries: tokens, keys and codes appear only as ids or prefixes.
 
 ### Changes by a platform administrator
 
-From v0.38.3 a change of an organization's limits, modules, monthly AI use, shared sensors or scan approval by a platform
+A change of an organization's limits, modules, monthly AI use, shared sensors or scan approval by a platform
 administrator is also in the organization's own log (`platform.setting_changed`): the values before and after, the time and
-the reason. It says "Platform administrator", never who. When that entry cannot be written, the change is refused with 503.
-Reasons written before the upgrade are not shown.
+the reason. When that entry cannot be written, the change is refused with 503.
 
 ## Reading and exporting
 
-In the web console: **Organization settings > Security > Audit log** (owners and admins), and **Organization settings > You > Activity** for
+In the web console: **Settings > Security > Audit log** (owners and admins), and **Settings > You > Activity** for
 your own actions.
 
 ![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
@@ -103,10 +105,8 @@ spreadsheet formula character are neutralised. Over the API: `GET /api/v1/audit-
 (or `jsonl`) with the list's filters, the same permission as the list; the response carries
 `X-Export-Truncated: true` when the cap cut it short. To archive the log in another system, run the
 export or page through `GET /api/v1/audit-logs` with a `since` filter from a scheduled job, signed
-in as a person who holds `audit:read` and full data access. From v0.32.0 each exported row ends
-with a `message` and a `metadata` column, and a row records the acting person's address: rows
-stored before with only the actor's id fall back to the user's address in the list, the detail and
-the export, so only a row with no actor reads as the system. Organization API keys cannot read the
+in as a person who holds `audit:read` and full data access. Each exported row ends
+with the columns `message`, `metadata` and `actor_name`. A row with no actor reads as the system. Organization API keys cannot read the
 audit log: a key never has full data access (see
 [API authentication](../api/authentication.md)).
 
@@ -144,8 +144,9 @@ audit rows and their ids as recorded. Only the retention job removes old rows (s
   `200` with `ok: true` when it is intact, or `409` with a `breaks[]` list naming each position
   that does not verify.
 - **Hourly:** the API walks the chain of every active organization. A break is logged at `ERROR`
-  level with the text `audit chain break`, the organization and the position, and is exposed as a
-  metric. A break that persists is alerted once, not every hour. Point your log alerting at that
+  level with the text `audit chain break`, the organization and the position, is exposed as a
+  metric, and is told to the platform administrators. A break that persists is alerted once, not
+  every hour. Point your log alerting at that
   text.
 
 ### Limits
@@ -197,9 +198,7 @@ keep evidence where the database administrator cannot write:
   list; keep the file with the recorded head.
 
 This build has no continuous stream of the log to an external destination. The
-`ADMIN_AUDIT_SINK*` settings are not supported: from v0.22.0 the server refuses to start while
-one is set, and `MANAGED_SERVICE=true` requires none. See the
-[upgrade step](../operations/upgrade.md#from-v021-to-v022).
+`ADMIN_AUDIT_SINK*` settings are not supported: the server refuses to start while one is set.
 
 ## Retention
 

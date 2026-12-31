@@ -45,10 +45,10 @@ In production mode the API refuses to start when:
 - with an OAuth social provider enabled: `OAUTH_STATE_SECRET` is unset and cannot be derived
   (neither `AUTH_JWT_SECRET` nor `APP_ENCRYPTION_KEY` is set);
 - `SIGNUP_MODE=domain` or `open` without the platform e-mail configured. `SIGNUP_MODE=open` with no
-  CAPTCHA does not stop the start-up any more: open sign-up stays closed at run time until a CAPTCHA
-  is configured (Console > Settings > CAPTCHA, or the Turnstile keys in the environment) or
+  CAPTCHA does not stop the start-up: open sign-up stays closed at run time until a CAPTCHA
+  is configured (platform console, Settings > Sign-in and sign-up > CAPTCHA, or the Turnstile keys in the environment) or
   `SIGNUP_CAPTCHA=off-i-understand` is set;
-- any `ADMIN_AUDIT_SINK*` variable is set (in every mode, from v0.22.0): this build does not support
+- any `ADMIN_AUDIT_SINK*` variable is set (in every mode): this build does not support
   them (see [Platform console](#platform-console)).
 
 A failed start prints the reason; fix the setting rather than working around the check.
@@ -109,7 +109,7 @@ See [TLS and the gateway](../install/tls-and-gateway.md) for the full setup.
 - Outbound calls of the API (webhooks, integrations, SMTP) cannot reach private addresses unless you
   list a range in `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`. List only the subnets of the services you
   integrate with: the list applies to every organization. `OPENCTEM_HTTPSEC_ALLOW_PRIVATE=1` (every
-  private range) stops the API outside `APP_ENV=development`. From v0.26.0 no opened range reaches the
+  private range) stops the API outside `APP_ENV=development`. No opened range reaches the
   platform's own services (database, cache, web, gateway, admin console, the API itself): the server
   refuses them like loopback and cloud metadata. List more hosts to refuse in
   `OPENCTEM_HTTPSEC_PLATFORM_HOSTS`.
@@ -136,8 +136,8 @@ path on the main site and no redirect from it.
 | `OPENCTEM_ADMIN_ALLOWED_CIDRS` | private networks | Client networks that may reach the console site; everyone else gets `403` (the API answers `403 ADMIN_NETWORK_NOT_ALLOWED`). The compose file passes the same list to the API as `ADMIN_ALLOWED_CIDRS`. Open it to the internet only if you must. A sign-in from an address other than the administrator's last one is audited and e-mailed to every administrator. |
 | `ADMIN_LISTEN_ADDR` | `<net>.12:8081` in the compose file | The console API's own internal listener (plain HTTP on the private stack network). |
 | `ADMIN_PUBLIC_URL` | origin of `APP_URL` | The console's own origin. Security keys and passkeys are bound to its host: set it to the console site, and note that changing it later makes registered keys unusable. |
-| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD` | unset | The console database role: a separate role that alone writes the console's identity tables (administrators, console sessions and credentials, the platform identity provider, the four-eyes approvals). After an upgrade that adds a console table, run `least-privilege-roles.sql` again with `admin_user` (the Compose `db-grants` job does it on every `up`), or the console role lacks the new table (v0.11.0 adds `admin_approvals`). See [database-roles.md](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/database-roles.md). |
-| `ADMIN_AUDIT_SINK`, `ADMIN_AUDIT_SINK_*` | unset | Leave them unset. This build does not support them, and from v0.22.0 the server refuses to start while one is set. The administrators' audit log keeps its tamper-evident chain, verification, views and export. See [Audit log](audit-log.md#the-administrators-audit-log). |
+| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD` | unset | The console database role: a separate role that alone writes the console's identity tables (administrators, console sessions and credentials, the platform identity provider, the four-eyes approvals). After an upgrade that adds a console table, run `least-privilege-roles.sql` again with `admin_user` (the Compose `db-grants` job does it on every `up`), or the console role lacks the new table. See [database-roles.md](https://github.com/openctemio/openctem/blob/develop/server/docs/deployment/database-roles.md). |
+| `ADMIN_AUDIT_SINK`, `ADMIN_AUDIT_SINK_*` | unset | Leave them unset. This build does not support them, and the server refuses to start while one is set. The administrators' audit log keeps its tamper-evident chain, verification, views and export. See [Audit log](audit-log.md#the-administrators-audit-log). |
 | `MANAGED_SERVICE` | `false` | Set `true` only on a hosted, multi-tenant service you run for organizations you do not control. It changes defaults (for example platform sensors need a verified domain until an administrator stores a value) and needs no other setting. Self-managed installations leave it unset. |
 
 What the console does for you, with no setting to change:
@@ -159,7 +159,7 @@ What the console does for you, with no setting to change:
 - **Second factor at every sign-in**, and step-up (a fresh code or a security key) for protected
   actions. Administrators can register **security keys and passkeys** (WebAuthn, user verification
   required) and ten one-time backup codes. A super admin can turn on **Security keys for administrators**
-  (Security > Admin sign-in): it turns on only when the administrator has at least two keys and
+  (**Settings > Sign-in and sign-up > Admin sign-in**): it turns on only when the administrator has at least two keys and
   backup codes; other administrators then reach only the enrolment page until they comply (they
   keep the authenticator code for 7 days), the last two keys cannot be removed, and an administrator
   who holds a key can no longer use the authenticator code (break-glass accounts keep it).
@@ -168,9 +168,7 @@ What the console does for you, with no setting to change:
   administrators' audit log. If that row cannot be written, the request is refused with
   `503 AUDIT_UNAVAILABLE` and nothing changes. Request bodies are redacted by key (`secret`,
   `password`, `_key`, `_token`, `code`, `totp`, backup codes), and address fields (`url`, `*url`,
-  `*webhook*`) keep only their scheme and host. Rows written before v0.16.0 may hold a full webhook
-  address: rotate the alert webhook (and any webhook address entered in the console) after
-  upgrading.
+  `*webhook*`) keep only their scheme and host.
 - **One account, two sites.** An administrator's account may be an ordinary member of
   organizations on the main site, where it acts with its organization role only; the platform role
   counts only on the console, which keeps its own sign-in, second factor and session. A
@@ -217,7 +215,7 @@ These actions need a second super admin to approve them when one exists:
 
 The protected route answers `428 SECOND_APPROVAL_REQUIRED`. The requesting super admin gives a
 reason and asks (with a step-up); the other super admins are e-mailed; another super admin
-approves under **Security > Approvals** with a fresh code or security-key confirmation (or
+approves under **Security and audit > Approvals** with a fresh code or security-key confirmation (or
 rejects); the requester repeats the action within 24 hours. An approval is bound to the requester,
 the action and its exact target and works once. Nobody approves their own request, and a
 break-glass account never approves and does not count as a second super admin. With only one named
@@ -355,7 +353,7 @@ proxy, do not strip these headers.
   with an address on an organization's verified domain join that organization; `open` lets anyone
   create an organization. No console setting can exceed it. See
   [Sign-up and invitations](../identity/sign-up-and-invitations.md).
-- Require 2FA in each organization (**Organization settings > Security > Sign-in**, **Require for everyone**), or SSO
+- Require 2FA in each organization (**Settings > Security > Sign-in**, **Require for everyone**), or SSO
   through the organization's identity provider.
 - Set an IP allowlist for organizations whose users work from known networks.
 - Review API keys, SCIM tokens and sensor keys periodically; revoke what is unused.
