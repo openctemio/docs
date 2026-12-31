@@ -65,7 +65,7 @@ created, so the pods restart on the schema check until it ends.
 | What happens | What you see | What to do |
 |---|---|---|
 | The API finds unapplied migrations | The API exits at start | Run the migration step, then start the API. |
-| A migration failed half-way | The schema is marked dirty, the next run refuses | Fix the cause, then follow the upgrade guide. |
+| A migration failed half-way | The schema is marked dirty, the next run refuses | Follow the commands in the message; see [Upgrade and migrations](upgrade-migrations.md). |
 | The signer is missing in production | The API refuses to start | Start the signer, or check its socket. |
 | A signature does not verify | Ansible and the air-gap import stop | Do not deploy. Check the release and the mirror. |
 | `.env` already exists | `setup.sh` refuses to overwrite it | Keep the existing file. |

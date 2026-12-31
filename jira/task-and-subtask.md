@@ -25,7 +25,7 @@ application flaw also needs the database team to limit the application's
 database account, so the finding's assignee creates the Sub-task "Limit the
 application's database account" under `[FIND-123]`.
 
-A finding with a single fixer needs no Sub-task. **A Sub-task that is done
+A finding that one person fixes needs no Sub-task. **A Sub-task that is done
 does not close the finding**; only Retest passed on the finding does.
 
 ### Statuses and workflow

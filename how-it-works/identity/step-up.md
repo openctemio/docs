@@ -16,7 +16,7 @@ themselves once, and for the next 10 minutes the session may do such actions.
 
 Only a small core of actions always asks. Every other protected action is a
 sensitive action, and it asks only when the organization turns it on (off by
-default). An owner turns it on at **Organization settings > Security > Sign-in**,
+default). An owner turns it on at **Settings > Security > Sign-in**,
 **Re-verification** (every time, 10 minutes, 1 hour, 4 hours, 8 hours or
 once per sign-in). See the
 [re-verification policy](../../identity/two-factor.md#re-verification-policy)
@@ -78,6 +78,7 @@ sequenceDiagram
 | The code was already used | Code used | Wait for the next code. |
 | API key request to a step-up action | Step-up not available | Do it in the console. API keys cannot do these actions. |
 | Single sign-on account | Sign in again | Sign in at your provider when asked. |
+| Single sign-on account whose provider does not say when you signed in (Google Workspace, or Entra ID without the `auth_time` claim) | The confirmation fails | Turn on an authenticator under **Account settings > Security**, or add the claim. |
 
 ## Security
 
@@ -86,7 +87,7 @@ sequenceDiagram
 - **Audit.** Every proof and every failed proof is audited.
 - **Policy floor.** Core actions (deleting the organization, ownership,
   security settings, SSO and SCIM changes, API keys, proxy pools, revealing a
-  secret, resetting a member's second factor, offboarding a member, support
+  secret, resetting a member's second factor, removing a member, support
   access and privileged role grants) ask every time or once per
   10 minutes in every organization, and cannot be turned off. API keys and
   connected-app tokens never pass core or sensitive actions, even when

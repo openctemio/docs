@@ -30,7 +30,6 @@ or the image tag elsewhere. Older runners read scanner configuration and ignore
 files from the scanned tree, which could hide findings. The console's
 snippets pin the release the platform was built with.
 
-
 Never pin a branch such as `@main`. `edge` images follow the main branch and
 change without notice. The workflow and the action run the images of the
 release tag they are pinned to. When you pin a commit instead, set
@@ -39,91 +38,34 @@ release tag they are pinned to. When you pin a commit instead, set
 ### Upgrade from an older release
 {: #upgrade-from-v040-to-v050 }
 
-openctemio/ci v0.5.0 and later add the code of SAST and IaC results to what the job
-sends ([Code shown with findings](#code-shown-with-findings)). Nothing else in
-the pipeline changes: change the release in the one line that pins it.
+Change the release in the one line that pins it: the `uses:` line on GitHub,
+the `include` URL on GitLab, the image elsewhere. A GitLab template you copied
+into your project is updated by copying the file of the new release again. A
+GitHub pipeline that pins a commit instead of the tag also sets `image-tag`.
+The digest of every image is in
+[`images.lock`](https://github.com/openctemio/ci/blob/{{ site.data.versions.ci }}/images.lock)
+of the release.
 
-{: .note }
-Use v0.7.1 with OpenCTEM v0.29.0 and later: it is the release to pin. v0.5.1
-fixed the `code-snippets` input of the action and the reusable workflow, which
-v0.5.0 never handed to the scanner. v0.6.0 also changes what a build does when
-OpenCTEM cannot be reached: a scan job that is its own gate and the `gate` job
-now pass with a loud warning that the results were not uploaded, instead of
-failing the pipeline. Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
-`--on-upload-error fail`) on a branch that must never pass unjudged; errors
-that are not an outage (a refused token, a rejected request, an untrusted
-certificate) still fail the job. The digest of every v0.7.1 image is in
-`images.lock` of that release.
+What an older pipeline may notice:
 
-{: .note }
-Check these when you move to v0.7.1: `TRIVY_SERVER` and `TRIVY_TOKEN` have no
-effect. Of several comma-separated logins in `TRIVY_USERNAME` and
-`TRIVY_PASSWORD` only the first is used, so use a `docker login` for each
-registry. A Maven project whose parent is in a private repository needs a
-`settings.xml` named in `OPENCTEM_MAVEN_SETTINGS`. Private Terraform modules
-that need a git login are not downloaded. The job log names every `TRIVY_*`,
-`SEMGREP_*` or `BETTERLEAKS_*` variable that a scanner does not get.
-
-{: .warning }
-Upgrade the platform first. Every v0.5.x release needs OpenCTEM v0.29.0 or
-later, because it sends the lines around each data flow
-step, which OpenCTEM v0.28.0 and earlier do not know: they refuse a SAST
-upload whose results carry a data flow trace with `400` "Invalid JSON request
-body", so the pipeline fails (the `sast` job, or the gate job when the jobs
-report into one run). On such a platform keep v0.4.0,
-or (GitLab and other CI systems) set `OPENCTEM_CODE_SNIPPETS: "false"`, which
-sends no code at all. OpenCTEM v0.29.0 and later accept v0.5.x.
-
-GitHub, reusable workflow (`.github/workflows/openctem.yml`):
-
-```yaml
-# before
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.4.0
-# after
-    uses: openctemio/ci/.github/workflows/scan.yml@v0.7.1
-```
-
-GitHub, action:
-
-```yaml
-# before
-      - uses: openctemio/ci@v0.4.0   # docs-check: pinned-version
-# after
-      - uses: openctemio/ci@v0.7.1   # docs-check: pinned-version
-```
-
-GitLab (`.gitlab-ci.yml`; the same for `sast.yml`, `sca.yml`, `secrets.yml`,
-`iac.yml` and `container.yml`: change only the release in the path):
-
-```yaml
-include:
-  # before
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.4.0/gitlab/templates/all.yml
-  # after
-  - remote: https://raw.githubusercontent.com/openctemio/ci/v0.7.1/gitlab/templates/all.yml
-```
-
-Other CI systems (the image with every tool):
-
-```text
-ghcr.io/openctemio/ci:v0.7.1@sha256:fc396b4ed997a78f769537944a71d195ec19cc66861352e09357aeae92dd1a0e  # docs-check: pinned-version
-```
-
-A GitLab template you copied into your project is updated by copying the file
-of the new release again; its image references then read
-`ghcr.io/openctemio/<image>:v0.7.1@sha256:...`. The digest of every v0.7.1
-image is in
-[`images.lock`](https://github.com/openctemio/ci/blob/v0.7.1/images.lock).
-A pipeline that pins a commit instead of the tag also sets `image-tag: v0.7.1`
-(GitHub).
+- SAST and IaC results carry their code (since v0.5.0,
+  [Code shown with findings](#code-shown-with-findings)).
+- When OpenCTEM cannot be reached, the job passes with a loud warning instead of
+  failing (since v0.6.0). Set `OPENCTEM_ON_UPLOAD_ERROR: fail` (flag
+  `--on-upload-error fail`) on a branch that must never pass unjudged. Errors
+  that are not an outage (a refused token, a rejected request, an untrusted
+  certificate) still fail the job.
+- `TRIVY_SERVER` and `TRIVY_TOKEN` have no effect. Of several comma-separated
+  logins in `TRIVY_USERNAME` and `TRIVY_PASSWORD` only the first is used, so use
+  a `docker login` for each registry.
+- A Maven project whose parent is in a private repository needs a
+  `settings.xml` named in `OPENCTEM_MAVEN_SETTINGS`. Private Terraform modules
+  that need a git login are not downloaded. The job log names every `TRIVY_*`,
+  `SEMGREP_*` or `BETTERLEAKS_*` variable that a scanner does not get.
 
 To check the upgrade, open the job log: `openctem-ci version` prints the
 release, and a SAST or IaC job with results prints a line such as
 `[sast] code shown for 12 location(s), 0 could not be read`.
-
-The console's snippets and the release printed on these pages follow the CI
-release the platform was built with: platform v0.29.0 and earlier can show
-an older release than the one to use here.
 
 A GitHub job that calls the reusable workflow must grant
 `security-events: write`, even without `upload-sarif`
@@ -131,7 +73,7 @@ A GitHub job that calls the reusable workflow must grant
 
 ## Code shown with findings
 
-From openctemio/ci v0.5.0, the `sast` and `iac` jobs read the code of every
+The `sast` and `iac` jobs read the code of every
 result from the checked-out repository and send it with the result: the
 flagged lines and five lines on each side, for the finding, its related
 locations and each step of its data flow trace. The finding then shows its
@@ -141,8 +83,8 @@ step on the **Data flow** tab ([Data-flow traces](data-flow-traces.md)).
 - **opengrep** (the default `ci-opengrep` image) already reports the flagged
   lines; the job keeps them and adds the lines around them.
 - **semgrep** (the `ci-semgrep` image) without a login writes
-  `requires login` instead of the flagged lines, so its findings reached
-  OpenCTEM with no code before v0.5.0. They now show it.
+  `requires login` instead of the flagged lines; the job reads them from the
+  checkout.
 - When the file in the checkout does not hold the code the tool reported at
   those lines, the tool's code is kept without the lines around it, and the
   job log warns.
@@ -152,24 +94,15 @@ Turn it off with the variable `OPENCTEM_CODE_SNIPPETS`:
 | Value | Effect |
 |---|---|
 | unset (the default), or any other value | `sast` and `iac` results carry their code |
-| `false`, `0`, `off` or `no` | Only the hash of the flagged lines leaves the job, as in v0.4.0 |
+| `false`, `0`, `off` or `no` | Only the hash of the flagged lines leaves the job |
 
-The `sca` and `container` jobs never send code, whatever the value. The
-`secrets` job sends none either, up to CI runner v0.7.1.
-
-**Lines around a leaked secret.** Platform v0.36.4 can receive up to 5 lines above
-and 5 below a leaked secret. Secrets in them are hidden before anything leaves the
-machine, and again when the platform receives them. The lines are sent only after
-you update the CI runner to a release that reads them (newer than v0.7.1). To keep
-them on the machine, set `OPENCTEM_CODE_SNIPPETS` to `false` before that update;
-this leaves out the lines of other code findings too. On a sensor the variable is
-`SENSOR_CODE_SNIPPETS` (sensors newer than v0.45.0). A random value without a name,
-a plain word, or something that reads as a variable may stay visible in those lines.
+The `sca`, `container` and `secrets` jobs never send code, whatever the value.
+The finding page has a place for the lines around a leaked secret, but no
+released CI runner or sensor sends them yet.
 
 On GitHub the same switch is the `code-snippets` input of the action and of the
-reusable workflow; it sets `OPENCTEM_CODE_SNIPPETS` (from v0.5.1; v0.5.0 did
-not pass it on, so on GitHub set it only with v0.5.1 or later). The platform
-masks credentials in the code it receives (v0.29.0 and later), whichever tool
+reusable workflow; it sets `OPENCTEM_CODE_SNIPPETS`. The platform
+masks credentials in the code it receives, whichever tool
 sent it, and keeps the hash of the code as the job sent it, so a finding keeps
 its identity when a credential in its code is masked.
 
@@ -186,7 +119,7 @@ Where to set it:
 - **Other CI systems** that run the image themselves: an environment variable
   of the step that runs `openctem-ci scan`.
 - **GitHub**: set the `code-snippets` input of the action or the reusable
-  workflow to `false` (v0.5.1 and later; v0.5.0 had no such input).
+  workflow to `false`.
 
 Security notes:
 
@@ -202,8 +135,7 @@ Security notes:
   every quoted code line again on receipt, whatever sent the report.
 - A secret finding's code is never read.
 - The finding's identity does not change: its key stays the hash of the
-  flagged lines before masking, so a finding triaged under v0.4.0 keeps its
-  decision after the upgrade.
+  flagged lines before masking.
 - Findings stored before keep what they had until their next scan.
 
 ## Capabilities
@@ -232,16 +164,15 @@ signature before running it (`verify-signature`, on by default).
 | `image` | | Image to scan (`container`) |
 | `fail-on` | | Local threshold when the platform cannot decide |
 | `diff` | `auto` | `auto`: on a pull request, sast reports only findings new since the merge base. `off`: full scan |
-| `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (v0.7.0 and later; see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
-| `trivy-db-repository` | | Air-gapped runners: an OCI reference of your mirror of trivy's vulnerability database, for example `registry.example.com/aquasec/trivy-db:2`. Sets `TRIVY_DB_REPOSITORY` for the `sca`, `iac` and `container` scans (v0.7.0 and later). Empty keeps trivy's default |
+| `secrets-history` | `change` | `all`: outside a pull request, the secrets scan covers every commit of the history and the secrets job clones it in full (see [Scheduled scan of the whole history](#scheduled-scan-of-the-whole-history)) |
+| `trivy-db-repository` | | Air-gapped runners: an OCI reference of your mirror of trivy's vulnerability database, for example `registry.example.com/aquasec/trivy-db:2`. Sets `TRIVY_DB_REPOSITORY` for the `sca`, `iac` and `container` scans. Empty keeps trivy's default |
 | `code-snippets` | | `false` sends SAST and IaC results without their code ([Code shown with findings](#code-shown-with-findings)) |
 | `enforce` | `true` | `false` reports without failing the workflow (a scan error always fails) |
 | `upload-sarif` | `false` | Also upload SARIF to GitHub code scanning |
 | `image-tag`, `scanner-image`, `verify-signature` | | Advanced: the image tag, one image for every capability, signature check |
 
 On a pull request the workflow checks out the full history for the `sast` and
-`secrets` jobs (v0.7.0 and later; before, only `sast` got it, and `secrets`
-scanned the checked-out files instead of the pull request's commits). With the
+`secrets` jobs. With the
 action in your own job, check out with `fetch-depth: 0` for the same result.
 
 The action (`openctemio/ci@{{ site.data.versions.ci }}`) takes the same inputs plus `path`,
@@ -260,7 +191,7 @@ A pull request must not be able to hide its own findings, so `openctem-ci`:
   (`trivy.yaml`, `.trivyignore`, `trivy-secret.yaml`, `.gitleaks.toml`,
   `.gitleaksignore`, `.betterleaksignore` and the like). When the repository
   holds such a file, the job log, the report and the gate say that it was not
-  used (v0.7.1 and later). A secret scan that needs its own rules sets
+  used. A secret scan that needs its own rules sets
   `BETTERLEAKS_CONFIG` or `BETTERLEAKS_CONFIG_TOML`;
 - runs SAST with `--disable-nosem` and `--x-ignore-semgrepignore-files`: a
   result under an inline ignore comment (`nosemgrep`, `nosem`, `noopengrep`)
@@ -275,15 +206,12 @@ counting. Use an exception in `.openctem.yml` for anything else
 
 ## Tag pipelines
 
-From v0.7.0 a tag can be scanned. On GitLab set `OPENCTEM_SCAN_TAGS: "true"`
-(the jobs do not run in tag pipelines otherwise, so existing release
-pipelines gain no jobs on an upgrade). On GitHub, list the tags in the
+A tag can be scanned. On GitLab set `OPENCTEM_SCAN_TAGS: "true"`
+(the jobs do not run in tag pipelines otherwise). On GitHub, list the tags in the
 calling workflow's trigger (`on: push: tags: ['v*']`). A tag run:
 
 - scans in full: there is no pull request to compare with, and the secrets
   job scans the checked-out files;
-- is accepted by the platform from v0.36.1 (an earlier platform refuses the
-  upload);
 - keeps its findings on the tag: they show on the run and with the **Only on a feature
   branch** filter, and do not count for the organization. A secret on a tag is
   raised at once;
@@ -303,7 +231,7 @@ calling workflow's trigger (`on: push: tags: ['v*']`). A tag run:
 A secret committed and later removed from the files is still in the
 repository's history, and in every clone of it. Pull requests scan only
 their own commits and branch runs scan the checked-out files, so an old leak
-is never seen. From v0.7.0, a scheduled pipeline can scan every commit:
+is never seen. A scheduled pipeline can scan every commit:
 
 **GitHub:**
 
@@ -370,11 +298,8 @@ runners without a volume the database is downloaded in each job.
 `mirror.gcr.io/aquasec/trivy-java-db:1` for Java) into a registry the runner
 reaches and set `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` on the
 trivy jobs, or keep a populated cache volume and set
-`TRIVY_SKIP_DB_UPDATE: "true"`. On GitHub, v0.7.0 and later take the
-database mirror as the `trivy-db-repository` input of the action and the
-reusable workflow; an earlier action passes only its own variables into the
-scanner container, so on an air-gapped runner run the `ci-trivy` image
-directly with those variables. Details and examples:
+`TRIVY_SKIP_DB_UPDATE: "true"`. On GitHub, the database mirror is the
+`trivy-db-repository` input of the action and the reusable workflow. Details and examples:
 [GitHub](https://github.com/openctemio/ci/blob/main/docs/github.md#trivy-database-cache),
 [GitLab](https://github.com/openctemio/ci/blob/main/docs/gitlab.md#air-gapped-runners),
 and [mirroring images and databases](../airgap/path-ci-mirror.md).
@@ -390,12 +315,12 @@ and [mirroring images and databases](../airgap/path-ci-mirror.md).
 | `OPENCTEM_SCAN_ARGS` | Extra `openctem-ci scan` flags, for example `--target services/api` |
 | `OPENCTEM_SCAN_IMAGE` | Image to scan (`container.yml`; the job runs only when it is set) |
 | `OPENCTEM_ENFORCE` | `"false"` lets a job without its ID token run as a scan only; by default such a job fails and says how to fix it |
-| `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (v0.5.0 and later; see [Code shown with findings](#code-shown-with-findings)) |
-| `OPENCTEM_SCAN_TAGS` | `"true"` also runs the jobs in tag pipelines (v0.7.0 and later; default `"false"`; see [Tag pipelines](#tag-pipelines)) |
-| `OPENCTEM_SECRETS_HISTORY` | `all`: outside a merge request, `openctem-secrets` scans every commit of the history (v0.7.0 and later; set it on a pipeline schedule with `GIT_DEPTH: 0`) |
+| `OPENCTEM_CODE_SNIPPETS` | `"false"` sends SAST and IaC results without their code (see [Code shown with findings](#code-shown-with-findings)) |
+| `OPENCTEM_SCAN_TAGS` | `"true"` also runs the jobs in tag pipelines (default `"false"`; see [Tag pipelines](#tag-pipelines)) |
+| `OPENCTEM_SECRETS_HISTORY` | `all`: outside a merge request, `openctem-secrets` scans every commit of the history (set it on a pipeline schedule with `GIT_DEPTH: 0`) |
 | `OPENCTEM_DISABLED` | `"true"` turns every job off |
-| `OPENCTEM_ON_UPLOAD_ERROR` | `fail` keeps a job failing when OpenCTEM cannot be reached (v0.6.0 and later). Default: the job passes with a warning that its results were not uploaded |
-| `OPENCTEM_CAPABILITIES` | The capabilities `openctem-gate` requires (v0.6.0 and later; default `sast,sca,secrets,iac`). A job turned off in the pipeline must be left out here too |
+| `OPENCTEM_ON_UPLOAD_ERROR` | `fail` keeps a job failing when OpenCTEM cannot be reached. Default: the job passes with a warning that its results were not uploaded |
+| `OPENCTEM_CAPABILITIES` | The capabilities `openctem-gate` requires (default `sast,sca,secrets,iac`). A job turned off in the pipeline must be left out here too |
 
 `all.yml` runs `sast`, `sca`, `secrets` and `iac` in parallel, then an
 `openctem-gate` job that judges them once. `sast.yml`, `sca.yml`,
@@ -427,7 +352,7 @@ kept accepting keys turns it on, see [Require OIDC for CI](ci-integration.md#req
 |---|---|
 | `0` | The gate passed |
 | `1` | The gate failed |
-| `2` | The scan cannot be trusted: a tool, parse, upload or configuration error, or an outage when the gate policy says to [fail on it](ci-policies.md#when-the-platform-cannot-be-reached) (v0.36.1 and later, with a CI runner newer than v0.7.1, not released yet). For `openctem-ci upload`: a file was not stored in full (unless `--on-upload-error warn`; with the option not set, an outage only warns), a file failed the checks (format, size, count), or the run could not be opened |
+| `2` | The scan cannot be trusted: a tool, parse, upload or configuration error, or an outage when the gate policy says to [fail on it](ci-policies.md#when-the-platform-cannot-be-reached) (no released CI runner knows that setting yet). For `openctem-ci upload`: a file was not stored in full (unless `--on-upload-error warn`; with the option not set, an outage only warns), a file failed the checks (format, size, count), or the run could not be opened |
 
 `openctem-ci upload` exits `0` when every file was stored (and, with
 `--gate`, the gate passed) and `1` when `--gate` was asked and the gate
@@ -449,9 +374,7 @@ failed ([Upload existing reports](ci-upload.md)).
 `openctem-ci` follows the `202` for you: it reads the upload's result until it is applied, and
 retries the verdict request on `503 INGEST_PENDING`, honouring `Retry-After`, for up to
 `OPENCTEM_GATE_WAIT` (default 10 minutes; a duration such as `90s` or a number of seconds, `0` to
-60 minutes; `0` asks once). Use a `openctem-ci` release that includes this; an older one still
-works, but its job log shows every result, because the list of results already decided (`known`)
-is empty. The verdict is not affected. Each decided result in `known` carries the console link of its
+60 minutes; `0` asks once). Each decided result in `known` carries the console link of its
 finding (`url`) and, when an approved suppression rule covers it, the rule's name (`rule_name`,
 at most 128 characters); `openctem-ci` writes them into the SARIF suppression it records and into
 its "Hidden by decision" summary. No entry names a person. A pipeline that calls the API directly must read the

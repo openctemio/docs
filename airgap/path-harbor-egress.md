@@ -81,8 +81,8 @@ but do not turn our tag-schema signatures into Harbor signatures.
   `https://ghcr.io`) or `registry-endpoint-nexus.json` (the Nexus Docker
   proxy). The rule names the exact repositories (`openctemio/{ {{- site.data.versions.server_image -}} ,openctem-web,openctem-console,openctem-gateway,migrations,seed}`),
   tag filter `v[0-9]*`, a schedule (`0 0 */6 * * *`) and `override: false`. The server image is
-  `openctem-server` from v0.23.0 and `openctem-api` up to v0.22.x: the template lists both names, and a
-  rule you made earlier must add `openctem-server`.
+  `openctem-server`; up to v0.22.x it was `openctem-api`, so the template lists both names. A
+  rule made for such a release must add `openctem-server`.
 - **Proxy cache.** Use
   [`proxy-cache-project.json`](https://github.com/openctemio/openctem/blob/main/deploy/airgap/harbor/proxy-cache-project.json).
 

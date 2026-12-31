@@ -48,7 +48,7 @@ sequenceDiagram
 
 | Artifact | Signed | Checked automatically by |
 |---|---|---|
-| Container images: api, web, console, all-in-one, gateway, migrations, seed | yes, with SBOM and provenance | Ansible kit before pull (not the seed image), air-gap import |
+| Container images: server, web, console, all-in-one, gateway, migrations, seed | yes, with SBOM and provenance | Ansible kit before pull (not the seed image), air-gap import |
 | Binary archives | through the signed checksums file | air-gap build-from-archives |
 | Offline image list | yes | air-gap import |
 | Release feed read by the console's update check | yes, renewed every 6 hours | the platform itself |

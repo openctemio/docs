@@ -54,7 +54,7 @@ flowchart TD
    without counting an attempt. The sensor stops it on its next heartbeat.
    Results it still sends are kept as observations and never finish the task
    ([late reports](../results/result-ingest.md#the-flow)).
-4. An override (**Organization settings > Scanning > Scan windows**) always asks you to
+4. An override (**Settings > Scanning > Scan windows**) always asks you to
    confirm it is you, in any way your account can, and releases waiting tasks at once.
 
 {: .note }

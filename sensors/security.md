@@ -43,8 +43,9 @@ included) and nothing else, whatever the scanner does.
 The sensor process needs to create those namespaces, which Docker's and
 Kubernetes' default seccomp profiles refuse. The sensor's own profile,
 `docker/seccomp/sensor.json` in each release, is Docker's default profile with
-one rule added: `clone` and `unshare` with namespace flags. The scanners
-cannot use that rule (the per-task filter refuses it to them).
+two rules added: `clone` and `unshare` with namespace flags, and `chroot` for
+the browser tool. The per-task filter refuses new namespaces to the scanners;
+only the browser tool may create them, for its own sandbox.
 
 | Install | How to run confined |
 |---|---|
@@ -100,7 +101,8 @@ uses `sensor.sandbox.seccompProfile=openctem` by default.
 - **Policy file**: owned by root, mounted read-only; the platform can neither
   read its content nor change it. The kill switch (`/etc/openctem/STOP`, or
   `kill_switch: true`) stops every job at once.
-- **Private targets** stay blocked until `SENSOR_ALLOW_PRIVATE_TARGETS=1`;
+- **Private targets** stay blocked until the host's owner allows them
+  ([Private addresses](network.md#what-targets-need));
   loopback, link-local, cloud metadata and CGNAT addresses stay blocked even
   then.
 

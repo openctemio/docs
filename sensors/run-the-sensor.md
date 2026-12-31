@@ -41,9 +41,10 @@ offers before approving ([Pairing](pairing.md#add-a-sensor-one-command-one-appro
 ## Start the sensor
 
 Paste the console's command on the host. It uses a **named volume** for `/var/lib/openctem`
-(Docker creates it with the sensor's owner, so there is nothing to `chown`), downloads the sensor's
-seccomp profile from your platform and checks it, starts the sensor and follows its log until it is
-paired.
+(Docker creates it with the sensor's owner, so there is nothing to `chown`), starts the sensor under
+its own seccomp profile and follows its log until it is paired. The one-line command brings the
+profile in the image and needs no `sudo`; the written-out forms download it from your platform and
+check it. Podman and rootless Docker need a written-out form.
 
 The commands below are the release's own ({{ site.data.snippets.version }}), rendered with example
 values: the platform `https://openctem.example.com` and the pairing code `ABCD-2345`. Your console
@@ -58,9 +59,10 @@ command does when the code was made first through the API.
 {% include generated/snippets/sensor/console/internet/docker.sh %}
 ```
 
-A sensor that scans internal networks also needs `SENSOR_ALLOW_PRIVATE_TARGETS=1` (and, to pin the
-host to your networks, `SENSOR_ALLOWED_RANGES`); see
-[Deploy with Docker](deploy-docker.md#2-start-it).
+A sensor that scans internal networks also needs the host owner's consent: the file
+`/etc/openctem/allow-private` or `SENSOR_ALLOW_PRIVATE_TARGETS=1`
+([Private addresses](network.md#what-targets-need)). To pin the host to your networks, set
+`SENSOR_ALLOWED_RANGES`; see [Deploy with Docker](deploy-docker.md#2-start-it).
 
 ### Platform with its own certificate authority
 
@@ -127,7 +129,6 @@ docker run ... -v /srv/openctem-sensor:/var/lib/openctem ...
 |---|---|
 | default (`ghcr.io/openctemio/sensor:<version>`) | `999:999` |
 | the per-tool images (`-opengrep`, `-semgrep`, `-trivy`, `-betterleaks`, `-nuclei`) | `1001:1001` |
-| the slim image (no tools) | `65532:65532` (distroless `nonroot`) |
 
 The ids differ per image because each image has always run as that user and a
 volume written by one release must stay readable by the next; they are not
@@ -150,7 +151,7 @@ container.
 | `state/` | The sensor's identity: its private key, client certificate and pinned CAs, and the renewed API key | **Yes.** It is the sensor's only credential. Back it up encrypted, never share it, never run two sensors from one copy. Without it the sensor must be paired again. |
 | `store/` | The encrypted local store: keys of the sealed outbox items, the job journal, `master.key` | **Yes**, with the outbox. `SENSOR_STORE_KEY_FILE` can point at a mounted secret to keep the key off the volume. |
 | `outbox/` | Results not yet accepted by the platform (encrypted) | **Yes.** Without it, results queued during an outage or an upgrade are lost. One sensor per outbox. |
-| `requests/` | The [request log](settings.md#SENSOR_REQUEST_LOG): what each job sent to its targets, 30 days, at most 1 GiB, encrypted (sensor v0.44.0 and later) | Your choice. It stays on this host. |
+| `requests/` | The [request log](settings.md#SENSOR_REQUEST_LOG): what each job sent to its targets, 30 days, at most 1 GiB, encrypted | Your choice. It stays on this host. |
 | `workspaces/` | Per-job scratch directories, removed when a job ends | No. Swept at start. |
 | `content/` | Scanner content (nuclei templates; trivy database and semgrep rules on the per-tool images) | No. A cache, downloaded again when missing. |
 
@@ -184,7 +185,7 @@ The common ones. Every setting is in the
 | Network | `SENSOR_CONTROL_PROXY` | none | A proxy for the control channel only. |
 | Network | `SENSOR_TRANSPORT` | `auto` | Leave it. `https` behind a TLS-inspecting proxy. |
 | Scope | `SENSOR_ALLOWED_RANGES` | none | What the sensor may scan (CIDRs, IPs, names, `*.domain`). Optional: without it or a policy file the sensor follows the platform's signed scope. |
-| Scope | `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets. |
+| Scope | `SENSOR_ALLOW_PRIVATE_TARGETS` | off | `1` allows RFC 1918 and IPv6 ULA targets, `0` refuses them. Unset, the host file `/etc/openctem/allow-private` decides. |
 | Content | `SENSOR_CONTENT` | on | `off` turns managed scanner content off. |
 | Content | `SENSOR_CONTENT_DIR` | `/var/lib/openctem/content` | Where content is kept. |
 | Content | `SENSOR_CONTENT_REFRESH_INTERVAL`, `SENSOR_CONTENT_KEEP` | see settings | How often content refreshes and how many versions stay. |
@@ -305,10 +306,7 @@ host may narrow one sensor further: write
 never writes it), uncomment `SENSOR_LOCAL_POLICY` in
 `sensors/acme/sensor.env`, then `./sensors.sh stop acme && ./sensors.sh start
 acme`. `touch sensors/acme/policy/STOP` stops every job of that sensor while
-the file exists. A directory set up with a kit older than sensor v0.33.0 has
-`SENSOR_LOCAL_POLICY` in the `x-sensor` block of `compose.yaml`, so every
-sensor there needs a policy file (`add` then writes one that narrows
-nothing): run `self-update` to convert it.
+the file exists.
 
 ### A platform behind a private CA
 
@@ -342,13 +340,11 @@ at mode 0600 and recreate the container.
 `--allow-all` writes a policy with `targets.allow: ["*"]`, sets
 `SENSOR_LOCAL_POLICY` and recreates the container. The built-in deny list and
 the private-range rules still apply, and an existing file is kept as
-`sensor-policy.yaml.bak-<UTC time>`. The `"*"` form needs sensor v0.35.0 or
-newer; on an older one the command refuses and names the upgrade.
+`sensor-policy.yaml.bak-<UTC time>`.
 
 `set-header` and `unset-header` manage `http.headers` of the policy
 ([Mark this sensor's scan traffic](network.md#mark-this-sensors-scan-traffic)):
-at most 4 headers, rules checked before anything is written, sensor v0.35.0 or
-newer, the container recreated. The policy keeps its scope: without a policy
+at most 4 headers, rules checked before anything is written, the container recreated. The policy keeps its scope: without a policy
 file `set-header` writes one with no `targets` section, so the sensor still
 follows the platform's scope. An existing policy keeps its content (it must
 already be `openctem.io/sensor-policy/v1`, the only schema) and is backed up.
@@ -372,8 +368,7 @@ backs the current files up as `<file>.bak-<UTC time>`, re-inserts your
 existing services, volumes and networks unchanged, checks `docker compose
 config` and restores the backups if that fails. It never touches `sensors/`,
 volumes or containers, and it converts an older kit's `compose.yaml` that
-hard-wires a local policy file. Releases before v0.34.0 have no signed kit
-files; update those by hand.
+hard-wires a local policy file.
 
 ### Re-pair one sensor of the kit
 
@@ -445,7 +440,7 @@ Error: the sensor's data directory is not usable: mkdir /var/lib/openctem/conten
 ```
 
 You mounted a host directory that the sensor's user does not own. Either
-`sudo chown -R 999:999 <host dir>` (1001 on a per-tool image, 65532 on the slim image), or use a named
+`sudo chown -R 999:999 <host dir>` (1001 on a per-tool image), or use a named
 volume (`-v openctem-sensor-data:/var/lib/openctem`). If the host directory
 holds an older sensor's data, chown keeps it.
 

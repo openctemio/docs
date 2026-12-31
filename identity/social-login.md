@@ -54,10 +54,9 @@ separate allow-list for social login: if the web app is served from a different 
 |---|---|---|
 | For | Most installations | Automated installs and infrastructure-as-code |
 | Where | **Settings > Sign-in and sign-up > Social login** in the platform console: client ID, write-only client secret, scopes, **Offer on the sign-in page**, the redirect URI to register, **Test configuration**. Applied live on every replica. | `OAUTH_*` variables of the API, applied on restart |
-| Availability | From v0.16.0 | All releases |
 | Precedence | While `OAUTH_<PROVIDER>_CLIENT_SECRET` is set, that provider is pinned to the environment and read-only in the console. Remove the variables to manage it in the console. `OAUTH_ENABLED=false` still switches every provider off. | |
 
-Each provider guide shows both. On a release before v0.16.0 use the environment variables.
+Each provider guide shows both.
 
 Rules of the console page:
 
@@ -116,9 +115,9 @@ They then land in one of these places:
 "User lands without organization" is therefore normal for a new person who has no invitation. Invite
 them to the email address of their provider account (the invitation is matched by email).
 
-When an organization enforces SSO, or requires 2FA, a social session does not satisfy it: the person
-must sign in with password and 2FA, or through that organization's own SSO. See
-[Two-factor authentication](two-factor.md).
+When an organization enforces SSO, a social session does not satisfy it: the person signs in through
+that organization's own SSO. When an organization requires 2FA, the person also types the code of
+their own authenticator, or sets one up right after the sign-in. See [Two-factor authentication](two-factor.md).
 
 ### Existing accounts
 
@@ -176,8 +175,7 @@ no setting turns that on. Linking always needs your own proof (see above).
 
 A password account signed into through a linked provider is asked
 for its second factor exactly as after the password: the provider replaces the password, never the
-authentication code. Organizations that enforce their own SSO or require two-factor authentication
-treat the session as before.
+authentication code.
 
 ## Troubleshooting (all providers)
 
@@ -190,7 +188,7 @@ treat the session as before.
 | `provider_error` | The person cancelled at the provider, or the provider returned an error (for example an app in testing mode). |
 | "Your organization isn't set up yet" | The sign-up policy is closed and the person has no invitation. Invite them, or change the policy. |
 | "This provider cannot prove that you own this email address" (`EMAIL_NOT_AUTHORITATIVE`) | A personal Google account on a company address, or a GitHub account, tried to claim an account, an invitation or a domain join. Sign in with the password (or ask an administrator), then link the provider. See [Who may sign in](#who-may-sign-in). |
-| "An account with this email already exists" (`OAUTH_ACCOUNT_EXISTS`) | The address has a password account (or an account of another provider). Sign in with it, then confirm the link the app offers, or link the provider in **Account settings > Security**. See [Existing accounts](#existing-accounts). Earlier releases showed an internal error instead. |
+| "An account with this email already exists" (`OAUTH_ACCOUNT_EXISTS`) | The address has a password account (or an account of another provider). Sign in with it, then confirm the link the app offers, or link the provider in **Account settings > Security**. See [Existing accounts](#existing-accounts). |
 | "The code or password is not correct" when linking (`LINK_PROOF_FAILED`) | A wrong password, a wrong code, a backup code, or the code already used to sign in. Wait for the next code and try again; repeated failures lock the account like failed sign-ins. |
 | "Turn on two-factor authentication before you change sign-in methods" (`LINK_PROOF_UNAVAILABLE`) | The account has no password and no authenticator app. Turn on two-factor authentication in **Account settings > Security**, then link or unlink. |
 | The person signs in but sees no organization | Expected without a membership or invitation. See [What happens after sign-in](#what-happens-after-sign-in). |

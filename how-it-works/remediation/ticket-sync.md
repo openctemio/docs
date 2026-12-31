@@ -10,11 +10,11 @@ description: How a status change in Jira or GitHub moves the linked findings, ho
 {: .no_toc }
 
 Once a finding is linked to an issue, the two stay in step. A signed webhook
-from Jira or GitHub tells the platform that an issue moved (from v0.36.1 the
-platform can also ask Jira itself), and the platform
-moves the linked findings through the same rules as a person. In the other
-direction, a finding's status change moves the linked issue, when your
-connection allows it. A ticket can claim a fix, never close a finding: a
+from Jira or GitHub tells the platform that an issue moved (the platform can
+also ask Jira itself), and the platform moves the linked findings through the
+same rules as a person. In the other direction, a finding's status change
+moves the linked issue. For Jira both directions are switches of the
+connection, off by default. A ticket can claim a fix, never close a finding: a
 retest, a covered scan or a reviewer verifies.
 
 1. TOC
@@ -39,7 +39,7 @@ sequenceDiagram
   H->>H: signature checked with the connection's own secret
   H->>H: organization active, delivery not too old (Jira: 1 hour)
   H->>H: replay check: body and delivery id unseen for 24 h
-  H->>F: new status for the issue
+  H->>F: new status for the issue<br/>(Jira: only when Changes from Jira is on)
   F->>F: issue in a configured project (Jira) or allowed repository (GitHub)
   F->>F: mapping: status to fix claim, in progress or a request
   F->>F: every linked finding moved by the normal rules (at most 500)
@@ -53,7 +53,7 @@ sequenceDiagram
 1. **One URL per connection.** Each Jira or GitHub connection has its own
    webhook URL and secret. The URL names the connection and therefore the
    organization; a sender cannot choose another organization. For Jira,
-   open **Organization settings > Integrations > Ticketing**, the connection's menu and
+   open **Settings > Integrations > Ticketing**, the connection's menu and
    **Inbound webhook** to copy the URL and generate or enter the secret. For
    GitHub the URL and secret are set through the API today.
 2. **Checks before anything is read.** A missing or wrong signature, an
@@ -97,10 +97,12 @@ sequenceDiagram
 
 ### Changes from Jira without a webhook
 
-From v0.36.1 each Jira connection has the switch **Changes from Jira**. When it
-is on, the platform asks Jira every 2 minutes which linked tickets changed, and
-handles each change by the same rules as a webhook message. With a working
-webhook it still asks every 15 minutes.
+Each Jira connection has the switch **Changes from Jira**. While it is off,
+changes in Jira do nothing here: a webhook message is accepted and ignored.
+Saving or replacing a webhook secret turns it on. When it is on, the platform
+also works without a webhook: it asks Jira every 2 minutes which linked tickets
+changed, and handles each change by the same rules as a webhook message. With a
+working webhook it still asks every 15 minutes.
 
 ```mermaid
 flowchart LR
@@ -131,10 +133,12 @@ flowchart TD
   E -- yes --> J{"Jira or GitHub?"}
   J -- Jira --> K{"Finding moves,<br/>ticket follows on?"}
   K -- no --> S
-  K -- yes --> L{"issue already at the target?"}
+  K -- yes --> O{"another finding still<br/>needs the issue?"}
+  O -- yes --> S
+  O -- no --> L{"issue already at the target?"}
   L -- yes --> S
   L -- no --> M["move the issue, or comment<br/>when no transition reaches it"]
-  J -- GitHub --> N["close the issue when the finding is closed,<br/>reopen it otherwise"]
+  J -- GitHub --> N["close the issue when every finding on it<br/>is closed, reopen it when one is open"]
   M --> R["failure: retried 8 times,<br/>30 s doubling to 1 hour"]
   N --> R
 ```
@@ -142,19 +146,22 @@ flowchart TD
 1. A status change on a linked finding queues a push in the same database
    transaction, so a push is never lost to a restart.
 2. **Jira** moves only when **Finding moves, ticket follows** is on for the
-   connection (**Changes to Jira**, off by default; from v0.36.1). A published
-   field mapping decides the target in its project; other projects follow the
-   default status names: To Do (new, confirmed), In Progress, and Done (fix
-   applied, resolved). If the workflow has no transition to the target, the
-   platform comments on the issue instead of failing. In v0.35.x the switch is
-   **Bidirectional status sync**, and a published mapping moves issues even with
-   it off.
+   connection (**Changes to Jira**, off by default). A published field mapping
+   decides the target in its project. Projects without a mapping have a switch
+   of their own and follow the status names of the connection, by default To Do
+   (new, confirmed), In Progress, and Done (fix applied, resolved). If the
+   workflow has no transition to the target, the platform comments on the issue
+   instead of failing. Results of retests and scans are posted as comments only
+   with **Check results as comments** on.
 3. **GitHub** closes the issue when the finding is closed and reopens it
-   otherwise. There is no switch for it today: every status change of a
-   finding with a linked GitHub issue is pushed.
-4. Pushes for pentest findings stop when their campaign is above your
+   otherwise. There is no switch for it: every status change of a finding with
+   a linked GitHub issue is pushed.
+4. **An issue several findings share** closes with the last of them. Closing one
+   finding, or claiming its fix, does not close an issue that another finding
+   still needs.
+5. Pushes for pentest findings stop when their campaign is above your
    tracker TLP limit.
-5. A failed push is retried up to 8 times, from 30 seconds doubling to at
+6. A failed push is retried up to 8 times, from 30 seconds doubling to at
    most an hour. With a published ticket field mapping, a refusal a retry
    cannot fix (a 4xx from Jira, a workflow path that does not exist) is not
    retried.
@@ -167,10 +174,12 @@ your default Jira connection. Asking again returns the same epic.
 
 - When the campaign completes, the epic is moved to Done (or commented when
   no transition reaches it).
-- When the epic is moved to Done, Resolved, Closed, Complete or Completed in
-  Jira, each live task of the campaign is marked fixed: a fix claim for its
-  open findings. The campaign itself completes only when its tasks are done.
-  Findings the rules refuse are commented on the epic.
+- When the epic is closed in Jira as fixed (its resolution, or without one its
+  status name, says Done, Fixed, Resolved or Completed), each live task of the
+  campaign is marked fixed: a fix claim for its open findings. An epic closed as
+  Won't Do, Canceled or Duplicate, or as a bare "Closed", claims nothing, and
+  the platform says so on the epic. The campaign itself completes only when its
+  tasks are done. Findings the rules refuse are commented on the epic.
 
 ### When an issue is deleted in Jira
 
@@ -210,8 +219,8 @@ finding's timeline, so the history stays in OpenCTEM.
   group in Jira, and internal service-desk notes, are never copied. Edits of
   a comment show as one "edited" entry with the latest text; a comment
   deleted in Jira stays.
-  From v0.37.0 a check result that OpenCTEM posted on the issue is not copied
-  back. If somebody edits it in Jira, the edited text is copied with their name.
+  A comment that OpenCTEM posted on the issue is not copied back. If somebody
+  edits it in Jira, the edited text is copied with their name.
 - **Status changes** of the issue are always recorded (from, to, who moved
   it). They do not change the finding by themselves.
 - Each comment or change is recorded once, even when Jira sends it again.
@@ -230,7 +239,8 @@ finding's timeline, so the history stays in OpenCTEM.
 | A linked finding is closed or a pentest finding | A comment on the Jira issue lists it | Change the finding in the platform |
 | No Jira transition reaches the target | A comment asks to move the issue | Move it by hand, or map the workflow |
 | The linked issue was deleted in Jira | The finding stays open and says so | Click **Create a new ticket** if the work still needs one |
-| **Finding moves, ticket follows** is off (v0.35.x: Bidirectional status sync) | Jira issues do not follow finding changes | Turn it on under **Changes to Jira** (v0.35.x: **Configure**) |
+| **Changes from Jira** is off | Findings do not follow Jira; the webhook still gets 200 | Turn it on |
+| **Finding moves, ticket follows** is off | Jira issues do not follow finding changes | Turn it on under **Changes to Jira** |
 
 ## Stopping a tracker connection
 
@@ -240,7 +250,7 @@ status on your findings. The delete answers that the connection still links
 issues, and offers **Disconnect and keep history** instead.
 
 **Disconnect and keep history** (connection menu under
-**Organization settings > Integrations > Ticketing**, needs **Manage integrations**, and a recent
+**Settings > Integrations > Ticketing**, needs **Manage integrations**, and a recent
 sign-in when your organization asks for re-verification on sensitive actions):
 
 - stops all sync both ways, for good;

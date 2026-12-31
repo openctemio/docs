@@ -8,9 +8,9 @@ description: Connect OpenCTEM to the CTEM space, map fields and statuses, set up
 # Connect OpenCTEM
 {: .no_toc }
 
-With OpenCTEM connected, the security team works in OpenCTEM and the fixers
-keep working in Jira. OpenCTEM creates the Jira issues, moves them when its
-verdicts change, and learns from Jira when a fixer starts work, claims a fix
+With OpenCTEM connected, the security team works in OpenCTEM and the people who
+fix keep working in Jira. OpenCTEM creates the Jira issues, moves them when its
+verdicts change, and learns from Jira when an assignee starts work, claims a fix
 or asks to accept a risk. The CTEM space stays the same: same issue types,
 workflows, screens and roles.
 
@@ -25,9 +25,9 @@ steps on the OpenCTEM side are in [Connect Jira](../user-guide/connect-jira.md).
 | Decision | Made by | Where |
 |---|---|---|
 | Is it real, how severe, who owns it | Security | OpenCTEM |
-| Start the fix, ask a question, say it is fixed, ask to accept the risk | The fixer | Jira |
+| Start the fix, ask a question, say it is fixed, ask to accept the risk | The assignee | Jira |
 | Is it really fixed (retest or scan), is it a false positive, is the risk accepted | Security | OpenCTEM, then pushed to Jira as a transition |
-| Assign the fixer in Jira | Security | Jira, at Triage |
+| Set the assignee in Jira | Security | Jira, at Triage |
 
 Two rules keep this safe:
 
@@ -35,7 +35,7 @@ Two rules keep this safe:
   Ready for Retest tells OpenCTEM "fixed, please check". OpenCTEM then
   retests, waits for a scan or a reviewer. A Jira risk or false positive
   status can only open a request that a second person approves in OpenCTEM.
-- **Fixers cannot close their own findings in Jira.** The verdict transitions
+- **Assignees cannot close their own findings in Jira.** The verdict transitions
   belong to Security verdicts, which holds the security team and the OpenCTEM
   account.
 
@@ -87,10 +87,9 @@ it. Nothing is guessed.
 
 Every issue OpenCTEM creates for a finding or a remediation task carries a
 marker: a hidden issue property and
-the label `openctem-ref-` followed by its own reference (from v0.35.0, a short
-reference line at the end of the description when the create screen has no
-Labels field). Before creating an
-issue, OpenCTEM looks for that marker and reuses the issue it finds, so a
+the label `openctem-ref-` followed by its own reference (or a short reference
+line at the end of the description when the create screen has no Labels field).
+Before creating an issue, OpenCTEM looks for that marker and reuses the issue it finds, so a
 retry after a timeout never opens a second issue. Campaign epics also carry
 the labels `openctem` and `remediation-campaign`.
 
@@ -123,10 +122,8 @@ you need none.
 
 ## 5. Map the fields
 
-Open **Organization settings > Integrations > Ticketing**, click the
-connection's **Field mapping** button (v0.35.x: **Ticket field mapping** in the
-settings menu) and
-create one mapping for the site, project `CTEM`, issue type Finding, and
+Open **Settings > Integrations > Ticketing**, click the
+connection's **Field mapping** button and create one mapping for the site, project `CTEM`, issue type Finding, and
 **Findings**. **Start from** "Security bug" gives a good base. Details:
 [Map fields](../user-guide/connect-jira.md#3-map-fields-optional).
 
@@ -135,7 +132,7 @@ create one mapping for the site, project `CTEM`, issue type Finding, and
 | Summary | the finding title | keep the preset's row. The title prefix rule then adds `[FIND-n]` in Jira |
 | Description | the finding details | keep the preset's row |
 | Severity | `finding.severity` | value table: critical to Critical, high to High, medium to Medium, low to Low, info to Informational |
-| Priority | `finding.severity` | value table: critical to Highest, high to High, medium to Medium, low to Low, info to Lowest |
+| Priority | `finding.priority_class` | keep the preset's row: P0 to Highest, P1 to High, P2 to Medium, P3 to Low. A finding without a class yet gets the default of Jira |
 | Due date | `finding.sla_deadline` | the OpenCTEM SLA |
 | Affected system | `finding.asset_systems` | value table from the asset's `system:<code>` and `app:<name>` tags to your system codes; default "New system". The codes arrive in lower case: a `system:` code without spaces, hyphens or underscores (`system:APP-012` arrives as `app012`), an `app:` name with punctuation turned into spaces. Write the left side of the value table that way. Without such tags, use `finding.asset_name` |
 | Environment | `finding.environment` | value table: production to Production, staging to Staging, test to UAT. It comes from the asset's environment property or its `env:` tag, so set one on every asset, and choose a default for assets without it |
@@ -160,14 +157,14 @@ the editor do not update issues today.
 Remove the preset's **Assignee** row. OpenCTEM cannot match its users to Jira
 accounts today, so the row leaves the issue unassigned. Only its **Fallback
 account id** has an effect: it gives every new issue to that one Jira account.
-Security assigns the fixer in Jira at Triage (or, in Full, the system table rule
+Security sets the assignee in Jira at Triage (or, in Full, the system table rule
 fills the delivery lead).
 
 **Data sent** limits how much of a finding leaves OpenCTEM: **Title only**,
-**Summary** or **Full**. Choose the smallest level your fixers can work with.
+**Summary** or **Full**. Choose the smallest level your remediators can work with.
 Every issue also passes the outbound check: secrets are never sent (only
-their location), findings that expose personal data send no title,
-description or fix guidance, and pentest findings follow their campaign's TLP. See
+their location), findings that expose personal data send only severity, status and
+location, and pentest findings follow their campaign's TLP. See
 [What a ticket may contain](../user-guide/10-settings-and-integrations.md#what-a-ticket-may-contain).
 
 ## 6. Map the statuses
@@ -287,7 +284,7 @@ marked done**, with the Jira status, the resolution and the Jira account. See
 
 | Step | Where |
 |---|---|
-| The fixer presses Request risk acceptance | Jira: the finding moves to Risk review |
+| The assignee presses Request risk acceptance | Jira: the finding moves to Risk review |
 | OpenCTEM opens a risk-acceptance request | OpenCTEM |
 | An approver decides | OpenCTEM (a second person) |
 | Approved: OpenCTEM moves the finding to Risk Accepted with resolution Risk accepted | Jira |
@@ -300,24 +297,21 @@ record in Jira too, Security creates the Risk Exception by hand and links it.
 
 ## 10. Turn on status moves and changes from Jira
 
-1. From v0.36.1, open the connection's menu, **Changes to Jira**, and turn on
-   **Finding moves, ticket follows** and **Check results as comments** (v0.35.x:
-   **Bidirectional status sync** in **Configure**; a published mapping moves
-   issues even with it off, but the comments need it). Leave **Outbound status
-   names** and **Inbound status mapping** empty: the published mapping decides.
-2. From v0.36.1, turn on **Changes from Jira** at the bottom of the Ticketing
-   page. If Jira can reach your OpenCTEM address, you can also add a webhook so
-   changes arrive at once; in v0.35.x the webhook is required. For the webhook:
-   open the connection's **Inbound webhook**, copy the **Webhook URL** and
-   **Generate a secret** (shown once).
-3. In Jira (site administrator), **System > WebHooks > Create a WebHook**:
+1. Open the connection's menu, **Changes to Jira**, and turn on
+   **Finding moves, ticket follows** and **Check results as comments**. In
+   **Configure**, leave **Outbound status names** and **Inbound status mapping**
+   empty: the published mapping decides.
+2. Turn on **Changes from Jira** at the bottom of the Ticketing page. OpenCTEM
+   then asks Jira for changes every 2 minutes.
+3. Optional, when Jira can reach your OpenCTEM address: add a webhook, so
+   changes arrive at once. Open the connection's **Inbound webhook**, copy the
+   **Webhook URL** and **Generate a secret** (shown once). In Jira (site administrator), **System > WebHooks > Create a WebHook**:
    paste the URL and the secret, select the **Issue updated**, **Issue
    deleted**, **Comment created** and **Comment updated** events, and limit it
    with the JQL `project = CTEM`.
 
 Each connection has its own URL and secret. Deliveries without a valid
-signature, replays and deliveries more than an hour old are refused. A webhook
-needs an OpenCTEM address that Jira can reach.
+signature, replays and deliveries more than an hour old are refused.
 
 ## 11. Decide when issues are created
 
@@ -329,16 +323,16 @@ still create an issue for any finding. Details:
 [Decide when automations file issues](../user-guide/connect-jira.md#4-decide-when-automations-file-issues).
 
 Issues OpenCTEM creates start in **New**. Security presses **Triage** in Jira
-to assign the fixer; after that the issue moves with the finding.
+to set the assignee; after that the issue moves with the finding.
 
 ## What crosses each way
 
 | From OpenCTEM to Jira | From Jira to OpenCTEM |
 |---|---|
-| A new issue for a finding, a remediation task or a campaign epic, with the mapped fields | Status changes, through the webhook, as the Status tab says |
+| A new issue for a finding, a remediation task or a campaign epic, with the mapped fields | Status changes, as the Status tab says |
 | Status moves, as the Status tab says | The Jira account that moved the issue and the issue's assignee, recorded on the link as a label (never an OpenCTEM user or permission) |
-| Comments: the note with each move; fix confirmed, fix did not hold, finding came back | From v0.35.0, every status change, and with **Import Jira comments to the timeline** on in the mapping also the public comments, copied read-only into the finding's timeline |
-| | From v0.35.0, a deleted issue: its link is removed from the finding, which keeps its state |
+| Comments: the note with each move; fix confirmed, fix did not hold, finding came back | Every status change, and with **Import Jira comments to the timeline** on in the mapping also the public comments, copied read-only into the finding's timeline |
+| | A deleted issue: its link is removed from the finding, which keeps its state |
 
 ## What never happens automatically
 
@@ -352,6 +346,8 @@ to assign the fixer; after that the issue moves with the finding.
   comment never changes a finding.
 - OpenCTEM never deletes, moves or reassigns a Jira issue, and never creates
   a Risk Exception issue.
+- An issue that several findings share is not closed while one of them still
+  needs it.
 - Only issues in projects configured for ticketing (the default project, a
   routing rule's project, or a project with a mapping) move findings.
 
@@ -376,8 +372,8 @@ OpenCTEM again on the issues OpenCTEM links to.
 2. Delete the webhook in Jira.
 3. In OpenCTEM, choose **Disconnect and keep history** in the connection's
    menu. It stops the connection for good, removes the stored token and the
-   webhook secret, and keeps every issue link read-only. From v0.35.0 a
-   connection that has issue links cannot be deleted. Issues in Jira stay as
+   webhook secret, and keeps every issue link read-only. A connection
+   that has issue links cannot be deleted. Issues in Jira stay as
    they are.
 4. Remove the OpenCTEM account from Security verdicts and revoke its API
    token.
@@ -391,7 +387,9 @@ OpenCTEM again on the issues OpenCTEM links to.
 - [ ] Connection saved and connected; issue types saved without errors.
 - [ ] Mapping: Check shows no problems, Preview looks right, published.
 - [ ] Status tab: one rule per Jira status; done statuses mean Nothing.
-- [ ] Webhook in Jira with the secret, the four events of step 10, `project = CTEM`.
+- [ ] **Changes from Jira** is on, and the connection's page (click its name)
+      shows no problem. With a webhook: the secret, the four events of step 10,
+      `project = CTEM`.
 - [ ] A test finding: create the ticket, Security triages it in Jira, move it
       to In fixing (the finding goes in progress), Request retest (the
       finding becomes fix claimed), confirm the fix in OpenCTEM (the issue

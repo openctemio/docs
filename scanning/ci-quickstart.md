@@ -66,7 +66,7 @@ included** by default for GitLab, **Only the default branch**, or
 
 If OpenCTEM uses a certificate from a private authority, add a group variable
 `SSL_CERT_FILE` of type **File** with that authority and the public roots, or the first
-pipeline fails. From v0.36.3 the snippet step names it.
+pipeline fails. The snippet step names it.
 
 **Connect** saves the trust configuration (it asks for your second factor when
 your organization re-verifies

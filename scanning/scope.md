@@ -12,8 +12,11 @@ See how it works: [Signed jobs](../how-it-works/scans/signed-jobs.md).
 
 - An **active scope entry** authorizes the full scan of what it covers.
 - An inventory asset that no entry covers, and that nobody excluded or
-  marked "Not ours", is **unclassified**. By default it gets low-impact
-  checks only, and platform guardrails keep shared, CDN, cloud and unknown
+  marked "Not ours", is **unclassified**. By default your own sensors, and
+  every sensor of a platform you host yourself, scan it in full; the platform
+  sensors of the hosted service give it low-impact checks only. The setting
+  Off, or Strict scan approval, keeps it passive on every sensor. Platform
+  guardrails keep shared, CDN, cloud and unknown
   networks and names outside your domains passive
   ([Unclassified assets](#unclassified-assets)).
 - **Exclusions** and **Not ours** always win.
@@ -24,7 +27,7 @@ enforced on the way to a sensor is in
 [How scope and exclusions reach sensors](scope-to-sensors.md).
 
 Manage scope under **Scoping > Scope**, with the tabs **Scope**, **Programs** and
-**Letters**. Proving a domain is in **Organization settings > Scanning > Scope
+**Letters**. Proving a domain is in **Settings > Scanning > Scope
 policy**, section **Proved domains**, and your networks are listed on
 **Attack surface > Discovery** (both with the Attack surface module); the old
 **Domain proof** and **Networks** addresses redirect there.
@@ -39,7 +42,7 @@ On **Scope**, the counts at the top switch between four views:
 | **Waiting** | changes | changes that need another person; shown only while the organization's scan approval is **Strict** or a change still waits |
 
 Each view has its own address (`/scope?view=out`, `?view=undecided`,
-`?view=waiting`), so a link opens it directly. The organization's rules are in **Organization settings > Scanning > Scope policy**.
+`?view=waiting`), so a link opens it directly. The organization's rules are in **Settings > Scanning > Scope policy**.
 
 One **Add** button in the header, whatever the view, offers **Add to scope**
 (or **Request access** when another person must agree) and **Put out of
@@ -50,10 +53,7 @@ its values join the box, one per line, and nothing is sent until you add them.
 
 With nothing in scope yet, the In scope view shows three steps: **Paste what
 you own** (domains, IP ranges, repositories, cloud accounts, one per line),
-**Check the impact**, **Done**. Until then, found assets are **Not decided**
-and get light checks only.
-
-Design: [RFC-054](https://github.com/openctemio/openctem/blob/develop/server/docs/rfcs/RFC-054-scope-model.md).
+**Check the impact**, **Done**. Until then, found assets are **Not decided**.
 
 ## Patterns
 
@@ -95,16 +95,15 @@ decision on an asset, closes the open findings of the assets it matches with
 the closure reason `out_of_scope`. These never count as fixed. Lifting the
 exclusion reopens them to their previous status. Remediation tasks, tickets
 and SLA follow the findings, and each pass is audited
-(`scope_exclusion.effects_applied`). "Not ours" decisions made before the
-upgrade that introduced kinds only stop scanning; the upgrade closed nothing.
+(`scope_exclusion.effects_applied`).
 
 A member with limited data access can add only exact closing rules (one host
 name or address, no wildcard, network or range): otherwise
-`CLOSING_RULE_NEEDS_FULL_ACCESS`. From v0.36.3, a permanent one that matches no
-asset they can see, or also one they cannot, is not refused: it
+`CLOSING_RULE_NEEDS_FULL_ACCESS`. A permanent one that matches no
+asset they can see, or also one they cannot,
 [waits for approval](#members-who-see-only-part-of-the-assets).
 
-From v0.37.0:
+Approval of closing rules:
 
 - approving a waiting **Not ours** or **Retired** exclusion, or putting a lifted one back, shows how many open critical,
   P0 or known exploited findings it would close, and asks you to confirm. The API answers
@@ -120,7 +119,7 @@ network in an IP address exclusion, or a URL in a domain exclusion.
 
 ### What leaves the lists
 
-From v0.36.1 an asset that an exclusion in effect matches (temporary ones
+An asset that an exclusion in effect matches (temporary ones
 included), that is marked not your own, or that is archived is stored as out of
 scope. Its findings and exposures carry the same mark. Nothing is deleted and
 no finding status changes by the mark. The mark is cleared when the asset is in
@@ -148,7 +147,7 @@ was out of scope. An operator can turn the hiding off with
 
 ### Archived or retired, but seen again
 
-From v0.36.4 an archived or retired asset that proves to be in use more than a day
+An archived or retired asset that proves to be in use more than a day
 later is visible and counted again with its findings, labelled **Archived, seen
 again** or **Retired, seen again**.
 
@@ -165,9 +164,8 @@ again** or **Retired, seen again**.
   the Scope page.
 - **Limits.** An asset known only through a sync of another platform stays hidden, and
   so does a repository that only a sensor scans without finding anything.
-- **After the upgrade** counts can be higher that day. No finding is reopened and no
-  ticket moves: findings that a retired exclusion closed before the upgrade reopen only
-  when somebody ends the exclusion.
+- **No finding is reopened** and no ticket moves. Findings that a retired exclusion
+  closed reopen only when somebody ends the exclusion.
 - **API:** `out_of_scope_kind` also has the values `archived_seen` and `retired_seen`;
   `POST /api/v1/assets/bulk/keep-hidden` (`assets:write`, at most 100 assets).
 
@@ -186,7 +184,7 @@ again** or **Retired, seen again**.
   link in the inventory or the exclusion is removed.
 - **A URL.** A URL exclusion compares scheme, host, port and path, and covers
   what is under the path: `https://app.example.com/admin` also covers
-  `/admin/users`, not `/administrator`. From v0.36.3 it also covers URLs with
+  `/admin/users`, not `/administrator`. It also covers URLs with
   parameters in a segment (`/admin;v=1/users`) or an encoded slash. When the
   entry covers a whole site (a scheme or a port of a host), crawls, HTTP probes,
   screenshots, template and web application scans leave out the whole host.
@@ -194,7 +192,7 @@ again** or **Retired, seen again**.
   redirects on it. Screenshots, and probe tools your own sensors declare, have
   no setting for redirects; the run says so. To keep every tool away from a
   host, exclude the host by its name.
-- **Other names of an asset** (from v0.36.3). A domain or repository exclusion
+- **Other names of an asset.** A domain or repository exclusion
   also leaves out an asset that had the excluded name before a rename, that an
   asset with the name was merged into, or that records it as its host name, with
   its addresses. The run, the preview and the asset page say which name it was.
@@ -224,16 +222,16 @@ shared front end `edge` and `names_unaffected`, `open_findings`, and
 
 ## Members who see only part of the assets
 
-From v0.36.3, a member whose data access is limited can no longer decide for
-the whole organization.
+A member whose data access is limited cannot decide for the whole
+organization.
 
 | What they do | What happens |
 |---|---|
 | Add a pattern, a network, a target that discovers names, or an exact name or address that matches no asset they can see | It **waits** for approval by someone with access to all assets, in every scan approval mode. Owners and administrators can always approve. Only those who can approve are told. |
-| Add one exact name or address that matches an asset they see, and none they do not | It takes effect as before. |
+| Add one exact name or address that matches an asset they see, and none they do not | It follows the scan approval mode, as for anyone else. |
 | Add an exact name | It does not discover further names unless they ask for it. An administrator can turn discovery on. |
-| Add a permanent **Not ours** or **Retired** exclusion for one exact name or address that matches nothing they can see, or also something they cannot | It waits for approval. An exclusion that only stops scans takes effect as before. |
-| Change, activate, lift or remove an existing target or exclusion | Only for one exact name or address that matches an asset, where they see every asset it matches. Otherwise `SCOPE_ENTRY_NEEDS_FULL_ACCESS`. They can still correct their own waiting request, or delete it to take it back. From v0.37.0 an exclusion of one exact name counts as matching the dedicated addresses recorded for the name too. |
+| Add a permanent **Not ours** or **Retired** exclusion for one exact name or address that matches nothing they can see, or also something they cannot | It waits for approval. An exclusion that only stops scans follows the scan approval mode. |
+| Change, activate, lift or remove an existing target or exclusion | Only for one exact name or address that matches an asset, where they see every asset it matches. Otherwise `SCOPE_ENTRY_NEEDS_FULL_ACCESS`. They can still correct their own waiting request, or delete it to take it back. An exclusion of one exact name counts as matching the dedicated addresses recorded for the name too. |
 | Change the scope settings | Refused (`SCOPE_SETTINGS_NEED_FULL_ACCESS`), also when they may approve scope targets. |
 | Add or remove a network, or answer **Ours** or **Not ours** for one | Refused (`NETWORK_NEEDS_FULL_ACCESS`). |
 | Import or reactivate a [bug bounty program](../how-it-works/integrations/bug-bounty.md) | Entries that overlap your organization's own scope wait for approval. |
@@ -249,7 +247,7 @@ An exclusion in effect is **lifted**, not removed, so it can be put back.
 
 ## Two people change one entry
 
-From v0.36.4, when two people change the same scope entry or exclusion at the same
+When two people change the same scope entry or exclusion at the same
 time, the later save is refused (`409 SCOPE_ENTRY_CHANGED`). The page loads the entry
 again and says that somebody changed it. A script reads the entry again and repeats
 the change. Removing an exclusion follows the same rule.
@@ -258,10 +256,10 @@ the change. Removing an exclusion follows the same rule.
 
 Each entry has a status and a tier ceiling:
 
-- **Status.** `active`, `inactive` or `expired`, and `pending` (waiting for
+- **Status.** Only `active` authorizes. The others are `inactive`, `expired`,
+  `rejected`, `superseded` (replaced) and `pending` (waiting for
   approval, under Strict scan approval or for a
-  [limited member's wide change](#members-who-see-only-part-of-the-assets);
-  authorizes nothing).
+  [limited member's wide change](#members-who-see-only-part-of-the-assets)).
 - **Permanent or one-off.** A one-off entry has an expiry (default 7 days, at
   most the organization's maximum, never more than 30) and a reason. It stops
   authorizing the moment it expires.
@@ -340,12 +338,12 @@ Narrowing (deactivating, deleting, an earlier expiry, a lower tier) is always
 one step.
 
 Whether a second person must agree follows the organization's **scan
-approval** setting (**Organization settings > Scanning > Scan approval**, owner only), or
+approval** setting (**Settings > Scanning > Scan approval**, owner only), or
 the platform administrator's policy when the platform forces one:
 
 | Scan approval | Scope changes |
 |---|---|
-| **Off** (default) | A widening takes effect at once. No requests, no approvals, no tier ceilings. From v0.36.3 a wide change by a [member who sees only part of the assets](#members-who-see-only-part-of-the-assets) still waits. |
+| **Off** (default) | A widening takes effect at once. No requests, no approvals, no tier ceilings. A wide change by a [member who sees only part of the assets](#members-who-see-only-part-of-the-assets) still waits. |
 | **On** | The same for scope. Approval rules apply to **scans** (for example intrusive scans, or active scans of production assets), not to scope entries. |
 | **Strict** | A widening waits for approval by other approvers (the organization's approval count; by default one when the organization has two or more administrators, and always at least one for a T2 entry). Members only **request** a one-off entry. New exclusions wait for another approver. Entry tiers are ceilings. |
 
@@ -385,9 +383,8 @@ The page has three sections, plus the proved domains list:
 - **Found assets**: what happens to assets in neither list and to names
   and addresses that discovery finds.
 - **Limits**: the widest range one entry may name. Automatic coverage, info
-  checks and the CI proof rule are under **Advanced** there. From v0.36.1
-  **Advanced** also has the **Path discovery** switch, which turns the search
-  for hidden paths on web services on or off.
+  checks, the CI proof rule and **Path discovery** (the search for hidden paths
+  on web services) are under **Advanced** there.
 
 | Section | Setting | Values | Default |
 |---|---|---|---|
@@ -397,7 +394,7 @@ The page has three sections, plus the proved domains list:
 | Changes | Default deepest probe (of new entries) | `t0`, `t1` | `t1` |
 | Changes | Longest intrusive (T2) entry (owners only) | 7, 30, 90, 365 days, permanent | 30 days |
 | Changes | Confirm long intrusive entries every (owners only) | 30-180 days | 90 days |
-| Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval) |
+| Found assets | Scan unclassified assets | Off (passive only), Low-impact, Full | Low-impact (Off under Strict scan approval). What each value does depends on the sensor ([below](#unclassified-assets)) |
 | Found assets | Addresses your names resolve to | Add automatically, Ask for each, Never suggest | Add automatically (nothing is added under Strict) |
 | Found assets | Add discovered names automatically | on, off | on |
 | Found assets | Confirming an asset adds it to scope | on, off | on |
@@ -451,9 +448,10 @@ actively scanned. Besides scope, an asset must not be refused by its
   `needs_review` or `candidate`, are not actively probed;
 - names discovery found that nobody has decided on yet are
   [unclassified](#unclassified-assets);
-- a name that resolves only through a wildcard DNS record is passive until a
-  person confirms that very name (`wildcard_only`; **Confirm and allow
-  scanning** on the asset).
+- a name that resolves only through a wildcard DNS record is passive
+  (`wildcard_only`) until an active scope entry covers it or a person confirms
+  that very name (**Confirm and allow scanning** on the asset). The platform
+  sensors of the hosted service always need the confirmation.
 
 Names covered by a permanent scope entry are confirmed automatically.
 Decisions on the rest, and on the addresses your names resolve to, are on
@@ -465,13 +463,13 @@ Decisions on the rest, and on the addresses your names resolve to, are on
 An inventory asset is **unclassified** when no scope entry covers it and
 nobody excluded it, marked it "Not ours" or held it for review. (The scan
 target filter uses the same word for an asset without a type; that is
-unrelated.) **Organization settings > Scanning > Scope policy > Scan unclassified
+unrelated.) **Settings > Scanning > Scope policy > Scan unclassified
 assets** decides what it gets:
 
 | Value | Unclassified assets get |
 |---|---|
-| **Off (passive only)** | Passive checks only, until an entry covers them. Strict scan approval always means Off. |
-| **Low-impact (default)** | Low-impact active checks: the tools naabu, httpx, nuclei, dnsx, tlsx, subfinder, rdap and asn; the ports 21, 22, 25, 53, 80, 110, 143, 443, 465, 587, 993, 995, 3306, 3389, 5432, 8080 and 8443; at most 10 requests per second and 2 at a time; HTTP requests to `/` and `/.well-known/` only; nuclei templates tagged `tech` or `exposure` at severity info. Never custom templates, callbacks (interactsh) or top-ports lists, and never an intrusive (T2) job. When a sensor claims a job beyond this profile, the platform fits the job to it or refuses it with `low_impact`. |
+| **Off (passive only)** | Passive checks only, until an entry covers them, on every sensor. Strict scan approval always means Off. |
+| **Low-impact (default)** | On your own sensors, and on every sensor of a platform you host yourself: the same as **Full**. On the platform sensors of the hosted service, low-impact active checks: the tools naabu, httpx, nuclei, dnsx, tlsx, subfinder, rdap and asn; the ports 21, 22, 25, 53, 80, 110, 143, 443, 465, 587, 993, 995, 3306, 3389, 5432, 8080 and 8443; at most 10 requests per second and 2 at a time; HTTP requests to `/` and `/.well-known/` only; nuclei templates tagged `tech` or `exposure` at severity info. Never custom templates, callbacks (interactsh) or top-ports lists, and never an intrusive (T2) job. When a sensor claims a job beyond this profile, the platform fits the job to it or refuses it with `low_impact`. |
 | **Full** | The scan's own intensity. |
 
 **Platform guardrails** keep an unclassified asset passive in Low-impact and
@@ -517,8 +515,8 @@ sensor that confines its tools' network. See
 A **verified domain** proves that your organization controls a domain's DNS.
 It is proof, not authorization: a scope entry is still required. Proof is
 needed only when the platform administrator turns on **Require a verified
-domain before platform sensors scan a target** (admin console, **Scanning >
-Platform scanning**; off by default). Then:
+domain before platform sensors scan a target** (in the platform console,
+**Scanning > Platform scanning**; off by default). Then:
 
 - a job goes to shared platform sensors only when every target is at or under
   a verified domain;
@@ -530,7 +528,7 @@ requires proof.
 ![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
 *Figure: Proved domains.*
 
-To verify a domain, open **Organization settings > Scanning > Scope policy**,
+To verify a domain, open **Settings > Scanning > Scope policy**,
 section **Proved domains** (needs the Attack surface module and
 `attack_surface:scope:write`), add the domain and publish the TXT record
 shown:
@@ -540,7 +538,7 @@ shown:
 | `_openctem-verify.example.com` | `openctem-domain-verification=<token>` |
 
 Then choose **Check now** (up to 10 checks per organization per hour). The
-platform checks every verified domain again about once a day; a domain whose
+platform checks every verified domain again about every 12 hours; a domain whose
 record is gone becomes **failed** and stops counting as proof. Verifying a
 domain here never enables sign-in for it: SSO domains are set up by the
 platform administrator. Public suffixes and shared consumer domains are
@@ -552,10 +550,10 @@ The platform operator sets these; no organization can change them.
 
 | Setting | Effect |
 |---|---|
-| Require a verified domain before platform sensors scan a target | Admin console, **Scanning > Platform scanning**. Off by default. On: platform sensors scan only targets at or under a verified domain of the organization, and intrusive (T2) probes need one on any sensor. Changing it needs a super administrator, a fresh authenticator code and a reason; it is audited and the other platform administrators are emailed. (The environment variable `SCOPE_ACTIVE_PROOF` of earlier releases is retired: the API refuses to start while it is set.) |
-| Scan approval policy | Admin console, **Scanning > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
+| Require a verified domain before platform sensors scan a target | Platform console, **Scanning > Platform scanning**. Off by default. On: platform sensors scan only targets at or under a verified domain of the organization, and intrusive (T2) probes need one on any sensor. Changing it needs a super administrator, a fresh authenticator code and a reason; it is audited and the other platform administrators are emailed. The environment variable `SCOPE_ACTIVE_PROOF` is retired: the API refuses to start while it is set. |
+| Scan approval policy | Platform console, **Scanning > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
 | Public suffixes | No entry may be, or wildcard, a public suffix (`*.com`, `*.co.uk`, `*.azurewebsites.net`) |
-| Government and military names | Refused. From v0.33.1 an organization that has verified such a domain (**Organization settings > Security > Sign-in**, section **Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
+| Government and military names | Refused. An organization that has verified such a domain (**Settings > Security > Sign-in**, section **Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
 | Shared provider apexes | Refused as wildcard roots (`*.amazonaws.com`); exact names under them stay allowed |
 | `0.0.0.0/0`, `::/0`, link-local and metadata addresses | Refused |
 | `SCOPE_DENY_EXTRA` | The operator's own comma-separated domains and CIDRs that no organization may target |
@@ -613,8 +611,9 @@ flowchart TD
    ([Ownership](#ownership-of-discovered-names)).
 5. Only `active` entries authorize. A target no entry covers goes on only
    when it is an unclassified inventory asset that the setting and the
-   guardrails allow ([Unclassified assets](#unclassified-assets)). Its jobs
-   are then held to the low-impact profile unless the setting is Full.
+   guardrails allow ([Unclassified assets](#unclassified-assets)). On the
+   hosted service's platform sensors its jobs are held to the low-impact
+   profile unless the setting is Full.
 6. When the platform requires proof, a job on platform sensors and a T2 probe
    need a verified domain ([Proof of control](#proof-of-control)).
 7. The person who triggered the run (or the scan owner, for scheduled runs)
@@ -645,15 +644,14 @@ whether it is allowed, why not, and what would fix it. Every refusal on any
 path carries the same codes.
 
 - A target no entry covers is shown as **Not decided**, with what it gets
-  under the organization's setting (light checks only by default), not as
-  refused.
+  under the organization's setting, not as refused.
 - A person who may read scope but not run scans gets the scope answer only:
   no name is resolved and no address is shown.
 - Checks are limited per person and per organization (30 and 120 a minute);
   past the limit the API answers `429` with `Retry-After`.
 - The reason names the entry that matters even in a scope of thousands of
   entries.
-- From v0.36.4 a target that only a private bug-bounty program covers answers
+- A target that only a private bug-bounty program covers answers
   `no_entry` to a person outside that program. Its members and the organization's
   owners get the full answer. What a scan may do is unchanged.
 
@@ -672,9 +670,10 @@ The codes:
 |---|---|---|
 | `no_entry` | No scope entry covers the target, and it is not an unclassified asset the setting allows | Add an entry, or request a one-off |
 | `guardrailed` | No entry covers it and a platform guardrail keeps it passive | Add its exact scope entry, if it is yours |
-| `low_impact` | No entry covers it, so it gets low-impact checks only, and this job goes beyond them | Add it to scope for the full scan |
+| `low_impact` | No entry covers it, so the hosted service's platform sensors give it low-impact checks only, and this job goes beyond them | Add it to scope for the full scan, or use your own sensor |
 | `web_ports_only` | An address the name resolves to is not in scope, so a port scan of the name reaches only the web ports | Add the address to scope |
 | `wildcard_only` | The name resolves only through a wildcard DNS record | Confirm that name on the asset (**Confirm and allow scanning**) |
+| `provider_address` | Only entries on a provider's shared address cover it, and nobody has answered them yet | Answer them in **Not decided** on the Scope page |
 | `constrained` | Only port- or path-limited entries cover it, and the job could reach other ports or paths | Narrow the job, or widen the entry |
 | `program_platform` | Only bug-bounty program entries cover it, and platform sensors never probe those | Use your own sensor |
 | `entry_pending`, `entry_expired`, `entry_inactive` | Covered only by an entry that is not in effect | Approve, renew or activate it |
@@ -684,10 +683,15 @@ The codes:
 | `proof_required` | Proof is required and the target is not under a verified domain | Verify the domain |
 | `deny_list` | Platform policy | Contact the platform operator |
 | `invalid_target` | Malformed, loopback, link-local, metadata, or private outside a zone | |
+| `unresolved` | The name has no DNS answer from the platform or your sensors | Check the name |
 | `zone_none`, `zone_no_sensor`, `zone_sensor_mismatch` | Scan-zone routing | Add or fix a zone |
+| `zone_sensor_new` | Every sensor of the zone is still New and takes passive work only | Raise the trust of one |
+| `zone_sensor_no_private` | The zone's sensor does not allow private targets on its host | Allow them there |
+| `ambiguous_zone` | Several zones with different sensors hold the address | Pick the scan zone |
+| `vantage_out_of_scope` | A sensor resolves the name to a private address that is excluded or rejected | Review that address |
 | `out_of_data_scope`, `not_an_asset` | The person may not act on this target | |
 
-From v0.32.0 a target typed as a URL or `host:port` follows the rule of a bare name: a host that is
+A target typed as a URL or `host:port` follows the rule of a bare name: a host that is
 a single label (`https://db`, `https://cache:6379`) is `invalid_target`, in the scope check, scan
 create and every dispatch. The platform never resolves a name only a network knows (a single label, a
 special-use suffix such as `.local`, `.internal` or `.svc`, a name in its own hosts file), and looks

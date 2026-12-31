@@ -69,7 +69,7 @@ organizations), call `POST /api/v1/sensor-pairings/expectations` and set
 [Start from a code made first](pairing.md#start-from-a-code-made-first-automation).
 
 **Or install it with a key**, where the organization allows key-based
-sensors: **Discovery > Sensors > Install sensor**, role **Collector**. The key
+sensors: **Discovery > Sensors > Add sensor > Install with an API key (old way)**, role **Collector**. The key
 (`octs_…`) is shown once, with ready-made install commands.
 
 ## 2. Trust it
@@ -77,7 +77,7 @@ sensors: **Discovery > Sensors > Install sensor**, role **Collector**. The key
 A new collector gets the **Collector** grant profile, but the platform refuses
 its reports until it is **trusted**. Open the sensor and choose **Promote to
 Trusted** (when installing with a key, **Trust this collector to
-push asset reports** is ticked by default from v0.33.1; untick it to start New). Both need the right to widen sensor grants,
+push asset reports** is ticked by default; untick it to start New). Both need the right to widen sensor grants,
 are audited at high severity and notify every administrator.
 
 A trusted collector:

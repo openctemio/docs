@@ -15,8 +15,12 @@ and no route from the platform into your network.
 |---|---|---|
 | Control | The platform URL on TCP 443 (HTTPS; gRPC on the same port when the platform offers it, or the [dedicated sensor host name or port](transport.md#a-dedicated-sensor-host-name) if one is set up) | Pairing, heartbeats, jobs, results |
 | Content | `github.com` and `api.github.com` (nuclei templates); `mirror.gcr.io` and `ghcr.io` (trivy database, per-tool trivy image); `github.com`, `api.github.com` and `release-assets.githubusercontent.com` (the OpenCTEM SAST rules pack); `semgrep.dev` (registry rule sets, only when configured) | Keeping scanner content current. Optional: mirrors and local files work, see below |
+| Lookups | `iptoasn.com`, `data.iana.org` and the RDAP servers of the registries and registrars (HTTPS; mirrors: [`SENSOR_ASN_DATASET_URL`](settings.md#SENSOR_ASN_DATASET_URL), [`SENSOR_RDAP_BOOTSTRAP_URL`](settings.md#SENSOR_RDAP_BOOTSTRAP_URL)); the public sources subfinder reads | Subdomain discovery, address owner (`asn`) and domain registration (`rdap`) |
 | DNS | The resolvers in `/etc/resolv.conf` (the platform host name and targets), or `SENSOR_DNS_RESOLVERS` (dnsx, naabu and subfinder) | Resolving the platform and targets. dnsx, naabu and subfinder never use their built-in public resolver lists. To make the platform connection independent of DNS, pin the platform host ([Platform name resolution](host-requirements.md#platform-name-resolution)) |
 | Scan | Your targets | The scans themselves |
+
+A sensor that relays the platform's signed feeds also needs HTTPS to the feed
+origins: see [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 ## Edge sensors and the relay
 
@@ -65,7 +69,7 @@ The sensor separates its three kinds of traffic:
 |---|---|---|
 | To the platform | `SENSOR_CONTROL_PROXY`: a proxy URL, or `direct` | `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` |
 | Content downloads | `SENSOR_CONTENT_PROXY`: a proxy URL, or `direct` | the control proxy setting |
-| Scanners to their targets, on a sensor that does not confine its tools' network | `SENSOR_SCAN_PROXY`: `inherit` or `direct` | `inherit` |
+| Scanners to their targets, on a sensor that does not confine its tools' network | `SENSOR_SCAN_PROXY`: `inherit`, `direct` or a proxy URL | `inherit` |
 
 - Proxy URLs may be `http://`, `https://`, `socks5://` or `socks5h://`, with
   `user:password@` for Basic or SOCKS5 authentication. An `https://` platform
@@ -109,7 +113,7 @@ its own forwarder, which admits the job's targets and enforces the job's web
 scope ([Tool confinement](security.md#tool-confinement)).
 
 Proxies for **scan traffic** can also be managed from the console: paste a
-list under **Organization settings > Tools and sensors > Proxies**, and pick a pool per sensor. See
+list under **Settings > Tools and sensors > Proxies**, and pick a pool per sensor. See
 [Proxies for scans](proxies.md).
 
 ## Scanner content without internet access
@@ -127,7 +131,7 @@ downloading anything. For hosts without internet access:
 | SAST rules (opengrep, semgrep) | `SENSOR_CONTENT_SEMGREP_RULES_PATH` (a local file or directory, for example an unpacked rules pack release), or `SENSOR_CONTENT_SAST_RULES_URL` (a mirror of the rules pack releases with `{version}` and `{bare_version}`; the signature is still verified) |
 
 `SENSOR_CONTENT=off` lets each tool fetch its own content instead. The
-platform's content policy (**Organization settings > Tools and sensors > Scanner content**) can set
+platform's content policy (**Settings > Tools and sensors > Content freshness**) can set
 refresh intervals, maximum ages and pinned versions, but never where content
 comes from. See also [Scanner content and content packs](content-delivery.md).
 
@@ -136,8 +140,14 @@ comes from. See also [Scanner content and content packs](content-delivery.md).
 - **Reachability from the sensor.** Put a sensor where it can reach the
   targets of its zone. Firewalls between the sensor and its targets must
   allow the scans you run (DNS, the ports you scan, HTTP and HTTPS).
-- **Private addresses.** Refused unless `SENSOR_ALLOW_PRIVATE_TARGETS=1` is set
-  on the sensor *and* a scan zone of the organization covers them.
+- **Private addresses** (RFC 1918, IPv6 ULA). Refused unless the host's owner
+  allows them *and* a scan zone of the organization covers them. The owner
+  runs `sudo touch /etc/openctem/allow-private` on the host: the file must
+  belong to root and not be writable by others, the sensor must see the host's
+  `/etc/openctem` (the console's Docker commands mount it), and no restart is
+  needed. Or set `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restart the sensor; `0`
+  refuses private addresses even when the file exists. A local policy with
+  `targets.allow_private: false` refuses them too.
 - **Always refused**, whatever is configured: loopback, link-local and cloud
   metadata (`169.254.0.0/16`), carrier-grade NAT (`100.64.0.0/10`),
   multicast and broadcast. A host name is refused when it resolves to such an
@@ -151,8 +161,11 @@ comes from. See also [Scanner content and content packs](content-delivery.md).
   ([The run flow](../scanning/scans-and-runs.md#the-run-flow)).
 - **SYN port scans** need the `NET_RAW` capability (`--cap-add NET_RAW`);
   without it naabu uses TCP connect scans.
-- **Rate.** nuclei runs at most `SENSOR_NUCLEI_MAX_RATE_LIMIT` requests per
-  second (default 150). The platform also keeps one active task per host at a
+- **Rate.** Every tool keeps to a budget per target host, 20 requests per
+  second and 8 in flight by default
+  ([How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host)).
+  nuclei also runs at most `SENSOR_NUCLEI_MAX_RATE_LIMIT` requests per second
+  in all (default 150). The platform also keeps one active task per host at a
   time within an organization. The sensor backs off when a target throttles
   it; it never rotates addresses to evade limits.
 
@@ -187,10 +200,6 @@ custom templates or callbacks (`refused by local policy: no_local_policy:
 a compromised platform could sign a wide scope: if you do not trust the
 platform that far, install a narrowing policy or require one.
 
-A sensor paired by an earlier release that failed closed follows the
-platform's scope once it runs the current SDK; set
-`SENSOR_REQUIRE_LOCAL_POLICY=true` to keep it closed.
-
 **The quickest way to a narrowing policy is the console's suggestion.** Open
 the sensor (Sensors, then the sensor's drawer): a sensor without a policy shows
 "Suggested local policy", built from the sensor's scan zones, or from your
@@ -214,13 +223,13 @@ Without the console, the shorthand works without a file:
 -e SENSOR_ALLOWED_PORTS='80,443,8000-8999'     # optional
 ```
 
-Private ranges in the list also need `SENSOR_ALLOW_PRIVATE_TARGETS=1`; the
-sensor refuses to start otherwise and says so. The shorthand refuses custom
+Private ranges in the list also need the host's consent
+([Private addresses](#what-targets-need)). The shorthand refuses custom
 templates and out-of-band callbacks; write a file for those, or for tool and
 rate limits and a kill switch. The two cannot be combined.
 
 `apiVersion` is required and is always `openctem.io/sensor-policy/v1`: there is
-one schema, with every key. Any other value (an older release wrote v2 and v3)
+one schema, with every key. Any other value
 is refused and the sensor does not start: change that line, or write a new
 file. Until 1.0 the schema may gain optional keys; a file is checked strictly,
 so a sensor that predates a key refuses a file that uses it. Upgrade the sensor
@@ -247,18 +256,18 @@ kill_switch_file: /etc/openctem/STOP
 | Key | Meaning |
 |---|---|
 | `targets.allow` / `targets.deny` | CIDRs, IPs, host names and `*.domain` patterns. A name passes when it matches a domain entry or every address it resolves to is in an allowed range. Deny always wins: a range that contains denied addresses is scanned around them, address by address, together with the job's own exclusions and the built-in deny list. |
-| `targets.allow_private` | RFC 1918 / ULA ranges may be scanned (`SENSOR_ALLOW_PRIVATE_TARGETS=1` is needed as well) |
-| `ports.allow` | Ports a job may name |
+| `targets.allow_private` | RFC 1918 / ULA ranges may be scanned (the host's consent is needed as well, see [Private addresses](#what-targets-need)) |
+| `ports.allow` | Ports a job may name. A port scan that names no ports, or only a top-N list, is refused, and the ports are checked again when a tool connects |
 | `tools.allow` | Tools that may run; others are neither run nor reported. This replaces the deprecated `SENSOR_TOOLS` |
 | `checks.allow` | Job types: `scan`, `validate`, `retest`, `collect`, `refresh_content` |
-| `allow_custom_templates`, `allow_interactsh` | Platform-supplied custom templates (off unless `true`; the policy the console renders from v0.33.1 sets it to `true`, and files already installed are not changed); out-of-band callbacks (from sensor v0.38.4 they follow the platform's job unless `allow_interactsh: false`; before, off unless `true`) |
+| `allow_custom_templates`, `allow_interactsh` | Platform-supplied custom templates (off unless `true`; the policy the console renders sets it to `true`); out-of-band callbacks (they follow the platform's job unless `allow_interactsh: false`) |
 | `rate.max_rps`, `rate.max_job_seconds` | Request rate ceiling; longest job run |
 | `rate.max_host_rps`, `rate.max_host_inflight` | The operator's ceiling for **one target host**: requests per second (1 to 200) and requests in flight (1 to 50). One of the limits of a job's per-host budget, of which the lowest wins: no job and no sensor level is above it. See [How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host) |
 | `kill_switch`, `kill_switch_file` | Stop every job (while the file exists) |
 | `http.user_agent`, `http.user_agents`, `http.allow_insecure_tls`, `http.headers` | A User-Agent for every tool, or a rotation list of up to 200 (one per target host and run; set one of the two); `false` refuses tools that skip TLS verification; up to 4 headers that mark this sensor's scan traffic (below) |
 | `managed.accept` | `false`: ignore any narrowing policy the platform manages for this sensor. Default `true` |
 
-`targets.allow: ["*"]` (sensor v0.35.0 or newer) allows every target the
+`targets.allow: ["*"]` allows every target the
 platform signs; the built-in deny list and the private-range rules still
 apply, and `*` cannot be mixed with other entries.
 
@@ -268,8 +277,7 @@ apply, and `*` cannot be mixed with other entries.
 ### Mark this sensor's scan traffic
 
 The owner of the host can add identification headers, so the network's WAF,
-SIEM and logs can tell this sensor's scans apart. Sensor v0.35.0 or newer;
-an older sensor refuses a file with `http.headers` (unknown key).
+SIEM and logs can tell this sensor's scans apart.
 
 ```yaml
 apiVersion: openctem.io/sensor-policy/v1
@@ -296,8 +304,8 @@ http:
   headers; a job over that is refused with a message naming the cap.
 - **A tool that cannot carry headers is refused for every job while headers
   are set**, so nothing probes unmarked. nuclei, httpx and katana carry them.
-  This is a behaviour change from v0.35.0: setting headers on a sensor whose
-  image has another networked tool stops that tool on this sensor.
+  Setting headers on a sensor whose image has another networked tool stops that
+  tool on this sensor.
 - A job's query parameter is reported "not applied" by nuclei, httpx and
   katana, which have no flag for it.
 - Each result reports what the sensor sent (names, source and values), so the

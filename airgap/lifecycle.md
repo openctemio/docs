@@ -73,10 +73,10 @@ keeps the last N tags (Harbor: keep the last 5 `v*` tags per repository).
    Helm `image.digest` values, the Compose `.env` or the Ansible release list
    to the previous release.
 2. Redeploy.
-3. Check the schema: a release that applied migrations may need the database
-   restored from the backup taken before the upgrade, unless the release notes
-   say the down migrations are safe. Never run an older server on a newer
-   schema.
+3. Keep the database as it is. The previous server runs on the newer schema
+   unless the release notes say that a restore is needed; then restore the
+   backup taken before the upgrade. Roll back the application images only,
+   never the migration job. See [Rollback](../operations/upgrade.md#rollback).
 4. For binaries, switch the symlinks back
    ([Install from binaries](../install/binaries.md#rollback)).
 

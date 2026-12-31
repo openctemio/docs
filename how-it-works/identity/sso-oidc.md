@@ -70,7 +70,8 @@ sequenceDiagram
 6. A person who is already a member gets a session. A new person joins only
    when just-in-time sign-up is on for the provider, their email domain is a
    verified domain of the organization, and it is allowed for that domain.
-   They join as **Member**, **Remediator** or **Viewer**, never higher.
+   They join as **Member**, **Remediator** or **Viewer**, never higher. A
+   person who was removed is not let in again this way.
 
 ### Who gets in
 
@@ -84,7 +85,7 @@ flowchart TD
     AD --> M
     E -- "no account" --> J{"Just-in-time sign-up allowed for this verified domain?"}
     J -- "no" --> L
-    J -- "yes" --> NEW["Account and membership created as Member or Viewer"]
+    J -- "yes" --> NEW["Account and membership created with the provider's default role"]
     M -- "yes" --> S["Session"]
     M -- "awaiting approval" --> AW["Refused, awaiting approval. Owners notified"]
     M -- "no" --> J
@@ -100,7 +101,7 @@ an address has an account. Only the log of the platform says why.
 |---|---|---|
 | The state is used twice, expired or from another browser | The sign-in page shows an error | Start the sign-in again from the same browser. |
 | The provider's token fails a check | Sign-in refused | An administrator checks the client id, the directory id and the clock. |
-| You have an account that is not linked, or you are not a member | "You cannot sign in this way yet." and what to do | Sign in to your account, then link the provider under **Account > Security**. Without an account, ask an administrator to invite you. |
+| You have an account that is not linked, or you are not a member | "You cannot sign in this way yet." and what to do | Sign in to your account, then link the provider under **Account settings > Security**. Without an account, ask an administrator to invite you. |
 | Your email domain is not allowed | Domain not allowed | An administrator adds the domain to the allowed domains. |
 | Microsoft has not verified the email | Email not verified by the provider | Fix the email in the directory. |
 | The organization has no free seat | No seat | An owner frees a seat or raises the limit. |

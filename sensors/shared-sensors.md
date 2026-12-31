@@ -66,7 +66,7 @@ enrolled today for the platform's own work (see
 
 ## Turn shared sensors on
 
-In the platform admin console open **Scanning > Platform scanning**. Only super
+In the platform console open **Scanning > Platform scanning**. Only super
 administrators change these settings; each change needs a fresh authenticator
 code and a reason, is written to the admin audit log and e-mailed to the other
 administrators.
@@ -87,9 +87,8 @@ A deny wins over the default.
 ## Enroll a shared sensor
 
 A shared sensor enrolls with a **single-use instance enrollment token** instead
-of an approval in an organization. For a **feed relay sensor** do not use this
-token: add it from the platform server instead ([Option 4](../operations/vulnerability-feed-setup.md#option-4-relay-through-a-sensor)),
-which also gives it the job-signing key and designates it when it enrolls.
+of an approval in an organization. This token is not for a feed relay sensor: see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 1. In the platform console open **Sensors and scanning > Platform sensors** (needs the
    `platform.sensors.read` permission), use the enrollment card, give
@@ -152,7 +151,7 @@ of use and Cert Spotter's unauthenticated tier is for personal use: the
 operator of the platform sensor answers for the sources' terms, and a
 service run for other organizations gives its sensors a Cert Spotter key.
 
-**DNS posture lookups.** From v0.45.0 a platform sensor with a pinned job-signing
+**DNS posture lookups.** A platform sensor with a pinned job-signing
 key also offers to answer the platform's DNS questions (`check.dns_posture@1`). No
 released platform asks for them yet: the platform ignores the offer, and
 everything else works. When one does, a job covers one organization's registered
@@ -181,8 +180,8 @@ back. The platform verifies every file with each feed's own pinned key, so a
 relay can delay a feed but never change it. `SENSOR_FEED_RELAY=0` turns the
 role off on a sensor; `1` requires it and is a usage error on a sensor that
 cannot relay; any sensor that is not a shared sensor with a pinned key never
-relays. An administrator designates one to three relays and switches the
-delivery mode in the console: see [Feeds](../operations/feeds.md).
+relays. To add a relay, see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 ### The bundled sensor of the Compose install
 
@@ -225,10 +224,8 @@ sensors are turned on and the organization is allowed.
 
 ## Operate the fleet
 
-From v0.36.1 the platform no longer offers protocol v3 to a shared sensor.
-Before, a shared sensor without `SENSOR_TRANSPORT=v2` could show online and
-fetch no job and no lookup. Nothing needs to change on the sensor. Its
-heartbeat also reports waiting shared work, so an idle sensor fetches it soon
+A shared sensor uses protocol v2 by design; `SENSOR_TRANSPORT=grpc` or `https`
+on it is an error at start. Its heartbeat also reports waiting shared work, so an idle sensor fetches it soon
 instead of at its 5-minute safety poll.
 
 **Scanning > Platform scanning > Shared sensors** lists the shared fleet, the queue and who uses it:
@@ -277,7 +274,7 @@ refuses anything outside them.
 - A scan's **Sensor** setting offers **Auto** (organization sensors first, then
   shared sensors), **Organization sensors** and **Shared sensors**.
 - The organization owner can switch on **Never use shared sensors** in
-  **Organization settings > Scanning > Sensor job safety**: the organization's scans then run only
+  **Settings > Scanning > Sensor job safety**: the organization's scans then run only
   on its own sensors.
 - Per-organization limits (`platform_scans_per_day`,
   `platform_scans_concurrent`) cap the shared scans an organization starts per

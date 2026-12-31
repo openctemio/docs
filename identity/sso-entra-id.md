@@ -11,12 +11,13 @@ See how it works: [Single sign-on with SAML](../how-it-works/identity/sso-saml.m
 [Single sign-on with OIDC](../how-it-works/identity/sso-oidc.md).
 
 This page walks through connecting one organization to its Microsoft Entra ID directory from the
-platform console, the way the console does it today. You can connect Entra ID with **SAML 2.0**
-(recommended: OpenCTEM keeps only Entra's public signing certificate, no secret) or with
+platform console. You can connect Entra ID with **SAML 2.0**
+(OpenCTEM keeps only Entra's public signing certificate, no secret) or with
 **OpenID Connect (OIDC)** (an app registration and a client secret). Both give the same result:
 members of that organization sign in through Entra ID, and the organization can then require it.
 One difference matters when people already use OpenCTEM: an account that has a password can be
-linked to **OIDC** single sign-on, but not to SAML yet. If many members have a password, use OIDC.
+linked to **OIDC** single sign-on, but not to SAML yet. If members already have a password, use OIDC;
+if everybody is new, use SAML.
 
 {: .note }
 SAML is the shorter path for Entra ID: about five actions, with no secret to store. The steps are in
@@ -196,7 +197,7 @@ For an identity provider without metadata, **Enter details by hand** (folded) ha
      approve this change before it takes effect." and **Waiting for an owner's approval** appears at
      the top of the tab. The page shows the live configuration until the owner approves.
 3. **Who can join** (folded): **Let people from verified domains join** lets people with an address on
-   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and, from v0.36.1, **Remediator** are the other choices. SSO never makes anyone an
+   a verified domain join on their first sign-in. The default role is **Viewer**; **Member** and **Remediator** are the other choices. SSO never makes anyone an
    admin or owner.
 
 **Remove SAML** deletes the configuration and retires its addresses (you type the organization's
@@ -208,10 +209,13 @@ again.
 When the organization has an owner, every SAML or identity provider change waits for them. The
 owners are notified in the app and by email. An owner:
 
-1. Opens the organization's app, **Organization settings > Security > Sign-in**, tab **Joining**.
+1. Opens the organization's app, **Settings > Security > Sign-in**, tab **Joining**.
 2. Under **SSO changes**, checks the **Proposed configuration** (for SAML, compares the new
    certificate's SHA-256 fingerprint with the one shown in Entra ID) and clicks **Approve**, then
    confirms their identity (step-up). **Reject** discards it.
+
+Every owner is told in the app and by email when a sign-in connection is added, changed, turned on or
+off, or removed, whoever did it.
 
 A pending change expires after 7 days; a newer change replaces an older one. Deleting a
 configuration, verifying domains and requiring SSO do not wait for approval.
@@ -263,12 +267,12 @@ open it and fill in:
 | Field | Value |
 |---|---|
 | **Display name** | The name in the console. The button on the sign-in page always reads **Continue with Microsoft** |
-| **Directory (Tenant) ID** | The Directory (tenant) ID GUID. Required: `common`, `organizations` and `consumers` are refused. From v0.36.1 the field is **Directory ID or domain**: you may type the directory's domain, the console shows the ID it belongs to, and the ID is saved. When the domain later moves to another directory, the console says so and changes nothing. Before v0.36.1, domain names are refused. |
+| **Directory ID or domain** | The Directory (tenant) ID, or the directory's domain: the console then shows the ID it belongs to and saves the ID. Required: `common`, `organizations` and `consumers` are refused. When the domain later moves to another directory, the console says so and changes nothing. |
 | **Client ID** | The Application (client) ID |
 | **Client secret** | The secret value. Stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional, comma-separated. Narrows which verified domains may sign in. |
 | **Auto-provision users** | On to let people on a verified domain join on their first sign-in |
-| **Default role** | **Viewer**, **Member** or (from v0.36.1) **Remediator** for people who join that way |
+| **Default role** | **Viewer**, **Member** or **Remediator** for people who join that way |
 | **Status** | **Active** to offer the provider (shown when editing) |
 
 Click **Configure** (a new provider) or **Save changes**. The toast says "Microsoft Entra ID
@@ -288,7 +292,7 @@ tile in My Apps (it goes to the sign-on URL). You are sent to Microsoft, sign in
 organization. OpenCTEM accepts only sign-ins it started, within 5 minutes: a response that Entra
 sends on its own (IdP-initiated) is refused.
 
-**OIDC.** From v0.36.1, choose **Test sign-in** below the form before you save. Entra opens in a
+**OIDC.** Choose **Test sign-in** below the form before you save. Entra opens in a
 pop-up; allow pop-ups for the console. Sign in with a real account of the directory. The console
 shows who signed in, or which setting to fix. A test saves nothing and signs nobody in to
 OpenCTEM. It works also while the connection is off or waits for the owner. The entry of the
@@ -300,7 +304,7 @@ a domain is verified for the organization, typing an email at that domain on `ht
 also offers the button.
 
 When it worked, the person is in the organization; the organization's audit log records the
-sign-in, and a person who joined on first sign-in appears under **Organization settings > People >
+sign-in, and a person who joined on first sign-in appears under **Settings > People >
 Members** with the default role.
 
 ### Who is admitted
@@ -308,7 +312,7 @@ Members** with the default role.
 - An **existing member** signs in when their account is already bound to this Entra user, or when
   their account has no password yet (for example invited or SCIM-provisioned), the Entra email
   matches it and the email domain is verified for the organization.
-- With **OIDC**, a member who has a **password** signs in with it once and links Entra under **Account > Security
+- With **OIDC**, a member who has a **password** signs in with it once and links Entra under **Account settings > Security
   > Organization sign-in**, confirming with their authenticator code (or password when two-factor
   authentication is off) and signing in at Entra again. SSO never takes over a password account by
   itself. See [Link your organization's sign-in](sign-in-methods.md#link-your-organizations-sign-in-to-a-password-account).
@@ -318,7 +322,7 @@ Members** with the default role.
   (if set) and in the organization's allowed email domains (if set). They get the default role.
   Otherwise they must be [invited](sign-up-and-invitations.md).
 - When the owner turned on **Approve new SSO members**, a person who joins this way waits with no
-  access until an administrator approves them under **Organization settings > People > Members**.
+  access until an administrator approves them under **Settings > People > Members**.
 
 ## Step 9: Require single sign-on
 
@@ -329,7 +333,7 @@ its preconditions as checks; the switch turns on only when all hold:
 - at least one domain is verified for SSO;
 - "An owner or admin has signed in through the identity provider." (otherwise "Waiting for an owner
   or admin to sign in through the identity provider once."). With OIDC, an owner who signed up with
-  a password does this by linking Entra under **Account > Security**. With SAML it must be a person
+  a password does this by linking Entra under **Account settings > Security**. With SAML it must be a person
   whose account has no password, for example someone who joined through SAML and was then made an
   administrator;
 - "An owner has two-factor authentication, so emergency sign-in for owners works." (otherwise
@@ -354,7 +358,7 @@ that stops it from working is refused, and nothing changes. Turn **Require singl
 connection.
 
 The owner can grant time-limited exceptions to named members (at most 90 days, two-factor
-required) under **Organization settings > Security > Sign-in**, **Personal accounts and SSO
+required) under **Settings > Security > Sign-in**, **Personal accounts and SSO
 exceptions**.
 
 ## Step 10: When someone leaves
@@ -364,8 +368,8 @@ a user is disabled or deleted. Disabling the user in Entra does **not** end thei
 To remove access as soon as someone is removed in Entra:
 
 - turn on [SCIM provisioning](scim.md#microsoft-entra-id): unassigning or deleting the user in Entra
-  offboards their membership, effective on their next request;
-- or remove the member in OpenCTEM (**Organization settings > People > Members**), or revoke their
+  ends their access, effective on their next request;
+- or remove the member in OpenCTEM (**Settings > People > Members**), or revoke their
   sessions.
 
 Otherwise a session ends when it expires (`AUTH_SESSION_DURATION`, 30 days by default) or its refresh
@@ -378,7 +382,7 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
   (step 4), save, and have the owner approve. During a rollover keep both certificates (the import does this when Entra
   publishes both). See [Certificate expiry](sso-saml.md#certificate-expiry).
 - **OIDC client secret.** Create a new secret in Entra before the old one expires, paste it into
-  **Client secret** and save (the owner approves). From v0.36.1 the owners can be told 30, 7 and
+  **Client secret** and save (the owner approves). The owners can be told 30, 7 and
   1 day(s) before it expires and when it has expired, in the app and by email. For this, set the
   day with the API field `client_secret_expires_on` (`YYYY-MM-DD`) on the identity provider. The
   console has no field for it. A new secret without a date clears the old day. The same field
@@ -387,9 +391,9 @@ token is not used for `AUTH_REFRESH_TOKEN_DURATION` (7 days by default).
 ## No platform-wide Entra app
 
 Each organization sets up its own Entra provider in the console, as above. The `SSO_ENTRA_*` environment
-variables (one shared Entra app for chosen organizations) are removed in v0.34.0: the API does not start
-while any of them is set. For an organization that used the shared app, add an Entra provider
-(**Organizations**, the organization, **Single sign-on**), then unset the variables.
+variables (one shared Entra app for chosen organizations) are gone: the API does not start while any of
+them is set. For an organization that used the shared app, add an Entra provider, then unset the
+variables.
 
 ## Redirect URI allow-list (OIDC)
 

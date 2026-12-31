@@ -63,7 +63,7 @@ flowchart TD
    **Review first** proposes every close, **Off** closes nothing.
 8. A closed finding that a later scan reports again reopens.
 
-From v0.36.3 the two scans must also match:
+The scan must also match the one that last saw the finding:
 
 - the settings (checks, severities, tags, own templates, excluded paths,
   intensity, depth), the address and the port. Pace settings may differ;
@@ -76,19 +76,20 @@ findings of the branch it scanned, and nothing closes while a repository has no
 default branch or several. Results of an older commit add findings but close and
 reopen nothing (GitHub and GitLab).
 
-From v0.36.4:
+Also:
 
+- a check that could not be sent, or got no answer, keeps its findings open;
 - a finding a person [kept open](../../user-guide/closing-findings.md#ready-to-close)
   is not closed by a later scan, until a scan finds it again;
 - when a pipeline runs one tool in several jobs, what one job reports stays open
   whatever the others report. The finding closes when no job reports it and as many
   clean scans ran as when it was last reported.
 
-From v0.37.0, in an organization that has or had a proxy pool, a scan closes a
+In an organization that has or had a proxy pool, a scan closes a
 finding on an internal address only when it took the same way through the network
 as the scan that last saw it: directly, or through the same pool.
 
-From v0.36.2 a repository scan (CI run or sensor scan) also needs the rules it
+A repository scan (CI run or sensor scan) also needs the rules it
 ran: see [what counts as a covered scan](../../user-guide/closing-findings.md#what-counts-as-a-covered-scan).
 
 {: .note }

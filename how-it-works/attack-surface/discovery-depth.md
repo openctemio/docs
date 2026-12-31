@@ -43,8 +43,8 @@ flowchart TD
   PS --> SUB
   EN --> SUB
   SUB --> G{"Ownership and<br/>scope gate"}
-  G -- "rejected, wildcard only,<br/>out of scope" --> PASSIVE["Passive checks only"]
-  G -- "in scope" --> RS
+  G -- "rejected, excluded,<br/>held by a guardrail" --> PASSIVE["Passive checks only"]
+  G -- "allowed" --> RS
   RS --> IP["address assets"]
   RS --> PT
   IP --> PT
@@ -64,10 +64,12 @@ flowchart TD
    gets one deep pass with the larger wordlist.
 3. Every name found becomes a `subdomain` asset with an attribution (see
    [Attack surface decisions](decisions.md)). Before any active step, the
-   scope and ownership gate checks it. A name marked **Not ours**, one that
-   resolves only through a wildcard DNS record, or one outside every scope
-   entry gets passive checks only.
-4. A name in scope is resolved daily. Its addresses become address assets.
+   scope and ownership gate checks it. A name marked **Not ours**, an excluded
+   one, or one no scope entry covers that resolves only through a wildcard DNS
+   record gets passive checks only. Any other name no entry covers gets what
+   the organization allows for
+   [unclassified assets](../../scanning/scope.md#unclassified-assets).
+4. A name the gate allows is resolved daily. Its addresses become address assets.
    A name that resolves gets a weekly port scan of the top 1,000 ports.
 5. A name is probed over HTTP and TLS when one of its addresses has a
    possible web port, or when no port scan has run yet. An open web port on
@@ -98,7 +100,7 @@ reason, and is not scanned.
 
 | What happens | What you see | What to do |
 |---|---|---|
-| A found name is not in any scope entry | It joins the inventory and gets passive checks only | Add a scope entry for it, or confirm it in **Review** |
+| A found name gets passive checks only | No scope entry covers it, and **Scan unclassified assets** is **Off** or a platform guardrail holds it | Add a scope entry for it, or confirm it in **Review** |
 | A name stops resolving | Coverage settles it as checked with no answer and rechecks DNS after 1, 3 and 7 days, then weekly | Nothing, or remove the record if it is gone for good |
 | The host does not answer the scanner | The run and the asset show a coverage gap with the reason | Allow the scanner addresses, or lower the rate |
 | No sensor can run a step | **Attack surface > Discovery** shows the stage paused with the reason | Install the tool or a recent sensor |
@@ -106,8 +108,9 @@ reason, and is not scanned.
 
 ## Security
 
-- **Scope decides what is touched.** Only a scope entry authorizes active
-  steps. A name found by discovery is never a reason to scan another name.
+- **Scope decides what is touched.** Active steps need a scope entry, or the
+  organization's setting for unclassified assets. A name found by discovery is
+  never a reason to scan another name.
 - **Gate at every hop.** Each derived target passes the same checks as a
   target you type: exclusions, ownership, zones and scan windows.
 - **Passive parts stay passive.** Certificate Transparency and the DNS

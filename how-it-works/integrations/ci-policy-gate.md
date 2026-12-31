@@ -50,20 +50,21 @@ sequenceDiagram
    verdict unchanged, so a job cannot turn a stored failure into a pass. Only a
    later decision in the platform can add a revision
    ([below](#decisions-reopen-a-blocked-request)).
-2. The policy is the repository's own, or the strictest of its business
-   units, or the organization's, or the built-in default (warn, high and
-   above, new findings only, known exploited reported). The built-in default
-   never blocks: an organization turns blocking on, and from v0.34.0 turning it
-   on for one repository or business unit blocks only that scope. (Organizations
-   that already enforced it before then keep enforcing; that set never grows.) A business unit or the
-   organization can lock a setting so no layer below loosens it.
+2. The policy is built setting by setting: the built-in default (warn, high and
+   above, new findings only, known exploited reported), then the organization's
+   policy, then the strictest value of the repository's business units, then the
+   repository's own. Each layer replaces only the settings it sets. The built-in
+   default does not block: an organization turns blocking on, and turning it
+   on for one repository or business unit blocks only that scope. A business
+   unit or the organization can lock a setting so no layer below loosens it
+   ([Which policy applies](../../scanning/ci-policies.md#which-policy-applies)).
 3. If the policy allows it, the repository's `.openctem.yml` can only make
    the policy stricter. Its exceptions become pending suppression requests
    from verified default-branch runs only.
 4. The verdict waits for the run's uploads, so it is never computed over
    part of the results. An upload that failed for good fails the run.
 5. Findings marked false positive or duplicate, accepted risks that have not
-   ended, and approved suppression rules do not count. From v0.36.4 a rule
+   ended, and approved suppression rules do not count. A rule
    needs as many approvals as your approval levels ask today for that finding.
 6. **New or existing.** A default-branch run is compared with the
    repository's gate baseline. A pull request is compared with its base
@@ -167,7 +168,7 @@ See [Understand a blocked pull request](../../scanning/ci-blocked-pr.md#a-decisi
 | The verdict is asked again | The latest verdict, unchanged | Start a new pipeline run |
 | Break-glass created but the check stays red | The old verdict stands | Re-run the pipeline on that commit |
 | Break-glass on an abbreviated commit id | `400` | Use the full commit id |
-| The platform cannot be reached | The local `--fail-on` threshold applies. Without one the job passes with a warning that nothing was judged; a failed scan still exits 2. `OPENCTEM_ON_UPLOAD_ERROR: fail` makes the job fail. The policy setting to fail on an outage needs a CI runner newer than v0.7.1, not released yet | Check connectivity, or see [When the platform cannot be reached](../../scanning/ci-policies.md#when-the-platform-cannot-be-reached) |
+| The platform cannot be reached | The local `--fail-on` threshold applies. Without one the job passes with a warning that nothing was judged; a failed scan still exits 2. `OPENCTEM_ON_UPLOAD_ERROR: fail` makes the job fail. No released CI runner knows the policy setting to fail on an outage yet | Check connectivity, or see [When the platform cannot be reached](../../scanning/ci-policies.md#when-the-platform-cannot-be-reached) |
 
 ## Security
 

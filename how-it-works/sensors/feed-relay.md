@@ -10,11 +10,13 @@ description: How a platform with no outbound access receives its signed feeds th
 {: .no_toc }
 
 A platform without outbound internet access still needs its signed feeds: the
-vulnerability feed with KEV and EPSS data, and the release feed. A platform
-administrator designates one to three shared sensors as feed relays. The
+vulnerability feed with KEV and EPSS data, and the release feed. One to three
+shared sensors are designated as feed relays. The
 platform plans which files it needs, a relay downloads exactly those files
 from the feed origins, and the platform checks every file with the feed's own
 pinned key. A relay can delay a feed. It cannot change one.
+
+To add a relay, see [Set up the vulnerability feed](../../operations/vulnerability-feed-setup.md).
 
 1. TOC
 {:toc}
@@ -36,7 +38,9 @@ sequenceDiagram
     box Internet
     participant O as Feed origin
     end
-    PA->>P: choose relay delivery and one to three shared sensors, re-authenticate
+    PA->>R: start it with the block the platform server prints
+    R->>P: enroll, designated as a relay
+    PA->>P: existing installation only: choose Relay and Save
     P->>P: plan a round: the files each feed needs
     P->>J: sign the round, feed origins as its targets
     R->>P: ask for the next round, signed request
@@ -49,9 +53,11 @@ sequenceDiagram
     I->>I: verify signatures, key set, sequence, expiry, size and digest
 ```
 
-1. In the admin console a platform administrator turns on relay delivery for
-   feeds and picks one to three shared sensors that report the feed relay
-   role.
+1. A sensor started with a relay token is designated when it enrolls, up to
+   three. A new installation whose delivery mode was never set goes to relay by
+   itself. An existing one keeps its mode until a platform administrator
+   chooses **Relay** and **Save** under **Sensors and scanning > Threat
+   intelligence > Feed delivery**.
 2. The platform plans a round: the exact files each feed needs. The job
    signer signs the round, with the feed origins as its targets, and checks
    them against its own allowlist.

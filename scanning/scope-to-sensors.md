@@ -25,7 +25,7 @@ points in order.
 | **Scope entry** (**Scoping > Scope**, view **In scope**) | People with scope write | Authorizes the full scan of what it covers (the scan's own intensity). |
 | **Exclusion** (**Scoping > Scope**, view **Out of scope**, or the inventory's **Mark out of scope**) | People with scope write; under Strict scan approval it waits for another approver | Always wins: the target is never actively scanned, whatever covers it. |
 | **Not ours** (the asset's ownership, the inventory's **Mark out of scope > Not ours**, or **Not ours** on the addresses card) | People with assets write | The asset, and names found again under a rejected name, are never actively scanned and never suggested again. |
-| **Scan unclassified assets** (Organization settings > Scanning > Scope policy) | Scope approvers | What inventory assets that no entry covers get: **Off (passive only)**, **Low-impact (default)** or **Full**. Strict scan approval forces Off. Platform guardrails apply in every mode. |
+| **Scan unclassified assets** (Settings > Scanning > Scope policy) | Scope approvers | What inventory assets that no entry covers get: **Off (passive only)**, **Low-impact (default)** or **Full**. Low-impact limits only the platform sensors of the hosted service; other sensors scan in full. Strict scan approval forces Off. Platform guardrails apply in every mode. |
 | **Scan zones** (Discovery > Sensors > Zones) | Administrators | Private addresses and internal names are authorized by a zone, not by scope entries, and go only to that zone's sensors (or, for an instance scan zone the operator assigned to your organization, to the shared sensors of that zone). |
 | **Sensor-local policy** (a file on the sensor host) | The owner of the network the sensor sits in | Only narrows what the platform sends; the platform cannot change it. |
 | **Platform deny list** | The platform operator | Never scanned, inside an organization's own entry too. |
@@ -87,8 +87,9 @@ or acknowledges it, the platform runs the gate again on its targets:
   `scanner_config.targets`), so a narrowed job never names a target it may
   not run on.
 - A gate that cannot decide withholds the job.
-- Jobs on unclassified assets are fitted to the low-impact profile here, or
-  refused (`low_impact`), and port scans of names are limited to the web
+- On the platform sensors of the hosted service, jobs on unclassified assets
+  are fitted to the low-impact profile here, or refused (`low_impact`). On any
+  sensor, port scans of names are limited to the web
   ports when needed (`web_ports_only`). See
   [Unclassified assets](scope.md#unclassified-assets).
 

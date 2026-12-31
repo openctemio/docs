@@ -203,7 +203,7 @@ flowchart TB
 
 ## Reflexes and decisions
 
-Reflexes follow fixed rules and run automatically: escalation, notification, releasing held results, reopening when a VEX statement expires, auto-close only where the closure mode and coverage proof allow it. Decisions that need judgment stay with the planner or a person: starting scans, widening scope, accepting risk, marking false positives and changing priority rules. Today automations run inside the platform process, and only the finding-created event is stored durably. A durable event journal and more triggers are planned.
+Reflexes follow fixed rules and run automatically: escalation, notification, releasing held results, reopening when a VEX statement expires, auto-close only where the closure mode and coverage proof allow it. Decisions that need judgment stay with the planner or a person: starting scans, widening scope, accepting risk, marking false positives and changing priority rules. Today automations run inside the platform process: a restart ends the runs that are waiting or running, and they show as failed. A durable event journal and more triggers are planned.
 
 ```mermaid
 flowchart LR

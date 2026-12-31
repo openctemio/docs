@@ -34,8 +34,8 @@ flowchart LR
 | [Automatic coverage](asset-coverage.md) | The checks the platform runs on every in-scope asset by itself, and the asset's Coverage section | Asset details, **Coverage** |
 | [Why a task waits](why-waiting.md) | Why a queued task has not started, and what to do | Run page, **Why waiting?** |
 | [Stage streaming](stage-streaming.md) | How a step starts on the first results of the step before it, and when it does not | Run page, step lanes |
-| [Scan identification](scan-identification.md) | The User-Agent and headers your scans send so scanned systems recognize them | **Organization settings > Scanning > Scan identification** |
-| [Tools](tools.md) | The scanners sensors run, and their availability | Organization settings > Tools and sensors > Tools |
+| [Scan identification](scan-identification.md) | The User-Agent and headers your scans send so scanned systems recognize them | **Settings > Scanning > Scan identification** |
+| [Tools](tools.md) | The scanners sensors run, and their availability | Settings > Tools and sensors > Tools |
 | [Data-flow traces](data-flow-traces.md) | The source-to-sink path of a SAST finding | Finding detail, **Data flow** tab |
 | [Known false positives](../user-guide/known-false-positives.md) | How a decision on a finding is requested, approved and kept | Exposures > Findings, Exceptions |
 | [CI/CD quickstart](ci-quickstart.md) | Connect a first pipeline in minutes | Discovery > CI/CD |
@@ -113,7 +113,7 @@ needs the `scans:write` and `scans:execute` permissions.
 | **Live hosts first** has a Host discovery step to run | Refused (`LIVENESS_NEEDS_HOST_DISCOVERY`) |
 | A range wider than a /16 is within the organization's widest range, runs **Live hosts first** in a workflow with Host discovery, and was confirmed | Refused (the size reason, `LARGE_RANGE_NEEDS_LIVENESS`, `LIVENESS_NEEDS_HOST_DISCOVERY` or `LARGE_RANGE_UNCONFIRMED`) |
 | A range that holds any private address (for example `172.0.0.0/8`, which holds `172.16.0.0/12`) is scanned only inside a scan zone | Refused |
-| An active scope entry covers the target at the needed tier, or the target is an unclassified inventory asset that the scope policy lets get low-impact checks; no exclusion matches | Refused, or the target is skipped with a run warning ([Scope](scope.md)) |
+| An active scope entry covers the target at the needed tier, or the target is an inventory asset no entry covers that the [scope policy](scope.md#unclassified-assets) lets scans reach; no exclusion matches | Refused, or the target is skipped with a run warning ([Scope](scope.md)) |
 | The person (or the scan owner, for scheduled runs) may act on the asset | Refused or skipped |
 | The tool is switched on and an online sensor may run it | A single-tool scan is refused (`NO_SENSOR_FOR_TOOL` or `TOOL_DISABLED`). A workflow skips the steps that cannot run and ends `partial`; it is refused only when no step can run (`NO_RUNNABLE_STEPS`). See [Starting a run](scans-and-runs.md#starting-a-run) |
 | A scan sent to shared sensors is within the organization's **shared sensor scans a day** limit, and the platform's proof rule is met ([Shared sensors](../sensors/shared-sensors.md)) | Refused (`PLATFORM_SENSOR_REFUSED`); an organization at its **shared sensor jobs at a time** limit has its extra jobs wait |

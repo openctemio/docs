@@ -9,7 +9,7 @@ description: How a read-only API key or an import-only key is created, checked o
 # API key flow
 {: .no_toc }
 
-A member creates an API key in **Organization settings > People > API keys** to read data from a
+A member creates an API key in **Settings > People > API keys** to read data from a
 script. The key is shown once, belongs to that person in one organization,
 and can only read. Every request is checked against what the person may
 still do. To send scan reports from a script, use an
@@ -56,7 +56,7 @@ sequenceDiagram
 
 ### Import-only keys
 
-From v0.35.0 an owner or administrator can create a key that only sends scan
+An owner or administrator can create a key that only sends scan
 reports, for a CI job or a scheduled task:
 
 1. It belongs to a service account whose role may update findings, manage and

@@ -84,7 +84,8 @@ flowchart LR
 Each route rolls back on its own. Images: previous digests in the trusted
 project. Archives: switch the symlinks back
 ([Install from binaries](../install/binaries.md#rollback)). Keep both at the
-same release, and never run an older server on a newer schema.
+same release. The database stays as it is
+([Rollback](../operations/upgrade.md#rollback)).
 
 ## Sequence
 

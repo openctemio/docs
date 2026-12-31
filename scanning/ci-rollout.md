@@ -124,7 +124,7 @@ notifies every administrator.
 
 - Trust, the CI settings and code host connections stay with owners and
   administrators (`scans:ci:write`, never on a custom role).
-- Give the AppSec team a custom role from the **AppSec engineer** template:
+- Give the AppSec team a custom role from the **Application security engineer** template:
   it carries `scans:ci:policy` (gate policies, expected scans) and
   `scans:ci:override` (break-glass).
 - Developers see the runs of the repositories their team owns: assign each
@@ -138,7 +138,7 @@ notifies every administrator.
 | Pipelines that are stale, failing or degraded | **Pipelines** cards and list |
 | Repositories with no scan, or with gaps against their expectation | **Coverage** |
 | Pipelines refused at the token exchange | **CI/CD > Connections** (**Recent refused pipelines**) |
-| Break-glass created or used, a scheduled pipeline that stopped running, gate failing, ungated merge (GitHub; GitLab from v0.36.1), coverage regression, runner outdated, token refusals | Notifications (`ci.*` events) to your channels |
+| Break-glass created or used, a scheduled pipeline that stopped running, gate failing, ungated merge, coverage regression, runner outdated, token refusals | Notifications (`ci.*` events) to your channels |
 
 ## Offboarding
 

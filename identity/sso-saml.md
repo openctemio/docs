@@ -60,7 +60,7 @@ has an owner, every saved change waits for that owner's approval.
 
 ## Set it up in the console
 
-In the console: **Customers > Organizations >** the organization **> Single sign-on**. Everything is on this one
+In the platform console: **Customers > Organizations >** the organization **> Single sign-on**. Everything is on this one
 page.
 
 ![The Single sign-on tab with Microsoft Entra ID chosen: the numbered steps to add OpenCTEM to Entra, paste the metadata URL, test sign-in and turn on]({{ site.baseurl }}/assets/images/identity/saml-setup.png)
@@ -151,14 +151,14 @@ sign-in URL or the certificate asks for a new test. **Turn on without testing** 
 
 If the organization has an owner, a save waits for that owner: "Submitted for approval: an owner of
 the organization must approve this change before it takes effect." The owner approves it in the
-organization's app under **Organization settings > Security > Sign-in**, tab **Joining**,
+organization's app under **Settings > Security > Sign-in**, tab **Joining**,
 **SSO changes** (with step-up), after comparing the new certificate's SHA-256 fingerprint with the
 one in the identity provider. Pending changes expire after 7 days.
 
 ### Who can join
 
 This section is folded. **Let people from verified domains join** gives them an account on their first sign-in. The default
-role is **Viewer**; **Member** and, from v0.36.1, **Remediator** are the other choices. Admins and owners are never provisioned by SSO.
+role is **Viewer**; **Member** and **Remediator** are the other choices. Admins and owners are never provisioned by SSO.
 **Allowed email domains** is optional and comma-separated; blank allows any verified domain of the
 organization.
 
@@ -358,7 +358,7 @@ API log; its `error` field names the reason.
 | "This sign-in could not be completed. If you have a password here, sign in with it. Otherwise ask your administrator." (`saml_ask_admin`) | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". Not a member: verify the domain and allow joining, or invite the person. An account with a password: SAML cannot be linked to it yet, sign in with the password. |
 | "Your access is waiting for an administrator's approval." (`awaiting_approval`) | **Approve new SSO members** is on; an administrator approves them under Members. |
 | Sign-in works but lands on `localhost:3000` | `APP_URL` is not set. Set it (or `OAUTH_FRONTEND_CALLBACK_URL`) to the web app origin. |
-| The API does not start and the log says `APP_URL is required: SAML sign-in is enabled for N organization(s)` | A production server with SAML enabled needs `APP_URL` (from v0.24.0). Set it to the public origin of the installation, the one in the SP metadata your IdP has, and start again. |
+| The API does not start and the log says `APP_URL is required: SAML sign-in is enabled for N organization(s)` | A production server with SAML enabled needs `APP_URL`. Set it to the public origin of the installation, the one in the SP metadata your IdP has, and start again. |
 | Saving says "invalid SAML configuration" | An empty entity ID or SSO URL, a certificate that is not PEM, more than five certificates, or only expired ones. |
 | Import says "This address is not allowed: ..." | The URL points to a private or internal address, redirects there, or uses plain http. Upload the metadata file instead. |
 | Import says "The address did not answer with a document. ..." | The URL is wrong or unreachable from the API. Upload the file. |

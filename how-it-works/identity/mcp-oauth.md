@@ -35,7 +35,7 @@ sequenceDiagram
     AI->>AS: authorize, resource is this MCP server
     AS-->>C: consent request, 10 minutes
     U->>C: review the application, choose how much it may do
-    U->>C: approve, step-up
+    U->>C: approve, confirm identity when asked
     C->>AS: grant equals the choice, organization policy and the person's permissions
     AS-->>AI: one-time code, 60 seconds
     AI->>AS: code and PKCE verifier
@@ -54,7 +54,9 @@ sequenceDiagram
    application gets, down to reading only. An application nobody vouches for
    starts at reading only.
 3. The grant is what all of these allow: the person's choice, the organization's policy under
-   **Organization settings > AI > Outside AI apps (MCP)**, and the person's own permissions.
+   **Settings > AI > Outside AI apps (MCP)**, and the person's own permissions.
+   Approving asks for a fresh proof of identity when the organization requires
+   it, and always for a sign-in by code from a person who reads all data.
    Only a person on the list of who can use AI can approve; for others the page names whom to ask.
    With proof-of-possession, connecting the same application again ends its earlier connection.
 4. Access tokens last 10 minutes. Refresh tokens rotate on every use; a
@@ -63,9 +65,9 @@ sequenceDiagram
    person's membership, that they may use AI, the policy and the permission the tool needs. Reads
    stay inside what the person may read at that moment.
 6. Six tools change something, and none of them closes a
-   finding. From v0.38.4 a change is made at once; it waits for a confirmation in
-   the console only when the organization or the person asked for that (before,
-   a reported fix and a change of status always waited). A proposed
+   finding. A change is made at once; it waits for a confirmation in
+   the console only when the organization or the person asked for that. Deleting
+   for good, and what can widen what is scanned, always wait. A proposed
    finding status becomes an approval request, and a pentest finding is saved as
    a draft; another person decides on both. By default the organization's policy
    lets members grant the write scopes too; an administrator can untick them, and
@@ -84,10 +86,10 @@ read tools only.
 | You do not have the right yourself | The answer says that an administrator can give it | Ask an administrator. Connecting again changes nothing. |
 | The organization does not let AI applications use the right | The answer says so | An administrator changes the policy, or do it in the console. |
 | A code or refresh token is reused | The connection is revoked | Connect again. |
-| Your organization requires two-factor and you have not set it up (from v0.36.4) | The connection stops, and a new one is refused | Set up two-factor, then connect again. |
+| Your organization requires two-factor and you have not set it up | The connection stops, and a new one is refused | Set up two-factor, then connect again. |
 | You were suspended or removed from the organization | The connection is revoked | If your access is restored, connect again. |
 | API keys are not allowed on MCP | 403 | Use an OAuth connection. |
-| You are not on the list of who can use AI | `403 AI_ACCESS_REQUIRED`; the connection stays | An owner or administrator adds you under **Organization settings > AI > Who can use AI**. No new sign-in is needed. |
+| You are not on the list of who can use AI | `403 AI_ACCESS_REQUIRED`; the connection stays | An owner or administrator adds you under **Settings > AI > Who can use AI**. No new sign-in is needed. |
 
 ## Security
 
@@ -99,10 +101,9 @@ read tools only.
   from tool arguments.
 - **Revocation.** People revoke under **My connected AI apps**,
   administrators per organization, platform administrators per application.
-  A password change or sign-out everywhere revokes every grant. From v0.36.4
-  so does a change of the person's two-factor, and the time of the change is
+  A password change or sign-out everywhere revokes every grant. So does a change of the person's two-factor, and the time of the change is
   checked on every request.
-- **Two-factor.** From v0.36.4 a member whom the organization's two-factor rule
+- **Two-factor.** A member whom the organization's two-factor rule
   covers and who has no second factor cannot connect or renew an application.
 - **Audit.** Authorizations, tokens, tool calls and revocations are audited.
 

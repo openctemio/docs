@@ -63,7 +63,7 @@ Owners and administrators hold all of them.
 Add sensor shows one command to run on the host and a field for the code the
 host prints. Nothing is asked first.
 
-![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name and setup of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
+![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Approving a sensor.*
 
 1. In the console open **Discovery > Sensors > Add sensor**. Under **Run this
@@ -88,14 +88,15 @@ host prints. Nothing is asked first.
      sensor. A damaged or contradicting value stops the sensor with one
      sentence.
    - The command does not let the sensor reach private networks. That is the
-     host owner's choice: set `SENSOR_ALLOW_PRIVATE_TARGETS=1` on the host,
-     or follow the fix the [setup checklist](#ready-to-scan)
-     shows.
+     host owner's choice: run `sudo touch /etc/openctem/allow-private` on the
+     host ([Private addresses](network.md#what-targets-need)).
+   - It needs Docker with your own rights, no `sudo`. It supports neither
+     Podman nor rootless Docker: use **Show every step** there.
    - A platform behind a private certificate authority gets a command that
      pins that authority.
 
-   An organization turns the one-line command off under **Organization
-   settings > Scanning > Sensor job safety**, or with
+   An organization turns the one-line command off under **Settings >
+   Scanning > Sensor job safety**, or with
    `short_install_allowed` set to `false` in
    `PUT /api/v1/sensors/identity-policy` (`sensors:grant:narrow`; turning it on
    again needs `sensors:grant:widen`). The dialog then shows the written-out
@@ -131,30 +132,26 @@ host prints. Nothing is asked first.
    the sensor and pick the same one. A wrong pick closes the request, is
    audited at high severity and notifies every administrator; the sensor then
    shows a new code and link.
-6. **Set it up for scanning** (shown when it applies):
-   - **Networks it scans**: the private ranges. The sensor joins the scan zone with exactly these ranges, or a
-     new zone named after it is created, in the same step (needs the
-     permission to manage scan zones).
-   - **Also add these networks to scope**: after the approval the console
-     adds them to scope as their own entry, through your organization's
-     usual scope approvals. An entry someone else must approve shows as
-     waiting.
-   - **Trusted for active scanning**: the sensor may run active checks at
-     once. Offered only for a sensor started with the code this console
-     made (never for a code the sensor printed itself, an enrollment token
-     or a re-pair), for the internal scanner, external attack surface and
-     scanner connector, AI worker and collector profiles, and to someone who may widen
-     grants. It is ticked by default; untick it to keep the sensor New.
-     It is audited and announced exactly like a promotion.
-7. Under **More options** choose the type, **What it may do** (the grant
-   profile, below) and existing scan zones, then **Approve into** the
-   organization, re-authenticating (your authenticator code, or your password;
-   no prompt if you signed in recently).
-   The code or password you give here counts as a
+6. Check the name and choose **Approve into** the organization,
+   re-authenticating (your authenticator code, or your password; no prompt if
+   you signed in recently). The code or password you give here counts as a
    re-authentication for 10 minutes, so allowing active scanning right after
    does not ask again.
-8. The dialog ends on **Ready to scan?**, the sensor's readiness checklist
-   (below).
+7. The sensor starts with passive work only. The dialog ends on **Ready to
+   scan?**, the [readiness checklist](#ready-to-scan), where you assign its
+   networks, add them to scope and allow active scanning.
+
+The review asks more for a collector, a connector, a code made first through
+the API and a sensor that waits under **Waiting for approval**:
+
+- **Set it up for scanning**: **Networks it scans** (the sensor joins the scan
+  zone with exactly these ranges, or a new zone named after it) and **Also add
+  these networks to scope**, through your organization's usual scope approvals.
+- **Trusted**: ticked by default, untick it to keep the sensor New. It is
+  offered only for a code made first in your organization, to someone who may
+  widen grants, and never for a profile that receives credentials. It is audited and announced exactly like a promotion.
+- **More options**: the type, **What it may do** (the grant profile, below) and
+  existing scan zones.
 
 The approval names the organization it was reviewed in: if you switched
 organization after looking the code up, it is refused and you enter the code
@@ -230,7 +227,7 @@ grant profile.
 
 A sensor that serves every organization of the installation (a
 [shared sensor](shared-sensors.md)) is not approved in an organization. A super
-administrator issues a single-use enrollment token in the admin console
+administrator issues a single-use enrollment token in the platform console
 (**Sensors and scanning > Platform sensors > Enroll a platform sensor**), and the sensor
 starts with `SENSOR_INSTANCE_ENROLLMENT_TOKEN`: it pairs with its own key and is
 enrolled without a further approval, with no organization and the
@@ -383,8 +380,8 @@ action:
 | Item | Fix |
 |---|---|
 | Online | Run the install command, or check the sensor reaches the platform |
-| Trusted for active scanning | **Trust this sensor** (needs the permission to widen grants) |
-| Host allows private networks | The host owner sets `SENSOR_ALLOW_PRIVATE_TARGETS=1` and restarts the sensor. From v0.36.1, a sensor that sees the host's `/etc/openctem` shows `sudo touch /etc/openctem/allow-private` instead, which takes effect at once |
+| Trusted for active scanning | **Allow active scanning** (needs the permission to widen grants) |
+| Host allows private networks | The host owner runs `sudo touch /etc/openctem/allow-private`, which takes effect at once. For a sensor that does not see the host's `/etc/openctem`, the checklist shows the line `SENSOR_ALLOW_PRIVATE_TARGETS=1` to add to its environment before a restart |
 | Host kill switch off | The host owner removes `/etc/openctem/STOP` |
 | Networks assigned | **Assign networks** (scan zones) |
 | Networks in scope | **Add to scope**, or wait for the approval someone else gives |
@@ -416,13 +413,8 @@ The approver picks a profile as the starting grant:
 | Endpoint (`endpoint-agent`) | Inspects its own host only |
 
 Every new sensor starts at trust level **New**, whether it was paired or
-installed with a key, unless its approver ticked **Trusted for active
-scanning** (above). That box is ticked by default when a person
-approves a pairing code of their own organization (fingerprint compared,
-re-verified, allowed to widen sensor grants) for a profile that receives no
-credentials; untick it to keep the sensor New. A sensor approved with an enrollment
-token, a re-pair, and a profile that receives credentials still start New. A sensor
-that starts New:
+installed with a key, unless its approval offered **Trusted** and the approver
+left it ticked ([above](#add-a-sensor-one-command-one-approval)). A New sensor:
 
 - it receives **passive (T0) work only**: subdomain discovery, DNS
   resolution, code, dependency and image analysis. Active tools such as
@@ -432,8 +424,9 @@ that starts New:
   collector is refused until it is trusted (see
   [Asset collector](asset-collector.md#2-trust-it)).
 
-Open the sensor, review its **Grant**, narrow it if needed, and choose
-**Promote to Trusted** when you are satisfied. The full grant then applies.
+Choose **Allow active scanning** in the checklist; or open the sensor, review
+its **Grant**, narrow it if needed, and choose **Promote to Trusted**. The full
+grant then applies.
 Promoting, widening and pairing approvals are audited at high severity and
 notify every administrator. Narrowing is always one step.
 
@@ -442,9 +435,9 @@ notify every administrator. Narrowing is always one step.
 Older sensors authenticate with an API key (`octs_…`, older `rda_…`). New
 organizations cannot create key-based sensors: pairing is the only way in.
 An organization may allow them again by turning off **Require key-bound
-sensor identity** in **Organization settings > Scanning > Sensor job safety**; the Sensors page
-then also offers **Install sensor**, which creates a sensor and shows its key
-once, with ready-made install snippets.
+sensor identity** in **Settings > Scanning > Sensor job safety**. The Add
+sensor dialog then also offers **Install with an API key (old way)**, which creates a sensor
+and shows its key once, with ready-made install snippets.
 
 A key-based sensor keeps a renewed key in its state directory
 (`sensor-credentials.json`), so keep that volume too.
@@ -496,12 +489,12 @@ enter their code on **/activate**.
 | The console says another fingerprint was picked | The request was closed and a new code and link were printed: pick the fingerprint printed on this host. |
 | A sensor shows `identity_cloned` and gets no new work | The same key was seen in use from two hosts: the platform withholds new work from it on every claim path (work it holds finishes). A waiting task names the reason in **Why waiting?**. [Re-pair](#re-pair-a-sensor) it on the host you keep and stop the other copy; a re-pair or a regenerated bearer key clears the flag. |
 | `certificate chain does not contain the pinned CA` | `SENSOR_CA_FINGERPRINT` does not match the CA the platform presents, or a TLS-inspecting proxy sits in between. |
-| `pairing_answer_unsigned` (with `approval answer` or `confirm answer`) | The platform's signed answer was missing or changed on the way, so the sensor saved nothing. "upgrade the platform": the platform is older than the sensor (sensor v0.40.0 and later pair only with platform v0.21.0 or later). Otherwise something between the sensor and the platform rewrites its answers. |
+| `pairing_answer_unsigned` (with `approval answer` or `confirm answer`) | The platform's signed answer was missing or changed on the way, so the sensor saved nothing. "upgrade the platform": the platform is older than the sensor. Otherwise something between the sensor and the platform rewrites its answers. |
 | `leads to a root CA the platform did not name in its signed answer` | The platform uses a private CA (`PLATFORM_CA_CERT_FILE`) and the sensor reached it through a certificate from another CA (a TLS-inspecting proxy, or another front). Reach the platform directly, or fix the CA file. |
 | `platform certificate does not match the pin stored at pairing` | The platform now presents a certificate from another CA than at pairing (a changed CA, or a TLS-inspecting proxy added since). Re-pair, or set `SENSOR_CA_FINGERPRINT` to the new CA after a deliberate change. |
 | The sensor stops at start with an identity permission error | Run the `chmod` or `chown` it printed. On Kubernetes see [the fsGroup note](deploy-kubernetes.md#identity-files-and-fsgroup). |
 | The container exits during pairing with `connection refused` | The platform was not reachable. The restart policy starts it again; check [Network requirements](network.md). |
-| The sensor is online but gets no nuclei or port scans | It is still **New**. Promote it to Trusted. |
+| The sensor is online but gets no nuclei or port scans | It is still **New**. Choose **Allow active scanning** in its checklist. |
 
 ## Many sensors: enrollment tokens
 
@@ -518,10 +511,10 @@ has:
 - an optional **Approve each sensor**: sensors then wait under **Waiting for
   approval** until you compare the fingerprint and approve them.
 
-From v0.36.2 a sensor whose first answer from the platform got lost may repeat
-the step with the same token and the same key (keep its data volume). The repeat
-replaces its open request, counts no second use and does not extend the 10
-minutes. An approval dialog that is open shows the new fingerprints and says
+A sensor whose first answer from the platform got lost repeats the step with the
+same token and the same key, also after a restart (keep its data volume). The
+repeat replaces its open request, counts no second use and does not extend the
+10 minutes. An approval dialog that is open shows the new fingerprints and says
 **The sensor asked again. Check the new code.**; check the new code before you
 approve. Revoking a token also closes the requests it opened that nobody approved.
 

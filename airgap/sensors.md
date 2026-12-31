@@ -56,7 +56,7 @@ sensor reads them from a local mirror or directory. The settings are on
 [Content and intelligence feeds](feeds.md).
 
 The `asn` and `rdap` lookups download public data sets: the IPtoASN routing dataset and the IANA
-RDAP bootstrap files. From sensor v0.41.0 point them at an https mirror on the sensor host with
+RDAP bootstrap files. Point them at an https mirror on the sensor host with
 [`SENSOR_ASN_DATASET_URL`](../sensors/settings.md#SENSOR_ASN_DATASET_URL) and
 [`SENSOR_RDAP_BOOTSTRAP_URL`](../sensors/settings.md#SENSOR_RDAP_BOOTSTRAP_URL), and set
 [`SENSOR_ASN_RDAP_FALLBACK=off`](../sensors/settings.md#SENSOR_ASN_RDAP_FALLBACK) so the `asn`
@@ -78,8 +78,8 @@ Details: [Sensor network requirements](../sensors/network.md).
 ## A sensor that relays the feeds
 
 If the platform may not reach the internet, one to three platform (shared) sensors can fetch the
-signed vulnerability feed, KEV, EPSS and the release feed for it (feed relay mode in the platform
-console; [Feeds](../operations/feeds.md)). A relay sensor needs HTTPS to the feed origins
+signed vulnerability feed, KEV, EPSS and the release feed for it. To add one, see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md). A relay sensor needs HTTPS to the feed origins
 (the `openctemio/vulnfeed-bundles` and release feed GitHub release URLs, or your own mirror of them
 listed in the signer's allowed origins) and nothing else; it uploads the files to the platform,
 which verifies them. This is the one case in which a sensor needs outbound internet access to

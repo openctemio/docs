@@ -47,7 +47,7 @@ In the Microsoft Entra admin center, **Entra ID > App registrations > New regist
 
 ## Step 2: Configure OpenCTEM
 
-### Option A: platform console (from v0.16.0)
+### Option A: platform console
 
 1. Sign in to the platform console as a **Platform owner** and elevate (see [Roles and elevation](../console/index.md#roles-and-elevation)).
 2. Open **Settings > Sign-in and sign-up > Social login** and go to the **Microsoft** section.

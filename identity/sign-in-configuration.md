@@ -18,7 +18,7 @@ sign-in subset. Guides: [Sign-in methods](sign-in-methods.md), [Social login](so
 
 ## Rate limits of the sign-in routes
 
-Each public sign-in surface has its own budget per client address (v0.28.0 and later), so one never spends another's:
+Each public sign-in surface has its own budget per client address, so one never spends another's:
 
 | Routes | Budget |
 |---|---|
@@ -28,8 +28,7 @@ Each public sign-in surface has its own budget per client address (v0.28.0 and l
 | Back-channel logout from an identity provider | 120 a minute |
 | SAML metadata | the general API limit |
 
-An office signing in through single sign-on from one address no longer gets `429` after a few people, and an
-identity provider that sends many logouts a minute no longer has them refused. The budgets are shared by every API
+The budgets are shared by every API
 replica, with a per-replica fallback when Redis is down.
 
 ## Social login (platform-wide)
@@ -56,7 +55,7 @@ All are API variables.
 | `OAUTH_MICROSOFT_SCOPES` | `openid,email,profile,User.Read` | Requested scopes; keep `openid`. |
 
 The redirect URIs to register are `https://<app>/auth/callback/google`, `/github` and `/microsoft`.
-From v0.16.0 the same values can be entered in the platform console under **Settings > Sign-in and sign-up > Social login**
+The same values can be entered in the platform console under **Settings > Sign-in and sign-up > Social login**
 (setting key `auth.social_login`; secrets write-only and encrypted, applied live). While
 `OAUTH_<PROVIDER>_CLIENT_SECRET` is set, that provider is pinned to the environment and read-only in
 the console; `OAUTH_ENABLED=false` switches every provider off whatever the console says.
@@ -64,12 +63,12 @@ the console; `OAUTH_ENABLED=false` switches every provider off whatever the cons
 ## Organization SSO (per organization)
 
 Provider settings (issuer, client ID and secret, allowed domains, auto-provision, default role) and
-SSO enforcement are stored per organization and edited in the console; they are not
+SSO enforcement are stored per organization and edited in the platform console; they are not
 environment variables. These variables support them:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `APP_URL` | empty | The public origin. The default of the three variables below is built from it, and SAML needs it: the service-provider URLs and the audience of an assertion are built on it only, never on a request header. From v0.24.0 a production server with SAML enabled for an organization does not start without it. Set it in every deployment. |
+| `APP_URL` | empty | The public origin. The default of the three variables below is built from it, and SAML needs it: the service-provider URLs and the audience of an assertion are built on it only, never on a request header. A production server with SAML enabled for an organization does not start without it. Set it in every deployment. |
 | `SSO_ALLOWED_REDIRECT_URIS` | derived | Exact-match allow-list of the redirect URIs of the SSO flow: origins, or origin plus a path prefix ending in `/`. Unset: derived from `CORS_ALLOWED_ORIGINS`, `OAUTH_FRONTEND_CALLBACK_URL` and `SMTP_BASE_URL`. |
 | `CORS_ALLOWED_ORIGINS` | `APP_URL` origin | Browser origins allowed to call the API. |
 | `SMTP_BASE_URL` | `APP_URL` | Base of the links in e-mails. |
@@ -79,9 +78,8 @@ environment variables. These variables support them:
 
 Microsoft Entra ID is set up per organization in the console, as an identity provider of that
 organization (**Organizations**, the organization, **Single sign-on**). There is no platform-wide Entra app and no
-environment variable for it. From v0.34.0 the `SSO_ENTRA_*` variables are removed: the API does not
-start while any of them is set, so unset them before you upgrade. `GET /api/v1/auth/providers` no
-longer returns `sso_env_entra_enabled`. Steps: [Entra ID](sso-entra-id.md).
+environment variable for it. The old `SSO_ENTRA_*` variables are gone: the API does not
+start while any of them is set. Steps: [Entra ID](sso-entra-id.md).
 
 ### SAML
 
@@ -96,7 +94,7 @@ never by the e-mail address alone:
 
 An assertion without a permanent user ID is refused with "set the SAML NameID format to Persistent". The
 first sign-in that carries one records it on the account; from then on that ID finds the account. There is
-no e-mail re-match by default, and this holds for connections saved before v0.34.0 too. Owners keep
+no e-mail re-match by default. Owners keep
 break-glass sign-in (password plus second factor) in an organization that requires SSO.
 
 To link existing users once from an identity provider that cannot send a persistent NameID, an operator can
@@ -182,7 +180,7 @@ openctem_api_env:
 ```
 
 `OAUTH_STATE_SECRET` is not needed (it is derived). For the client secret, use the platform console's
-**Settings > Sign-in and sign-up > Social login** (from v0.16.0). `APP_URL` is set by the kit from the
+**Settings > Sign-in and sign-up > Social login**. `APP_URL` is set by the kit from the
 host name and is not passed through `openctem_api_env`. Organization SSO needs no variable in the kit;
 it is configured in the console.
 
