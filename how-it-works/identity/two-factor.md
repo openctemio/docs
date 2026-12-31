@@ -18,8 +18,6 @@ second factor at their provider.
 1. TOC
 {:toc}
 
-Backup codes are called recovery codes in v0.35.x.
-
 ## The flow
 
 ### Sign-in with a second factor
@@ -80,7 +78,7 @@ flowchart TD
     G -- "yes" --> REQ
 ```
 
-- The floor is set under **Settings > Organizations > Two-factor**: No
+- The floor is set in the platform console, under **Settings > Organizations > Two-factor**: No
   floor, Owners and administrators (the default of a new installation), or
   Everyone. An installation upgraded from before the floor existed keeps No
   floor until the operator raises it. Existing members get 14
@@ -97,7 +95,7 @@ flowchart TD
 | The code is wrong | Code invalid | Check the time on your phone and try the next code. |
 | The challenge expired or was used | Challenge invalid | Sign in again. |
 | Too many wrong codes | The account is locked like after wrong passwords | Wait and try again. |
-| You lost your phone | | Use a backup code, then replace the device under **Account > Security**. An owner or administrator can reset your two-factor. |
+| You lost your phone | | Use a backup code, then **Replace authenticator** under **Account settings > Security**. An owner or administrator can reset your two-factor. |
 | You try to turn it off while it is required | Required by policy | It stays on while any of your organizations, or the floor, requires it. |
 | Your SSO token carries no MFA proof | MFA evidence required | Ask your identity provider administrator to require MFA. |
 

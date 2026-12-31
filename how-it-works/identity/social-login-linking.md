@@ -79,7 +79,7 @@ sequenceDiagram
    accepted. Without two-factor the password is asked. With neither, linking
    is refused until two-factor is turned on.
 4. Linking ends every other session first.
-5. The same proof is asked to link a provider from **Account > Security >
+5. The same proof is asked to link a provider from **Account settings > Security >
    Sign-in methods**, and to unlink one. The last sign-in method
    cannot be removed.
 

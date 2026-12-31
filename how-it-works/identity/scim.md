@@ -9,7 +9,7 @@ description: How a directory creates, suspends and removes members of an organiz
 # SCIM provisioning flow
 {: .no_toc }
 
-An organization owner creates a SCIM token in **Organization settings > People > Directory sync
+An organization owner creates a SCIM token in **Settings > People > Directory sync
 (SCIM)** and gives it to the identity provider. The provider then creates
 members, suspends them and removes them. Every call works only inside the
 token's organization.
@@ -40,7 +40,7 @@ sequenceDiagram
         P->>P: suspend the membership
         P->>P: end this organization's sessions, drop caches, cancel invitations
     else delete user
-        P->>P: offboard the member, revoke their keys, keep the account
+        P->>P: remove the member, revoke their keys, keep the account
     else group membership
         P->>P: map group to role, never owner, admin only through an owner's mapping
     end
@@ -52,7 +52,7 @@ sequenceDiagram
 2. `active: false` suspends the membership. The person's sessions issued by
    this organization's provider end, and their API keys stop at the next
    request.
-3. Delete offboards the member and revokes their keys. When the member owns
+3. Delete removes the member and revokes their keys. When the member owns
    work that needs a new owner, they are disabled instead until an
    administrator hands that work over. The account itself is kept, because it
    may belong to other organizations.
