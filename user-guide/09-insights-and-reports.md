@@ -31,11 +31,8 @@ KEV catalog on internet-facing assets, by asset type"), use the
 scorecard**: is risk being retired (urgent things fixed in time, inventory owned,
 exposure falling), rather than how much activity there is.
 
-The page answers one question first and points at what to act on:
-
 ![Program health: highest priority (P0) fixed within target, Where to act, and a strip of headline figures]({{ site.baseurl }}/assets/images/user-guide/program-health.png)
 *Figure: Insights, Program health.*
-
 
 - Choose the **Period**: Last 30 days, Last 90 days or Last year.
 - **Highest priority (P0) fixed within target**: one sentence, for example "4 of 5 P0 findings were fixed in the last
@@ -54,10 +51,9 @@ The page answers one question first and points at what to act on:
 - **Activity (context, not goals)**: total open findings, new this period and resolved this period.
   Useful for context, but not what the program is judged on.
 
-The page reads the same scoped figures as before (P1 completion and time to remediate, asset owner
+The figures follow your data scope (P1 completion and time to remediate, asset owner
 coverage, re-open rate and P1s rediscovered in scope, SLA compliance, exposure-count trend,
-validation downgrade %); the 19 per-metric cards with **On track** pills of earlier releases are
-gone.
+validation downgrade %).
 
 Trends and daily snapshots count in UTC days, weeks and months.
 Opening a dashboard does not recompute it: its figures are kept as a snapshot

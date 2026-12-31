@@ -176,7 +176,7 @@ remediation tasks, and watching grants no access to the task's findings. See
 [People on a finding](05-exposures-and-findings.md#a-single-finding) for who is
 told, how you start watching and how to turn the automatic start off.
 
-When a member is offboarded, their open remediation tasks and campaigns go to the
+When a member is removed from the organization, their open remediation tasks and campaigns go to the
 person chosen for their findings, or become unowned when the findings are returned
 to the queue. Finished tasks and campaigns, and tasks owned by a team, stay as
 they are; each reassigned task records the change in its timeline.
@@ -247,8 +247,8 @@ changes, and people who may create tickets can still choose **Create anyway**.
 
 A GitHub connection has the same policy, for the issues automations open
 on GitHub: **Settings → Integrations → Source control**, the connection's
-menu, **When to create issues**. Until you change it, the defaults apply, so a workflow
-that opened an issue for every finding now skips findings below Medium and P2 unless
+menu, **When to create issues**. Until you change it, the defaults apply: a workflow
+skips findings below Medium and P2 unless
 they are known exploited. A held GitHub issue is not created later by itself: the
 next run of the workflow decides again.
 
@@ -398,7 +398,7 @@ the trigger skipped is not looked at again.
   shows as refused, in **Preview** too. Any other step about a pentest finding runs
   only when the automation's owner (for **Run now**, the person who starts it) is a
   member of its campaign or an administrator.
-- From v0.37.0 **Run AI triage** runs only when the automation's owner may ask the AI (`ai_triage:trigger` and
+- **Run AI triage** runs only when the automation's owner may ask the AI (`ai_triage:trigger` and
   `findings:write`), and a message step fails when its channel did not take the message. See
   [What stops a rule](../how-it-works/remediation/automations.md#what-stops-a-rule).
 - Saving an automation writes the automation, its steps and its

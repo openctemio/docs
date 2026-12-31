@@ -376,8 +376,7 @@ choose one of these ([Feeds](../operations/feeds.md) explains the modes):
   `sensor.feedRelay.origins` adds your own mirror to the allowed download origins.
 - **A proxy.** Set it in the platform console under
   [Outbound connections](../console/settings.md#outbound-connections), or set `OPENCTEM_EGRESS_PROXY`
-  on the API (a Secret through `api.extraEnvFrom`, because the URL may hold a password). From
-  v0.35.0 every outbound request of the API uses it, except e-mail (SMTP).
+  on the API (a Secret through `api.extraEnvFrom`, because the URL may hold a password). Every outbound request of the API uses it, except e-mail (SMTP).
 - **A bundle directory** (`VULNFEED_BUNDLE_DIR`) that you fill yourself.
 
 Step by step for every mode, how to check it and what each error means:

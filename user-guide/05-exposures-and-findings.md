@@ -707,7 +707,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - Notifications to a watcher say "Finding assigned" instead of "You have been
   assigned", and notifications about the same finding that come within 10 minutes
   fold into the unread one instead of adding rows.
-- Offboarding a member removes their watches.
+- Removing a member from the organization removes their watches.
 
 **Retest** (needs the verify permission) re-checks a finding the way what
 raised it allows, and the button's tooltip says how:

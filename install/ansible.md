@@ -454,7 +454,8 @@ A relay sensor downloads the signed feeds so the API makes no outbound feed requ
   capabilities and its own network, which may reach public addresses on 443 only. The
   platform designates it as soon as it enrolls; an existing installation then selects
   **Relay** under Feed delivery. `openctem-verify` checks it is designated and online.
-- **On another host:** `sudo openctem-relay-command` prints one block to paste there.
+- **On another host:** `sudo openctem-relay-command` prints one block to paste there. **Issue token** in the
+  console is not for relays.
 
 Details: `docs/FEED-RELAY.md` in the openctem-ansible repository.
 

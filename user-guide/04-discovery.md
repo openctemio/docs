@@ -964,8 +964,7 @@ full page `/assets/{id}`):
   - **All properties** is folded until opened, with a search. Record lists
     (DNS records, open ports) read as tables, and dates as local dates.
   - **Related assets** lists one line per kind of relationship, with its
-    count and the first related assets; **View all** opens **Relations**
-   .
+    count and the first related assets; **View all** opens **Relations**.
 - **Owners**: **Add owner** with a role (Primary, Secondary, Stakeholder,
   Informed, Regulatory), and the direct access grants.
 - **Timeline**: what changed on the asset, and when (a value or the source that
@@ -982,14 +981,11 @@ full page `/assets/{id}`):
   scan last reported it ("not seen for N days" once it is stale). Related
   assets you cannot access are never shown, only counted ("2 related assets
   you can't access").
-  **Graph** draws the asset and up to 30 of its relationships. The list is
-  the complete view of every link. Related assets you cannot access are
-  counted, never drawn.
+  The list is the complete view of every link.
 
-  {: .note }
-  The graph draws the **neighborhood** of the asset instead:
+  **Graph** draws the **neighborhood** of the asset:
   the assets up to **Hops** 1, 2 or 3 away (2 by default), in both
-  directions, and the 30-relationship limit is gone. Where the asset comes
+  directions. Where the asset comes
   from is always drawn and named above the graph (**Where this asset comes
   from**): an address shows the name that resolves to it and the domain that
   contains that name. The root is at the top, the asset in the middle, and
@@ -1044,8 +1040,7 @@ full page `/assets/{id}`):
 - **Components** shows the packages in use and how many have an open finding.
 - **Activity** shows the recorded changes of the repository, who or what made them and
   when.
-- **Settings** no longer shows branch protections and a fixed list of scanners, because
-  nothing reads these values. A repository can be archived there.
+- **Settings** is where a repository can be archived.
 - The [default branch](../scanning/ci-integration.md#branch-findings) is shown only when
   it is known, and can be set on this page.
 
@@ -1225,7 +1220,7 @@ separate from **Exposures › Secrets** (secrets committed to your own code).
 
 The leaked secret is masked. Showing it needs the permission **Show leaked
 passwords** and a recent sign-in, and every time is recorded in the
-audit log. From v0.37.0 one value is shown at a time. It hides after 30 seconds and
+audit log. One value is shown at a time. It hides after 30 seconds and
 when you leave the window or tab, and one person can show 20 in 10 minutes. The same fingerprint means the same secret leaked again. When your
 organization keeps only the masked form and the fingerprint (**Settings › Findings and assets › Leaked credentials**), the value cannot be
 revealed.
@@ -1233,7 +1228,7 @@ revealed.
 Credential leaks arrive through imports and integrations; the console does not
 add, edit or delete them by hand.
 
-From v0.37.0 these permissions decide who sees leaked accounts:
+These permissions decide who sees leaked accounts:
 
 | Permission | Opens | Built-in roles |
 |---|---|---|
@@ -1241,13 +1236,13 @@ From v0.37.0 these permissions decide who sees leaked accounts:
 | **Handle leaked accounts** (`findings:credentials:write`) | Import them, close them, reopen them | Owner, Administrator |
 | **Show leaked passwords** (`findings:credentials:reveal`) | One stored password at a time | Owner, Administrator |
 
-The Member and Viewer roles saw leaked accounts before. To give the access back, make a
+To let others see leaked accounts, make a
 [custom role](../identity/roles-and-permissions.md#custom-roles). [Exposures](05-exposures-and-findings.md#exposures)
 follows the same permissions: without **See leaked accounts** it leaves out leaked accounts, keys and passwords that rules
 found on your own web pages, and secrets found in code. A missing row does not mean that it was fixed. Secrets found in
 code are still listed as findings.
 
-From v0.37.0 an import reopens a resolved leak only on new evidence: a leak dated after it was closed, or a password not
+An import reopens a resolved leak only on new evidence: a leak dated after it was closed, or a password not
 reported before. A CSV row that cannot be read is reported with its row number and the column to correct.
 
 ## Software components (SBOM)

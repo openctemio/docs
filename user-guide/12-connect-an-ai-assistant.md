@@ -11,7 +11,7 @@ the assistant can answer questions about your organization's exposure in plain l
 KEV findings are open on internet-facing assets?", "why is this finding P0?", "draft the executive
 summary of this pentest campaign") by reading your data through a fixed set of tools.
 
-This page is for three readers:
+This page is for:
 
 - **Members** who want to connect Claude or another assistant: [Connect an assistant](#connect-an-assistant).
 - **Administrators** who decide which assistants an organization allows:
@@ -22,12 +22,6 @@ This page is for three readers:
 The endpoint, the tool list and the API-key method are in the [MCP server reference](../api/mcp.md).
 How an agent checks a finding step by step, with and without Jira, is on
 [Work with your own AI agent](work-with-your-ai-agent.md).
-
-{: .note }
-> **On v0.37.0 or older** some parts of this page are different. The settings page is called AI assistants (MCP) and
-> stands under People and access. Your own list is called Connected applications, under Your membership. You confirm
-> every comment. There is no list of who can use AI, no **Read for you**, **Everyday work** or **Work for you**, and no
-> application reads details of findings.
 
 ## Before the first connection: who can use AI
 
@@ -385,8 +379,8 @@ administrator turned off **Terminal sign-in with a code** in the [policy](#the-p
 
 ### Skills
 
-From v0.37.0 OpenCTEM comes with skills: short instructions in the open Agent Skills format that show an AI application
-how to work with it. From v0.38.3 there are eight; earlier releases have the first two.
+OpenCTEM comes with eight skills: short instructions in the open Agent Skills format that show an AI application
+how to work with it.
 
 | Skill | What it does |
 |---|---|
@@ -421,8 +415,7 @@ cp -R openctem-skills/skills/. ~/.agents/skills/
 
 Kiro reads `~/.kiro/skills` instead. The Claude app is set up as the **Connect** tab says.
 
-**Without internet access**, download the zip file on the same tab, or in v0.38.3 and older with **Download the
-skills**. It comes from your own server; the README in it has the steps for each application. When nothing can be
+**Without internet access**, download the zip file on the same tab. It comes from your own server; the README in it has the steps for each application. When nothing can be
 installed, tell the application to call the tool `get_guide` first: it reads the same instructions over the connection.
 
 The skills give no rights of their own: a change still goes through the rights of the connection, and through
@@ -667,7 +660,7 @@ On the **Policy** tab, **Save changes** saves the whole form. It applies to exis
 | **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
-| **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: from v0.36.4 the page says so and offers to turn them off. | Off |
+| **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: the page says so and offers to turn them off. | Off |
 | **Limits** | **Terminal sign-in with a code** | Members can sign an assistant in from a terminal with a code typed into their browser ([how](#an-assistant-on-a-server-in-a-container-or-over-ssh)). Off refuses new codes and ends the connections made this way; browser connections keep working. Turning it on is listed in the confirmation of what the save widens. | On |
 | **Limits** | **API keys on the MCP server** | Whether `oct_` keys may call the MCP server. Keys still work on the REST API. | On |
 
@@ -734,13 +727,13 @@ unless noted):
 | `mcp_grant.authorized` / `mcp_grant.denied` | A person chose **Allow** or **Cancel** on the consent screen. |
 | `mcp_grant.token_issued` | An application received its first tokens. |
 | `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application, or replaced when the person connected the application again. The entry says why. |
-| `mcp_grant.proof_refused` | From v0.36.4: a real code or token was presented without its proof. One entry an hour for each. |
+| `mcp_grant.proof_refused` | A real code or token was presented without its proof. One entry an hour for each. |
 | `mcp_grant.code_reused`, `mcp_grant.refresh_reused` | A one-time code or a rotated token was presented twice, which indicates theft. The connection is revoked. |
 | `mcp_settings.updated` | The organization policy changed, including publishers and the unverified switch. |
 | `mcp_access_request.created` / `mcp_access_request.approved` | A member asked to connect an application; an administrator approved the request or allowed the publisher. A declined request is recorded too. |
 | `mcp_client.registered` / `mcp_client.deleted` | An organization application was registered or deleted. |
 | `mcp_action.requested`, `mcp_action.confirmed`, `mcp_action.refused` | An assistant asked to change something, and the person confirmed or refused it. |
-| `mcp_grant.ask_first_changed` | A person decided whether an application asks before each comment. |
+| `mcp_grant.ask_first_changed` | A person decided whether an application asks before each change. |
 | `mcp_settings.details_on`, `mcp_settings.details_off` | The organization allowed or stopped details of findings. |
 | `mcp_grant.details_allowed`, `mcp_grant.details_removed` | A person let an application read details of findings, or this ended. |
 | `mcp_grant.details_limit_reached` | A person's applications reached the hourly limit of findings with details. At most one entry an hour. |

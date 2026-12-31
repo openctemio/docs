@@ -45,6 +45,17 @@ runs per finding at a time; a second person who asks joins the one that waits or
 The AI badge means the content was written by a model. Read it as advice and check the finding
 before you act. Text from the model is always shown as plain text.
 
+## The AI work page
+
+**AI work** (`/ai-work`, in the top group of the sidebar) shows the questions you gave the AI and
+their answers:
+
+- **Waiting and working**: questions without an answer yet, and what they wait for.
+- **Needs your look**: answers that differ from the finding. Decide the finding on its page, or choose
+  **Keep it as it is**: that notes that you looked and changes nothing.
+- **Done**: answered, with nothing left for you.
+- **Large checks**: the [AI checks of many findings](ai-check.md).
+
 ## What an AI agent can do
 
 An [AI agent](ai-agents.md) runs the same analysis as its own identity. Its results are:

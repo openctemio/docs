@@ -98,8 +98,7 @@ How this was scored**: a score you can break down, not a black box.
   severity, raised by the asset's CIA rating, plus 1 for a crown jewel and 0.5
   for high data exposure or compliance impact.
 - **Likelihood** (0 to 5): 5 when the CVE is in KEV; otherwise EPSS × 5 (falling
-  back to the EPSS percentile). A CVE the feed gives no percentile for shows no percentile
-  (it used to read "0th percentile").
+  back to the EPSS percentile).
 - **Exposure** (0 to 5): internet accessible is highest, then reachable or on a
   threat path, then network accessible; plus a bonus when it is reachable from
   several entry points.
@@ -332,7 +331,7 @@ To create a rule:
 5. Click **Create**. A new rule that would be active first opens the
    preview of the findings it re-prioritizes, before anything is saved; from
    there choose **Create and activate**, **Save as inactive**, or go back to the
-   form. A rule whose **Active** switch is off is saved at once. From v0.37.0 a change
+   form. A rule whose **Active** switch is off is saved at once. A change
    to the conditions, the priority or the order of an active rule opens the same preview, with the findings that
    leave the rule. The saved rule stays in force until you choose **Apply changes**.
 

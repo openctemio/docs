@@ -108,13 +108,14 @@ Every change made by a connected AI application, a built-in AI agent or an API k
 carries a label: which one, and for whom. It comes from the credential, cannot be changed or
 removed, and is in the audit log. To find what they did:
 
-- in the findings list, **Query** mode, filter by the `via` field (`any` for any AI agent);
+- on the finding, the history names both with a mark ("Le Ha, via Claude");
+- in the findings list, use the filter **AI took part** (**Add filter**, **Work**), or `via` in **Query** mode
+  (`any` for any of them);
 - in a findings export, the **AI agents** column names the agents that worked on each finding;
 - through the API, the same `via` filter on findings, approvals, scan runs, remediation tasks and
   the audit log.
 
-The console has no badge and no filter list for these labels: use the three ways above. A pentest
-campaign's client sees none of them. Changes made before the upgrade have none.
+A pentest campaign's client sees none of these labels. Old changes, made before labels existed, have none.
 
 The console shows these sections only when the server offers their routes. For the API, see
 [AI triage](../api/ai-triage.md#ai-agents-and-analysis).

@@ -33,12 +33,13 @@ AI triage must be turned on and have a connection
 1. Filter the findings list, or select findings, and choose **Give to AI** (up to 20,000).
 2. Read the estimate before anything is sent: how many findings and questions, what is left out and
    why, the tokens and time, whether the month's budget is enough, and what the connection gets.
-3. Start the trial: 50 findings, spread over tools and severities. You judge each one before you see
+3. Choose when it works, **Day and night** or **Only at night**, and start the trial: 50 findings, spread over tools and severities. You judge each one before you see
    the AI's answer.
 4. After the trial, compare your answers with the AI's, kind by kind. The rest starts only when you
    say so.
 
-Checks are listed on the **AI work** page. One check of an organization runs at a time.
+Checks are listed on the [AI work](ai-suggestions-and-approval.md#the-ai-work-page) page, tab
+**Large checks**. One check of an organization runs at a time.
 
 ## Answers
 

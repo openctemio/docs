@@ -68,8 +68,8 @@ A bundle that fails a check is not imported; the previous data stays.
 | `VULNFEED_BUNDLE_DIR` | empty | Air-gapped: a directory holding the files of one release (server only; the console shows whether it is set) |
 | `FEED_CACHE_DIR` | `<system temp dir>/openctem-feeds` | Cache of verified chunks between imports |
 
-The release address and the mirrors are also managed in **Console > Threat
-intelligence > Vulnerability feed address** (sidebar **Sensors and scanning**) (platform owner, fresh authenticator code,
+The release address and the mirrors are also managed in the console, **Sensors and scanning > Threat
+intelligence > Vulnerability feed address** (platform owner, fresh authenticator code,
 reason; audited), with a **Test fetch** that checks each address against the signing root
 without importing ([console](../console/scanning.md#vulnerability-feed-address)). The
 environment variables are the default; when either is set the console shows the address
@@ -96,7 +96,7 @@ and attribution. The platform verifies them with the same pinned root key and
 applies each one only when its data date is newer than the data it already
 holds, so an older or replayed release never rolls them back.
 
-From v0.24.0 the release is the **only** source of KEV and EPSS: the platform calls neither
+The release is the **only** source of KEV and EPSS: the platform calls neither
 CISA nor FIRST. Each release that carries KEV or EPSS
 counts as a check of that feed; when the release carries a copy older than the
 feed's stale limit, the feed fails with `source_stale`. **Sync now** on the KEV or
@@ -140,7 +140,7 @@ kit) for a relay on that server, or `./openctem relay-command` / `sudo openctem-
 for a relay on another host (it prints one block to paste there). The token a relay enrolls
 with is a **relay token**: the platform designates its sensor as soon as it enrolls and
 reports the feed relay, up to three relays, and writes a critical audit entry. A fourth is
-enrolled but not used, and the card names it. The relay's job-signing key is read on the
+enrolled but not used, and the card names it. **Issue token** in the console is not for relays. The relay's job-signing key is read on the
 platform server, never from the API. Step by step:
 [Option 4](vulnerability-feed-setup.md#option-4-relay-through-a-sensor).
 
@@ -156,8 +156,8 @@ Requirements and the console step:
    it to `SIGNER_FEED_ORIGINS` on the signer **and**
    [`SENSOR_FEED_RELAY_ORIGINS`](../sensors/settings.md#SENSOR_FEED_RELAY_ORIGINS)
    on the sensor.
-3. A super administrator opens **Console > Threat intelligence >
-   Feed delivery**, selects **Relay** and picks **one to three** relay sensors,
+3. A super administrator opens **Sensors and scanning > Threat
+   intelligence > Feed delivery** in the console, selects **Relay** and picks **one to three** relay sensors,
    then saves (a fresh authenticator code is asked for; the change is audited).
    The list offers only active platform sensors that report the feed relay; the
    others are named with the reason (not active, or cannot relay: the host set
@@ -212,7 +212,7 @@ restarting the API does not repeat it. Open alerts are listed on the card. How o
 the data itself is gets watched in every mode, relay or direct, by the freshness
 check (catalog and KEV 12 hours, EPSS 36 hours), which also shows the banner
 to every user ([Troubleshooting](vulnerability-feed-setup.md#troubleshooting)). The
-bundle limit is a console setting, **Threat intelligence > How old the data may
+bundle limit is a console setting, **Sensors and scanning > Threat intelligence > How old the data may
 be** (6 to 168 hours, 12 by default); KEV follows it and EPSS gets that limit plus a day, at
 least 36 hours.
 
