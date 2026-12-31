@@ -77,10 +77,10 @@ flowchart TD
 
 1. A new automation is in **Simulate**: its steps record what they would do
    and never act, send or open anything.
-   From v0.36.3 every step behind a condition's branch that is not taken is
-   skipped, not only the first one, two conditions in a row must both hold, and
-   preview, simulate and live runs follow one rule. A step that should always run
-   belongs before the condition, or on its own line from the trigger.
+   Every step behind a condition's branch that is not taken is skipped, and two
+   conditions in a row must both hold. Preview, simulate and live runs follow
+   this one rule. A step that should always run belongs before the condition, or
+   on its own line from the trigger.
 2. **Preview** runs the draft against up to 100 recent subjects you may see;
    **Validate** lists what blocks publishing.
 3. **Publish** stores the draft as a version and makes it **Live**. Publishing
@@ -112,12 +112,13 @@ flowchart TD
   accepted risk always needs a person to approve it, whatever your approval
   settings.
 - Two automations that undo each other stop after at most four levels.
-- From v0.36.4 a step about a pentest finding runs only when the automation's owner
+- A step about a pentest finding runs only when the automation's owner
   (for a manual run, the person who starts it) is a member of the campaign or an
   administrator. A notification step never sends a pentest finding to a channel, as
   ticket steps already do not: the step shows as refused, in the preview too.
-- From v0.37.0 **Run AI triage** needs the owner of the automation to hold
-  `ai_triage:trigger` and `findings:write`, with the finding in their data scope.
+- **Run AI triage** needs the owner of the automation to hold `ai_triage:trigger`
+  and `findings:write`, to stand on the list **Who can use AI**, and to have the
+  finding in their data scope.
   Automations together ask the AI about one finding at most 3 times a day; a person
   can always ask. An automation that starts when an AI run ends cannot ask the AI again.
 
@@ -126,11 +127,11 @@ flowchart TD
 | What happens | What you see | What to do |
 |---|---|---|
 | Too many runs in an hour | A failed run starting with "THROTTLED:" | Narrow the trigger filters |
-| A step the owner may not run | Step refused: not authorized. From v0.37.0 the administrators get a notice at the first refused run, and the page of the automation names the missing permission | Give the owner the permission, or let a person who has it switch the automation off and on, or publish it again |
+| A step the owner may not run | Step refused: not authorized. The administrators get a notice at the first refused run, and the page of the automation names the missing permission | Give the owner the permission, or let a person who has it switch the automation off and on, or publish it again |
 | A ticket step is below the create policy, or over the daily limit | The step shows **Held** with the reason and no issue is made. A held GitHub issue is not stored: the next run decides again | Change **When to create issues** on the connection, or create the ticket from the finding |
 | A step times out | "step timed out"; the steps after it are skipped, other branches go on | Check the integration the step calls |
-| A channel is not connected or refuses the message (from v0.37.0) | The message step fails and the run says why; the steps after it do not run. Nothing is sent twice | Repair the channel, then run it again |
-| The channel does not want messages of that severity (from v0.37.0) | The message step shows **Held** with the reason | Change the severities of the channel if you want them |
+| A channel is not connected or refuses the message | The message step fails and the run says why; the steps after it do not run. Nothing is sent twice | Repair the channel, then run it again |
+| The channel does not want messages of that severity | The message step shows **Held** with the reason | Change the severities of the channel if you want them |
 | The run reaches its change cap | Run paused | **Continue** or **Cancel** after checking it |
 | The platform restarts during a run | The run fails after an hour | Run it again if needed |
 | The last 20 runs failed | The automation is switched off | Fix it and switch it on again |
