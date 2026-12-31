@@ -76,7 +76,7 @@ finding, lower a severity, read a password or change settings.
 | Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it | all |
 
 **Not possible through an application in this version:** assigning a finding, changing a severity, and creating or changing
-a remediation task. Do these in OpenCTEM. It also never gets the lines of code around a leaked secret, only its place.
+a remediation task. Do these in OpenCTEM. It never gets the value of a leaked secret.
 
 ### Whose right is missing
 
@@ -147,10 +147,16 @@ An application reads the description, the place, the lines of code, the recorded
 
 - an owner or administrator turned on **Allow details and evidence** in the
   [policy](12-connect-an-ai-assistant.md#details-and-evidence-of-findings). It is off by default;
-- the application is a verified one, and was not signed in with a code from a terminal;
+- the application is a verified one, or, from v0.38.3, was signed in with a code from a terminal;
 - you ticked **Allow details and evidence of findings** when you connected it, after it was turned on.
 
 API keys never read details.
+
+From v0.38.3, with details allowed, a leaked secret comes with its rule, file, line and the lines around it with the value
+hidden, and whether it is still in the files or only in the history. Where the value cannot be hidden in the right place,
+the lines stay out and the answer says why. Descriptions and comments of a leaked key or token come with possible values
+hidden; those of a password stay inside OpenCTEM. An owner or administrator stops this under **Outside AI apps (MCP)**,
+**Policy**.
 
 Even then OpenCTEM leaves out:
 

@@ -61,7 +61,7 @@ sequenceDiagram
    reused refresh token revokes the grant. A grant lasts at most 90 days.
 5. Each tool call checks the token, that it was issued for this server, the
    person's membership, that they may use AI, the policy and the permission the tool needs. Reads
-   stay inside the person's data scope.
+   stay inside what the person may read at that moment.
 6. Six tools change something, and none of them closes a
    finding. A comment is saved at once when the person allowed that for the
    application; otherwise they confirm it in the console within

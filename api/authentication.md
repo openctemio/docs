@@ -120,7 +120,7 @@ again (`POST /api/v1/auth/step-up`) and retries. A credential that cannot step u
 gets `STEP_UP_UNAVAILABLE`.
 
 - **Core actions always ask**, for example creating an API key, revealing a stored secret or
-  allowing an AI assistant to read all organization data.
+  letting an older AI connection read everything its person reads.
 - **Sensitive actions ask only when the organization turned that on** (off by default), for example
   deleting an API key, creating a CI gate override, approving an MCP consent, changing a webhook
   secret, or loosening an AI setting. API keys are refused on them even while the setting is off.
@@ -283,6 +283,12 @@ Owner or Administrator or hold full data access. It acts only through API keys m
 a key carries at most what the account holds and is read-only on the REST API, unless it is an
 [import-only key](#import-only-keys).
 Create one in **Organization settings > People > Service accounts**.
+
+From v0.38.3, opening an account shows its roles and teams, how many assets it sees and its keys, with **Add role**, **Add
+to team** and **Remove**. A new account opens this way by itself. The lists offer no role with full access, no role with a
+right you do not have and no team that sees all assets. The built-in Viewer and Remediator roles can be given to a service
+account. Change its roles here: `PATCH` of a member answers 400 for a service account, and directory group synchronisation
+leaves service accounts as they are.
 
 | Route | Needs |
 |---|---|

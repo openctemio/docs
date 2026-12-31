@@ -16,6 +16,11 @@ See how it works: [Backup and restore flow](../how-it-works/operations/backup-re
 
 ## What to back up
 
+{: .warning }
+`backup.sh` saves the database that comes with the Compose file. If your installation uses a database outside it
+(`DB_HOST`), back that database up with its own tools (`pg_dump`, or your provider's snapshots) until a later release does
+it for you.
+
 | What | Where | Why |
 |---|---|---|
 | The database | PostgreSQL database `openctem` (`DB_NAME`) | Everything: organizations, users, assets, findings, scans, audit logs, integrations. |
@@ -216,7 +221,7 @@ For a backup encrypted with a passphrase the script asks for it, or takes
 Without `--yes` it refuses. It stops `gateway`, `web`, `console`, `api` and, when it runs, the job `signer` (so nobody signs in to the platform
 console or the organization site while the database is replaced), restores the
 database (into a new database that is swapped in once the restore has
-succeeded, so a broken dump leaves the running database unchanged), re-runs the `db-roles` job so the
+succeeded, so a broken dump leaves the running database unchanged). From v0.38.3 it first runs `db-check` on the restored copy and refuses a backup of a newer release, with the running database unchanged. It then re-runs the `db-roles` job so the
 least-privilege roles get their grants on the restored schema, replaces the
 contents of the `api-data`, `gateway-data`, `signer-keys` and `signer-state` volumes
 (those present in the backup), and starts the stack

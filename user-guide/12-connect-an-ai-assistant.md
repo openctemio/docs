@@ -385,20 +385,27 @@ administrator turned off **Terminal sign-in with a code** in the [policy](#the-p
 
 ### Skills
 
-From v0.37.0 OpenCTEM comes with two skills: short instructions in the open Agent Skills format that show an AI application
-how to work with it.
+From v0.37.0 OpenCTEM comes with skills: short instructions in the open Agent Skills format that show an AI application
+how to work with it. v0.38.3 has eight; earlier releases have the first two.
 
 | Skill | What it does |
 |---|---|
 | `openctem-my-work-today` | Lists what you should work on now, most urgent first, and why |
 | `openctem-check-cve` | Says where a CVE was found, whether a fix is known, and what was not checked |
+| `openctem-verify-findings` | Checks findings one by one and records, with evidence, whether each is real, a false positive or a duplicate |
+| `openctem-fix-findings` | Fixes confirmed findings group by group and reports each fix |
+| `openctem-check-assets` | Says what a system is, who owns it, what is open on it and what scans did not reach |
+| `openctem-write-findings` | Writes up a vulnerability a person found and files it once as a pentest draft |
+| `openctem-weekly-report` | Writes a short report on the security work of a week or a month |
+| `openctem-setup` | Gets the connection working and explains why something cannot be seen or done |
 
 **Download the skills** on the **Connect** tab gives you a zip file. It comes from your own server, so it works without
 internet access; the README in it has the steps for each application. When nothing can be installed, tell the application to
 call the tool `get_guide` first: it reads the same instructions over the connection.
 
-The skills only read and give no extra rights. They have not been measured with real models yet, so check important answers
-in OpenCTEM.
+The skills give no extra rights: a change still goes through the rights of the connection, and you confirm what needs
+confirming. None of them closes a finding, accepts a risk or approves a request. They also work for a team that tracks its
+findings only in Jira. `get_guide` returns the instructions of a skill first, and its other files one by one with `file`.
 
 ### Test the connection
 
@@ -427,8 +434,7 @@ The consent screen is the one place where you decide. Read it before you choose 
 | **Comment, report fixes, send requests** | The access **Everyday work**. Comments and your requests then happen at once; a reported fix still waits for you. |
 | **Work on findings for you** | The access **Work on findings**: work on findings as you may yourself. What an application can do with it in this version is under [Change something](what-your-ai-app-can-do.md#change-something). |
 | **Make changes you may make yourself** | The access **Work for you**: also covers **Everyday work**. Not included: administration, approvals, secrets and starting your organization's AI. |
-| **Allow details and evidence of findings** | Shown only when the organization allows it and the application is verified. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
-| **Allow access to all organization data** | Shown only if your role has access to all organization data (owner, administrator, or a role with full data access). Off by default: the assistant then sees only the assets your own groups give you. If you turn it on, OpenCTEM asks you to confirm your identity, the assistant sees every asset and finding of the organization (private bug-bounty program assets you are not a member of stay hidden, as for you), and the connection ends sooner: after 7 days, with a refresh token that expires after 24 hours unused and an access token that lasts 5 minutes. It stops seeing everything the moment your role loses this access, and the organization's audit log records that you allowed it. API keys never get this access. |
+| **Allow details and evidence of findings** | Shown only when the organization allows it, for a verified application or, from v0.38.3, a sign-in with a code from a terminal. Off until you tick it. Descriptions, comments, history, addresses, code and recorded requests then go to this application and its AI model. |
 | **You will be sent back to** | The address your browser returns to after you choose. For Claude on the web it is a `claude.ai` address; for an application on your computer it is `127.0.0.1` or `localhost`. If it is a host you do not recognize, choose **Cancel**. |
 | **Only continue if you started this** | The application runs on your own computer, where any program could use the same name. Continue only if you just asked the assistant to connect. |
 | **Your organization has not approved this application** | The organization has not approved the application's publisher. **Allow** is disabled. Members see **Request access**; administrators see **Allow {host} for {organization}**. See [the next section](#if-your-organization-has-not-approved-the-application). |
@@ -436,12 +442,26 @@ The consent screen is the one place where you decide. Read it before you choose 
 | **Unverified application** | Shown for an unverified application the organization allows. |
 | **Cancel** / **Allow** | **Cancel** refuses the request. **Allow** grants exactly the lines with a check mark and sends you back to the application. |
 
-The page also says: it sees only what you can see in this organization, and loses access when you
-do. You can disconnect it at any time.
+The page also says: it reads what you can read in the console, and loses access when you do. You can disconnect it at any
+time.
 
-A connection with the all-data option shows an **All organization data** badge in **My connected AI apps** (your own list) and in
-the organization's list of connected applications. Choose **Limit to own data** there to set it back to the
-scoped view without disconnecting it (you, or an organization administrator); **Disconnect** ends it.
+### What a connection reads
+
+From v0.38.3 a connection made in the browser or with a code reads what its person may read, checked at every request.
+
+- An owner, an administrator or a role with full data access reads through it what they read in the console. When the person
+  loses the role, the next request reads less.
+- Private bug-bounty programs stay as in the console: the organization's owner sees them, an administrator who is not a
+  member does not. Pentest campaigns, the organization's AI policy, the highest TLP, confidentiality and the granted access
+  still apply.
+- Approving a terminal sign-in for a person who reads all organization data always asks them to confirm their identity.
+
+A connection made before v0.38.3 goes on reading only the data its person was given directly, through their teams and
+assets, unless it had the former **Allow access to all organization data** option. Such a connection shows **Reads only your
+own data** under **My connected AI apps**, and its answers to lists and to "not found" say so. Only you can widen it: choose
+**Read everything I may read** and confirm your identity. An administrator can set a connection back with **Limit to own
+data**, but its person can widen it again: to stop an application, disconnect it or change the policy. API keys do not
+change.
 
 ### How much it may do
 
@@ -467,9 +487,10 @@ A sign-in with a code shows **Connect a terminal to OpenCTEM?** and a panel **Wh
 from**: the address and the program that asked, when it asked, your own address, and **Same
 address** or **Different address** (expected when the terminal runs on a server or another network:
 check that the address is one you know). A warning asks **Did you start this sign-in yourself?**:
-allow only if you typed this code from your own terminal in the last few minutes. Such a
-connection never offers full organization data, approving needs a recent sign-in, and the page ends
-on **The terminal is connected** (or **Not connected**) instead of sending you anywhere.
+allow only if you typed this code from your own terminal in the last few minutes. The connection
+[reads what you may read](#what-a-connection-reads), approving asks you to confirm your identity when you read all
+organization data or allow details, and the page ends on **The terminal is connected** (or **Not connected**) instead of
+sending you anywhere.
 
 ### If your organization has not approved the application
 
@@ -649,7 +670,7 @@ A connection made before v0.38.0 goes on asking before each comment until its pe
 
 ### Details and evidence of findings
 
-On the **Policy** tab, **Allow details and evidence** lets verified applications read the description, place,
+On the **Policy** tab, **Allow details and evidence** lets verified applications, and from v0.38.3 sign-ins with a code, read the description, place,
 code, recorded requests, comments and history of findings. It is off by default. Turning it on needs a recent sign-in and
 saves at once, apart from the rest of the policy. Each person then decides for each application on the consent screen, and
 people who are connected already have to connect again. If you turn it off and on again, everybody is asked anew.
@@ -792,7 +813,8 @@ persuaded, so use the assistant in a way that limits the damage.
 | `404`, "There is no MCP server here" | The address is wrong. Older versions answer 403. | Use the whole address, with `/api/v1/mcp`. |
 | `campaign_restricted` from a pentest tool | The campaign is above the organization's TLP limit, or its lead excluded it. | Ask an administrator (limit) or the campaign lead. |
 | A tool answers `not_found` for something you know exists | You cannot read it with your access (the same answer is given for "does not exist"). | Check your campaign membership and data scope. |
-| An administrator cannot see a campaign through the assistant | Assistants never use the administrator bypass; pentest tools need campaign membership. | Be added to the campaign. |
+| An administrator cannot see a campaign through the assistant | Pentest tools need campaign membership. | Be added to the campaign. |
+| Lists are short or empty, and the answer says the connection reads only your own data | It was connected before v0.38.3. | Choose **Read everything I may read** under **My connected AI apps**: see [What a connection reads](#what-a-connection-reads). |
 
 ## Security model
 
@@ -809,15 +831,14 @@ For security reviewers.
 - **Consent is explicit.** The signed-in person approves each client, organization and permission
   group. The consent page shows where the client is published and where the browser returns.
 - **Scope narrowing.** An access token carries the granted scopes intersected, on every request,
-  with the permissions the user holds at that moment. The owner and administrator bypass never
-  applies. Granting is also capped by the organization's policy.
+  with the permissions the user holds at that moment. Granting is also capped by the organization's policy.
 - **Password and two-factor.** From v0.36.4 each request also checks that the person's password and
   two-factor did not change since they approved the connection. A member the organization's two-factor
   rule covers cannot connect or renew without a second factor.
 - **Membership on every request.** Each request re-checks that the user is an active member of the
   organization with an active account; otherwise the grant is revoked.
-- **Data scope.** Tools use the same read services as the REST API for that user: group and asset
-  data scope, pentest campaign membership, and the campaign client rules apply. No tool takes an
+- **Data scope.** Tools use the same read services as the REST API for that user: the
+  [data the person may read](#what-a-connection-reads), pentest campaign membership, and the campaign client rules apply. No tool takes an
   organization argument: the organization comes only from the grant, so a prompt injection cannot
   widen the scope.
 - **Token lifetime.** Access tokens last 10 minutes. Refresh tokens rotate on every use; presenting

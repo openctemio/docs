@@ -31,6 +31,56 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.2 to v0.38.3
+
+No new required setting. Back up first. The `migrate` step makes six changes to the database, and the API does not need to
+stop for them. Do not stop the migration while it runs. The Compose stack has a new one-shot job, `db-check`: take the
+Compose file and the images from the same release. If you come from v0.38.1 or older, install v0.38.3 directly and read the
+sections below too.
+
+What the six changes do:
+
+1. Imports of large package lists check one link between packages faster. No table changes.
+2. Four permissions for the care of AI, given to the built-in Owner and Administrator roles.
+3. The Member role can read approved AI knowledge.
+4. A run log counts the checks a sensor could not send.
+5. A retest can say that its check was not sent.
+6. A connected AI application can read what its person reads. Connections that exist are not changed.
+
+### Known issue
+
+Asking to join an organization by e-mail domain fails when the domain asks for approval and gives the role
+**Remediator**. Approving a join request as Remediator fails too. Let the person join as **Viewer** or **Member**, then
+change their role on the **Members** page. This is fixed in the next release.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| have a database outside the Compose stack (`DB_HOST`) | `backup.sh` saves only the database that comes with the Compose file. Back yours up with `pg_dump` or your provider's snapshots. See [Backup and restore](backup-restore.md). |
+| run `least-privilege-roles.sql` by hand (Helm, an external database) | Run `openctem-migrate check` first. It refuses a database of a newer release and changes nothing. |
+| have AI knowledge folders that are open to the whole organization | Members can read their approved texts after the upgrade. Check them, or limit them to teams. |
+| sign people in without a password or an authenticator code, with Google Workspace | Turn on the authenticator code for those accounts: a sensitive action now needs a sign-in asked for in the last 10 minutes, and Google does not ask again on request. |
+| have a domain flagged **Claim conflict** | Its people who are not yet linked to their account can be refused until the administrator removes the wrong claim. |
+| change a service account's role with `PATCH /api/v1/tenants/{tenant}/members/{id}` | The call now answers 400. Change it under **Settings > Service accounts**. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| A new [AI connection](../user-guide/12-connect-an-ai-assistant.md#what-a-connection-reads) reads what its person reads. A connection made earlier reads as before. | To widen an older one, choose **Read everything I may read** under **My connected AI apps**. |
+| Finding details can reach applications signed in with a code from a terminal, when the organization allows details and the person ticks them. | People who are connected already [connect again](../user-guide/12-connect-an-ai-assistant.md#details-and-evidence-of-findings) and tick the box. |
+| A finding stays open when its check [was not sent or got no answer](../user-guide/closing-findings.md#a-check-without-a-result). | Update your sensors to v0.46.0 or later, which reports checks that got no answer. The bundled sensor of this release is v0.45.0: set `SENSOR_VERSION={{ site.data.versions.sensor }}` in `.env` to move it. |
+| Organizations see in their [audit log](../security/audit-log.md) what a platform administrator changed for them, with the reason. | Platform administrators: write reasons the organization may read. |
+| A removed person is no longer admitted again by signing in. | Invite or add them, or let directory synchronisation do it. |
+| Service accounts get their roles and teams on their own page. | Nothing. See [Roles, teams and keys of a service account](../api/authentication.md#service-accounts). |
+
+### Before you go back to v0.38.2
+
+`db-check` protects from this release on: after going back to an earlier release, start v0.38.3 again to restore the
+database rights of the API and the console. A connection made new on v0.38.3 reads only its person's own data on the older
+server. Custom roles lose the four AI permissions.
+
 ## From v0.38.1 to v0.38.2
 
 A release of fixes. No new required setting. Back up first. The `migrate` step makes seven small changes to the database, and
@@ -364,6 +414,10 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.38.2 | v0.38.3 | Back up first. Read [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
+| v0.38.1 | v0.38.3 | Back up first. Read [From v0.38.1 to v0.38.2](#from-v0381-to-v0382), then [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
+| v0.38.0 | v0.38.3 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381), then [From v0.38.1 to v0.38.2](#from-v0381-to-v0382) and [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
+| v0.37.0 | v0.38.3 | Back up first. Read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380), then every section up to [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
 | v0.38.1 | v0.38.2 | Back up first. Read [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |
 | v0.38.0 | v0.38.2 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381), then [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |
 | v0.37.0 | v0.38.2 | Back up first. Read [From v0.37.0 to v0.38.0](#from-v0370-to-v0380), then [From v0.38.0 to v0.38.1](#from-v0380-to-v0381) and [From v0.38.1 to v0.38.2](#from-v0381-to-v0382). |

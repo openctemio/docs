@@ -381,7 +381,8 @@ widget says "Nothing stands out".
 **Key figures** puts five figures in one strip, each counted exactly as its own
 widget: **P0–P1 open**, **Known exploited**, **Within SLA**, **Time to fix,
 median** and **Discovery coverage**. A figure that cannot be measured says **Not
-measured**, never 0.
+measured**, never 0. From v0.38.3 the card leads with the open P0 and P1 findings and their split; the findings past
+their SLA come next, as a count shown in red only while something is overdue.
 
 **This week in brief** is up to three sentences built from the dashboard's
 snapshot of the last 7 days, with fixed wording and no AI: new against fixed

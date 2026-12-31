@@ -63,6 +63,13 @@ owner or rebaselining the chain) are written to that organization's log with the
 
 Secrets are never written to audit entries: tokens, keys and codes appear only as ids or prefixes.
 
+### Changes by a platform administrator
+
+From v0.38.3 a change of an organization's limits, modules, monthly AI use, shared sensors or scan approval by a platform
+administrator is also in the organization's own log (`platform.setting_changed`): the values before and after, the time and
+the reason. It says "Platform administrator", never who. When that entry cannot be written, the change is refused with 503.
+Reasons written before the upgrade are not shown.
+
 ## Reading and exporting
 
 In the web console: **Organization settings > Security > Audit log** (owners and admins), and **Organization settings > You > Activity** for

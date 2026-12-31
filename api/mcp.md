@@ -145,8 +145,8 @@ them to the API):
   `unauthorized_client`. The person enters the code at `/oauth/device` in a signed-in browser
   (`POST /api/v1/oauth/device`, limited per address and per person); the first person who enters a
   code owns the request, and every unusable code gets the same `404`. The consent page shows the
-  address and user agent the terminal asked from next to the person's own address; approving never
-  grants full organization data, and the connection is listed with
+  address and user agent the terminal asked from next to the person's own address; the connection
+  reads what the person may read, and the connection is listed with
   `flow: device` (**Terminal sign-in**). A device code works only for its client, once; a replayed
   one revokes the connection it created. The organization policy field `device_flow_allowed` (on by
   default) refuses new codes and stops existing terminal connections when off. Both the device
@@ -198,18 +198,15 @@ them to the API):
   fetched from public addresses only, also where the installation allows private ranges
   for its own integrations. Existing connections keep working and renewing. To connect
   anew, an owner or administrator registers the application and gives it its client id.
-- **Data scope.** A connection reads only the assets the person's groups and scope rules allow, as `oct_`
-  keys do, even for an owner or administrator. When that scope covers no assets, the empty results
-  of the asset, finding, finding statistics and active CVE tools carry a `scope_notice` saying so
-  and telling the person to ask an owner for access. One opt-in exception: a person whose role has full
-  organization data access can choose **Allow access to all organization data** on the consent screen
-  (off by default; needs a fresh sign-in confirmation). The connection then reads all organization data
-  while the person still holds that role, checked on every request, and lives shorter: 7 days in total,
-  refresh token 24 hours unused, access token 5 minutes. Private program assets and pentest campaign
-  membership apply as for the person in the console. The person or an organization administrator can set
-  it back to scoped (`POST /api/v1/mcp-access/my-connections/{id}/scoped`,
-  `POST /api/v1/mcp-access/connections/{id}/scoped`) or revoke it; the audit log records
-  `mcp_grant.full_data_allowed` and `mcp_grant.full_data_removed`. API keys never get this.
+- **Data scope.** From v0.38.3 a connection made with OAuth, in the browser or with a device code, reads what its person may
+  read at every request ([What a connection reads](../user-guide/12-connect-an-ai-assistant.md#what-a-connection-reads)).
+  Approving a device code for a person who reads all organization data always needs a fresh sign-in confirmation. A
+  connection made earlier reads only the person's own data until its person widens it
+  (`POST /api/v1/mcp-access/my-connections/{id}/person-reach`, with a sign-in confirmation; audit `mcp_grant.reach_widened`).
+  `POST /api/v1/mcp-access/my-connections/{id}/scoped` and `.../connections/{id}/scoped` narrow one. A connection that had
+  the former all-organization-data option keeps its shorter lifetimes. `oct_` keys read the data of the person's groups and
+  scope rules. When a scope covers no assets, the empty results of the asset, finding, finding statistics and active CVE
+  tools carry a `scope_notice`.
 - **DPoP.** A client that supports DPoP (RFC 9449) gets tokens bound to its own key: every refresh
   and every MCP request carries a single-use proof (ES256 or EdDSA, at most 60 seconds old). An
   organization can require DPoP in its policy; bearer-only connections then stop working.
@@ -263,7 +260,7 @@ A tool without a version in its row is in every version.
 |---|---|---|---|
 | `list_findings` | the Findings page's filters: `filter` (the list's search box syntax, for example `severity>=high kev=true`), `practice`, `exclude_practice`, `compliance_result`, `severity`, `status`, `state` (`open`, `fixed`, `dispositioned`, `closed`), `source`, `search`, `asset_id`, `asset_type` (comma list of asset types), `asset_domain` (comma list; `example.com` is the domain and every asset under it, `*.example.com` only under it), `asset_name` (a pattern, `*` and `?`), `cve`, `kev`, `min_epss`, `priority_class` (`P0` to `P3`), `sla_status`, `assignee` (`me` or a user id), `created_after`, `created_before`, `updated_after`, `updated_before`, `sort` (a field, `-` for descending); from v0.38.0 `view` (a saved view), `turn` (who it waits for: `check`, `fix`, `approver`, `platform`) and `out_of_scope` (`exclude` by default, `only`, `include`); `page`, `limit` (default 25, max 100) | findings in the Findings page's order, each with its priority class, KEV, EPSS, SLA status and first detection; comma lists match any value, filters combine | `findings:read` |
 | `get_finding` | `finding_id`; from v0.37.0 `include` (any of `priority`, `moves`, `requests`, `retests`, `ticket`, `task`; from v0.38.0 also `description`, `location`, `evidence`, `comments`, `history`, see [details](#details-of-a-finding)) | one finding; from v0.37.0 with its deadline and a link to its page, and the parts named in `include`. `target` is the web address, or the host with its port, that the finding is about, and `target_protocol` its protocol (`unknown` when the scanner named none); both are left out for a finding in code and for an address too long to send whole | `findings:read`; `task` also needs `findings:remediation:read` |
-| `get_guide` | `name` | from v0.37.0: the built-in guides ([skills](../user-guide/12-connect-an-ai-assistant.md#skills)), or one whole guide | none |
+| `get_guide` | `name`, `file` | from v0.37.0: the built-in guides ([skills](../user-guide/12-connect-an-ai-assistant.md#skills)), or one whole guide | none |
 | `about_connection` | none | from v0.37.0: which organization and person the connection works for, how it signed in, and the server version. From v0.38.0 also `data_scope` (`all_organization` or `own_groups`) and `visible_assets`, how many assets it sees | none |
 | `list_saved_views` | none | from v0.38.0: your saved views of the Findings page, for `view` of `list_findings` | `findings:read` |
 | `finding_stats` | none | open findings: `open`, `open_by_severity`, `kev_open`, `epss_high_open`, `sla_breached`. Findings in every state: `total`, `by_status`, `by_severity_all_states` (called `by_severity` before v0.38.2). `kev_open` counts the same findings as the `open_kev_findings` of `list_active_cves` | `findings:read` |
@@ -321,8 +318,7 @@ From v0.37.0 `list_findings` of a connected application starts with the filters 
 compliance checks, informational ones as the organization chose) and says in `left_out` how many findings they hide. Send
 `state=all`, `severity=info` or `practice=compliance` to read them. API keys and calls with `updated_after` work as before.
 
-When a connection reads only the assets of the person's groups (it was not allowed all organization data
-on the consent screen), the asset and finding tools add `scope_notice`, for example "You can see 12 of 40
+When a connection reads only the assets of the person's groups, the asset and finding tools add `scope_notice`, for example "You can see 12 of 40
 assets; the rest are not assigned to a group you belong to." The organization's total is shown only to a
 person whose role reads it in the web console.
 
@@ -365,7 +361,7 @@ exist from its status, or the organization asks for a longer reason. The answer 
 
 From v0.38.0. Without them `get_finding` sends the title, severity and state. The parts `description`,
 `location`, `evidence`, `comments` and `history` come only when the organization allows it, the
-application is verified, did not sign in with a terminal code, and its person agreed after it was
+application is verified or, from v0.38.3, signed in with a terminal code, and its person agreed after it was
 allowed. API keys never get them. `details_available` says whether they can come, and `left_out` names
 each part that did not, with the reason: `off`, `unverified_application`, `not_consented`, `api_key` or
 `cut`. Secrets, login data, e-mail addresses, telephone numbers and names of people are taken out, and
@@ -509,9 +505,10 @@ tokens are refused. Changing the policy, the registered applications or an acces
 | `GET`, `POST /api/v1/mcp-access/clients`, `DELETE .../{id}` | `settings:read`; `settings:write` | Applications registered by the organization; deleting one ends its connections |
 | `GET /api/v1/mcp-access/requests`, `POST .../{id}/approve`, `POST .../{id}/deny` | `settings:read`; `settings:write` | Members' access requests; approving adds the publisher host to the approved publishers |
 | `GET /api/v1/mcp-access/my-connections`, `DELETE .../{id}` | any member | Your own connected applications |
+| `POST /api/v1/mcp-access/my-connections/{id}/person-reach` | the connection's person | From v0.38.3: let an older connection read what its person reads. Needs a recent sign-in |
 | `POST`, `DELETE /api/v1/mcp-access/my-connections/{id}/ask-first` | the connection's person | From v0.38.0: make the application ask before each comment, or not. Not asking needs a recent sign-in |
 | `POST /api/v1/mcp-access/my-connections/{id}/without-details`, `POST /api/v1/mcp-access/connections/{id}/without-details` | the connection's person; owner or administrator | From v0.38.0: stop details of findings for one connection |
-| `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | owner or administrator | Every connection in the organization |
+| `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | `ai_connections:manage` (owners and administrators; before v0.38.3 the role) | Every connection in the organization |
 | `GET /api/v1/mcp-access/confirmations/{id}`, `POST .../approve`, `POST .../deny` | the connection's person | Confirm or refuse a write action |
 | `GET /api/v1/oauth/requests/{id}`, `POST .../approve`, `POST .../deny` | any member | The consent page's own calls. From v0.38.2 the request lists `access_levels` (`all`, `findings`, `propose`, `read`) with the scopes of each, and `approve` takes `access_level` |
 | `POST /api/v1/oauth/requests/{id}/access-request` | any member | Ask administrators to approve a blocked application's publisher (5 new requests per member per day, 50 waiting per organization) |
