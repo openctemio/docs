@@ -343,7 +343,7 @@ run it unblocks. **Connect a CI provider** sits in the page header on every tab
 ([Scoping](03-scoping.md#scope)). See
 [CI integration](../scanning/ci-integration.md).
 
-![The CI/CD integration page with its Pipelines, Runs, Coverage, Connections, Gate and Pull request feedback tabs]({{ site.baseurl }}/assets/images/scanning/ci-pipelines.png)
+![The CI/CD integration page with its Pipelines, Runs, Coverage, Connections, Gate and Pull request feedback tabs]({{ site.baseurl }}/assets/images/scanning/ci/ci-pipelines.png)
 *Figure: Discovery, CI/CD.*
 
 ## Attack surface

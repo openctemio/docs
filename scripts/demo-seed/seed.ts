@@ -9,10 +9,12 @@
 // in sql/, applied through psql (DEMO_PSQL).
 
 import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { adminSignIn, ApiError, call, DEMO_PASSWORD, freshCode, HERE, loadState, saveState, signIn, type Session } from './lib.ts'
 import * as fx from './fixtures.ts'
+import * as estate from './estate.ts'
 
 const st = loadState()
 const log = (...a: unknown[]) => console.log('[seed]', ...a)
@@ -54,8 +56,16 @@ function sqlText(text: string) {
 const list0 = (r: any): any[] => r?.data ?? r?.items ?? r?.sensors ?? (Array.isArray(r) ? r : [])
 
 async function list(s: Session, path: string): Promise<any[]> {
-  const r: any = await call('GET', path, undefined, s.accessToken)
-  return r?.data ?? r?.items ?? r?.assets ?? r?.findings ?? (Array.isArray(r) ? r : [])
+  // Every page: the demo organization has more records than one page holds.
+  const all: any[] = []
+  const size = Number(/per_page=(\d+)/.exec(path)?.[1] ?? 0)
+  for (let page = 1; page <= 20; page++) {
+    const r: any = await call('GET', page === 1 ? path : `${path}&page=${page}`, undefined, s.accessToken)
+    const rows: any[] = r?.data ?? r?.items ?? r?.assets ?? r?.findings ?? (Array.isArray(r) ? r : [])
+    all.push(...rows)
+    if (!size || rows.length < size) break
+  }
+  return all
 }
 
 // ---------------------------------------------------------------------------
@@ -85,13 +95,14 @@ const people = [
   { email: 'riley@example.com', name: 'Riley Demo', role: ROLE.viewer },
   { email: 'jordan@example.com', name: 'Jordan Sample', role: ROLE.admin },
   { email: 'casey@example.com', name: 'Casey Placeholder', role: ROLE.member },
+  ...estate.colleagues.map((p) => ({ ...p, role: ROLE[p.role] })),
 ]
 for (const p of people) {
   const r: any = await step(`member ${p.email}`, () =>
     api('POST', `/api/v1/tenants/${alex.tenantId}/users`, { email: p.email, name: p.name, role_ids: [p.role] })
   )
   if (r?.user?.id) st.ids[p.email.split('@')[0]] = r.user.id
-  if (r?.setup_token) {
+  if (r?.setup_token && !estate.colleagues.some((c) => c.email === p.email)) {
     // Activate the account so it shows as a real member.
     await step(`password ${p.email}`, () =>
       call('POST', '/api/v1/auth/reset-password', { token: r.setup_token, new_password: DEMO_PASSWORD })
@@ -99,6 +110,9 @@ for (const p of people) {
   }
 }
 st.ids.alex = alex.userId
+// Setting a password by link is rate limited; the other members get Sam's.
+sqlText(`UPDATE users u SET password_hash = s.password_hash, email_verified = true, status = 'active' FROM users s
+  WHERE s.email = 'sam@example.com' AND u.email IN (${estate.colleagues.map((c) => `'${c.email}'`).join(',')})`)
 await step('invitation taylor@example.com', () =>
   api('POST', `/api/v1/tenants/${alex.tenantId}/invitations`, { email: 'taylor@example.com', role_ids: [ROLE.member] })
 )
@@ -167,6 +181,7 @@ const assets: { name: string; type: string; criticality: string; exposure?: stri
     name: ip, type: 'ip_address', criticality: ip === '198.51.100.44' ? 'medium' : 'high', exposure: 'public',
   })),
 ]
+assets.push(...estate.estateNames)
 for (const a of assets) await step(`asset ${a.name}`, () => api('POST', '/api/v1/assets', a))
 
 // ---------------------------------------------------------------------------
@@ -192,6 +207,10 @@ async function importFile(f: fx.Fixture, format?: string) {
   throw new Error('import still running after 5 minutes')
 }
 if (process.env.SKIP_IMPORTS !== '1') {
+  await step('import nessus (servers)', () => importFile(fx.nessusReport(estate.estateHosts, 'example-corp-servers')))
+  await step('import nuclei (all sites)', () => importFile(fx.nucleiReport(estate.estateWeb, 'example-corp-sites.jsonl'), 'nuclei'))
+  for (const [repo, hits] of Object.entries(estate.estateCode))
+    await step(`import ${repo.split('/').pop()} sarif`, () => importFile(fx.sarifReport(repo, hits, createHash('sha1').update(repo).digest('hex')), 'sarif'))
   await step('import nessus', () => importFile(fx.nessusReport()))
   await step('import nuclei', () => importFile(fx.nucleiReport(), 'nuclei'))
   await step('import web-app sarif', () =>
@@ -206,6 +225,8 @@ if (process.env.SKIP_IMPORTS !== '1') {
   await step('import payments-api trivy', () =>
     importFile(fx.trivyReport('github.com/example-corp/payments-api', fx.paymentsDeps, [], fx.paymentsSecrets), 'trivy')
   )
+  for (const [repo, deps] of Object.entries(fx.extraDeps))
+    await step(`import ${repo.split('/').pop()} trivy`, () => importFile(fx.trivyReport(repo, deps, [], []), 'trivy'))
   await step('import infra-terraform trivy', () =>
     importFile(fx.trivyReport('github.com/example-corp/infra-terraform', null, fx.infraMisconf, []), 'trivy')
   )
@@ -216,7 +237,7 @@ saveState(st)
 // ---------------------------------------------------------------------------
 // Inventory context: groups, relationships, owners, crown jewels
 // ---------------------------------------------------------------------------
-const allAssets = await list(alex, '/api/v1/assets?per_page=200')
+const allAssets = await list(alex, '/api/v1/assets?per_page=100')
 const A = (name: string): string | undefined => allAssets.find((a: any) => a.name === name.toLowerCase())?.id
 const ids = (...names: string[]) => names.map(A).filter(Boolean) as string[]
 
@@ -262,6 +283,8 @@ const rels: [string, string, string][] = [
   ['aws:123456789012', 'contains', 'payments-db'],
   ['arn:aws:iam::123456789012:role/ci-deploy', 'has_access_to', 'aws:123456789012'],
 ]
+for (const n of estate.estateNames) if (n.type === 'subdomain') rels.push([n.name.endsWith('.org') ? 'example.org' : 'example.com', 'contains', n.name])
+rels.push(...estate.links)
 for (const [src, type, dst] of rels) {
   const s = A(src)
   const d = A(dst)
@@ -273,13 +296,13 @@ for (const [src, type, dst] of rels) {
     api('POST', `/api/v1/assets/${s}/relationships`, { type, source_asset_id: s, target_asset_id: d, confidence: 'high', discovery_method: 'manual' })
   )
 }
-for (const n of ['customer-portal', 'payments-db', 'shop.example.org', 'aws:123456789012'])
+for (const n of ['customer-portal', 'payments-db', 'shop.example.org', 'aws:123456789012', ...estate.crownJewels])
   if (A(n)) await step(`crown jewel ${n}`, () => api('PATCH', `/api/v1/assets/${A(n)}/crown-jewel`, { is_crown_jewel: true }))
 
 // ---------------------------------------------------------------------------
 // Findings through their lifecycle: triage, assignment, comments, approvals
 // ---------------------------------------------------------------------------
-const findings = await list(alex, '/api/v1/findings?per_page=200')
+const findings = await list(alex, '/api/v1/findings?per_page=100')
 const F = (title: string) => findings.find((f: any) => (f.title ?? f.message ?? '').startsWith(title))?.id
 const setStatus = async (title: string, status: string, resolution?: string) => {
   const id = F(title)
@@ -407,19 +430,19 @@ if (zone?.id) st.ids.zone = zone.id
 // Sensors pair with their own key (no API key). The real sensor image runs
 // only its `pair` command, which exits once approved: it never scans.
 async function pairSensor(name: string, profile: string) {
-  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.44.0'
+  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.46.0'
   const apiUrl = process.env.SENSOR_API_URL ?? 'http://127.0.0.1:18980'
-  const proc = spawn('docker', ['run', '--rm', '--name', `openctem-demo-pair-${name}`, '--network', 'host', '--hostname', name, image, 'pair', '-api-url', apiUrl, '-name', name, '-state-dir', '/tmp/state'])
+  // The code from the console names the organization.
+  const expected: any = await api('POST', '/api/v1/sensor-pairings/expectations', { name })
+  const proc = spawn('docker', ['run', '--rm', '--name', `openctem-demo-pair-${name}`, '--network', 'host', '--hostname', name, image, 'pair', '-api-url', apiUrl, '-name', name, '-state-dir', '/tmp/state', expected.code])
   let out = ''
   proc.stdout.on('data', (d) => (out += d))
   proc.stderr.on('data', (d) => (out += d))
   const done = new Promise((r) => proc.on('exit', r))
-  let code = ''
-  for (let i = 0; i < 60 && !code; i++) {
-    await new Promise((r) => setTimeout(r, 1000))
-    code = /Code:\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(out)?.[1] ?? ''
-  }
-  if (!code) {
+  const code: string = expected.code
+  // Pairing is rate limited: the sensor waits and tries again by itself.
+  for (let i = 0; i < 600 && !/fingerprint/i.test(out); i++) await new Promise((r) => setTimeout(r, 1000))
+  if (!/fingerprint/i.test(out)) {
     proc.kill()
     throw new Error('sensor printed no pairing code: ' + out.slice(0, 800))
   }
@@ -442,7 +465,7 @@ async function pairSensor(name: string, profile: string) {
 if (process.env.PAIR_SENSORS !== '0') {
   // A re-run must not pair a second copy of a sensor.
   const have = new Set(list0(await api('GET', '/api/v1/sensors?per_page=100').catch(() => ({}))).map((s: any) => s.name))
-  for (const [name, profile] of [['dc-a-scanner-01', 'internal-network-scanner'], ['edge-easm-01', 'easm-external']])
+  for (const [name, profile] of [['dc-a-scanner-01', 'internal-network-scanner'], ['dc-b-scanner-01', 'internal-network-scanner'], ['build-code-01', 'internal-network-scanner'], ['edge-easm-01', 'easm-external']])
     if (have.has(name)) log('skip', `pair sensor ${name}`, '(exists)')
     else await step(`pair sensor ${name}`, () => pairSensor(name, profile))
 }
@@ -466,6 +489,9 @@ const scanDefs = [
   { name: 'Weekly external surface', workflow: 'External attack surface', description: 'Subdomains, ports, HTTP and vulnerability templates for every public domain', schedule_type: 'weekly', schedule_day: 1, schedule_time: '02:00', targets: ['example.com', 'example.org', 'example.net'] },
   { name: 'Daily perimeter', workflow: 'Perimeter network', description: 'Ports, web services and vulnerability templates on the public address ranges', schedule_type: 'daily', schedule_time: '01:30', targets: ['203.0.113.0/24', '198.51.100.0/24'] },
   { name: 'Shop web application', workflow: 'Web application', description: 'Crawl and test the online shop (shop.example.org)', schedule_type: 'manual', targets: ['https://198.51.100.30'] },
+  { name: 'Server network', workflow: 'Perimeter network', description: 'Servers, databases and the container platform', schedule_type: 'weekly', schedule_day: 6, schedule_time: '22:00', targets: ['192.0.2.0/24'] },
+  { name: 'Secondary site', workflow: 'Perimeter network', description: 'Gateways, name servers and payment hosts', schedule_type: 'daily', schedule_time: '03:15', targets: ['198.51.100.0/24'] },
+  { name: 'Customer portal web application', workflow: 'Web application', description: 'Crawl and test app.example.com', schedule_type: 'weekly', schedule_day: 3, schedule_time: '23:00', targets: ['https://203.0.113.10'] },
 ]
 for (const d of scanDefs) {
   const { workflow, ...body } = d
@@ -482,14 +508,26 @@ saveState(st)
 await step('scan run helpers', async () => sql('20-scan-runs.sql'))
 const scans = await list(alex, '/api/v1/scans?per_page=50')
 const history: [string, number, string, string?][] = [
+  ['Weekly external surface', 28, 'completed'],
   ['Weekly external surface', 21, 'completed'],
   ['Weekly external surface', 14, 'completed'],
-  ['Weekly external surface', 7, 'completed'],
-  ['Daily perimeter', 2, 'completed'],
-  ['Daily perimeter', 1, 'partial', 'http'],
+  ['Server network', 13, 'completed'],
   ['Shop web application', 10, 'completed'],
+  ['Customer portal web application', 8, 'completed'],
+  ['Weekly external surface', 7, 'completed'],
+  ['Server network', 6, 'completed'],
+  ['Daily perimeter', 5, 'completed'],
+  ['Daily perimeter', 4, 'completed'],
   ['Shop web application', 3, 'failed', 'crawl'],
+  ['Daily perimeter', 3, 'completed'],
+  ['Secondary site', 2.1, 'completed'],
+  ['Daily perimeter', 2, 'completed'],
+  ['Secondary site', 1.1, 'completed'],
+  ['Customer portal web application', 1.4, 'completed'],
+  ['Daily perimeter', 1, 'partial', 'http'],
+  ['Shop web application', 0.6, 'completed'],
   ['Daily perimeter', 0.3, 'completed'],
+  ['Secondary site', 0.2, 'completed'],
   ['Weekly external surface', 0.01, 'running'],
 ]
 for (const [name, days, status, failStep] of history) {
@@ -511,7 +549,7 @@ await step('ci trust config', () =>
     issuer: 'https://token.actions.githubusercontent.com',
     default_branch: 'main',
     enabled: true,
-    rules: { owners: ['example-corp'], repositories: ['example-corp/web-app', 'example-corp/payments-api'], refs: ['refs/heads/main', 'refs/pull/*'], events: ['push', 'pull_request'], allow_fork_pull_requests: false, require_protected_ref: false },
+    rules: { owners: ['example-corp'], repositories: ['web-app', 'payments-api', 'infra-terraform', 'mobile-api', 'identity-service', 'admin-portal', 'search-indexer', 'docs-site'].map((r) => `example-corp/${r}`), refs: ['refs/heads/main', 'refs/pull/*'], events: ['push', 'pull_request'], allow_fork_pull_requests: false, require_protected_ref: false },
   })
 )
 await step('ci trust config (GitLab)', () =>
@@ -521,7 +559,7 @@ await step('ci trust config (GitLab)', () =>
     issuer: 'https://gitlab.com',
     default_branch: 'main',
     enabled: true,
-    rules: { owners: ['example-platform'], refs: ['refs/heads/main'], events: ['push', 'merge_request_event'] },
+    rules: { owners: ['example-platform', 'example-corp'], refs: ['refs/heads/main'], events: ['push', 'merge_request_event'] },
   })
 )
 await step('ci gate policy', () =>
@@ -571,7 +609,7 @@ await step('sensor product', () => api('PUT', '/api/v1/sensors/custom-products/e
 await step('api key', () => api('POST', '/api/v1/api-keys', { name: 'SIEM export', description: 'Read-only export of findings to the SIEM', scopes: ['findings:read', 'assets:read'], expires_in_days: 90 }))
 await step('api key 2', () => api('POST', '/api/v1/api-keys', { name: 'Asset sync (CMDB)', description: 'Nightly read of the asset inventory', scopes: ['assets:read', 'findings:read'], expires_in_days: 60 }))
 await step('sla policy', () =>
-  api('POST', '/api/v1/sla-policies', { name: 'Default remediation SLA', description: 'Days to fix, by severity', is_default: true, critical_days: 15, high_days: 30, medium_days: 90, low_days: 180, warning_threshold_pct: 80, escalation_enabled: true })
+  api('POST', '/api/v1/sla-policies', { name: 'Default remediation SLA', description: 'Days to fix, by severity', is_default: true, critical_days: 15, high_days: 30, medium_days: 90, low_days: 180, p0_days: 7, p1_days: 30, p2_days: 60, p3_days: 120, warning_threshold_pct: 80, escalation_enabled: true })
 )
 
 // ---------------------------------------------------------------------------
@@ -590,18 +628,21 @@ const byType: Record<string, string | undefined> = {
   subdomain: st.ids.jordan, application: st.ids.sam, website: st.ids.sam, api: st.ids.sam,
 }
 const ownerOf = new Map(owners)
+// Servers belong to the person who runs that kind of server.
+const byName: [RegExp, string][] = [
+  [/^(web-|ns-|gw-|sw-)/, 'casey'], [/^(db-|cache-|k8s|vcenter)/, 'morgan'], [/^(app-|wiki)/, 'dana'], [/^(orders-db|order-|reporting)/, 'noor'],
+  [/^(dc-|files-|ws-|exchange)/, 'avery'], [/^pay/, 'jamie'], [/partner|support|careers/, 'linh'],
+  [/(mobile-api|admin-portal)/, 'linh'], [/(identity-service|search-indexer|infra-terraform)/, 'robin'], [/^gitlab/, 'jamie'],
+]
 for (const a of allAssets) {
   if (/^www\.example\.(org|net)$/.test(a.name)) continue // names found in Certificate Transparency stay unowned
-  const uid = ownerOf.get(a.name) ?? byType[a.type]
+  const uid = ownerOf.get(a.name) ?? st.ids[byName.find(([re]) => re.test(a.name))?.[1] ?? ''] ?? byType[a.type]
   if (uid) await step(`owner ${a.name}`, () => api('POST', `/api/v1/assets/${a.id}/owners`, { user_id: uid, ownership_type: 'primary' }))
 }
 
 // The creator (Alex) is a member of both already.
 // Two teams, so work can be routed to a team (and the ticket widgets have one per row).
-const teams: [string, string, string, string[]][] = [
-  ['Application team', 'application-team', 'Customer portal, public API and online shop', ['sam']],
-  ['Infrastructure team', 'infrastructure-team', 'Perimeter, servers and the cloud account', ['casey', 'jordan']],
-]
+const teams = estate.teams.map((t) => [t.name, t.slug, t.description, t.members] as const)
 for (const [name, slug, description, members] of teams) {
   const g: any = await step(`team ${name}`, () => api('POST', '/api/v1/groups', { name, slug, description, group_type: 'team' }))
   const gid = g?.id ?? g?.group?.id
@@ -793,6 +834,31 @@ await step('notification slack', () =>
 await step('domain proof', async () => sql('15-domain-proof.sql'))
 await step('threat intel', async () => sql('32-threat-intel.sql'))
 await step('history', async () => sql('30-history.sql'))
+await step('estate', async () => sql('31-estate.sql'))
+await step('program', async () => sql('33-program.sql'))
+
+// Remediation tasks over the estate: one update closes many findings, and the
+// tasks are at every stage because their findings are.
+const estateFindings = await list(alex, '/api/v1/findings?per_page=100')
+const tasksNow = new Set((await list(alex, '/api/v1/remediation/tasks?per_page=100').catch(() => [])).map((t: any) => t.title))
+for (const t of estate.tasks) {
+  if (tasksNow.has(t.title)) continue
+  const finding_ids = estateFindings.filter((f: any) => ['new', 'in_review', 'confirmed', 'in_progress', 'fix_applied'].includes(f.status) && t.findings.some((x) => (f.title ?? f.message ?? '').startsWith(x))).map((f: any) => f.id)
+  if (!finding_ids.length) { log('FAIL', `task ${t.title}: no findings`); continue }
+  await step(`task ${t.title} (${finding_ids.length} findings)`, () =>
+    api('POST', '/api/v1/remediation/tasks', { title: t.title, description: t.description, finding_ids, assignee_user_id: st.ids[t.assignee], confirm_owner_access: true, deadline: new Date(Date.now() + t.days * 86400e3).toISOString() })
+  )
+}
+// A task keeps the findings it has closed: add those that were fixed under it.
+await step('task members', async () => sql('34-tasks.sql'))
+// Decisions waiting for a second person.
+for (const a of estate.approvals) {
+  const f = estateFindings.find((x: any) => x.status === 'confirmed' && (x.title ?? x.message ?? '').startsWith(a.finding))
+  if (!f) { log('skip', `approval ${a.finding} (none confirmed)`); continue }
+  await step(`approval ${a.status}: ${a.finding}`, () =>
+    api('POST', `/api/v1/findings/${f.id}/approvals`, { requested_status: a.status, closure_reason: a.reason, justification: a.text, ...(a.status === 'accepted' ? { expires_at: new Date(Date.now() + 90 * 86400e3).toISOString() } : {}) })
+  )
+}
 await step('attack surface', async () => sql('35-easm.sql'))
 await step('ready to close', async () => sql('36-ready-to-close.sql'))
 await step('ci runs', async () => sql('40-ci.sql'))
@@ -804,8 +870,25 @@ await step('emerging threats', async () => sql('53-emerging-threats.sql'))
 await step('web pages', async () => sql('55-web-pages.sql'))
 await step('coverage', async () => sql('56-coverage.sql'))
 await step('console', async () => sql('57-console.sql'))
+await step('catalog and people', async () => sql('58-catalog.sql'))
+await step('new names', async () => sql('59-new-names.sql'))
 await step('held results', async () => sql('54-held-results.sql'))
+await step('settle', async () => sql('80-settle.sql'))
+await step('ai', async () => sql('60-ai.sql'))
+await step('who can use ai', async () => {
+  await call('POST', '/api/v1/auth/step-up', { totp: await freshCode(st, 'alex@example.com') }, T).catch(() => {})
+  const people = await list(alex, `/api/v1/tenants/${alex.tenantId}/members?include=user&per_page=100`)
+  const id = (email: string) => { const m = people.find((x: any) => (x.email ?? x.user?.email) === email); return m?.user_id ?? m?.user?.id }
+  const person = (name: string) => ({ kind: 'person', id: id(`${name}@example.com`) })
+  await api('PATCH', '/api/v1/organization/settings/ai/access', { role: 'work', entries: ['alex', 'jordan'].map(person) })
+  await api('PATCH', '/api/v1/organization/settings/ai/access', { role: 'use', entries: ['sam', 'avery', 'casey', 'jamie'].map(person) })
+})
+await step('finding details for ai applications', () => api('POST', '/api/v1/mcp-access/settings/finding-details', { allowed: true }))
 await step('refresh', async () => sql('90-refresh.sql'))
+
+// The dashboards read figures computed per day: compute them again from the dates above.
+const admin2 = await adminSignIn(st, 'admin@example.com', process.env.ADMIN_TEMP_PASSWORD)
+await step('dashboard data', () => admin2.protectedCall(st, 'admin@example.com', 'POST', `/api/v1/admin/tenants/${alex.tenantId}/dashboard-data/rebuild`, {}))
 
 saveState(st)
 log('done')

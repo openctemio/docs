@@ -4,8 +4,9 @@
 //
 //   PLAYWRIGHT_BROWSERS_PATH=... npx tsx capture-screenshots.ts [name-filter]
 //
-// Writes assets/images/<section>/<name>.png (palette PNG, 1440 px wide; the
-// website set goes to SHOTS_DIR/website). Anything that looks like a
+// Writes assets/images/<section>/<name>.png (up to 1600 px wide, cut to the
+// page's content unless the shot says `page: true`; the website set goes to
+// SHOTS_DIR/website). Anything that looks like a
 // credential (API keys, tokens, pairing codes, TOTP secrets and QR codes) is
 // blurred before each capture. With TEXT_DIR set, the visible text of every
 // capture is written there too, so it can be searched for anything that is
@@ -17,12 +18,15 @@ import { join } from 'node:path'
 import { createHash, randomBytes } from 'node:crypto'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright'
 import sharp from 'sharp'
+import { toEnglish, toVietnamese } from './demo-seed/vietnamese.ts'
 import { API, call, CONSOLE, DEMO_PASSWORD, freshCode, HERE, loadState, signIn, WEB } from './demo-seed/lib.ts'
 
 const ROOT = join(HERE, '..', '..')
 const OUT = process.env.SHOTS_DIR ?? join(ROOT, 'assets', 'images')
 const TEXT_DIR = process.env.TEXT_DIR
 const MAX_BYTES = 300 * 1024
+// Twice the width of the text column of the documentation site.
+const DOCS_WIDTH = 1600
 // The website set is also taken in the other language of the site and for
 // phones: SHOT_LANG=en|vi, SHOT_SIZE=desktop|phone. Only "website" images
 // have these variants; their file names get -vi, -phone or -phone-vi.
@@ -33,7 +37,8 @@ const SUFFIX = `${PHONE ? '-phone' : ''}${LANG === 'vi' ? '-vi' : ''}`
 // The console's words in both languages, where a shot has to click on one.
 const T = (en: string, vi: string) => (LANG === 'vi' ? vi : en)
 // The argument is a plain text to look for in "section/name", never a pattern.
-const FILTER = process.argv[2] ? new RegExp(process.argv[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : null
+// Several texts are separated by commas.
+const FILTER = process.argv[2] ? new RegExp(process.argv[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split(',').join('|')) : null
 const st = loadState()
 const log = (...a: unknown[]) => console.log('[capture]', ...a)
 
@@ -96,10 +101,10 @@ async function prepare(page: Page, consolePage = false) {
 }
 
 async function settle(page: Page, extra = 1200) {
-  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
   // Skeletons and spinners gone.
   await page
-    .waitForFunction(() => !document.querySelector('[class*="skeleton" i], [data-slot="skeleton"], [aria-busy="true"], .animate-spin, .animate-pulse'), null, { timeout: 15000 })
+    .waitForFunction(() => !document.querySelector('main [class*="skeleton" i], main [data-slot="skeleton"], main [aria-busy="true"], main .animate-spin, main .animate-pulse, [role="dialog"] [data-slot="skeleton"]'), null, { timeout: 15000 })
     .catch(() => {})
   await page.waitForTimeout(extra)
 }
@@ -133,7 +138,7 @@ async function save(buf: Buffer, section: string, name: string): Promise<string>
   let img = sharp(buf)
   const website = section.startsWith('website')
   const meta = await img.metadata()
-  if (!website && meta.width && meta.width > 1440) img = img.resize({ width: 1440 })
+  if (!website && meta.width && meta.width > DOCS_WIDTH) img = img.resize({ width: DOCS_WIDTH })
   await img.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(png)
   if (!website && statSync(png).size > MAX_BYTES)
     await img.clone().png({ palette: true, colours: 256, dither: 0, quality: 100, effort: 10, compressionLevel: 9 }).toFile(png)
@@ -172,6 +177,13 @@ interface Shot {
   // Show the page as on an installation that can send email (the scratch
   // stack cannot: the seed reads the set-password links from the API).
   withEmail?: boolean
+  // A documentation picture shows the content of the page, without the menu and
+  // the top bar, down to its last line and at most `max` pixels. page: true
+  // keeps the whole window.
+  page?: boolean
+  max?: number
+  // Start a documentation picture at this part of the page, not at its title.
+  start?: (page: Page) => ReturnType<Page['locator']>
   dark?: boolean
   as?: 'alex' | 'admin' | 'adminro' | 'anon'
   height?: number
@@ -226,6 +238,48 @@ async function fitClip(page: Page) {
     return Math.min(vh, cut)
   }, vp.height)
   return { x: 0, y: 0, width: vp.width, height }
+}
+
+// The content of the page beside the menu: from its first line down to its last
+// one, or to the last place within `max` that cuts through no line or control.
+async function contentClip(page: Page, max = 860, from?: number) {
+  return page.evaluate(({ max, from }) => {
+    const main = document.querySelector('main')!
+    const m = main.getBoundingClientRect()
+    const box = { top: Infinity, bottom: 0, left: Infinity, right: 0 }
+    const spans: [number, number][] = []
+    for (const el of Array.from(main.querySelectorAll('*'))) {
+      const atom = el.matches('tr, li, button, a, input, svg, img, canvas, [data-slot="card"], table') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())
+      const r = el.getBoundingClientRect()
+      if (!atom || r.height <= 1 || r.width <= 1 || getComputedStyle(el).visibility === 'hidden') continue
+      box.top = Math.min(box.top, r.top); box.bottom = Math.max(box.bottom, r.bottom)
+      box.left = Math.min(box.left, r.left); box.right = Math.max(box.right, r.right)
+      if (r.height < 120) spans.push([r.top, r.bottom])
+    }
+    const pad = 20
+    const x = Math.max(m.left, box.left - pad)
+    const y = from ?? Math.max(0, m.top, box.top - pad)
+    let end = Math.min(box.bottom + pad, innerHeight)
+    if (end - y > max) {
+      end = y + max
+      for (let moved = true; moved; ) {
+        moved = false
+        for (const [a, b] of spans) if (a < end - 1 && b > end + 1) { end = Math.floor(a); moved = true }
+      }
+    }
+    return { x, y, width: Math.min(innerWidth, box.right + pad) - x, height: end - y }
+  }, { max, from })
+}
+
+// Scrolls a part of the page to the top and returns where the picture starts.
+async function startAt(page: Page, loc: ReturnType<Page['locator']>) {
+  await loc.evaluate((el) => {
+    el.scrollIntoView({ block: 'start' })
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight && p.scrollTop > 0) { p.scrollTop = Math.max(0, p.scrollTop - 90); return }
+    window.scrollBy(0, -90)
+  })
+  await page.waitForTimeout(400)
+  return Math.max(0, Math.round((await loc.boundingBox())!.y - 20))
 }
 
 type Around = (page: Page) => ReturnType<Page['locator']>[]
@@ -316,14 +370,28 @@ function refresh() {
   spawnSync('sh', ['-c', `${process.env.DEMO_PSQL} -q -v ON_ERROR_STOP=1`], { input: refreshSql, stdio: ['pipe', 'ignore', 'inherit'] })
 }
 
+// The console pictures show an installation with a mail server and an alert
+// webhook; neither exists here, so they are turned on for those pictures only.
+const mailSql = readFileSync(join(HERE, 'sql', '95-console-mail.sql'), 'utf8')
+function consoleMail(on: boolean) {
+  if (!process.env.DEMO_PSQL) return
+  const input = on ? mailSql : "UPDATE platform_settings SET value = value || '{\"enabled\": false}', version = version + 1 WHERE key IN ('email.smtp', 'alerts.webhook') AND value->>'enabled' = 'true';"
+  spawnSync('sh', ['-c', `${process.env.DEMO_PSQL} -q -v ON_ERROR_STOP=1`], { input, stdio: ['pipe', 'ignore', 'inherit'] })
+}
+
 async function shoot(ctx: BrowserContext, shot: Shot) {
   refresh()
+  if (shot.section === 'console') consoleMail(true)
   const page = await ctx.newPage()
   if (PHONE) {
     const p = shot.phone ?? {}
     if (p.height) await page.setViewportSize({ width: 390, height: p.height })
     shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, until: p.until, fit: false, clip: undefined, height: undefined, width: undefined }
-  } else if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
+  } else if (shot.section.startsWith('website')) {
+    await page.setViewportSize({ width: shot.width ?? 1280, height: shot.height ?? 1200 })
+  } else if (shot.height || shot.width || !(shot.page || shot.clip || shot.authCard))
+    // Taller than what is shown: a list then fills the picture.
+    await page.setViewportSize({ width: shot.width ?? 1280, height: shot.height ?? 1200 })
   if (shot.withEmail)
     await page.route('**/auth/providers*', async (route) => {
       const res = await route.fetch()
@@ -358,7 +426,7 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
     if (shot.authCard) {
       const form = await page.locator('main form').first().boundingBox()
       if (!form) throw new Error('no form on the page')
-      buf = await page.screenshot({ clip: { x: 440, y: 16, width: 560, height: Math.round(form.y + form.height + 70 - 16) }, animations: 'disabled' })
+      buf = await page.screenshot({ clip: { x: 360, y: 16, width: 560, height: Math.round(form.y + form.height + 70 - 16) }, animations: 'disabled' })
     } else if (shot.crop) {
       const loc = typeof shot.crop === 'string' ? page.locator(shot.crop).first() : shot.crop(page)
       // An element inside the viewport (a dialog) is clipped from the page as
@@ -383,7 +451,7 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
         buf = await sharp(buf).extract({ left: 0, top: 0, width: meta.width!, height }).png().toBuffer()
       }
     } else {
-      const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip
+      const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip ?? (shot.page || shot.width === 390 ? undefined : await contentClip(page, shot.max ?? (shot.section.startsWith('website') ? 660 : undefined), shot.start && (await startAt(page, shot.start(page)))))
       buf = await page.screenshot({ clip, animations: 'disabled' })
     }
     const file = await save(buf, shot.section, shot.name + SUFFIX)
@@ -451,13 +519,13 @@ async function consoleSignIn(page: Page, elevate: boolean) {
 
 async function context(browser: Browser, who: 'alex' | 'admin' | 'adminro' | 'anon', dark = false, website = false): Promise<BrowserContext> {
   const options = {
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: website ? 2 : 1,
+    viewport: website ? { width: 1440, height: 900 } : { width: 1280, height: 900 },
+    deviceScaleFactor: 2,
     colorScheme: dark ? ('dark' as const) : ('light' as const),
     locale: LANG === 'vi' ? 'vi-VN' : 'en-US',
     timezoneId: 'Europe/London',
   }
-  const ctx = await browser.newContext({ ...options, locale: 'en-US', deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({ ...options, locale: 'en-US', deviceScaleFactor: website ? 1 : 2 })
   await ctx.addInitScript((theme) => {
     try {
       localStorage.setItem('theme', theme)
@@ -493,8 +561,17 @@ const get = <T = any>(path: string) => call<T>('GET', path, undefined, alex.acce
 // The bell shows what is unread: nothing, in a picture.
 await call('POST', '/api/v1/notifications/read-all', {}, alex.accessToken).catch((e) => log('skip read-all', (e as Error).message))
 const rows = (r: any) => r?.data ?? r?.items ?? []
-const assets = rows(await get('/api/v1/assets?per_page=200'))
-const findings = rows(await get('/api/v1/findings?per_page=200'))
+const every = async (path: string) => {
+  const all: any[] = []
+  for (let page = 1; page <= 30; page++) {
+    const part = rows(await get(`${path}&page=${page}`))
+    all.push(...part)
+    if (part.length < 100) break
+  }
+  return all
+}
+const assets = await every('/api/v1/assets?per_page=100')
+const findings = await every('/api/v1/findings?per_page=100')
 const assetId = (name: string) => assets.find((a: any) => a.name === name)?.id
 const findingId = (prefix: string) => findings.find((f: any) => (f.title ?? '').startsWith(prefix))?.id
 const workflows = rows(await get('/api/v1/scan-workflows?per_page=100'))
@@ -517,12 +594,38 @@ const labsId = st.ids.labs
 const workflowId = workflows.find((w: any) => w.name === 'External attack surface')?.id
 // The blocked pull request run of demo-seed/sql/45-docs-extra.sql.
 const blockedRun = 'd0c5d0c5-0000-4000-8000-000000000001'
+// The code finding with the data flow (src/routes/orders.ts, from the SARIF fixture).
+const codeFindingId = rows(await get('/api/v1/findings?search=Tainted%20SQL%20string&per_page=20').catch(() => ({ data: [] }))).find((f: any) => f.file_path === 'src/routes/orders.ts')?.id
+const openDataFlowTab = async (page: Page) => {
+  await page.getByRole('tab', { name: T('Data flow', 'Luồng dữ liệu') }).click()
+}
+
+// The finished AI check and the question of demo-seed/sql/60-ai.sql.
+const checkId = 'a1c00000-0000-4000-8000-000000000001'
+// A finding a retest closed.
+const retestedId = findings.find((f: any) => (f.title ?? '').startsWith('Backup File - Exposed'))?.id
+const openValidationTab = async (page: Page) => {
+  await page.getByRole('tab', { name: T('Validation', 'Xác thực') }).first().click()
+}
+const openPath = async (page: Page) => {
+  await page.getByRole('row').filter({ hasText: 'app-01.example.com' }).first().click()
+  await dialog(page).waitFor()
+}
+const openQuestion = async (page: Page) => {
+  await page.locator('button[aria-keyshortcuts="Meta+J Control+J"]').first().click()
+  await page.getByRole('button', { name: T('Conversations', 'Cuộc trò chuyện') }).first().click()
+  await page.getByText(T('What should we fix first this week?', 'Tuần này nên sửa gì trước?')).first().click()
+  await page.waitForTimeout(1500)
+}
+const openKinds = async (page: Page) => {
+  await page.getByRole('button', { name: T('Kinds of work', 'Từng loại việc') }).first().click()
+}
 
 // Starts `openctemio-sensor pair` (it only pairs, then exits) and returns the
 // code it prints. stopPairing() denies the request and removes the container.
 const pairing: { name?: string; code?: string } = {}
 async function startPairing(name: string): Promise<string> {
-  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.44.0'
+  const image = process.env.SENSOR_IMAGE ?? 'ghcr.io/openctemio/sensor:v0.46.0'
   const apiUrl = process.env.SENSOR_API_URL ?? 'http://127.0.0.1:18980'
   // The installation has more than one organization: the console makes the code, which names it.
   const expected: any = await call('POST', '/api/v1/sensor-pairings/expectations', { name }, alex.accessToken)
@@ -564,7 +667,7 @@ async function consentUrl(): Promise<string> {
     response_type: 'code',
     code_challenge_method: 'S256',
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
-    scope: 'mcp:assets.read mcp:findings.read',
+    scope: 'mcp:read mcp:write',
     resource: `${WEB}/api/v1/mcp`,
     state: randomBytes(8).toString('hex'),
   })
@@ -635,12 +738,12 @@ const ciWizard = (step: number): Shot => ({
 const shots: Shot[] = [
   // Sign-in and overview
   { section: 'install', name: 'sign-in', as: 'anon', route: '/login', authCard: true, withEmail: true },
-  { section: 'overview', name: 'dashboard', route: '/', open: refreshDashboard },
-  { section: 'overview', name: 'dashboard-dark', route: '/', dark: true, open: refreshDashboard },
+  { section: 'overview', name: 'dashboard', page: true, width: 1440, height: 1240, route: '/', open: refreshDashboard },
+  { section: 'overview', name: 'dashboard-dark', page: true, width: 1440, height: 1240, route: '/', dark: true, open: refreshDashboard },
 
   // Scoping
-  { section: 'scanning', name: 'scope-entries', route: '/scope' },
-  { section: 'scanning', name: 'scope-approvals', route: '/scope?tab=approvals' },
+  { section: 'scanning', name: 'scope-entries', width: 1400, route: '/scope' },
+  { section: 'scanning', name: 'scope-approvals', width: 1400, route: '/scope?tab=approvals' },
   {
     // Scope policy, at its Proved domains section.
     section: 'scanning', name: 'scope-domain-proof', route: '/scope/domain-proof',
@@ -661,7 +764,7 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'assets-inventory', route: '/assets' },
   { section: 'user-guide', name: 'asset-detail', route: () => assetId('api.example.com') && `/assets/${assetId('api.example.com')}` },
   {
-    section: 'user-guide', name: 'asset-drawer', route: '/assets',
+    section: 'user-guide', name: 'asset-drawer', route: '/assets', height: 900, crop: dialog,
     open: async (page) => {
       await page.getByRole('row').filter({ hasText: 'www.example.com' }).first().click()
       await dialog(page).waitFor()
@@ -671,7 +774,7 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'components', route: '/components' },
 
   // Findings
-  { section: 'user-guide', name: 'findings-list', route: '/findings' },
+  { section: 'user-guide', name: 'findings-list', width: 1500, route: '/findings' },
   { section: 'user-guide', name: 'finding-detail-kev', route: () => findingId('Fortinet FortiOS') && `/findings/${findingId('Fortinet FortiOS')}` },
   {
     section: 'user-guide', name: 'finding-evidence',
@@ -696,8 +799,6 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'finding-approvals', route: '/findings/approvals' },
 
   // Prioritization
-  { section: 'user-guide', name: 'attack-paths', route: '/attack-paths' },
-  { section: 'user-guide', name: 'exposure-chains', route: '/exposure-chains' },
   { section: 'user-guide', name: 'priority-rules', route: '/priority-rules' },
   { section: 'user-guide', name: 'threat-intel', route: '/threat-intel' },
   { section: 'user-guide', name: 'assets-needs-attention', route: '/assets/attention' },
@@ -748,14 +849,14 @@ const shots: Shot[] = [
     },
   },
   {
-    section: 'scanning', name: 'scan-run', route: '/scans/runs',
+    section: 'scanning', name: 'scan-run', route: '/scans/runs', height: 960, crop: dialog,
     open: async (page) => {
       await page.getByRole('row').filter({ hasText: /running/i }).first().click()
       await dialog(page).waitFor()
     },
   },
   {
-    section: 'scanning', name: 'scan-run-completed', route: '/scans/runs',
+    section: 'scanning', name: 'scan-run-completed', route: '/scans/runs', height: 960, crop: dialog,
     open: async (page) => {
       await page.getByRole('row').filter({ hasText: /completed/i }).filter({ hasText: /Weekly external surface/i }).first().click()
         .catch(() => page.getByRole('row').filter({ hasText: /completed/i }).first().click())
@@ -764,7 +865,7 @@ const shots: Shot[] = [
   },
   { section: 'scanning', name: 'workflows', route: '/scans/workflows' },
   {
-    section: 'scanning', name: 'workflow-builder', route: () => workflowId && `/scans/workflows/${workflowId}`,
+    section: 'scanning', name: 'workflow-builder', width: 1900, height: 900, max: 900, route: () => workflowId && `/scans/workflows/${workflowId}`,
     open: async (page) => {
       // The whole chain, as the initial fit-to-view shows it.
       await page.waitForTimeout(2000)
@@ -772,7 +873,7 @@ const shots: Shot[] = [
     },
   },
   {
-    section: 'scanning', name: 'new-scan', route: '/scans',
+    section: 'scanning', name: 'new-scan', route: '/scans', height: 1000, crop: dialog,
     open: async (page) => {
       await page.getByRole('button', { name: /^new scan$/i }).first().click()
       await dialog(page).waitFor()
@@ -783,12 +884,10 @@ const shots: Shot[] = [
   { section: 'security', name: 'audit-log', route: '/settings/audit-log' },
 
   // CI/CD
-  { section: 'scanning', name: 'ci-pipelines', route: '/ci-cd' },
   { section: 'scanning/ci', name: 'ci-pipelines', route: '/ci-cd' },
-  { section: 'scanning', name: 'ci-trust', route: '/ci-cd?tab=connections' },
-  { section: 'scanning/ci', name: 'ci-trust', route: '/ci-cd?tab=connections' },
-  { section: 'scanning/ci', name: 'ci-refusals', route: '/ci-cd?tab=connections&refused=1' },
-  { section: 'scanning/ci', name: 'ci-run-blocked', route: `/ci-cd?view=runs&run=${blockedRun}` },
+  { section: 'scanning/ci', name: 'ci-trust', route: '/ci-cd?tab=connections', start: (page) => page.getByText('Tokens refused before verification', { exact: true }).first() },
+  { section: 'scanning/ci', name: 'ci-refusals', route: '/ci-cd?tab=connections&refused=1', height: 900, crop: dialog },
+  { section: 'scanning/ci', name: 'ci-run-blocked', route: `/ci-cd?view=runs&run=${blockedRun}`, height: 900, crop: dialog },
   { section: 'scanning/ci', name: 'ci-coverage', route: '/ci-cd?view=coverage' },
   { section: 'scanning/ci', name: 'ci-gate-policy', route: '/ci-cd?tab=gate' },
   {
@@ -838,15 +937,12 @@ const shots: Shot[] = [
 
   // Settings
   { section: 'user-guide', name: 'settings-security-overview', route: '/settings/security' },
-  { section: 'identity', name: 'settings-domains', route: '/settings/domains' },
+  { section: 'identity', name: 'settings-domains', route: '/settings/domains', start: (page) => page.getByText('Verified domains', { exact: true }).first() },
   { section: 'identity', name: 'authentication', route: '/settings/authentication' },
   {
     // Sign-in, Joining tab: the SSO changes section at the end of the page.
     section: 'identity', name: 'sso-approvals', route: '/settings/sso-approvals',
-    open: async (page) => {
-      await page.getByRole('heading', { name: 'SSO changes' }).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
-      await page.evaluate(() => window.scrollBy(0, -96))
-    },
+    start: (page) => page.getByRole('heading', { name: 'SSO changes' }).first(),
   },
   { section: 'scanning', name: 'tools', route: '/settings/scanning/tools' },
   { section: 'sensors', name: 'sensor-products', route: '/settings/scanning/sensor-products' },
@@ -874,20 +970,16 @@ const shots: Shot[] = [
   { section: 'identity', name: 'roles', route: '/settings/roles' },
   { section: 'api', name: 'api-keys', route: '/settings/api-keys' },
   { section: 'api', name: 'mcp-connect', route: '/settings/mcp' },
-  { section: 'api', name: 'mcp-policy', route: '/settings/mcp?tab=policy' },
+  { section: 'api', name: 'mcp-policy', route: '/settings/mcp?tab=policy', start: (page) => page.getByText('Change', { exact: true }).first() },
   { section: 'api', name: 'mcp-applications', route: '/settings/mcp?tab=applications' },
   {
-    section: 'api', name: 'mcp-remote', route: '/settings/mcp',
-    open: async (page) => {
-      const fold = page.getByRole('button', { name: /another machine/i }).first()
-      await fold.click()
-      await page.waitForTimeout(500)
-      await fold.evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    },
+    section: 'api', name: 'mcp-remote', route: '/settings/mcp', height: 2000, pad: 16,
+    open: (page) => page.getByRole('button', { name: /another machine/i }).first().click(),
+    crop: (page) => page.getByRole('button', { name: /another machine/i }).first().locator('xpath=../..'),
   },
   { section: 'api', name: 'mcp-device-code', route: '/oauth/device', authCard: true },
   {
-    section: 'user-guide', name: 'mcp-consent', route: '/',
+    section: 'user-guide', name: 'mcp-consent', route: '/', crop: 'main', pad: 24, height: 1400,
     open: async (page) => {
       await page.goto(WEB + (await consentUrl()))
       await page.waitForURL(/\/oauth\/consent/, { timeout: 20000 })
@@ -898,66 +990,52 @@ const shots: Shot[] = [
 
   // The website (openctemio/website, src/assets/shots). Each entry is also
   // taken in Vietnamese and at phone size (SHOT_LANG, SHOT_SIZE).
-  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, height: 867, open: refreshDashboard, phone: { height: 1000, max: 780, atRow: true } },
-  { section: 'website', name: 'exposure-flow-light', height: 1200, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
-  { section: 'website', name: 'exposure-flow-dark', height: 1200, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
-  { section: 'website', name: 'scope-entries', route: '/scope', height: 889 },
-  { section: 'website', name: 'assets-domains', route: '/assets?types=domain,subdomain', height: 910 },
-  { section: 'website', name: 'exposure-chains', route: '/exposure-chains', height: 760, fit: true },
-  { section: 'website', name: 'retest-queue', route: '/validation/retests', height: 760, fit: true },
-  { section: 'website', name: 'remediation', route: '/remediation', height: 760, fit: true },
-  { section: 'website', name: 'dashboard-templates', route: '/dashboards', height: 797, phone: { around: (p) => [p.locator('main h1').first(), p.locator('main [data-slot="card"]').filter({ hasText: 'CTEM' }).first()] } },
-  { section: 'website', name: 'attack-surface', route: '/attack-surface', height: 738, phone: { crop: (p) => p.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: p.locator('a[href*="posture"]') }).last(), height: 1200 } },
-  { section: 'website', name: 'certificates', route: '/attack-surface/certificates', height: 818 },
-  { section: 'website', name: 'ready-to-close', route: '/findings/ready-to-close', height: 760, fit: true },
-  { section: 'website', name: 'ci-cd', route: '/ci-cd', height: 760, fit: true, phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
+  { section: 'website', name: 'dashboard-dark', route: '/', dark: true, page: true, width: 1440, height: 1240, open: openOperations, phone: { height: 1000, max: 780, atRow: true } },
+  { section: 'website', name: 'exposure-flow-light', width: 1440, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'exposure-flow-dark', width: 1440, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
+  { section: 'website', name: 'scope-entries', width: 1360, route: '/scope' },
+  { section: 'website', name: 'assets-domains', width: 1360, route: '/assets?types=domain,subdomain' },
+  // One path of several steps, with the findings on it.
+  { section: 'website', name: 'exposure-chains', width: 1360, route: '/attack-paths', open: openPath, crop: dialog, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 720 } },
+  // One finding with its retests.
+  { section: 'website', name: 'retest-queue', width: 1360, route: () => retestedId && `/findings/${retestedId}`, open: openValidationTab, phone: { from: (p) => p.getByRole('tablist').first(), max: 720 } },
+  { section: 'website', name: 'remediation', width: 1360, route: '/remediation' },
+  { section: 'website', name: 'attack-surface', width: 1360, route: '/attack-surface', phone: { crop: postureCard, height: 1200 } },
+  { section: 'website', name: 'certificates', width: 1360, route: '/attack-surface/certificates' },
+  { section: 'website', name: 'ready-to-close', width: 1360, route: '/findings/ready-to-close' },
+  { section: 'website', name: 'ci-cd', width: 1360, route: '/ci-cd', phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
+  { section: 'website', name: 'components', width: 1360, route: '/components', phone: { from: (p) => p.getByText(T('All packages', 'Tất cả gói'), { exact: true }).first(), max: 780 } },
+  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, around: (p) => [p.locator('main h1').first(), p.getByRole('tabpanel')], pad: 20, phone: { from: (p) => p.getByRole('tablist').first(), max: 780 } },
 
   // The website's use-case pictures: one part of a screen each.
-  { section: 'website/use-cases', name: 'programme', route: '/', height: 1200, trim: true, open: openOperations, crop: flowCard, phone: { height: 1600, open: openOperations, crop: flowCard, until: stageHealth } },
+  { section: 'website/use-cases', name: 'programme', width: 1360, route: '/insights/program-health' },
+  { section: 'website/use-cases', name: 'attack-surface', width: 1360, route: '/attack-surface/posture' },
   {
-    section: 'website/use-cases', name: 'attack-surface', route: '/attack-surface', height: 1200,
-    around: (p) => [p.getByText(T('Posture', 'Mức an toàn'), { exact: true }).first(), p.getByRole('link', { name: T('View posture details', 'Xem chi tiết mức an toàn') }).locator('xpath=..')],
-    phone: { height: 1200, crop: postureCard },
-  },
-  {
-    section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`,
+    section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`, width: 1440, height: 900,
     around: (p) => [dialog(p).getByRole('heading').first(), dialog(p).locator('dd').last()], pad: 24,
     phone: { from: (p) => dialog(p).getByRole('heading').first(), max: 700 },
   },
   {
-    section: 'website/use-cases', name: 'pentest', route: () => pentestId && `/pentest/campaigns/${pentestId}`, height: 1000,
+    section: 'website/use-cases', name: 'pentest', route: () => pentestId && `/pentest/campaigns/${pentestId}`, width: 1440, height: 1000,
     around: (p) => [p.getByText('Pentest', { exact: true }).last(), p.locator('main h1').first(), p.locator('main [data-slot="card"]').filter({ hasText: 'CVSS' }).last(), p.locator('main [data-slot="card"]').filter({ hasText: T('Status flow', 'Luồng trạng thái') }).last()],
     phone: { from: (p) => p.locator('main h1').first(), lead: 6, max: 700 },
   },
-  {
-    section: 'website/use-cases', name: 'my-work', route: '/my-work',
-    around: (p) => [p.locator('main h1').first(), p.locator('main table').first(), p.getByText(/updated|cập nhật/i).last()],
-    phone: { from: (p) => p.locator('main h1').first(), max: 640 },
-  },
-  {
-    section: 'website/use-cases', name: 'organizations', as: 'adminro', route: '/organizations',
-    around: (p) => [p.locator('main h1').first(), p.locator('main table').first()],
-    phone: { from: (p) => p.locator('main h1').first(), max: 640 },
-  },
+  { section: 'website/use-cases', name: 'my-work', width: 1360, route: '/my-work', phone: { from: (p) => p.locator('main h1').first(), max: 640 } },
+  { section: 'website/use-cases', name: 'organizations', as: 'adminro', width: 1360, route: '/organizations', phone: { from: (p) => p.locator('main h1').first(), max: 640 } },
 
-  // The AI screens. The suggestion of ai-result is a stored result written
-  // into the scratch database (demo text); no AI provider is called.
-  {
-    section: 'website', name: 'ai-result', route: '/findings/triage?search=Reflected%20cross-site', height: 1500, width: 1200, until: (p) => p.getByText(/^(Retest is off|Không kiểm tra lại được)/).first(),
-    crop: (p) => p.locator('div').filter({ has: p.getByTestId('triage-ai-card') }).filter({ has: p.getByTestId('triage-decision') }).last(), pad: 20, trim: true,
-    phone: { height: T(1270, 1330), from: (p) => p.locator('main').getByText(/^P[0-3]$/).first(), toBottom: true },
-  },
+  // The AI screens. The answers are stored results written into the scratch
+  // database (demo-seed/sql/60-ai.sql); no AI provider is called.
+  { section: 'website', name: 'ai-result', width: 1360, route: () => codeFindingId && `/findings/${codeFindingId}`, phone: { from: (p) => p.getByText(T("The AI's answer", 'AI trả lời'), { exact: true }).first(), max: 720 } },
+  { section: 'website', name: 'ai-work', width: 1360, route: `/ai-work/${checkId}/results` },
+  { section: 'website', name: 'connect-agent', width: 1360, route: '/settings/mcp' },
+  { section: 'website', name: 'assistant', page: true, assistant: true, width: 1440, height: 900, route: '/findings', open: openQuestion, phone: { open: openQuestion, from: (p) => dialog(p).getByRole('heading').first(), max: 760 } },
   {
     section: 'website', name: 'ai-masking', route: '/settings/ai#ai-masking', height: 1600,
     around: maskingCard, pad: 8, width: 1130, phone: { height: 3600, around: maskingCard },
   },
-  {
-    section: 'website', name: 'ai-use-cases', route: '/settings/ai#ai-use-cases', height: 1600, width: 1130,
-    crop: (p) => p.getByTestId('ai-use-case-triage'), phone: { height: 1600, crop: (p) => p.getByTestId('ai-use-case-triage') },
-  },
+  { section: 'website', name: 'ai-use-cases', width: 1200, route: '/settings/ai/actions', open: openKinds, phone: { height: 1400, open: openKinds, max: 780 } },
 
   // Platform console (its own site). The session is elevated, as the banner in the pictures shows.
-  { section: 'user-guide', name: 'admin-organizations', as: 'admin', route: '/organizations' },
   { section: 'identity', name: 'admin-organization-sso', as: 'admin', route: `/organizations/${alex.tenantId}?tab=sso` },
   {
     // The four SAML steps on one page, on an organization without single sign-on yet.
@@ -968,7 +1046,7 @@ const shots: Shot[] = [
       await page.getByText(/^Set up Microsoft Entra ID/).first().waitFor({ timeout: 15000 })
     },
   },
-  { section: 'console', name: 'overview', as: 'admin', route: '/' },
+  { section: 'console', name: 'overview', as: 'admin', page: true, route: '/' },
   { section: 'console', name: 'health', as: 'admin', route: '/health' },
   { section: 'console', name: 'organizations', as: 'admin', route: '/organizations' },
   { section: 'console', name: 'users', as: 'admin', route: '/users' },
@@ -992,7 +1070,7 @@ const shots: Shot[] = [
   { section: 'console', name: 'limits', as: 'admin', route: '/system/limits' },
   { section: 'identity', name: 'admin-system-signup', as: 'admin', route: '/system/sign-up' },
   {
-    section: 'console', name: 'elevate', as: 'adminro', route: '/',
+    section: 'console', name: 'elevate', as: 'adminro', route: '/', crop: dialog,
     open: async (page) => {
       await page.getByRole('button', { name: /^Elevate/ }).first().click()
       await dialog(page).waitFor()
@@ -1012,7 +1090,7 @@ const shots: Shot[] = [
   },
   {
     // "Delete now" with a second super admin: the request for a second approval.
-    section: 'console', name: 'second-approval', as: 'admin', route: `/organizations/${alex.tenantId}`,
+    section: 'console', name: 'second-approval', as: 'admin', crop: dialog, route: `/organizations/${alex.tenantId}`,
     open: async (page) => {
       await page.getByTestId('org-purge').click()
       const d = dialog(page)
@@ -1030,10 +1108,19 @@ const shots: Shot[] = [
       await dialog(page).getByLabel(/reason/i).first().fill('Closing the account the organization asked to close, ticket OPS-2214').catch(() => {})
     },
   },
-  { section: 'identity', name: 'console-sign-in', as: 'anon', route: '/login', clip: { x: 440, y: 236, width: 560, height: 428 } },
+  { section: 'identity', name: 'console-sign-in', as: 'anon', route: '/login', clip: { x: 360, y: 236, width: 560, height: 428 } },
 ]
 
 // ---------------------------------------------------------------------------
+
+// Vietnamese pictures show what people typed in Vietnamese too. The records are
+// looked up above by their English names; the end of the run puts those back.
+function dataLanguage(sql: string) {
+  if (!process.env.DEMO_PSQL) return
+  const r = spawnSync('sh', ['-c', `${process.env.DEMO_PSQL} -q -v ON_ERROR_STOP=1`], { input: sql, encoding: 'utf8' })
+  if (r.status !== 0) throw new Error(r.stderr)
+}
+if (LANG === 'vi') dataLanguage(toVietnamese())
 
 // CHROME_PATH: a Chromium of another Playwright release, when this one is not installed.
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
@@ -1049,6 +1136,8 @@ for (const shot of shots) {
   await stopPairing()
   if (shot.name === 'ci-wizard-4-waiting') await removeLabsTrust()
 }
+
+consoleMail(false)
 
 // First run of a new member: the set-password page, then two-factor setup.
 // Drew Newhire is created for this (or gets a new link).
@@ -1103,3 +1192,4 @@ if (VARIANT) {
   }
 }
 await browser.close()
+if (LANG === 'vi') dataLanguage(toEnglish())

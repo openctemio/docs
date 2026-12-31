@@ -744,7 +744,7 @@ creating a break-glass ask for a recent sign-in. See
 [CI/CD quickstart](../scanning/ci-quickstart.md) and
 [CI integration](../scanning/ci-integration.md).
 
-![The Connections tab of CI/CD: the GitHub Actions and GitLab CI trusts with their last accepted job, the tokens refused before verification, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci-trust.png)
+![The Connections tab of CI/CD: a token refused before verification, with the reason and the fix, and the organization rules]({{ site.baseurl }}/assets/images/scanning/ci/ci-trust.png)
 *Figure: Discovery, CI/CD.*
 
 - **Connect a CI provider** (button in the page header on every tab, for owners

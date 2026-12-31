@@ -33,8 +33,8 @@ BEGIN
       median_interval_seconds, last_run_at, last_run_status, runs_count, last_default_run_at, last_default_verdict,
       last_default_verdict_at, created_at, updated_at)
     VALUES (gen_random_uuid(), t_id, 'github', iss, '700100203', '.github/workflows/openctem.yml', infra, trust,
-      'example-corp/infra-terraform', 'OpenCTEM code scan', 'main', now() - interval '30 days', 'v0.11.0',
-      '[{"name":"checkov","version":"3.2.0"},{"name":"betterleaks","version":"1.1.0"}]', 86400,
+      'example-corp/infra-terraform', 'OpenCTEM code scan', 'main', now() - interval '30 days', 'v0.7.1',
+      '[{"name":"trivy","version":"0.77.0"},{"name":"betterleaks","version":"1.10.1"}]', 86400,
       now() - interval '3 hours', 'evaluated', 21, now() - interval '3 hours', 'pass', now() - interval '3 hours',
       now() - interval '30 days', now());
   END IF;
@@ -51,7 +51,7 @@ BEGIN
       'refs/heads/main', 'main', substr(md5('infra-terraform'), 1, 40), '', 'main', true, 'push', 'casey-placeholder',
       '9100004001', '1', 'OpenCTEM code scan', 'https://github.com/example-corp/infra-terraform/actions/runs/9100004001',
       'evaluated', 'pass', '{"reasons":[]}'::jsonb, now() - interval '3 hours', 2, 3, now() - interval '3 hours 5 minutes',
-      now() - interval '3 hours', p.id, 'v0.11.0', p.tools
+      now() - interval '3 hours', p.id, 'v0.7.1', p.tools
     FROM ci_pipelines p WHERE p.tenant_id = t_id AND p.repository_asset_id = infra;
   END IF;
   -- The trust has let jobs in (the last one 40 minutes ago).
@@ -79,8 +79,8 @@ BEGIN
       'policy', jsonb_build_object('source', 'tenant', 'mode', 'enforce', 'fail_on_severity', 'high',
         'new_findings_only', true, 'fail_on_kev', true),
       'baseline', jsonb_build_object('branch', 'main', 'known', true)),
-    now() - interval '40 minutes', 3, 5, now() - interval '46 minutes', now() - interval '40 minutes', pipe, 'v0.11.0',
-    '[{"name":"semgrep","version":"1.85.0"},{"name":"trivy","version":"0.56.2"},{"name":"betterleaks","version":"1.1.0"}]');
+    now() - interval '40 minutes', 3, 5, now() - interval '46 minutes', now() - interval '40 minutes', pipe, 'v0.7.1',
+    '[{"name":"opengrep","version":"1.31.0"},{"name":"trivy","version":"0.77.0"},{"name":"betterleaks","version":"1.10.1"}]');
   INSERT INTO ci_run_findings (tenant_id, run_id, fingerprint)
   VALUES (t_id, run_id, 'demo-fp-secret'), (t_id, run_id, 'demo-fp-sqli') ON CONFLICT DO NOTHING;
   UPDATE ci_pipelines SET last_run_at = now() - interval '40 minutes', last_run_id = run_id,

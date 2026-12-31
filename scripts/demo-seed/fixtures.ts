@@ -19,7 +19,7 @@ const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400e3).toISOS
 // Network scan (Nessus v2 XML): hosts, services and their vulnerabilities.
 // ---------------------------------------------------------------------------
 
-interface NessusItem {
+export interface NessusItem {
   port: number
   svc: string
   proto?: string
@@ -33,7 +33,7 @@ interface NessusItem {
   solution?: string
   output?: string
 }
-interface NessusHost {
+export interface NessusHost {
   ip: string
   fqdn: string
   os: string
@@ -110,8 +110,8 @@ const nessusHosts: NessusHost[] = [
 
 const xmlEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export function nessusReport(): Fixture {
-  const hosts = nessusHosts
+export function nessusReport(from: NessusHost[] = nessusHosts, name = 'example-corp-perimeter'): Fixture {
+  const hosts = from
     .map((h) => {
       const items = h.items
         .map(
@@ -135,7 +135,7 @@ ${items}
     })
     .join('\n')
   return {
-    name: 'example-corp-perimeter.nessus',
+    name: `${name}.nessus`,
     type: 'application/xml',
     body: `<?xml version="1.0" ?>
 <NessusClientData_v2>
@@ -151,7 +151,7 @@ ${hosts}
 // Web scan (nuclei JSONL): findings with the HTTP request and response.
 // ---------------------------------------------------------------------------
 
-interface NucleiHit {
+export interface NucleiHit {
   id: string
   name: string
   severity: string
@@ -234,8 +234,8 @@ const nucleiHits: NucleiHit[] = [
   },
 ]
 
-export function nucleiReport(): Fixture {
-  const lines = nucleiHits.map((h, i) => {
+export function nucleiReport(hits: NucleiHit[] = nucleiHits, name = 'example-corp-web.jsonl'): Fixture {
+  const lines = hits.map((h, i) => {
     const url = h.host + (h.path.startsWith(':') ? '' : h.path)
     const host = new URL(h.host).host
     const request = `GET ${h.path.startsWith(':') ? '/' : h.path} HTTP/1.1\r\nHost: ${host}\r\nUser-Agent: Mozilla/5.0 (compatible; OpenCTEM demo)\r\nAccept: */*\r\nConnection: close\r\n\r\n`
@@ -268,14 +268,14 @@ export function nucleiReport(): Fixture {
       timestamp: new Date(Date.now() - (7200 - i * 30) * 1000).toISOString(),
     })
   })
-  return { name: 'example-corp-web.jsonl', type: 'application/x-ndjson', body: lines.join('\n') + '\n' }
+  return { name, type: 'application/x-ndjson', body: lines.join('\n') + '\n' }
 }
 
 // ---------------------------------------------------------------------------
 // Code: SAST (SARIF) and dependencies, secrets and IaC (trivy file-system scan)
 // ---------------------------------------------------------------------------
 
-interface SastHit {
+export interface SastHit {
   rule: string
   name: string
   level: 'error' | 'warning' | 'note'
@@ -285,6 +285,17 @@ interface SastHit {
   line: number
   snippet: string
   message: string
+  // A data-flow finding: the steps from the source to the sink, and the code
+  // block they are all in.
+  flow?: FlowStep[]
+  context?: { startLine: number; text: string }
+}
+
+interface FlowStep {
+  line: number
+  snippet: string
+  message: string
+  kind: 'source' | 'sink'
 }
 
 export function sarifReport(repo: string, hits: SastHit[], commit: string): Fixture {
@@ -296,14 +307,26 @@ export function sarifReport(repo: string, hits: SastHit[], commit: string): Fixt
     defaultConfiguration: { level: h.level },
     properties: { tags: ['security', h.cwe], 'security-severity': { critical: '9.5', high: '8.0', medium: '5.5', low: '3.0' }[h.sev] },
   }))
+  const location = (h: SastHit, line: number, snippet: string) => ({
+    artifactLocation: { uri: h.path },
+    region: { startLine: line, endLine: line, snippet: { text: snippet } },
+    contextRegion: h.context && {
+      startLine: h.context.startLine,
+      endLine: h.context.startLine + h.context.text.split('\n').length - 1,
+      snippet: { text: h.context.text },
+    },
+  })
   const results = hits.map((h) => ({
     ruleId: h.rule,
     level: h.level,
     message: { text: h.message },
-    locations: [{ physicalLocation: { artifactLocation: { uri: h.path }, region: { startLine: h.line, endLine: h.line, snippet: { text: h.snippet } } } }],
+    locations: [{ physicalLocation: location(h, h.line, h.snippet) }],
+    codeFlows: h.flow && [
+      { threadFlows: [{ locations: h.flow.map((s) => ({ location: { physicalLocation: location(h, s.line, s.snippet), message: { text: s.message } }, kinds: [s.kind] })) }] },
+    ],
   }))
   return {
-    name: `${repo.split('/').pop()}-semgrep.sarif`,
+    name: `${repo.split('/').pop()}-opengrep.sarif`,
     type: 'application/json',
     body: JSON.stringify(
       {
@@ -311,7 +334,7 @@ export function sarifReport(repo: string, hits: SastHit[], commit: string): Fixt
         $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
         runs: [
           {
-            tool: { driver: { name: 'semgrep', version: '1.85.0', rules } },
+            tool: { driver: { name: 'opengrep', version: '1.31.0', rules } },
             versionControlProvenance: [{ repositoryUri: `https://${repo}`, branch: 'main', revisionId: commit }],
             results,
           },
@@ -323,8 +346,39 @@ export function sarifReport(repo: string, hits: SastHit[], commit: string): Fixt
   }
 }
 
+const ORDERS_SINK = 'const rows = await db.query(`SELECT * FROM orders WHERE customer_id = ${customer}`)'
+
 export const webAppSast: SastHit[] = [
-  { rule: 'javascript.express.security.injection.tainted-sql-string', name: 'Tainted SQL string', level: 'error', sev: 'high', cwe: 'CWE-89', path: 'src/routes/orders.ts', line: 57, snippet: 'db.query(`SELECT * FROM orders WHERE customer_id = ${req.query.customer}`)', message: 'User input from req.query flows into a SQL string. Use a parameterised query.' },
+  {
+    rule: 'javascript.express.security.injection.tainted-sql-string', name: 'Tainted SQL string', level: 'error', sev: 'high', cwe: 'CWE-89', path: 'src/routes/orders.ts', line: 57,
+    snippet: ORDERS_SINK,
+    message: 'User input from req.query flows into a SQL string. Use a parameterised query.',
+    flow: [
+      { line: 52, snippet: 'const customer = req.query.customer', message: 'Source: the customer parameter of the request', kind: 'source' },
+      { line: 57, snippet: ORDERS_SINK, message: 'Sink: the value is joined into the SQL string', kind: 'sink' },
+    ],
+    context: {
+      startLine: 47,
+      text: [
+        '// GET /orders?customer=<id>',
+        "router.get('/orders', requireSession, async (req, res) => {",
+        '  const page = Number(req.query.page ?? 1)',
+        '  const limit = 20',
+        '  const offset = (page - 1) * limit',
+        '  const customer = req.query.customer',
+        '',
+        '  if (!customer) {',
+        "    return res.status(400).json({ error: 'customer is required' })",
+        '  }',
+        `  ${ORDERS_SINK}`,
+        '',
+        '  res.json({ page, limit, offset, orders: rows })',
+        '})',
+        '',
+        'export default router',
+      ].join('\n'),
+    },
+  },
   { rule: 'javascript.react.security.audit.react-dangerouslysetinnerhtml', name: 'dangerouslySetInnerHTML with user content', level: 'warning', sev: 'medium', cwe: 'CWE-79', path: 'src/components/ReviewBody.tsx', line: 22, snippet: '<div dangerouslySetInnerHTML={{ __html: review.body }} />', message: 'Rendering user-controlled HTML can lead to cross-site scripting.' },
   { rule: 'javascript.lang.security.audit.insecure-random', name: 'Insecure randomness for a token', level: 'note', sev: 'low', cwe: 'CWE-330', path: 'src/lib/reset-token.ts', line: 9, snippet: 'const token = Math.random().toString(36).slice(2)', message: 'Math.random() is not a cryptographically secure source. Use crypto.randomBytes.' },
   { rule: 'javascript.jsonwebtoken.security.jwt-none-alg', name: 'JWT verification accepts the none algorithm', level: 'error', sev: 'high', cwe: 'CWE-347', path: 'src/middleware/auth.ts', line: 31, snippet: "jwt.verify(token, key, { algorithms: ['HS256', 'none'] })", message: "Accepting the 'none' algorithm lets a client forge tokens." },
@@ -376,7 +430,9 @@ export function trivyReport(
   misconf: { target: string; type: string; items: Misconf[] }[],
   secrets: { target: string; items: Secret[] }[]
 ): Fixture {
-  const purlType = lockfile?.type === 'gomod' ? 'golang' : lockfile?.type === 'pip' ? 'pypi' : 'npm'
+  const purlType = lockfile?.type === 'gomod' ? 'golang' : lockfile?.type === 'pip' ? 'pypi' : lockfile?.type === 'pom' ? 'maven' : 'npm'
+  // A Maven name is group:artifact; its PURL separates them with a slash.
+  const purl = (name: string, version: string) => `pkg:${purlType}/${name.replace(':', '/')}@${version}`
   const results: any[] = []
   if (lockfile) {
     results.push({
@@ -387,7 +443,7 @@ export function trivyReport(
         ID: `${p.name}@${p.version}`,
         Name: p.name,
         Version: p.version,
-        Identifier: { PURL: `pkg:${purlType}/${p.name}@${p.version}` },
+        Identifier: { PURL: purl(p.name, p.version) },
         Licenses: [p.license],
         Relationship: p.direct === false ? 'indirect' : 'direct',
       })),
@@ -395,7 +451,7 @@ export function trivyReport(
         VulnerabilityID: v.id,
         PkgID: `${v.pkg}@${v.installed}`,
         PkgName: v.pkg,
-        PkgIdentifier: { PURL: `pkg:${purlType}/${v.pkg}@${v.installed}` },
+        PkgIdentifier: { PURL: purl(v.pkg, v.installed) },
         InstalledVersion: v.installed,
         FixedVersion: v.fixed,
         Status: 'fixed',
@@ -485,6 +541,94 @@ export const paymentsDeps = {
     { id: 'CVE-2023-45288', pkg: 'golang.org/x/net', installed: '0.17.0', fixed: '0.23.0', sev: 'medium', title: 'net/http: unlimited CONTINUATION frames cause denial of service', score: 5.3, cwe: 'CWE-400' },
     { id: 'CVE-2023-44487', pkg: 'google.golang.org/grpc', installed: '1.58.2', fixed: '1.58.3', sev: 'high', title: 'HTTP/2 rapid reset can cause excessive work in a server', score: 7.5, cwe: 'CWE-400' },
   ],
+}
+
+// Dependencies of the other repositories of Example Corp: public packages with
+// their published advisories, several of them in more than one repository.
+const lib = (name: string, version: string, license = 'MIT', direct = true): Pkg => ({ name, version, license, direct })
+const adv = (id: string, pkg: string, installed: string, fixed: string, sev: string, score: number, cwe: string, title: string): Vuln => ({ id, pkg, installed, fixed, sev, title, score, cwe })
+const lockfile = (target: string, type: string, packages: Pkg[], vulns: Vuln[] = []) => ({ target, type, packages, vulns })
+
+export const extraDeps: Record<string, { target: string; type: string; packages: Pkg[]; vulns: Vuln[] }> = {
+  'github.com/example-corp/mobile-api': lockfile(
+    'package-lock.json',
+    'npm',
+    [
+      lib('express', '4.18.2'), lib('axios', '1.5.1'), lib('lodash', '4.17.21'), lib('jsonwebtoken', '9.0.2'),
+      lib('zod', '3.22.4'), lib('pg', '8.11.3'), lib('dotenv', '16.3.1', 'BSD-2-Clause'), lib('helmet', '7.0.0'),
+      lib('cors', '2.8.5'), lib('pino', '8.15.1'), lib('follow-redirects', '1.15.6', 'MIT', false),
+    ],
+    [adv('CVE-2023-45857', 'axios', '1.5.1', '1.6.0', 'medium', 6.5, 'CWE-352', 'axios: XSRF token sent to other hosts')]
+  ),
+  'github.com/example-corp/admin-portal': lockfile(
+    'package-lock.json',
+    'npm',
+    [
+      lib('react', '18.2.0'), lib('react-dom', '18.2.0'), lib('next', '14.1.0'), lib('axios', '0.21.1'),
+      lib('lodash', '4.17.20'), lib('date-fns', '2.30.0'), lib('webpack', '5.75.0'), lib('minimist', '1.2.5', 'MIT', false),
+      lib('postcss', '8.4.30', 'MIT', false), lib('semver', '7.5.4', 'ISC', false),
+    ],
+    [
+      adv('CVE-2021-44906', 'minimist', '1.2.5', '1.2.6', 'critical', 9.8, 'CWE-1321', 'minimist: prototype pollution'),
+      adv('CVE-2023-28154', 'webpack', '5.75.0', '5.76.0', 'critical', 9.8, 'CWE-668', 'webpack: cross-realm object access'),
+      adv('CVE-2023-44270', 'postcss', '8.4.30', '8.4.31', 'medium', 5.3, 'CWE-74', 'postcss: line return parsing error'),
+      adv('CVE-2021-23337', 'lodash', '4.17.20', '4.17.21', 'high', 7.2, 'CWE-94', 'lodash: command injection via template'),
+    ]
+  ),
+  'github.com/example-corp/identity-service': lockfile(
+    'go.mod',
+    'gomod',
+    [
+      lib('golang.org/x/crypto', '0.17.0', 'BSD-3-Clause'), lib('golang.org/x/net', '0.19.0', 'BSD-3-Clause'),
+      lib('github.com/go-chi/chi/v5', '5.0.10'), lib('github.com/golang-jwt/jwt/v5', '5.0.0'),
+      lib('github.com/redis/go-redis/v9', '9.3.0', 'BSD-2-Clause'), lib('github.com/jackc/pgx/v5', '5.5.1'), lib('go.uber.org/zap', '1.26.0'),
+    ],
+    [adv('CVE-2023-45288', 'golang.org/x/net', '0.19.0', '0.23.0', 'medium', 5.3, 'CWE-400', 'net/http2: CONTINUATION frames flood')]
+  ),
+  'gitlab.com/example-corp/notification-worker': lockfile(
+    'requirements.txt',
+    'pip',
+    [
+      lib('celery', '5.3.4', 'BSD-3-Clause'), lib('redis', '5.0.1'), lib('requests', '2.31.0', 'Apache-2.0'), lib('jinja2', '3.1.2', 'BSD-3-Clause'),
+      lib('pydantic', '2.4.2'), lib('urllib3', '2.0.6', 'MIT', false), lib('pyyaml', '6.0.1'),
+    ],
+    [
+      adv('CVE-2024-22195', 'jinja2', '3.1.2', '3.1.3', 'medium', 6.1, 'CWE-79', 'jinja2: HTML attribute injection'),
+      adv('CVE-2023-45803', 'urllib3', '2.0.6', '2.0.7', 'medium', 4.2, 'CWE-200', 'urllib3: request body kept after a redirect'),
+    ]
+  ),
+  'gitlab.com/example-corp/billing-jobs': lockfile(
+    'requirements.txt',
+    'pip',
+    [
+      lib('requests', '2.32.3', 'Apache-2.0'), lib('sqlalchemy', '2.0.21'), lib('cryptography', '41.0.3', 'Apache-2.0'),
+      lib('boto3', '1.28.57', 'Apache-2.0'), lib('gunicorn', '21.2.0'), lib('python-dateutil', '2.8.2', 'Apache-2.0'),
+    ],
+    [
+      adv('CVE-2023-49083', 'cryptography', '41.0.3', '41.0.6', 'high', 7.5, 'CWE-476', 'cryptography: NULL dereference loading PKCS7'),
+      adv('CVE-2024-1135', 'gunicorn', '21.2.0', '22.0.0', 'high', 7.5, 'CWE-444', 'gunicorn: HTTP request smuggling'),
+    ]
+  ),
+  'github.com/example-corp/search-indexer': lockfile(
+    'pom.xml',
+    'pom',
+    [
+      lib('org.apache.logging.log4j:log4j-core', '2.14.1', 'Apache-2.0'), lib('com.fasterxml.jackson.core:jackson-databind', '2.13.4', 'Apache-2.0'),
+      lib('org.yaml:snakeyaml', '1.33', 'Apache-2.0', false), lib('com.google.guava:guava', '31.1-jre', 'Apache-2.0'),
+      lib('io.netty:netty-codec-http2', '4.1.97.Final', 'Apache-2.0', false), lib('org.slf4j:slf4j-api', '2.0.9'),
+      lib('org.elasticsearch.client:elasticsearch-rest-client', '8.10.2', 'Apache-2.0'),
+    ],
+    [
+      adv('CVE-2021-44228', 'org.apache.logging.log4j:log4j-core', '2.14.1', '2.17.1', 'critical', 10, 'CWE-502', 'log4j: remote code execution through JNDI lookups'),
+      adv('CVE-2022-1471', 'org.yaml:snakeyaml', '1.33', '2.0', 'high', 8.3, 'CWE-502', 'snakeyaml: unsafe deserialization'),
+      adv('CVE-2023-2976', 'com.google.guava:guava', '31.1-jre', '32.0.0-jre', 'medium', 5.5, 'CWE-552', 'guava: insecure temporary directory'),
+      adv('CVE-2023-44487', 'io.netty:netty-codec-http2', '4.1.97.Final', '4.1.100.Final', 'high', 7.5, 'CWE-400', 'HTTP/2 rapid reset'),
+    ]
+  ),
+  'github.com/example-corp/docs-site': lockfile('package-lock.json', 'npm', [
+    lib('astro', '3.6.4'), lib('tailwindcss', '3.3.5'), lib('postcss', '8.4.31', 'MIT', false),
+    lib('react', '18.2.0'), lib('marked', '9.1.6'), lib('sharp', '0.32.6', 'Apache-2.0'),
+  ]),
 }
 
 export const infraMisconf = [
