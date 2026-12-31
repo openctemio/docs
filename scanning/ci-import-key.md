@@ -12,7 +12,7 @@ description: Send scan reports from a scheduled job or a CI system without OIDC,
 A job that cannot use the CI runner identity (a scheduled task, a CI system
 without OIDC, a scanner on a server) sends its reports with an **import-only
 key**: a service account key that can only send reports and read their
-result. Needs OpenCTEM v0.35.0 or later.
+result.
 
 Prefer [Upload existing reports](ci-upload.md) when your CI system issues OIDC
 tokens: it stores no secret at all.
@@ -24,10 +24,10 @@ tokens: it stores no secret at all.
 
 Owners and administrators only.
 
-1. **Organization settings > People > Service accounts**: create a service account for the job (for
+1. **Settings > People > Service accounts**: create a service account for the job (for
    example `Nightly scan import`).
 2. Give it a role with **Update findings**, **Manage assets**, **Import
-   assets** and **View findings** (**Organization settings > People > Roles**).
+   assets** and **View findings** (**Settings > People > Roles**).
 3. Open the service account, **Generate key**, and set **Key can** to
    **Import only**.
 4. Optional: **Asset group** (findings land only on that group's assets) and
