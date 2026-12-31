@@ -339,9 +339,10 @@ async function phoneClip(page: Page, phone: Phone) {
     }, { top, max: Math.min(phone.max ?? 700, vh - top) })
     return { x: 0, y: top, width: page.viewportSize()!.width, height }
   }
-  const height = await page.evaluate(({ top, max }) => {
+  const height = await from.evaluate((start, { top, max }) => {
     const spans: [number, number][] = []
-    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+    // Beside a sheet only the sheet counts, not the page behind it.
+    for (const el of Array.from((start.closest('[role="dialog"]') ?? document.body).querySelectorAll('*'))) {
       const atom = el.matches('tr, li, button, a, input, svg, img, canvas, label, [role="tab"], [data-slot="badge"]') || Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim())
       if (!atom) continue
       const r = el.getBoundingClientRect()
@@ -618,7 +619,7 @@ const openValidationTab = async (page: Page) => {
   await page.getByRole('tab', { name: T('Validation', 'Xác thực') }).first().click()
 }
 const openPath = async (page: Page) => {
-  await page.getByRole('row').filter({ hasText: 'app-01.example.com' }).first().click()
+  await (PHONE ? page.locator('main').getByText('app-01.example.com').first() : page.getByRole('row').filter({ hasText: 'app-01.example.com' }).first()).click()
   await dialog(page).waitFor()
 }
 const openQuestion = async (page: Page) => {
@@ -766,9 +767,9 @@ const shots: Shot[] = [
     section: 'user-guide', name: 'scoping-overview', route: '/scoping',
     open: (page) => page.getByRole('button', { name: /^checklist/i }).first().click(),
   },
-  { section: 'scanning', name: 'easm-overview', route: '/attack-surface' },
-  { section: 'scanning', name: 'easm-certificates', route: '/attack-surface/certificates' },
-  { section: 'scanning', name: 'page-changes', route: '/attack-surface/pages' },
+  { section: 'scanning', name: 'easm-overview', width: 1360, route: '/attack-surface' },
+  { section: 'scanning', name: 'easm-certificates', width: 1360, route: '/attack-surface/certificates' },
+  { section: 'scanning', name: 'page-changes', width: 1360, route: '/attack-surface/pages' },
 
   // Discovery
   { section: 'user-guide', name: 'assets-inventory', route: '/assets' },
@@ -985,7 +986,7 @@ const shots: Shot[] = [
   },
   { section: 'api', name: 'mcp-device-code', route: '/oauth/device', authCard: true },
   {
-    section: 'user-guide', name: 'mcp-consent', route: '/', crop: 'main', pad: 24, height: 1400,
+    section: 'user-guide', name: 'mcp-consent', route: '/', crop: 'main', pad: 16, height: 1400,
     open: async (page) => {
       await page.goto(WEB + (await consentUrl()))
       await page.waitForURL(/\/oauth\/consent/, { timeout: 20000 })
@@ -1000,22 +1001,22 @@ const shots: Shot[] = [
   { section: 'website', name: 'exposure-flow-light', width: 1440, trim: true, route: '/', open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
   { section: 'website', name: 'exposure-flow-dark', width: 1440, trim: true, route: '/', dark: true, open: openOperations, crop: flowCard, phone: { height: 1600, crop: flowCard, until: stageHealth } },
   { section: 'website', name: 'scope-entries', width: 1360, route: '/scope' },
-  { section: 'website', name: 'assets-domains', width: 1360, route: '/assets?types=domain,subdomain' },
+  { section: 'website', name: 'assets-domains', width: LANG === 'vi' ? 1480 : 1360, route: '/assets?types=domain,subdomain' },
   // One path of several steps, with the findings on it.
-  { section: 'website', name: 'exposure-chains', width: 1360, height: 820, route: '/attack-paths', open: openPath, crop: dialog, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 720 } },
+  { section: 'website', name: 'exposure-chains', clip: { x: 257, y: 0, width: 1183, height: 820 }, width: 1440, height: 820, route: '/attack-paths', open: openPath, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 620 } },
   // One finding with its retests.
   { section: 'website', name: 'retest-queue', width: 1360, route: () => retestedId && `/findings/${retestedId}`, open: openValidationTab, phone: { from: (p) => p.getByRole('tablist').first(), max: 720 } },
   { section: 'website', name: 'remediation', width: 1360, route: '/remediation' },
-  { section: 'website', name: 'attack-surface', width: 1360, route: '/attack-surface', phone: { crop: postureCard, height: 1200 } },
-  { section: 'website', name: 'certificates', width: 1360, route: '/attack-surface/certificates' },
+  { section: 'website', name: 'attack-surface', width: LANG === 'vi' ? 1480 : 1360, route: '/attack-surface', phone: { crop: postureCard, height: 1200 } },
+  { section: 'website', name: 'certificates', width: LANG === 'vi' ? 1480 : 1360, route: '/attack-surface/certificates' },
   { section: 'website', name: 'ready-to-close', width: 1360, route: '/findings/ready-to-close' },
   { section: 'website', name: 'ci-cd', width: 1360, route: '/ci-cd', phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
   { section: 'website', name: 'components', width: 1360, route: '/components', phone: { from: (p) => p.getByText(T('All packages', 'Tất cả gói'), { exact: true }).first(), max: 780 } },
-  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, width: 1360, max: 960, phone: { from: (p) => p.getByRole('tablist').first(), max: 780 } },
+  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, width: 1360, max: 960, phone: { from: (p) => p.getByText(T('Data flow path', 'Đường đi của dữ liệu')).first(), height: 1200, max: 545 } },
 
   // The website's use-case pictures: one part of a screen each.
-  { section: 'website/use-cases', name: 'programme', width: 1360, route: '/insights/program-health' },
-  { section: 'website/use-cases', name: 'attack-surface', width: 1360, max: 900, route: '/attack-surface/posture' },
+  { section: 'website/use-cases', name: 'programme', width: 1360, max: LANG === 'vi' ? 760 : 660, route: '/insights/program-health', phone: { height: 1400, max: 900, atRow: true } },
+  { section: 'website/use-cases', name: 'attack-surface', width: LANG === 'vi' ? 1480 : 1360, max: 900, route: '/attack-surface/posture' },
   {
     section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`, width: 1440, height: 900,
     around: (p) => [dialog(p).getByRole('heading').first(), dialog(p).locator('dd').last()], pad: 24,
@@ -1034,12 +1035,12 @@ const shots: Shot[] = [
   { section: 'website', name: 'ai-result', width: 1360, route: () => codeFindingId && `/findings/${codeFindingId}`, phone: { from: (p) => p.getByText(T("The AI's answer", 'AI trả lời'), { exact: true }).first(), max: 720 } },
   { section: 'website', name: 'ai-work', width: 1360, route: `/ai-work/${checkId}/results` },
   { section: 'website', name: 'connect-agent', width: 1360, max: 900, route: '/settings/mcp' },
-  { section: 'website', name: 'assistant', page: true, assistant: true, width: 1440, height: 900, route: '/findings', open: openQuestion, phone: { open: openQuestion, from: (p) => dialog(p).getByRole('heading').first(), max: 760 } },
+  { section: 'website', name: 'assistant', page: true, assistant: true, width: 1440, height: 900, route: '/findings', open: openQuestion, phone: { open: openQuestion, from: (p) => dialog(p).getByRole('heading').first(), height: 800, toBottom: true } },
   {
     section: 'website', name: 'ai-masking', route: '/settings/ai#ai-masking', height: 1600,
-    around: maskingCard, pad: 8, width: 1130, phone: { height: 3600, around: maskingCard },
+    around: maskingCard, pad: 8, width: 1130, phone: { height: 3600, around: maskingCard, pad: 6 },
   },
-  { section: 'website', name: 'ai-use-cases', width: 1200, route: '/settings/ai/actions', open: openKinds, phone: { height: 1400, open: openKinds, max: 780 } },
+  { section: 'website', name: 'ai-use-cases', width: 1200, route: '/settings/ai/actions', open: openKinds, phone: { height: 1400, open: openKinds, max: 860 } },
 
   // Platform console (its own site). The session is elevated, as the banner in the pictures shows.
   { section: 'identity', name: 'admin-organization-sso', as: 'admin', route: `/organizations/${alex.tenantId}?tab=sso` },

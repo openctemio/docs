@@ -98,6 +98,7 @@ export const words: Record<string, string> = {
   'The response allows an unknown origin together with credentials.': 'Phản hồi cho phép origin lạ kèm thông tin đăng nhập.',
   'The response has no Strict-Transport-Security header.': 'Phản hồi không có header Strict-Transport-Security.',
   'The recorded output shows the affected version.': 'Kết quả đã lưu cho thấy phiên bản bị ảnh hưởng.',
+  'Backup file removed from the web server; the next check no longer finds it.': 'Đã xóa tệp sao lưu khỏi máy chủ web; lần kiểm tra sau không còn thấy.',
   'Reproduced from the scanner request.': 'Gửi lại yêu cầu của máy quét, kết quả vẫn như cũ.',
   'The request that showed the weakness no longer does.': 'Yêu cầu từng cho thấy điểm yếu nay không còn kết quả đó.',
   'The backup file is still served after the first fix.': 'Sau lần sửa đầu, máy chủ vẫn trả về tệp sao lưu.',

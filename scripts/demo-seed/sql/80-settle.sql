@@ -137,3 +137,5 @@ ON CONFLICT (id) DO UPDATE SET created_at = EXCLUDED.created_at;
 -- The page reads the stored result, not the columns beside it.
 UPDATE validation_evidence SET evidence = jsonb_build_object('ExecutorKind', executor_kind, 'Technique', COALESCE(technique, ''), 'Outcome', outcome, 'Summary', summary, 'StartedAt', created_at - interval '40 seconds', 'EndedAt', created_at)
 WHERE evidence = '{}'::jsonb AND tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp');
+UPDATE findings SET resolution = 'Backup file removed from the web server; the next check no longer finds it.'
+WHERE title = 'Backup File - Exposed' AND status = 'resolved' AND tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp');

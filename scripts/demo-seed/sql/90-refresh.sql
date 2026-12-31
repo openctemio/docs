@@ -38,7 +38,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 UPDATE commands c SET window_hold = NULL, window_closed_at = NULL, lease_expires_at = now() + interval '1 day', withheld_reason = NULL, withheld_at = NULL, last_progress_at = now(),
-  progress_done = 14, progress_total = 32
+  progress_done = 3, progress_total = 7
 FROM scan_run_steps s, scan_runs r WHERE s.command_id = c.id AND r.id = s.scan_run_id AND r.status = 'running' AND c.status = 'running';
 
 UPDATE scan_runs r SET deadline_at = now() + interval '1 day'
