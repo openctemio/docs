@@ -61,18 +61,20 @@ Retention is automatic only where the table says so. Everything else stays until
 | Priority classification history | 180 days | no |
 | AI context masking maps | Purged after `AI_MASK_MAP_TTL` (default 168 hours) | yes |
 | Pentest request/responses | As long as the finding (the evidence retention does not delete them); their secret values expire with the organization's evidence secret retention | no |
+| Questions and answers of the AI assistant | 30 days | per organization, 1 to 365 days |
 | In-app notifications | 90 days | no |
 | Notification delivery queue | Delivered 7 days, failed 30 days, event history 90 days | no |
 | Soft-deleted assets | Permanently deleted after 30 days, unless findings still reference them. Their links (relationships, groups, owners, access) are kept until then, so that a delete can be undone; erasing a person also removes them from these | no |
 | Scanner output stored on findings | Cleared 365 days after the finding was closed (the finding stays) | no |
 | Evidence files of deleted findings or campaigns, and uploads never linked to one | 7 days after the deletion (`STORAGE_ORPHAN_GRACE_DAYS`); unlinked uploads 24 hours (`STORAGE_UNLINKED_RETENTION_HOURS`); `0` keeps them | yes |
-| Report data a sensor abandoned, or that expired or failed | Payloads emptied when abandoned or expired; the rows deleted after 7 days | no |
+| Scan reports that could not be saved | The encrypted report 30 days from its first failure, so that it can run again. Reports a sensor abandoned or that expired are emptied at once and their rows deleted after 30 days | no |
 | Secret values captured as evidence | 30 days | per organization, 1 to 365 days |
 | Evidence records | 365 days | no |
 | Per-task sensor logs | 14 days | no |
 | Scan run timelines | 30 days | no |
 | Scan run logs (which hosts a scan task contacted and when, and the address the traffic left from) | 400 days, then moved to history tables, not deleted | no |
 | Screenshots of web assets | 30 days; the captured page text 365 days | no |
+| Page changes found by the page watch | 180 days | no |
 | Asset change timeline | `ASSET_CHANGE_RETENTION_DAYS`, 400 days by default, at least 30 | yes |
 | Automation runs | 180 days; simulated runs 30 days | no |
 | Sensor activity events | 90 days | no |
