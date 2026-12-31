@@ -31,7 +31,7 @@ How an agent checks a finding step by step, with and without Jira, is on
 
 ## Before the first connection: who can use AI
 
-An application or an API key works only for a person on the list **Organization settings > AI >
+An application or an API key works only for a person on the list **Settings > AI >
 Who can use AI**. The list is empty after an upgrade and in a new organization, for owners and administrators too, until
 an owner or administrator adds people or groups. **Use AI** is enough.
 
@@ -69,7 +69,7 @@ You need an OpenCTEM account in the organization. You do not need to be an admin
 
 ### Find the server URL
 
-Open **Organization settings > AI > Outside AI apps (MCP)**. The **Connect** tab asks **Where does your AI run?** and then
+Open **Settings > AI > Outside AI apps (MCP)**. The **Connect** tab asks **Where does your AI run?** and then
 shows only the steps of your answer, with values to copy:
 
 | Answer | For |
@@ -96,7 +96,7 @@ sign in.
 platform administrator must change it.
 
 ![The Outside AI apps (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
-*Figure: Organization settings, AI, Outside AI apps (MCP), Connect tab.*
+*Figure: Settings, AI, Outside AI apps (MCP), Connect tab.*
 
 ### Does it need a public address?
 
@@ -553,7 +553,7 @@ connection ends when:
 
 ## Manage and disconnect your connections
 
-Open **Organization settings > You > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
+Open **Settings > You > My connected AI apps** (`/settings/me/connected-apps`). Each row shows the application name and where it is published (or the
 **Unverified** badge), the access it holds (for example **Findings** or **Read for you**),
 when it was connected, when it was last used and from which address, and when it ends.
 
@@ -575,7 +575,7 @@ disconnect it and tell your administrator.
 
 ## Approve applications and set the policy
 
-Administrators manage MCP under **Organization settings > AI > Outside AI apps (MCP)**. The page has four tabs:
+Administrators manage MCP under **Settings > AI > Outside AI apps (MCP)**. The page has four tabs:
 
 | Tab | Who sees it | What is on it |
 |---|---|---|
@@ -607,7 +607,7 @@ this application**. This is the secure default. Claude on the web is an applicat
 This is the recommended way. A member who is blocked sends a request from the consent screen, and
 you decide it:
 
-1. Open **Organization settings > AI > Outside AI apps (MCP) > Applications**. **Access requests** lists each
+1. Open **Settings > AI > Outside AI apps (MCP) > Applications**. **Access requests** lists each
    waiting request: the application, the publisher, who asked first, how many requests there are,
    when, and **Asks for:** the access it wants.
 2. Check that you recognize the publisher and want that service in the organization.
@@ -678,7 +678,7 @@ Every change to the policy is written to the audit log.
 
 ### When AI has to ask
 
-**Organization settings > AI > When AI has to ask** is one choice for the whole organization. From v0.38.4:
+**Settings > AI > When AI has to ask** is one choice for the whole organization. From v0.38.4:
 
 | Choice | What happens |
 |---|---|
@@ -726,7 +726,7 @@ who, which application, access, last use and expiry. Choose **Disconnect** to en
 
 ## Audit log
 
-OpenCTEM writes these events to **Organization settings > Security > Audit log** (resource type `mcp_grant`
+OpenCTEM writes these events to **Settings > Security > Audit log** (resource type `mcp_grant`
 unless noted):
 
 | Event | When |
@@ -828,7 +828,7 @@ persuaded, so use the assistant in a way that limits the damage.
 | `403 Your organization does not allow API keys on the MCP server` | **API keys on the MCP server** is off. | Use OAuth, or ask an administrator. |
 | `403 IP_NOT_ALLOWED` | The organization's IP allowlist applies to MCP like the REST API. | Connect from an allowed network. |
 | `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. From v0.36.1 one person also has 3600 per hour over all their connections. | Wait; reduce automated polling. |
-| `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Organization settings > AI > Who can use AI**. No new sign-in is needed. |
+| `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Settings > AI > Who can use AI**. No new sign-in is needed. |
 | `ai_act_off` | Your organization does not let AI do this. | Do it in OpenCTEM, or ask an administrator about **When AI has to ask**. |
 | `rate_limited` on a change | The application made 100 changes in an hour or 500 in a day for you. | Wait for the time the answer names. |
 | "The user has this right; only this connection does not carry it" | You may do it, the application may not. | Do it in OpenCTEM, or [connect the application again](#connected-with-v0381-or-older) and [allow more](#how-much-it-may-do). |

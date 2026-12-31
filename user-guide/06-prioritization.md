@@ -39,7 +39,7 @@ The pages are under **Prioritization** in the sidebar: **Attack paths** (up to
 v0.36.x also **Exposure chains**), **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
 **Detections**, **Business impact**, **Compensating controls** and **Priority
 rules**. The asset
-risk score is tuned under **Organization settings › Findings and assets › Risk scoring**.
+risk score is tuned under **Settings › Findings and assets › Risk scoring**.
 
 ## Priority classes
 
@@ -354,7 +354,7 @@ automatically in the background.
 
 ## Risk scoring
 
-**Organization settings › Findings and assets › Risk scoring** (`/settings/risk-scoring`) sets how each
+**Settings › Findings and assets › Risk scoring** (`/settings/risk-scoring`) sets how each
 **asset's risk score** (0 to 100) is computed. The score answers "how urgently
 does this asset need work". It is shown across the console and drives pages
 such as Business impact.

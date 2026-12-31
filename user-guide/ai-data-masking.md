@@ -1,10 +1,10 @@
 ---
-title: "Organization settings > AI > AI settings: data masking"
+title: "Settings > AI > AI settings: data masking"
 parent: User guide
 nav_order: 10.6
 ---
 
-# Organization settings > AI > AI settings: data masking
+# Settings > AI > AI settings: data masking
 
 Before OpenCTEM sends a finding to an AI model, it replaces your real hosts, addresses, people and
 other identifiers with typed placeholders (from v0.36.1 you can allow real data for
@@ -15,7 +15,7 @@ mapping never leaves the platform.
 An AI agent's analysis, AI triage, the [assistant](../api/assistant.md) and the preview below are
 masked this way. Applications connected over [MCP](../api/mcp.md) are not: they get the data itself,
 with secrets redacted, and send it to their own model. AI triage applies the
-same masking policy, and fields above the use case's data ceiling are withheld. The **Organization settings > AI > AI settings** page (**Limits and data** tab, **Data masking**) has been in the console since v0.16.0. The policy is
+same masking policy, and fields above the use case's data ceiling are withheld. The **Settings > AI > AI settings** page (**Limits and data** tab, **Data masking**) has been in the console since v0.16.0. The policy is
 also read and changed through the API (`GET` and `PUT /api/v1/organization/settings/ai/masking`,
 and `POST .../masking/preview`).
 
@@ -45,7 +45,7 @@ back, even if the model repeats the placeholder. The model only learns its type 
 
 ## Your settings
 
-**Organization settings > AI > AI settings > Limits and data > Data masking** (owners and administrators; changing it needs a recent sign-in):
+**Settings > AI > AI settings > Limits and data > Data masking** (owners and administrators; changing it needs a recent sign-in):
 
 - **Per-class switches** for **Host names and domains**, **IP addresses and networks**,
   **E-mail addresses**, **User names**, URL ids and parameters, **Organization names** and
@@ -77,7 +77,7 @@ turns this on. It is possible for two models only:
 
 Turn it on:
 
-1. Open **Organization settings > AI > AI settings > Limits and data > Data masking**.
+1. Open **Settings > AI > AI settings > Limits and data > Data masking**.
 2. Turn on **Send real data to this model**. Read where the data goes, confirm that the model runs
    under your control (for the platform's model, that you agree the named operator gets your data),
    and choose **Send**. A recent sign-in is asked for.
@@ -160,9 +160,9 @@ Masking lowers the risk of sending data to a provider; it does not remove it.
 
 ## Related
 
-- [Organization settings > AI > AI settings: use cases](ai-use-cases.md)
-- [Organization settings > AI > AI settings: AI agents](ai-agents.md)
-- [Organization settings > AI > Knowledge](ai-knowledge-sources.md)
+- [Settings > AI > AI settings: use cases](ai-use-cases.md)
+- [Settings > AI > AI settings: AI agents](ai-agents.md)
+- [Settings > AI > Knowledge](ai-knowledge-sources.md)
 - [AI suggestions and approval](ai-suggestions-and-approval.md)
 - Design: `server/docs/architecture/ai-context-masking.md` in the
   [openctem repository](https://github.com/openctemio/openctem)

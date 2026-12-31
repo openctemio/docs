@@ -136,7 +136,7 @@ admin, a fresh code and a reason.
 ## Content catalog
 
 **Content catalog** is the instance's signed catalog of rules, templates, sensors
-and other packages that organizations install from (under **Organization settings › Scanning** in the organization app).
+and other packages that organizations install from (in the organization's **Settings › Tools and sensors › Content catalog**).
 
 ![The Content catalog page: Publish a package and Import a bundle, the empty package list and the Trust section]({{ site.baseurl }}/assets/images/console/content-catalog.png)
 *Figure: Scanning, Content catalog.*

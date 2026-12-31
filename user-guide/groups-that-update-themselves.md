@@ -58,7 +58,7 @@ rejected with the reason. A name you cannot see counts as not found.
 **Create the missing names as assets** creates what is not in your inventory
 yet, at most 1,000 at a time. Names your scope covers join the inventory. Names
 outside your scope join the inventory as discovered, unless your organization turned on
-**Review discovered assets first** (**Organization settings > Scanning > Scope policy**). Then they are held for review as candidates and are not scanned until
+**Review discovered assets first** (**Settings > Scanning > Scope policy**). Then they are held for review as candidates and are not scanned until
 someone decides.
 
 A rule on an IP range (`in_cidr`) matches a host by its name or any address it has recorded, as the

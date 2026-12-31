@@ -68,14 +68,17 @@ The installer then asks four questions, each with a default (Enter accepts it):
 4. whether to run the bundled sensor (default no for an IP address, yes for a DNS name). It fetches
    the vulnerability feed and does not scan yet: [step 6](#6-add-a-sensor) adds the sensor that scans.
 
-A DNS name adds a fifth question: the e-mail for a Let's Encrypt certificate (leave it empty to use
-the gateway's own certificate authority). The installer prints its plan and asks **Install now?**,
+A DNS name adds one question: the e-mail for a Let's Encrypt certificate (leave it empty to use
+the gateway's own certificate authority).
+
+Then come three questions about recovery: a passphrase (twice, at least 12 characters, nothing
+shown), where to write the recovery kit, and whether to encrypt backups with the same passphrase
+(default no). The kit is one encrypted file with the keys a restore needs besides the database.
+
+The installer prints its plan and asks **Install now?**,
 then checks the host, writes `.env` with generated secrets, verifies the signature of every image,
 pulls, starts the stack and waits until it is healthy. On a fast network this takes 2 to 6 minutes.
-
-From v0.35.2 it also asks a recovery passphrase (twice, at least 12 characters, nothing shown) and
-where to write the recovery kit, then writes the kit once the stack is healthy: one encrypted file
-with the keys a restore needs besides the database. It shows a 6-character check code and asks you
+It then writes the kit, shows a 6-character check code and asks you
 to type it back. Copy the kit off the server and keep the passphrase apart from it
 ([Recovery kit](operations/backup-restore.md#recovery-kit)).
 
@@ -94,7 +97,7 @@ step 3. The full installer reference (unattended installs, options, reruns) is i
 The platform console is a separate site for the people who run the installation. A platform
 administrator cannot see organization data.
 
-From v0.34.0 the console listens on the platform host itself only (`127.0.0.1`). From your computer, open
+The console listens on the platform host itself only (`127.0.0.1`). From your computer, open
 an SSH tunnel first and keep it open. Open the console in a private browser window: a browser sends the
 cookies of `localhost` to every other service you open there.
 
@@ -158,7 +161,7 @@ A full scan needs an **active scope entry** of your organization that covers the
 2. Adding scope widens what may be probed, so the console may ask you to confirm your identity.
    Under the default scan approval the entry is active at once.
 3. Optional: prove that you control a domain with a TXT record under
-   **Organization settings > Scanning > Scope policy**, section **Proved domains**. It is needed only
+   **Settings > Scanning > Scope policy**, section **Proved domains**. It is needed only
    when the platform administrator requires proof (off by default).
 
 Details: [Scope and authorization to scan](scanning/scope.md).
@@ -200,11 +203,13 @@ Details: [Pairing and enrollment](sensors/pairing.md).
 
 ## 7. Run your first scan
 
-1. Open **Discovery > Scans > New scan**. Name it, keep the intensity, and choose what to run, for
-   example **Subdomains** for a domain, or **Web** for a web address.
-2. Targets: `example.com`. The step shows whether each target is in scope.
-3. The **Review** step shows, for every step of the scan, the tool and whether a sensor can run it.
-4. On the **Schedule** step keep **Run immediately** and choose **Start scan**.
+1. Open **Discovery > Scans > New scan**. Under **What**, name it, keep the intensity, and choose
+   what to run, for example **Subdomains** for a domain, or **Web** for a web address.
+2. **Targets**: `example.com`. The step shows whether each target is in scope.
+3. **Options**: keep the defaults.
+4. **Schedule**: keep **Run immediately**.
+5. **Review** shows, for every step of the scan, the tool and whether a sensor can run it. Choose
+   **Start scan**.
 
 ![The first step of the New scan wizard: name and what to run]({{ site.baseurl }}/assets/images/scanning/new-scan.png)
 *Figure: the New scan wizard.*

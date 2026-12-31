@@ -60,7 +60,7 @@ it:
 
 When nothing is waiting, the block says so and links to the validation areas that are on. A module the
 organization switched off leaves the page; owners and admins see one line naming it, with a link to
-**Organization settings › Organization › Modules**.
+**Settings › Organization › Modules**.
 
 ![The Validation overview: validated top-priority fixes, recent validation figures and what waits for you]({{ site.baseurl }}/assets/images/user-guide/validation.png)
 *Figure: The Validation overview.*
@@ -108,8 +108,7 @@ inconclusive. A confirmed fix marks the finding **Not reproducible**. The
 person with the verify permission always closes it.
 
 **Automatic retests** re-run these checks on a schedule. They are off by default:
-an owner or administrator turns on **Retest automatically** under **Organization
-settings › Findings and assets › Finding lifecycle**, and sets how often (**Every
+an owner or administrator turns on **Retest automatically** under **Settings › Findings and assets › Finding lifecycle**, and sets how often (**Every
 (hours)**, 6 to 168) and how many per day (**Most per day**, 1 to 2,000). See [Exposures and findings](05-exposures-and-findings.md#the-full-page).
 
 ### Proof of fix: how a finding can be verified
@@ -309,7 +308,7 @@ holds the profile, which the lead can edit:
   to the campaign; it has no upload button for campaign files yet, so upload the
   letter with `POST /api/v1/attachments` (`context_type=campaign`,
   `context_id` the campaign id) first. When an owner or administrator turns on
-  **Campaigns cannot start without a signed authorization letter** (**Organization settings ›
+  **Campaigns cannot start without a signed authorization letter** (**Settings ›
   Findings and assets › Pentest methodology**, **Authorization letter**; off by default), a
   campaign cannot move from planning to testing until a letter is linked.
 
@@ -812,7 +811,7 @@ and after.
 
 ## Pentest methodology and the finding library
 
-**Organization settings › Findings and assets › Pentest methodology** (`/settings/pentest`) has four
+**Settings › Findings and assets › Pentest methodology** (`/settings/pentest`) has four
 tabs.
 
 - **Methodology**: the **Target types** a campaign's **What is tested** offers

@@ -13,9 +13,9 @@ them holds it back.
 
 | Setting | Answers | Where |
 |---|---|---|
-| Scan profile | Do the results of this scan pass or fail? | **Organization settings › Scanning › Scan profiles** (`/settings/scanning/profiles`) |
-| Scan windows | When may scans touch these targets, and how fast? | **Organization settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) |
-| Scan approval | Does a person approve this scan before it runs? | **Organization settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`), and the inbox **Discovery › Scans › Approvals** (`/scans/approvals`) |
+| Scan profile | Do the results of this scan pass or fail? | **Settings › Scanning › Scan profiles** (`/settings/scanning/profiles`) |
+| Scan windows | When may scans touch these targets, and how fast? | **Settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) |
+| Scan approval | Does a person approve this scan before it runs? | **Settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`), and the inbox **Discovery › Scans › Approvals** (`/scans/approvals`) |
 
 How they work inside: [Scan windows](../how-it-works/scans/scan-windows.md)
 and [Scan approvals](../how-it-works/scans/scan-approvals.md).

@@ -25,7 +25,7 @@ people decide. It is for a large import, where asking one finding at a time take
 | Export the answers | the read permissions and `findings:export` |
 
 AI triage must be turned on and have a connection
-([Organization settings > AI > AI settings](10-settings-and-integrations.md#ai)). Without it,
+([Settings > AI > AI settings](10-settings-and-integrations.md#ai)). Without it,
 **Give to AI** is not shown.
 
 ## Start a check
@@ -67,7 +67,7 @@ over. If personal e-mail is on, the person gets an e-mail with counts and a link
 
 The monthly tokens of an organization are set by the
 [platform administrator](../console/organizations-and-users.md#organizations). From v0.38.4 that number does not apply to an
-organization on its own AI key, which can set its own monthly stop under **Settings > AI > Limits**.
+organization on its own AI key, which can set its own monthly stop under **Settings > AI > AI settings**, tab **Limits and data**.
 
 ## Related
 

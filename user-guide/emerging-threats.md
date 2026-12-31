@@ -180,7 +180,7 @@ State changes are audited.
 
 ## Settings
 
-**Organization settings > Findings and assets > Risk and threats > Emerging threats**
+**Settings > Findings and assets > Risk and threats > Emerging threats**
 (`/settings/emerging-threats`) is for owners and administrators.
 
 | Setting | Meaning | Default and range |

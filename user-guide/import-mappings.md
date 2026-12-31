@@ -56,7 +56,7 @@ existing one). The editor has three panes:
 Nothing is imported by the editor: the preview never writes data.
 
 ![The Import mappings list with one mapping, its format and version]({{ site.baseurl }}/assets/images/user-guide/import-mappings.png)
-*Figure: Organization settings > Integrations > Import mappings.*
+*Figure: Settings > Integrations > Import mappings.*
 
 ![The vendor-pentest-csv mapping: the sample file and input settings beside the field rules, each with its column and transforms]({{ site.baseurl }}/assets/images/user-guide/import-mapping-editor.png)
 *Figure: A mapping built from the generic CSV starter.*

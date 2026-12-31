@@ -86,7 +86,7 @@ to your permissions. Administrative changes usually need the **Owner** or
 
 ### General
 
-**Organization settings › Organization › General** (`/settings/general`) has two tabs:
+**Settings › Organization › General** (`/settings/general`) has two tabs:
 
 - **General**: the **Organization information**: the logo (hover to upload; it
   stays unsaved until you save), the **Organization name**, **Name in the web address** and
@@ -98,7 +98,7 @@ to your permissions. Administrative changes usually need the **Owner** or
   administrators can change it.
 
 ![The General settings of the organization: organization information, file storage, dashboard data and the danger zone]({{ site.baseurl }}/assets/images/user-guide/settings-general.png)
-*Figure: Organization settings, General.*
+*Figure: Settings, General.*
 
 The page saves with the bar at the bottom (see [Save changes](#save-changes)).
 Without permission the fields are locked and say why. Only the owner can change
@@ -129,7 +129,7 @@ sets their own theme and language under
 
 ### Modules
 
-**Organization settings › Organization › Modules** (`/settings/modules`) turns features on
+**Settings › Organization › Modules** (`/settings/modules`) turns features on
 or off for your organization. A module that is off disappears from the sidebar,
 its pages stop opening, its scheduled jobs stop, and its permissions are left
 out of the role editor.
@@ -164,7 +164,7 @@ off here.
 
 ### Usage and limits
 
-**Organization settings › Organization › Usage and limits** (`/settings/limits`, owners and
+**Settings › Organization › Usage and limits** (`/settings/limits`, owners and
 administrators) shows the limits that apply to the organization, such as seats,
 assets, findings, sensors and API keys, and what it uses. The page is listed
 only while a limit applies. Limits are set by a platform administrator; see
@@ -173,7 +173,7 @@ never removes anything: new additions over it are refused.
 
 ### AI
 
-**Organization settings › AI › AI settings** (`/settings/ai`, shown while the AI triage module is
+**Settings › AI › AI settings** (`/settings/ai`, shown while the AI triage module is
 on) decides whether this organization's findings may be sent to an AI provider
 for triage, and which provider reads them. Everyone with settings access can read
 the page; only owners and administrators can change it, and a change needs a
@@ -206,7 +206,7 @@ opens the right tab.
   snippet is sent only when the use case allows **Restricted** data for this AI connection
   ([use cases](ai-use-cases.md#settings-per-use-case)). Detected
   secrets are masked first. A pentest finding follows your AI data policy
-  (**Organization settings › AI › Outside AI apps (MCP)**, Policy): a campaign above your TLP limit
+  (**Settings › AI › Outside AI apps (MCP)**, Policy): a campaign above your TLP limit
   for AI, or with AI turned off by its lead, is never sent.
 - **AI source** chooses who runs the analysis:
 
@@ -253,7 +253,7 @@ opens the right tab.
   The policy is also read and written with `GET` and `PUT
   /api/v1/organization/settings/ai/auto-triage`.
 - **Knowledge sources** (**Knowledge** tab): see
-  [Organization settings > AI > Knowledge](ai-knowledge-sources.md).
+  [Settings > AI > Knowledge](ai-knowledge-sources.md).
 - If the platform administrator turns off own providers for the installation
   (Console › **AI provider**), a saved own provider stops at its next call and
   the page says so; switch to **Platform AI** or **Off**. It never falls back to
@@ -303,8 +303,8 @@ fit the model's context length. When the server answers in another of the four
 formats, the test selects that provider and asks you to test again.
 
 **AI agents** and **Data masking** are described in
-[Organization settings > AI > AI settings: AI agents](ai-agents.md) and
-[Organization settings > AI > AI settings: data masking](ai-data-masking.md), and
+[Settings > AI > AI settings: AI agents](ai-agents.md) and
+[Settings > AI > AI settings: data masking](ai-data-masking.md), and
 [AI suggestions and approval](ai-suggestions-and-approval.md) says what AI triage
 shows and how a person decides what an AI agent proposes. See [AI triage](../api/ai-triage.md) for what the analysis returns.
 
@@ -321,7 +321,7 @@ support access.
 
 ### Security overview
 
-**Organization settings › Security › Security overview** (`/settings/security`, owners and
+**Settings › Security › Security overview** (`/settings/security`, owners and
 administrators) checks how well the organization is protected and lists what to
 fix first: two-factor for owners and administrators, members without a second
 factor, email verification, the IP allowlist, members who have not signed in for
@@ -334,11 +334,11 @@ score and the first three things to fix are shown under **Needs attention** at t
 top of the settings overview. Below the checks, **Rules you can tighten** (from v0.33.2) lists every rule that blocks work and is off by default (approval levels, closing mode, retest closes, scan approval, review before inventory, custom templates, sensor results without a command, AI assistant scopes, API key lifetime and more). Each row shows the value in force, whether it is tightened, who last changed it and a link to its page. These rows do not change the score.
 
 ![The security overview: a score out of 100 and the checks grouped by area]({{ site.baseurl }}/assets/images/user-guide/settings-security-overview.png)
-*Figure: Organization settings, Security overview.*
+*Figure: Settings, Security overview.*
 
 ### Sign-in
 
-**Organization settings › Security › Sign-in** (`/settings/sign-in`) is
+**Settings › Security › Sign-in** (`/settings/sign-in`) is
 one page with two tabs. **Sign-in** holds two-factor authentication,
 re-verification, email verification for new accounts and the IP allowlist.
 **Joining** holds who may join and be invited, approval of new SSO members,
@@ -354,7 +354,7 @@ scan jobs may do on your sensors is on
 
 ### Verified domains
 
-**Organization settings › Security › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
+**Settings › Security › Sign-in**, **Joining** tab, **Verified domains** (owners change it,
 administrators read it) decides what the organization's verified single sign-on
 domains do to accounts on them. A platform administrator verifies the domains;
 everything here is off until an owner turns it on. For each verified domain
@@ -367,7 +367,7 @@ that is not verified, or that another organization also claims, has no effect.
 
 ### Trusted organizations
 
-**Organization settings › Security › Sign-in**, **Joining** tab,
+**Settings › Security › Sign-in**, **Joining** tab,
 **Trusted organizations** (owners change trusts, administrators read them) lists partner organizations whose people sign in here with their own
 company's single sign-on, and organizations that trust this one. A trust
 applies only once both owners agree.
@@ -387,7 +387,7 @@ longer overwrite each other: an edit from an out-of-date copy is refused with
 
 ### Audit log
 
-**Organization settings › Security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
+**Settings › Security › Audit log**: see [Audit log](02-team-and-access.md#audit-log).
 
 ### Service accounts
 
@@ -420,7 +420,7 @@ access and never signs in.
 
 ## Approvals
 
-**Organization settings › Organization › Approval rules** (`/settings/approvals`, earlier **Finding
+**Settings › Organization › Approval rules** (`/settings/approvals`, earlier **Finding
 approvals** under Findings and assets) decides who approves false positives and
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
@@ -494,7 +494,7 @@ too; it is off by default and only the owner changes it.
 
 ### License policy
 
-**Organization settings › Findings and assets › License policy** (`/settings/license-policy`) sets
+**Settings › Findings and assets › License policy** (`/settings/license-policy`) sets
 which open-source licenses your packages may use. Turn on **Evaluate licenses**,
 then add ordered rules (**Add rule** opens with **Suggested** rules for the copyleft, weak copyleft and proprietary licenses your packages declare, each with a **Use** button; nothing is saved until you save), each matching one SPDX license id or a category
 (permissive, weak copyleft, copyleft, proprietary, public domain, unknown) with
@@ -506,7 +506,7 @@ many packages were flagged. Changing it needs `settings:write`.
 
 ### Asset lifecycle
 
-**Organization settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
+**Settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
 stale assets out of the active inventory automatically (from v0.36.3 an asset that a
 person set active again is left alone for 30 days, or **Keep a reactivated asset active
 (days)**), so that you focus on
@@ -542,7 +542,7 @@ Click **Save changes**.
 
 ### Asset sources
 
-**Organization settings › Findings and assets › Asset sources** (`/settings/asset-sources`, owners and
+**Settings › Findings and assets › Asset sources** (`/settings/asset-sources`, owners and
 administrators) chooses which source decides each kind of asset value
 (criticality, owner, exposure) when scans, imports, connectors, feeds and people
 disagree.
@@ -558,7 +558,7 @@ These pages define what runs where and how. Deploying sensors is covered in
 
 ### Scan approval
 
-**Organization settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`)
+**Settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`)
 sets which scans need a person's approval before they run. The mode is **Off**
 (the default: nobody approves, scope entries take effect at once), **On** (the
 approval rules decide which scans are held) or **Strict** (as On, with two
@@ -572,7 +572,7 @@ the page then shows it as in force. See
 
 ### Scan windows
 
-**Organization settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) sets
+**Settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) sets
 when scans may touch which targets. Each policy is one of two kinds:
 
 - **Allow: scan only inside the windows** (testing windows, such as business
@@ -607,7 +607,7 @@ upgrade.
 
 ### Sensor job safety
 
-**Organization settings › Scanning › Sensor job safety** (`/settings/scanning/sensor-safety`,
+**Settings › Scanning › Sensor job safety** (`/settings/scanning/sensor-safety`,
 read by administrators, changed by the owner) sets what scan jobs may do on your
 sensors. A sensor's own local policy always decides first: these settings only
 narrow what is sent.
@@ -620,7 +620,7 @@ narrow what is sent.
   that turned them off keeps them off); the templates stay signed and bound by the
   tier ceiling.
 - **Refuse tools that skip TLS certificate verification**. The User-Agent and
-  headers your scans send moved to **Organization settings > Scanning > Scan
+  headers your scans send moved to **Settings > Scanning > Scan
   identification** ([Scan identification](../scanning/scan-identification.md)).
 - **One-line install command** (from v0.36.1): when it is off, **Add sensor**
   shows every step, for organizations that do not allow a script piped to a
@@ -673,7 +673,7 @@ scan and its workflow ([Scan workflows](04-discovery.md#scan-workflows)).
 whether a scan with each can run now.
 
 ![The Tools settings page listing the tools the sensors report, their status, sensors and versions]({{ site.baseurl }}/assets/images/scanning/tools.png)
-*Figure: Organization settings, Tools and sensors, Tools.*
+*Figure: Settings, Tools and sensors, Tools.*
 
 - Filter by readiness (**Ready**, **Offline only**, **No sensor**, **Outdated**,
   **Disabled**, **Updates available**), category and type (built-in or custom);
@@ -708,7 +708,7 @@ a sensor shows only whether its SDK is current. Products your sensors report
 but that are not recorded yet are suggested above the list.
 
 ![The Sensor releases page with Add product and one product with its latest and minimum release]({{ site.baseurl }}/assets/images/sensors/sensor-products.png)
-*Figure: Organization settings, Tools and sensors, Sensor releases.*
+*Figure: Settings, Tools and sensors, Sensor releases.*
 
 Every member who can read sensors sees the list; adding, changing or removing a
 product needs the sensors write permission and is audited. A recorded release
@@ -792,7 +792,7 @@ come from.
 
 ### Content catalog
 
-**Organization settings › Tools and sensors › Content catalog** (`/settings/content`) is the
+**Settings › Tools and sensors › Content catalog** (`/settings/content`) is the
 catalog of signed packages of rules, templates and other content. Installing one
 makes it available to the whole organization. The tabs are **Catalog** (browse
 and install), **Installed** (update, roll back, uninstall), **Requests** (members
@@ -842,7 +842,7 @@ credentials on their own pages.
 
 ### Leaked credentials
 
-**Leaked credentials** (**Organization settings > Findings and assets > Leaked credentials**, API `/api/v1/organization/settings/credentials`; owners and
+**Leaked credentials** (**Settings > Findings and assets > Leaked credentials**, API `/api/v1/organization/settings/credentials`; owners and
 administrators; from v0.20.0) decides whether the values of leaked secrets found
 for your organization are kept. When it is off, an import keeps only the masked
 form, the credential type and the fingerprint, and nothing can be revealed; values
@@ -871,7 +871,7 @@ runs on its own sensors never use them.
 
 ## Integrations
 
-**Organization settings › Integrations › All integrations** (`/settings/integrations`) is the
+**Settings › Integrations › All integrations** (`/settings/integrations`) is the
 hub: one card per category (**Source control**, **Vulnerability scanners**,
 **Ticketing**, **Notification channels**, **Event forwarding**) and a table of every
 connection with its category, status (Connected, Disconnected, Error, Pending,
@@ -1039,10 +1039,10 @@ Done claims the fix.
 security alerts to **Slack**, **Microsoft Teams**, **Telegram**, **custom
 webhooks** and **email (SMTP)** for the whole organization. Your personal in-app
 notifications are set under
-[Organization settings › You › Notifications](01-getting-started.md#notifications-1).
+[Settings › You › Notifications](01-getting-started.md#notifications-1).
 
 ![The Notification channels page with a connected Slack channel]({{ site.baseurl }}/assets/images/user-guide/notification-channels.png)
-*Figure: Organization settings, Integrations, Notification channels.*
+*Figure: Settings, Integrations, Notification channels.*
 
 1. Click **Add channel** and pick the provider: a webhook URL for Slack, Teams
    and custom webhooks; a bot token and chat ID for Telegram; SMTP server

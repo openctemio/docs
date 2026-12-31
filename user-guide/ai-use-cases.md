@@ -1,14 +1,14 @@
 ---
-title: "Organization settings > AI > AI settings: use cases"
+title: "Settings > AI > AI settings: use cases"
 parent: User guide
 nav_order: 10.5
 ---
 
-# Organization settings > AI > AI settings: use cases
+# Settings > AI > AI settings: use cases
 
-**Organization settings > AI > AI settings > Use cases** decides, for each kind of AI result, whether it waits for a person or
+**Settings > AI > AI settings > Use cases** decides, for each kind of AI result, whether it waits for a person or
 applies on its own, and how much data the AI may see. Owners and administrators open it under
-Organization settings > AI > AI settings and change it there; anyone with the `settings:read` permission can read the same
+Settings > AI > AI settings and change it there; anyone with the `settings:read` permission can read the same
 settings through the API.
 
 Nothing runs until AI is turned on for the organization (see

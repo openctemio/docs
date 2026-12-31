@@ -260,7 +260,7 @@ See [Scan profiles, windows and approvals](scan-profiles-windows-approvals.md) f
 
 How much human approval a scan needs is the organization's **scan approval**
 mode (**Off** by default, **On**, or **Strict**; an administrator of the platform
-can force a mode), set with its approval rules under **Organization settings › Scanning ›
+can force a mode), set with its approval rules under **Settings › Scanning ›
 Scan approval**. When a rule catches a scan, its page shows **Needs approval
 before it runs**, with who can approve it and **Submit for approval**; when the
 scan changes after an approval, it says **Changed since the last approval** and
@@ -887,7 +887,7 @@ crown-jewel flag drops the priority class of the findings on the asset, so when
 that would move an open P0 or P1 finding to a lower class the edit dialog shows
 the impact (how many open findings move, and how many from P0 or P1), asks for a
 **reason** and then follows the organization's approval policy and level, the same
-one as a false positive (**Organization settings › Organization › Approval rules**):
+one as a false positive (**Settings › Organization › Approval rules**):
 
 - A person the policy lets decide alone is applied at once and audited at high
   severity.
@@ -1232,8 +1232,7 @@ The leaked secret is masked. Showing it needs the permission **Show leaked
 passwords** and a recent sign-in, and every time is recorded in the
 audit log. From v0.37.0 one value is shown at a time. It hides after 30 seconds and
 when you leave the window or tab, and one person can show 20 in 10 minutes. The same fingerprint means the same secret leaked again. When your
-organization keeps only the masked form and the fingerprint (**Organization
-settings › Findings and assets › Leaked credentials**), the value cannot be
+organization keeps only the masked form and the fingerprint (**Settings › Findings and assets › Leaked credentials**), the value cannot be
 revealed.
 
 Credential leaks arrive through imports and integrations; the console does not
@@ -1294,7 +1293,7 @@ upload a report and from SBOM imports; there is no manual add or delete. See als
   **VEX**.
 - With no packages yet the page says **No components yet** and offers **Import
   SBOM** or **Set up a sensor**.
-- License verdicts follow the organization's license policy under **Organization settings ›
+- License verdicts follow the organization's license policy under **Settings ›
   Findings and assets › License policy**.
 
 ### VEX statements

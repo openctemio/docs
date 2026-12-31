@@ -151,7 +151,7 @@ kept asset too. Check the set before you click **Merge**.
 
 ## Which source wins for an asset's values
 
-Duplicate detection has no settings page. **Organization settings › Findings
+Duplicate detection has no settings page. **Settings › Findings
 and assets › Asset sources** (`/settings/asset-sources`) is a different
 setting: when scans, imports, connectors and feeds disagree about one asset's
 criticality, owner or exposure, it decides which source wins. See

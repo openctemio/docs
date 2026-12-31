@@ -475,8 +475,8 @@ means exactly a benchmark check result.
   medium; level 2 or 3: low; a warning: low), raised one band on a crown jewel, a critical asset
   or in production, and is never P0 or P1 by itself; exploitation signals do not apply. Filter on
   `compliance_level` and `compliance_result`.
-- **Their own SLA.** SLA policies apply either to vulnerabilities or to compliance (Settings >
-  SLA policies); compliance findings follow only compliance policies (platform defaults P1 30,
+- **Their own SLA.** SLA policies apply either to vulnerabilities or to compliance (**Settings > Findings
+  and assets > SLA policies**); compliance findings follow only compliance policies (platform defaults P1 30,
   P2 90, P3 180 days) and leave vulnerability dashboard figures.
 - **Existing installations:** findings stored before v0.21.0 read as practice `other` and keep
   their old compliance severity until an operator runs the commands in the upgrade guide
@@ -551,7 +551,7 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 the default branch first, then the protected ones (marked **protected**).
 Each branch reads **Open**, **Fixed** with the date, or **Not scanned since**
 a date: the branch was not scanned for longer than your organization's
-setting (30 days by default; **Organization settings › Findings and assets › Branch
+setting (30 days by default; **Settings › Findings and assets › Branch
 status**), so its state there is unknown. When the default branch is fixed
 but a protected branch still has the finding, a line says so, for example
 "Fixed on main, still on release/1.x". The finding stays open until every
@@ -705,7 +705,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - You start watching when you comment, change the status of one finding or claim
   its fix, are assigned it, or request an approval on it. A bulk status change
   subscribes nobody. Stopping on one finding always wins over starting again.
-  **Organization settings › You › Notifications › Watch what I take part in** (on by
+  **Settings › You › Notifications › Watch what I take part in** (on by
   default) turns the automatic start off; the bell still works.
 - **Add** (for people who may assign findings) adds up to 10 watchers at once, all
   or none; the picker lists only members who can read the finding. A finding has
@@ -951,7 +951,7 @@ applied) can be marked `accepted`, through an exception request
 ### Sub-statuses and your own lifecycle
 
 An organization can add its own labels inside each status and its own rules for
-moving between them, under **Organization settings › Findings and assets › Finding lifecycle** (needs the
+moving between them, under **Settings › Findings and assets › Finding lifecycle** (needs the
 **Manage Finding Lifecycles** permission). A label never changes what a metric,
 an SLA or an export counts: they keep reading the status.
 
@@ -989,7 +989,7 @@ an SLA or an export counts: they keep reading the status.
   timeline, and the CI gate refuses an acceptance that has no end. Accepted
   findings that had none when the platform was upgraded were given one then.
 - Resolving a finding by hand needs the verify permission.
-- Who approves, and how many people, is set under **Organization settings ›
+- Who approves, and how many people, is set under **Settings ›
   Organization › Approval rules** (see [Settings](10-settings-and-integrations.md#approvals)).
   The **False positives** and **Accepted risks** rows have two separate settings, each **Always** (a second person), **Only
   for serious findings** (a second person for critical or high findings, known

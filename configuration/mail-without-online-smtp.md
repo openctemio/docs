@@ -151,7 +151,7 @@ add a smarthost on a private address to `openctem_egress_allow`.
 
 ## Option C: no e-mail
 
-Turn **Send email** off in **Settings > Email**. OpenCTEM still works:
+In the platform console, turn **Send email** off in **Settings > Email**. OpenCTEM still works:
 
 - An administrator creating a user or an invitation gets the one-time
   set-password link on screen once and passes it on. In the platform console, a

@@ -51,7 +51,7 @@ two-factor authentication on your account.
 
 ## 1. Connect the site
 
-1. Open **Organization settings > Integrations > Ticketing**.
+1. Open **Settings > Integrations > Ticketing**.
 2. Click **Connect Jira**.
 3. Fill in:
    - **Connection name**, for example `Security remediation`;
@@ -169,7 +169,7 @@ grid and **Default priority** are unchanged; if you edited them, or the finding
 has no priority class, the grid is used. Tickets that exist are not touched.
 
 To fill custom fields or map statuses per project and issue type, open
-**Organization settings > Integrations > Ticketing** and click the connection's
+**Settings > Integrations > Ticketing** and click the connection's
 **Field mapping** button (in v0.35.x: **Ticket field mapping** in the settings
 menu). With one mapping it opens; with several, pick one or **New mapping**;
 with none, it starts a new one with the site and default project filled in.

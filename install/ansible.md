@@ -277,7 +277,7 @@ container of the kit's project. Platform administrators sign in on the console's
 address, not on the main site. Sign in to the platform console with the
 printed temporary password: it asks you to set up an authenticator app, then to change the
 password. Store the break-glass credentials offline, and sign in with them once to
-prove they work. Then configure the platform e-mail (Settings, E-mail) so invitations can
+prove they work. Then configure the platform e-mail (**Settings > Email**) so invitations can
 be sent.
 
 ## Backups and the restore drill

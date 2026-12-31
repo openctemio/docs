@@ -50,7 +50,7 @@ PAGES = [
 WIDE = ("user-guide", "console", "scanning", "sensors", "pentest", "security", "how-it-works")
 # Pages that quote the menus and labels of another product (Jira) in their own words.
 OTHER_PRODUCT = {"user-guide/connect-jira.md", "how-it-works/remediation/ticket-sync.md"}
-ROOTS = {"Scoping", "Discovery", "Prioritization", "Validation", "Mobilization", "Insights", "Organization settings",
+ROOTS = {"Scoping", "Discovery", "Prioritization", "Validation", "Mobilization", "Insights", "Settings", "Organization settings",
          "Account settings"}
 SEP = re.compile(r"\s+[>\u203a]\s+")
 HELP = {"install.sh": "install.txt", "setup.sh": "setup.txt", "bootstrap-admin": "bootstrap-admin.txt",

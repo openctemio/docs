@@ -113,7 +113,7 @@ was wrong, and the reopening does not count as a regression.
 ## Closing mode
 
 Owners and administrators choose how the platform handles a close in
-**Organization settings > Findings and assets > Finding lifecycle > Closing findings**.
+**Settings > Findings and assets > Finding lifecycle > Closing findings**.
 
 | Mode | What happens |
 |---|---|
@@ -213,7 +213,7 @@ saved value is kept.
 
 ### Proof needed to close
 
-**Organization settings > Findings and assets > Finding lifecycle**, **Proof needed to close**, decides what a person
+**Settings > Findings and assets > Finding lifecycle**, **Proof needed to close**, decides what a person
 needs to close a finding by hand: **A note is enough** (the default from v0.33.1),
 **Proof for critical findings**, or **Proof for high and critical findings** (the
 rule before v0.33.1). With the default, a person who holds **Verify findings**

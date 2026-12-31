@@ -115,7 +115,7 @@ like one made in the console.
 
 ## Approve or reject a rule
 
-From v0.33.1 a rule follows **Organization settings > Organization > Approval rules** like a decision on
+From v0.33.1 a rule follows **Settings > Organization > Approval rules** like a decision on
 one finding: the **False positives** level for a false-positive rule, the **Accepted
 risks** level for an accepted-risk or won't-fix rule, judged on the worst open
 finding the rule matches. Where the level lets you decide alone (you may approve
@@ -150,7 +150,7 @@ the table row.
 
 Some rules need more than one approver. How many depends on the worst open
 finding the rule matches and on your organization's approval policy
-(**Organization settings › Organization › Approval rules**): a rule that matches high or critical
+(**Settings › Organization › Approval rules**): a rule that matches high or critical
 findings goes to the security approvers, and those approvers confirm their
 identity again before approving. The rule stays **Pending** until the last
 required approval; the earlier ones are recorded.
@@ -279,7 +279,7 @@ other rule. See
 | `you own the asset of this finding; another person must approve` (`APPROVER_NOT_ELIGIBLE`) | The rule matches findings on an asset you own | Another approver must approve it |
 | `you already approved this request; another person must approve it too` | The rule needs more than one approver | Wait for the next approver |
 | `this request needs an approver from the security pool` | The rule matches high or critical findings | A member of the security approvers must approve |
-| `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Organization settings › Organization › Approval rules** or give the approve permission to another person |
+| `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Settings › Organization › Approval rules** or give the approve permission to another person |
 | **Confirm your identity to continue** (`STEP_UP_REQUIRED`) | Security-tier approvals need a recent sign-in check | Confirm your identity and approve again |
 | `conflict: the rule changed since you reviewed it; review it again` | The rule was edited after you opened it | Reload the page and review it again |
 | `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs a way to confirm your identity again, and none is set up on your account | Set up two-factor authentication or a passkey on your account |

@@ -188,7 +188,7 @@ Open an organization for its tabs:
   revokes the existing user API keys and AI connections unless you keep them; an owner can still
   sign in with a password and their second factor, audited. SAML and identity provider changes to
   an organization that has an owner apply only after that owner approves them in the organization's
-  app under **Organization settings > Security > Sign-in**, tab **Joining**, **SSO changes**; the tab
+  app under **Settings > Security > Sign-in**, tab **Joining**, **SSO changes**; the tab
   shows **Waiting for an owner's approval** meanwhile. Step-by-step:
   [Microsoft Entra ID](../identity/sso-entra-id.md), [SAML 2.0](../identity/sso-saml.md),
   [Okta](../identity/sso-oidc.md#organization-sso-with-okta),
@@ -238,7 +238,7 @@ are kept (people may belong to other organizations). The rows of its audit log
 are kept without a link to the organization.
 
 - **The owner deletes it, with a 14-day grace period.** In the organization app,
-  an owner uses **Organization settings › Organization › General**, **Delete organization**.
+  an owner uses **Settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
   active owner can open the sign-in page, sign in (from v0.36.3 with any sign-in method) and choose **Cancel deletion**;
@@ -371,7 +371,7 @@ need Redis; without it events are still recorded.
 
 **Support access** (roles that hold `platform.support.access`: platform owner,
 platform admin, support) lists the organizations whose owner granted you read-only
-access to help them (an owner grants it under **Organization settings > Security > Support
+access to help them (an owner grants it under **Settings > Security > Support
 access**, naming any active platform administrator, for a case and a limited time;
 only an administrator whose roles hold support access can use it). **Open support session** reads that organization's assets and
 findings read-only: the owners are emailed, every member sees a banner and every

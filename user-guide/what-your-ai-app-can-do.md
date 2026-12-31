@@ -94,11 +94,11 @@ When something is refused, the answer says why, so that nobody asks an administr
 From v0.38.4 a connected application makes changes at once, in your name. This includes applications you connected
 before. It asks you first only when:
 
-1. **Your organization asks.** Under **Organization settings > AI > When AI has to ask** an administrator chooses
+1. **Your organization asks.** Under **Settings > AI > When AI has to ask** an administrator chooses
    **Make changes at once** (the default), **Ask before every change** or **Read only**, and can set one kind of work to
    ask or never.
 2. **You ask.** Tick **Ask me before each change** when you connect, or switch **Ask before each change** on for the
-   application under **Organization settings > You > My connected AI apps**.
+   application under **Settings > You > My connected AI apps**.
 3. **It would delete for good or widen what is scanned.** These always ask. No tool does either in this version.
 
 Approving, secrets and administration are never possible through an application. Each change is written to the audit log

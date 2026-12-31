@@ -64,7 +64,7 @@ is the API-key method for scripts and clients without OAuth support.
 
 ![The Outside AI apps (MCP) settings page on the Connect tab: the status chips, the application to choose and the commands to copy]({{ site.baseurl }}/assets/images/api/mcp-connect.png)
 
-1. In the console open **Organization settings > AI > Outside AI apps (MCP)**. On the **Connect** tab
+1. In the console open **Settings > AI > Outside AI apps (MCP)**. On the **Connect** tab
    answer **In a job without a person** and choose **Make a key**. (On v0.37.0 or older: **People and
    access > AI assistants (MCP)**, then **Generate key**.)
 2. Choose what the key is for:
@@ -414,7 +414,7 @@ program. Members of the program and organization owners get the full answer.
   to them with `get_pentest_finding` (any other finding answers `not_found`); the campaign-wide tools and prompts answer `not_found` to
   them.
 - **TLP limit.** An organization administrator sets the highest TLP sent to AI applications in
-  **Organization settings > AI > Outside AI apps (MCP) > Policy** (default TLP:AMBER). A campaign above it
+  **Settings > AI > Outside AI apps (MCP) > Policy** (default TLP:AMBER). A campaign above it
   is refused by every pentest tool and prompt with the error `campaign_restricted`, and left out of
   `list_campaigns`, `my_work` and `list_findings` (the lists say how many they left out, with no
   names). A campaign lead can also tick **Keep this campaign away from AI assistants** on the
@@ -493,7 +493,7 @@ provider. Decide which scopes to grant with that in mind.
 
 ## Managing AI access (API)
 
-The console's **Organization settings > AI > Outside AI apps (MCP)** page (tabs **Connect**, **Applications**,
+The console's **Settings > AI > Outside AI apps (MCP)** page (tabs **Connect**, **Applications**,
 **Connections**, **Policy**) uses these endpoints. They need a signed-in session; API keys and MCP
 tokens are refused. Changing the policy, the registered applications or an access request is a
 [sensitive action](authentication.md#step-up-for-sensitive-actions).

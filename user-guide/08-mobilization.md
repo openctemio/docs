@@ -246,7 +246,7 @@ its tickets. Its issue is created later by itself, when the finding or the polic
 changes, and people who may create tickets can still choose **Create anyway**.
 
 From v0.36.1 a GitHub connection has the same policy, for the issues automations open
-on GitHub: **Organization settings → Integrations → Source control**, the connection's
+on GitHub: **Settings → Integrations → Source control**, the connection's
 menu, **When to create issues**. Until you change it, the defaults apply, so a workflow
 that opened an issue for every finding now skips findings below Medium and P2 unless
 they are known exploited. A held GitHub issue is not created later by itself: the
@@ -273,7 +273,7 @@ guidance, never a secret from the finding.
 
 ## SLA policies
 
-**Organization settings › Findings and assets › SLA policies** (`/settings/sla-policies`) is where you
+**Settings › Findings and assets › SLA policies** (`/settings/sla-policies`) is where you
 **define** remediation deadlines.
 
 - The **default policy** applies to every finding:

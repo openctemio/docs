@@ -525,7 +525,7 @@ passive when it sits on a shared, CDN or cloud network, nothing is known
 about its network, names of three or more domains point at its address
 (shared hosting), or it is a name outside your domains. A name that resolves
 only through a wildcard DNS record stays passive until a person confirms it.
-**Organization settings › Scanning › Scope policy** > **Scan unclassified assets** sets
+**Settings › Scanning › Scope policy** > **Scan unclassified assets** sets
 this to **Off (passive only)**, **Low-impact (default)** or **Full** (the
 scan's own intensity, still behind the guardrails); Strict scan approval
 always means Off. A port scan of a name reaches only the web ports while an
@@ -553,14 +553,14 @@ is no longer the only one).
 
 ### Domain proof
 
-Proving that you control a domain is in **Organization settings › Scanning ›
+Proving that you control a domain is in **Settings › Scanning ›
 Scope policy**, section **Proved domains**. Proof does not put anything in
 scope; scope entries do. See
 [Proof of control](../scanning/scope.md#proof-of-control) for the steps and for
 when proof is needed.
 
 ![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
-*Figure: Organization settings, Scope policy, Proved domains.*
+*Figure: Settings, Scope policy, Proved domains.*
 
 ### Networks
 
@@ -579,7 +579,7 @@ Monitoring**, in which case seeds are kept but not looked up.
 
 ### Scope policy
 
-**Organization settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
+**Settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
 change. Only scope approvers can edit it; saving can ask you to confirm your
 identity, is audited and notifies every administrator.
 

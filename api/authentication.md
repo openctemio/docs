@@ -149,14 +149,14 @@ and acts as the user who created it.
 
 ### Create a key
 
-In the console: **Organization settings > People > API keys > Generate API key**. Choose a name, an expiry (within the
+In the console: **Settings > People > API keys > Generate API key**. Choose a name, an expiry (within the
 organization's maximum, see below) and the scopes. The secret (`oct_...`) is shown **once**; store it in your
 secret manager.
 
 ![The API keys page: Generate API key, the keys list and the maximum key lifetime]({{ site.baseurl }}/assets/images/api/api-keys.png)
-*Figure: Organization settings, API keys.*
+*Figure: Settings, API keys.*
 
-**Organization settings > AI > Outside AI apps (MCP)** creates a key with the scopes the MCP tools need; see
+**Settings > AI > Outside AI apps (MCP)** creates a key with the scopes the MCP tools need; see
 [MCP server](mcp.md). Most assistants connect with OAuth and need no key.
 
 You need `integrations:api_keys:write` to create keys and `integrations:api_keys:read` to list
@@ -282,7 +282,7 @@ never signs in, starts with no role, takes custom roles and teams like a member,
 Owner or Administrator or hold full data access. It acts only through API keys minted for it; such
 a key carries at most what the account holds and is read-only on the REST API, unless it is an
 [import-only key](#import-only-keys).
-Create one in **Organization settings > People > Service accounts**.
+Create one in **Settings > People > Service accounts**.
 
 From v0.38.3, opening an account shows its roles and teams, how many assets it sees and its keys, with **Add role**, **Add
 to team** and **Remove**. A new account opens this way by itself. The lists offer no role with full access, no role with a
