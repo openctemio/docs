@@ -28,7 +28,7 @@ existing asset in this order and uses the first that fits:
    that asset within the trust window (7 days by default), and an asset with
    more than 20 addresses is not matched by address at all.
 
-From v0.36.1 an address that every machine can have (loopback, link-local,
+An address that every machine can have (loopback, link-local,
 carrier-grade NAT, unspecified, multicast or broadcast) never joins two hosts or
 network devices. Assets joined this way before stay as they are.
 
@@ -84,8 +84,7 @@ The list shows the sets with the most findings first.
 1. Click **Merge** on the row.
 2. The dialog **Merge 1 asset into ...?** (or **Merge 3 assets into ...?**)
    says which assets are removed from the inventory and that their findings
-   move to the kept asset. Type the name of the asset that is kept (from
-   v0.32.0; before, the number of assets being merged) and click
+   move to the kept asset. Type the name of the asset that is kept and click
    **Merge 1 asset** (or **Merge 3 assets**). A merge cannot be undone.
 3. You see **Duplicates merged**, and the set leaves the list.
 

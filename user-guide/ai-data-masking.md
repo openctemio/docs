@@ -7,7 +7,7 @@ nav_order: 10.6
 # Settings > AI > AI settings: data masking
 
 Before OpenCTEM sends a finding to an AI model, it replaces your real hosts, addresses, people and
-other identifiers with typed placeholders (from v0.36.1 you can allow real data for
+other identifiers with typed placeholders (you can allow real data for
 [a model you control](#real-data-for-a-model-you-control)). The model reasons on `HOST_4K2QA` and
 `IP_PRIV_7M3XB`, and OpenCTEM turns the placeholders in its answer back into real values. The
 mapping never leaves the platform.
@@ -15,8 +15,8 @@ mapping never leaves the platform.
 An AI agent's analysis, AI triage, the [assistant](../api/assistant.md) and the preview below are
 masked this way. Applications connected over [MCP](../api/mcp.md) are not: they get the data itself,
 with secrets redacted, and send it to their own model. AI triage applies the
-same masking policy, and fields above the use case's data ceiling are withheld. The **Settings > AI > AI settings** page (**Limits and data** tab, **Data masking**) has been in the console since v0.16.0. The policy is
-also read and changed through the API (`GET` and `PUT /api/v1/organization/settings/ai/masking`,
+same masking policy, and fields above the use case's data ceiling are withheld. The policy is on **Settings > AI > AI settings**, tab **Limits and data**,
+**Data masking**, and in the API (`GET` and `PUT /api/v1/organization/settings/ai/masking`,
 and `POST .../masking/preview`).
 
 ## What is masked
@@ -39,7 +39,7 @@ analysis or another organization, so placeholders cannot be linked across runs. 
 
 ## Secrets are never sent
 
-Unless you turn on **Secret values too** for [a model you control](#real-data-for-a-model-you-control) (from v0.36.1), a secret is replaced before anything is sent, is never stored in the mapping and is never turned
+Unless you turn on **Secret values too** for [a model you control](#real-data-for-a-model-you-control), a secret is replaced before anything is sent, is never stored in the mapping and is never turned
 back, even if the model repeats the placeholder. The model only learns its type and length
 (`SECRET_1: API token, 40 chars`). A leaked-secret finding does not send its code snippet at all.
 
@@ -65,13 +65,12 @@ event, flagged when it makes masking looser; the term values themselves are neve
 
 ## Real data for a model you control
 
-From v0.36.1 one connection can get findings as they are: names, addresses, people and code.
+One connection can get findings as they are: names, addresses, people and code.
 Masking stays on for every other connection, and nothing changes until an owner or administrator
 turns this on. It is possible for two models only:
 
 - **your own model**, when your **Own provider** is a
-  [server or gateway of your own](10-settings-and-integrations.md#ai-server-of-your-own) (before
-  v0.36.2 an OpenAI-compatible server);
+  [server or gateway of your own](10-settings-and-integrations.md#ai-server-of-your-own);
 - **the platform's model**, when the platform administrator has
   [marked it as internal](../console/settings.md). The page shows who runs it, never its address.
 
@@ -82,23 +81,23 @@ Turn it on:
    under your control (for the platform's model, that you agree the named operator gets your data),
    and choose **Send**. A recent sign-in is asked for.
 3. Only if the model needs them, turn on **Secret values too**. Passwords, keys and tokens found in
-   the title or description of a finding then go to the model (from v0.36.2; those in lines of code
+   the title or description of a finding then go to the model (those in lines of code
    go to no model). OpenCTEM removes them from every answer before it is stored or
    shown, but a model that changes a secret before repeating it is not recognised. The code of a
    leaked-secret finding is still not sent.
 
 Turning either off is one click and applies from the next call. Turning it on is recorded as a
 critical audit event and the other owners and administrators are told. It ends by itself when the
-provider, the address or the AI source changes (from v0.36.2 also the model, the sign-in, the
-certificate authority or the extra headers), or when the internal mark is removed; it does not
-come back when the model is marked again. From v0.36.2, when somebody else changed the connection
+provider, the address or the AI source, the model, the sign-in, the
+certificate authority or the extra headers change, or when the internal mark is removed; it does not
+come back when the model is marked again. When somebody else changed the connection
 after you opened the page, turning either on is refused with **The connection has changed. Look at
 it again.** The data class limit and your AI data policy still decide
 which fields are sent.
 
 ## Credentials in a finding's code
 
-From v0.36.2, in the code of a finding, a value that stands after a name such as `password`,
+In the code of a finding, a value that stands after a name such as `password`,
 `token`, `secret` or `api_key` is masked, with and without quotes, in configuration files, scripts
 and source code. The name and the rest of the line stay readable. This covers the finding, its data
 flow, sources, evidence and proposed fix, in the console and in what goes to a model, and also
@@ -106,7 +105,7 @@ findings that are already stored. The server does it, so sensors and CI jobs nee
 
 A value with an unusual form, or without a name, can still be visible. Keep credentials out of code.
 
-From v0.36.4 text that leaves the platform (tickets, notifications, AI prompts, answers to AI
+Text that leaves the platform (tickets, notifications, AI prompts, answers to AI
 applications) and the log also hide a value behind a longer name, such as `DB_PASSWORD=` or
 `aws_secret_access_key =`, and an access token that stands as the user name in a link. What is no
 secret stays readable: `password: required`, a reference such as `${DB_PASSWORD}`, the path of a
@@ -115,7 +114,7 @@ model shortens, splits or encodes them.
 
 ## What the scanner recorded
 
-From v0.36.3 one connection can read the request and answer, the output of the tool and the package
+One connection can read the request and answer, the output of the tool and the package
 versions of a finding, so that AI can tell a real finding from a false positive. It is off until an
 owner or administrator turns on **Send what scanners recorded**, after a recent sign-in. Another
 provider, address, model or sign-in turns it off.
@@ -124,7 +123,7 @@ Cookies, tokens, passwords and the bodies of a sign-in are removed first, for ev
 cannot be cleaned safely is left out, and a leaked secret never sends any of it. A long text keeps
 the part the check matched.
 
-From v0.36.3 AI also reads the scanner's message about a finding in code (when the organization lets
+AI also reads the scanner's message about a finding in code (when the organization lets
 lines of code be sent) and the advice on the fix. In lines of code, names such as `req.query.name`
 are no longer taken for hosts; your own names, and text in strings, comments and configuration files,
 are masked as before.

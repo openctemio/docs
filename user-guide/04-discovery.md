@@ -18,7 +18,7 @@ software they run and the exposures on them. It is driven by **scans**, run by
 See how it works: [Scan approvals](../how-it-works/scans/scan-approvals.md) and [Asset identity and relationships](../how-it-works/results/asset-identity.md).
 
 The pages are under **Discovery** in the sidebar: **Scans** (with **Runs** and
-**Workflows**), **Sensors**, **CI/CD**, **Attack surface**, **Assets**,
+**Workflows**), **Sensors**, **CI/CD**, **[Exploration](exploration.md)**, **Attack surface**, **Assets**,
 **Exposures**, **Credential leaks** and **Components**. Exposures and findings
 have their own chapter: [Exposures and findings](05-exposures-and-findings.md).
 
@@ -34,7 +34,7 @@ is: **set your scope → run a scan → review the assets and findings it found.
 |---|---|
 | [Scans](#scans) | Quick scan, new scan, runs, approvals, workflows |
 | [Sensors](#sensors) and [CI/CD](#cicd) | Who runs the scans, and scans from pipelines |
-| [Attack surface](#attack-surface) | The five views: overview and posture, technologies and certificates, exposure items, changes, discovery stages and decisions |
+| [Attack surface](#attack-surface) | The views: overview and posture, technologies and certificates, exposure items, changes, discovery stages and decisions |
 | [The asset inventory](#the-asset-inventory) | The list, an asset's page, groups, needs attention, lifecycle |
 | [Credential leaks](#credential-leaks) and [Software components](#software-components-sbom) | Leaked credentials, SBOMs and VEX |
 
@@ -73,7 +73,7 @@ needs the scan write and execute permissions.
 ### New scan
 
 **New scan** opens a five-step wizard: **What → Targets → Options →
-Schedule → Review**. From v0.20.0 you can open any step at any time, also
+Schedule → Review**. You can open any step at any time, also
 before the earlier ones are complete. Each step shows whether it is complete or
 how many problems it has; **Create** (or **Save**) stays disabled until every
 step is valid and names the first problem as a link to its step. Ctrl/Cmd+Enter
@@ -148,8 +148,8 @@ passive tools and workflows.
    you can trigger it later from **View scan**.
 
 {: .note }
-From v0.20.0, a scan runs as far as your tools and sensors support. Creating or
-saving a scan or a workflow is no longer refused because a step's tool is not
+A scan runs as far as your tools and sensors support. Creating or
+saving a scan or a workflow is not refused because a step's tool is not
 installed, is turned off, has no sensor, or because no tool provides the step's
 capability. When the scan runs, that step is skipped with its reason
 (`NO_MATCHING_TOOL`, `TOOL_NOT_INSTALLED`, `TOOL_DISABLED` or
@@ -183,12 +183,12 @@ scanner), schedule and next run, last run and run count.
   scan type, schedule and tags; search by name. **Show one-off scans** includes
   quick scans saved as scans.
 - A row's menu: **View details**, **Edit**, **Clone**, **Pause** / **Resume**
-  (from v0.32.0 only on a scan that has a schedule) and **Delete**. **Edit** and
+  (only on a scan that has a schedule) and **Delete**. **Edit** and
   **Clone** are also on the scan's page. A
   clone keeps every setting and starts paused; editing a scan's targets
   under scan approvals needs a new approval.
 - The headline counts above the list count the same scans as the list
-  (archived scans and unsaved quick scans are left out, from v0.32.0).
+  (archived scans and unsaved quick scans are left out).
 - A scheduled scan whose saved step settings this release cannot read is taken
   out of its schedule and shows a missed run with the reason "its saved step
   settings could not be read". It still lists and opens, but it cannot be run or
@@ -379,7 +379,7 @@ fix first and whether discovery keeps up.
   certificates first seen; opens **Changes**), **Open exposures** and **Waiting
   for a decision** (opens **Review**).
 - **Fix first**: the most severe open external exposures, each with its
-  severity, type and asset (the asset opens in its drawer). From v0.26.0 the same
+  severity, type and asset (the asset opens in its drawer). The same
   issue on many assets is one row with the latest asset and a **+N more** link to the
   exposures narrowed to that issue. **All exposures** opens the exposures list.
 - **Discovery**: **Found, not yet decided** (with how long the oldest has
@@ -394,8 +394,7 @@ fix first and whether discovery keeps up.
     minutes).
   - The same card switches **Automatic enrichment** (every new asset in your
     scope gets DNS records, domain registration and the network owner of its
-    addresses, from public lookups only), **Certificate checks of lookalike
-    domains** (not from v0.36.1), **Network lookups**, **Screenshots of web assets** (off by
+    addresses, from public lookups only), **Network lookups**, **Screenshots of web assets** (off by
     default; kept for 30 days) and the **Weekly digest** (see
     [Changes](#changes)).
 - **Posture**: a card with the grade of your external attack surface from A to
@@ -411,7 +410,7 @@ asset**; the overview opens the inventory instead.
 **Continuous Certificate Transparency monitoring.** Besides scans, the platform
 watches public Certificate Transparency logs (crt.sh, with Cert Spotter as a
 fallback) for your domains: domain assets, verified domains and domain scope
-entries. From v0.21.0 the lookups run on a platform (shared) sensor of the
+entries. The lookups run on a platform (shared) sensor of the
 installation, never on the platform itself; without such a sensor the monitoring
 is off and the settings say why. It reads public data only, uses no credentials and
 is protected against requests to internal addresses. Each run it raises exposure events for new
@@ -446,7 +445,7 @@ needs `assets:read` and the **Attack surface** module.
   counts double), multiplied by the asset's criticality (critical or crown jewel
   2, high 1.5, medium 1, low 0.5). A large estate is not graded F for its size.
 - **Fix plan** lists the most effective fixes first, until the grade reaches the
-  next one, with the score after each step. From v0.26.0 the score and grade show
+  next one, with the score after each step. The score and grade show
   only on the step that changes them, and a long plan shows its first 8 steps with
   **Show more**.
 - **Risk reduction by asset criticality** shows the share of all points on
@@ -594,9 +593,7 @@ registered lookalikes and weekly for the rest.
   **Taken down**; the states are **To review**, **Ours or benign**, **Not a
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
-- Lookalikes are checked through DNS only today: their certificates are not looked
-  up. Before v0.36.1 the Monitoring settings showed a **Certificate checks of
-  lookalike domains** switch that had no effect.
+- Lookalikes are checked through DNS only: their certificates are not looked up.
 
 ### Changes
 
@@ -647,8 +644,8 @@ See [Automatic coverage](../scanning/asset-coverage.md).
 **Attack surface › Review** (`/attack-surface/review`) collects the decisions that
 still need a person, in the same work list as Assets › Needs attention: the
 decisions on the left, the selected one's rows beside it. Confirming a name or
-address as yours adds its exact scope entry; addresses are never added because
-a name points at them. Decisions with nothing to do are named in one **All
+address as yours adds its exact scope entry; an address is never added only
+because a name points at it. Decisions with nothing to do are named in one **All
 clear** line.
 
 - **Addresses behind your names**: the addresses your in-scope names resolve
@@ -688,12 +685,12 @@ clear** line.
   decision opens on its own with a back arrow.
 
 {: .note }
-From v0.20.0, an address joins scope only when a person adds it from its
-network group, or automatically after you answer **Yes, it is ours** for its
-network and the evidence is strong (through your approval rules). Addresses of
+An address joins scope when a person adds it from its network group, or by
+itself when a network you declared as yours holds it and more evidence agrees
+([scope policy](03-scoping.md#scope-policy), **Addresses your names resolve to**).
+Addresses of
 third parties are left out of **Add selected** and **Add all** unless you tick
-them. The built-in list of published edge
-ranges now covers more CDN, WAF and front-end providers, so their addresses
+them. Addresses in the built-in list of published CDN, WAF and front-end ranges
 are listed under **No decision needed**: a scope entry on a CDN edge would scan every
 customer of that edge, and names served by those edges get only the web ports.
 
@@ -731,9 +728,9 @@ review and are never scanned; findings on them stay visible with the tag
   **Code**, **Identities**, **Data** and **Network**, each with its count
   (`/assets?lens=external_surface`). Lenses with no asset are hidden, and
   **Other** collects assets whose type belongs to no lens. Counts cover only
-  the assets you can see. Before v0.35.0 the lenses were in the sidebar.
+  the assets you can see.
 - Archived assets are not in the list until you filter by the status
-  **Archived** (from v0.35.0). Their findings are kept.
+  **Archived**. Their findings are kept.
 - On **All assets** with no filter, the first line also shows the
   inventory's health from 768 px wide: how many assets miss details, how
   many miss a link, how many possible duplicates wait for review and how
@@ -762,27 +759,25 @@ review and are never scanned; findings on them stay visible with the tag
   addresses a domain, subdomain or service resolves to or listens on do not count; use the **Domain**
   filter for everything that belongs to a name. The findings address filter and the `in_cidr` rule of a
   [group that updates itself](groups-that-update-themselves.md) use the same condition, so a group
-  holds what the list shows. After an upgrade to v0.23.0 the addresses of existing assets are copied in
-  the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)). From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
+  holds what the list shows. A range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
   such as `0.0.0.0/0` are refused with `400`), and one filter holds at most 50 addresses or ranges.
 - The list includes what discovery found. Names awaiting a decision and
   names marked not yours are hidden; the chip **Confirmed assets only** says so, and
   its **Show** lists every name (the chip then reads **Every name, including
   awaiting review and not ours**).
-- From v0.36.1 assets that are not yours, retired or archived are hidden too.
+- Assets that are not yours, retired or archived are hidden too.
   The page says how many and why, and **Show** brings them back. An asset that
   is only **Do not scan** stays, with that label. See
   [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
-  From v0.36.4 an archived or retired asset that is
+  An archived or retired asset that is
   [seen again](../scanning/scope.md#archived-or-retired-but-seen-again) is back in
   the list with a label, and you choose **Keep hidden** or **Bring back**.
 - The scope chip of a row reads **In scope** only when a scope entry covers the
-  asset (from v0.32.0, the same rule as the asset's page and the scan dispatcher;
+  asset (the same rule as the asset's page and the scan dispatcher;
   `triage.scope_status` on `GET /assets?with_triage=true`). Otherwise it reads
   **Not in scope** (its tooltip says whether scans still reach the asset under
   your setting for assets outside scope), **Excluded** or **Internal**.
-- **Add asset** and **Edit** check a typed name against the type (from
-  v0.32.0): a host name for a domain or subdomain, an address for an IP address,
+- **Add asset** and **Edit** check a typed name against the type: a host name for a domain or subdomain, an address for an IP address,
   a web address for a website, an HTTP service or a discovered URL, `host:port`
   for an open port, and a real range for a network written as one. What is wrong
   shows under the field and nothing is stored (`POST /assets` and
@@ -826,7 +821,7 @@ IT: the network zone, not the scan scope), **Exposure** (Public, Restricted, Pri
 how reachable it is from the internet) and a **Risk score** (0 to 100, from
 criticality, exposure and findings; see
 [Risk scoring](06-prioritization.md#risk-scoring)). A scan, a CI run, an uploaded file or a feed can
-raise an asset's exposure but not lower it (from v0.35.1): only a person, an integration or a trusted
+raise an asset's exposure but not lower it: only a person, an integration or a trusted
 collector can.
 
 #### Decide monitoring on the assets list
@@ -867,13 +862,13 @@ page:
   IPs**, **Copy name**), **Edit** and **Delete**. An asset with findings is not
   deleted: the message offers **Archive** instead, which keeps the finding
   history and can be undone with **Undo**.
-- From v0.36.4 deleting an asset can be undone too: the message after it offers
+- Deleting an asset can be undone too: the message after it offers
   **Undo**, and `POST /api/v1/assets/bulk/reactivate` (`assets:delete`, at most 100
   assets) works until the asset is purged after 30 days. The asset returns with its
   relationships, groups, owners, access, services and components. Links whose other
   end is gone are left out and counted, and people who left or are suspended do not
   get access back. A member with a limited data scope can restore only what they
-  deleted themselves. Assets deleted before the upgrade cannot be restored.
+  deleted themselves.
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see
@@ -992,7 +987,7 @@ full page `/assets/{id}`):
   counted, never drawn.
 
   {: .note }
-  From v0.20.0 the graph draws the **neighborhood** of the asset instead:
+  The graph draws the **neighborhood** of the asset instead:
   the assets up to **Hops** 1, 2 or 3 away (2 by default), in both
   directions, and the 30-relationship limit is gone. Where the asset comes
   from is always drawn and named above the graph (**Where this asset comes
@@ -1020,7 +1015,7 @@ full page `/assets/{id}`):
   with the severity counts of each version. A name that matches no product the
   vulnerability feed knows is marked **No CPE match: CVEs not checked**. An
   operating system build that its vendor patches in place (a Linux distribution
-  kernel, for example) is marked **Vendor build** (from v0.35.0): its version
+  kernel, for example) is marked **Vendor build**: its version
   number does not tell which fixes it has, so its CVEs come from the scanner's own
   checks and the vendor's advisories.
 - **Services** (on the asset's page): its ports and services. People who may
@@ -1039,7 +1034,7 @@ full page `/assets/{id}`):
 ![The page of an asset: its type, criticality and exposure chips, the tabs, its risk by severity, the next steps, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
 
-**A repository's page** (from v0.36.4):
+**A repository's page**:
 
 - **Overview** counts the open findings of the whole repository, and each figure opens
   the list it counts. "No critical or high severity findings" is said only when the

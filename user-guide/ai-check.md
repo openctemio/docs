@@ -2,13 +2,13 @@
 title: AI check of many findings
 parent: User guide
 nav_order: 10.55
-description: From v0.36.3, give many findings to AI, judge a trial of 50, and decide the rest in groups.
+description: Give many findings to AI, judge a trial of 50, and decide the rest in groups.
 ---
 
 # AI check of many findings
 {: .no_toc }
 
-From v0.36.3 you can let AI look at many findings and prepare the decisions. AI closes nothing:
+You can let AI look at many findings and prepare the decisions. AI closes nothing:
 people decide. It is for a large import, where asking one finding at a time takes too long.
 
 1. TOC

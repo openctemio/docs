@@ -31,17 +31,16 @@ provider and model, and:
 - a **Priority** and the business impact;
 - recommended remediation steps, each with an effort (Low, Medium or High).
 
-From v0.36.3 the result also says **Real**, **Likely false positive** or **Cannot tell**, with the
+The result also says **Real**, **Likely false positive** or **Cannot tell**, with the
 quotes it rests on, and names what was too long to send whole. For a web, network or cloud finding a
 person files the false-positive request. A failed analysis no longer hides the last answer: the page
 keeps it and offers **Try again**. To ask about many findings at once, use the
 [AI check](ai-check.md).
 
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is
-ready. If it fails, the card says why in plain words: AI turned off, the monthly allowance used
-up (before v0.36.1; from v0.36.1 the request waits), the organization's data policy keeping the finding away from AI, the provider refusing or
-timing out. An earlier result stays available in the finding's triage history. Only one analysis
-runs per finding at a time; from v0.36.1 a second person who asks joins the one that waits or runs.
+ready. If it fails, the card says why in plain words: AI turned off, the organization's data policy keeping the finding away from AI, the provider refusing or
+timing out. When the monthly allowance is used up, the request waits. An earlier result stays available in the finding's triage history. Only one analysis
+runs per finding at a time; a second person who asks joins the one that waits or runs.
 
 The AI badge means the content was written by a model. Read it as advice and check the finding
 before you act. Text from the model is always shown as plain text.
@@ -78,7 +77,7 @@ it; it is never approved automatically, never made for critical or high findings
 repeated while a request is pending or after a person rejected one. Nothing is proposed when the
 model's output needed correcting or the finding text looks like an attempt to steer the AI.
 
-From v0.36.3 a request is filed only when the AI also quotes the evidence that shows the false
+A request is filed only when the AI also quotes the evidence that shows the false
 positive; without a quote the result stays a suggestion. A web, network or cloud finding can be a
 likely false positive only when the connection may read
 [what the scanner recorded](ai-data-masking.md#what-the-scanner-recorded). Automatic triage covers

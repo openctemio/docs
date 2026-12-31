@@ -124,7 +124,7 @@ console is served at a different origin.
 
 ## Which mail servers work
 
-From v0.36.1 OpenCTEM signs in with a user name and a password by **AUTH PLAIN**
+OpenCTEM signs in with a user name and a password by **AUTH PLAIN**
 or **AUTH LOGIN**, so a Microsoft 365 mailbox (`smtp.office365.com`, port 587) and
 Exchange servers that offer only LOGIN work while password sign-in is on for them.
 Up to v0.35.2 only PLAIN works. The user name and password are sent only over TLS,

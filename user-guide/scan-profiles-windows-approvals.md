@@ -132,7 +132,7 @@ testing windows apply on top of your policies.
 1. On **Scan windows**, under **Overrides**, click **Override windows**.
 2. In **Override scan windows**, choose **Windows to lift** (**Every policy**
    or **One policy**), how long (**For**: 15 minutes to 24 hours), a
-   **Reason** (10 to 500 characters). Click **Override**. From v0.33.1 you confirm it is you
+   **Reason** (10 to 500 characters). Click **Override**. You confirm it is you
    with any way you sign in (a passkey or security key, an authenticator code or your
    password) in the console's re-verification dialog, so an account that signs in with a
    passkey only can override too.
@@ -186,7 +186,7 @@ approved**. You see **Saved "..." and submitted it for approval**, and the
 scan shows the badge **Awaiting approval** and **Waiting for approval** with
 **N more approvals needed**.
 
-From v0.36.3, approving needs access to every target of the scan. An approver
+Approving needs access to every target of the scan. An approver
 without it is told so and can still reject.
 
 Approvers open **Discovery › Scans › Approvals**. The list shows **Awaiting
@@ -243,7 +243,7 @@ opens** with **Check scan windows**, and the task list says **Waiting for scan
 window ..., which never opens: fix the policy.** Change the policies or remove
 those targets from the scan.
 
-From v0.32.0 such a scan can still be saved (a workflow or a single check): the
+Such a scan can still be saved (a workflow or a single check): the
 New scan review counts those targets as skipped, with their own reason and the
 fix, and the wizard saves the scan without running it. Starting it stays refused
 until a policy changes.

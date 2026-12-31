@@ -92,7 +92,7 @@ grant and no role of its own, never holds full data access and does not use a se
   what the AI agent did and why something was not applied.
 - Read-only AI assistance, such as an assistant answering a question, runs under the viewer's
   own permissions and writes nothing.
-- From v0.36.1 each quote a built-in AI agent gives as evidence is looked for in the field it
+- Each quote a built-in AI agent gives as evidence is looked for in the field it
   names. A verdict or severity backed by a quote that is not there becomes a comment ("A quote is
   not in the finding"), and a person decides.
 - Output without real evidence, with a placeholder the platform did not issue, from a context
@@ -104,7 +104,7 @@ The same rules for suggestions apply: [AI suggestions and approval](ai-suggestio
 
 ### What AI agents and API keys did
 
-From v0.36.1 every change made by a connected AI application, a built-in AI agent or an API key
+Every change made by a connected AI application, a built-in AI agent or an API key
 carries a label: which one, and for whom. It comes from the credential, cannot be changed or
 removed, and is in the audit log. To find what they did:
 

@@ -260,7 +260,7 @@ its address gets "not found".
 ### The campaign list
 
 Test campaigns are listed with fix campaigns on [Campaigns](campaigns.md)
-(`/campaigns`). From v0.36.1 every campaign opens at `/campaigns/{id}`. The old
+(`/campaigns`). Every campaign opens at `/campaigns/{id}`. The old
 addresses still work: `/pentest/campaigns` opens the list filtered to test
 campaigns, and `/pentest/campaigns/{id}` or `?id={id}` opens that campaign.
 
@@ -268,9 +268,8 @@ campaigns, and `/pentest/campaigns/{id}` or `?id={id}` opens that campaign.
 
 **New campaign** on [Campaigns](campaigns.md) asks for the type, a name, what is
 tested and the dates, then opens the new campaign's page. Fill in the client,
-scope, rules of engagement and team there. From v0.36.1 the default checklists
-of what is tested are added; in v0.35.x none are, so choose **Add checklist** on
-the **Checklist** tab.
+scope, rules of engagement and team there. The default checklists
+of what is tested are added; choose **Add checklist** on the **Checklist** tab for more.
 
 **Duplicate** (in the campaign page's actions) opens the creation wizard with
 that campaign's settings, scope, rules of engagement, linked assets, tags, team
@@ -456,7 +455,7 @@ refused, and the query and fragment are dropped.
 
 With [Jira connected](10-settings-and-integrations.md), **Find a Jira issue or
 epic** searches by key or summary, through the organization's integration (the
-credential never reaches the browser), and links the issue. From v0.35.1 it searches
+credential never reaches the browser), and links the issue. It searches
 only the projects used for tickets: the default project and those of routing rules
 and field mappings. A
 Jira link must be on your organization's connected Jira site.
@@ -490,7 +489,7 @@ it. After delivery, fixing, retesting and closing published findings
 continue.
 
 A campaign that has findings, whatever their status, cannot be deleted: close
-it instead (from v0.35.0; before, deleting a campaign also deleted its findings).
+it instead.
 
 **Findings outside the scope.** A finding whose asset is not in the campaign's
 assets or asset groups is kept, and its row shows **Outside scope** for the team.
@@ -566,7 +565,7 @@ The save buttons follow your campaign role:
 |---|---|---|
 | **Save draft** (or **Save draft and start another**) | Draft: only the team sees it. | Lead, tester |
 | **Submit for review** | In review: waits for a reviewer or the lead. | Lead, tester |
-| **Confirm** (**Publish** before v0.32.0) | Confirmed: published, visible to the client, the remediation deadline starts. The toast says "Finding confirmed." | On a new finding: the lead (and organization owners and administrators). On a finding in review: the lead or a reviewer. |
+| **Confirm** | Confirmed: published, visible to the client, the remediation deadline starts. The toast says "Finding confirmed." | On a new finding: the lead (and organization owners and administrators). On a finding in review: the lead or a reviewer. |
 
 #### Confirm with a proof basis
 
@@ -632,7 +631,7 @@ budget a manual add is refused.
 
 The API response of a pentest finding no longer carries `request_responses`: read
 them with `GET /api/v1/findings/{id}/evidence-items`.
-From v0.36.4 `content_sha256` of an item is the hash of the item as the answer shows
+The `content_sha256` of an item is the hash of the item as the answer shows
 it, with its values masked.
 
 ### Retests
@@ -693,7 +692,7 @@ The **Report** view generates the engagement deliverable (the lead):
    optional watermark. Reports carry the campaign's TLP label; the built-in
    PDF and HTML reports also show the methodology checklist coverage.
 4. **Generate report**, then **Download**. **Mark delivered** records that the
-   report went to the client. From v0.32.0 **Deliver report** also marks the
+   report went to the client. **Deliver report** also marks the
    reports ticked in its dialog (the newest generated one by default) delivered,
    and a client sees each delivered report as **Delivered** with **Download**
    and **Preview**. **Generate report** is offered to the campaign lead and to
@@ -715,16 +714,15 @@ step: after the developers report a fix, a tester checks that the issue is gone.
 1. The cards: **Pending**, **Retested**, **Passed**, **Failed** and **Success
    rate**.
 2. Search, and filter by severity and campaign (or **All campaigns**).
-3. **Pending** lists findings fixed and waiting for the retest (Fix applied; up to
-   v0.36.2 also findings still being fixed); **History** lists closed findings with the retests
+3. **Pending** lists findings fixed and waiting for the retest (Fix applied); **History** lists closed findings with the retests
    recorded, each with the finding's status before and after it ("Not retested"
    for a closed finding never retested). A pending finding whose latest retest
-   passed says **Waits for a lead or reviewer to close it**. From v0.32.0 a
+   passed says **Waits for a lead or reviewer to close it**. A
    recorded retest shows on its row at once: the finding lists carry each
    finding's retest figures (`retest_summary` on `GET /api/v1/pentest/findings`
    and the campaign's findings, for a caller who holds `pentest:retests:read`).
 4. **Retest** (needs the retest write permission) opens **Record retest
-   result** (from v0.36.3 no result is chosen beforehand):
+   result** (no result is chosen beforehand):
    - **Result**: **Passed**, **Failed**, **Partial** or **Unable to verify**.
    - **Test environment**: Production, Staging, QA or Development.
    - Notes (required; Markdown supported) and optional **Evidence**
@@ -735,8 +733,7 @@ What happens next:
 - **Passed** by a lead or reviewer: the finding becomes **Resolved**, with the
   resolution method `retest_verified`. Passed by a tester: it stays in **Fix
   applied** until a reviewer confirms.
-- **Failed**: the finding goes back to **In progress** for the developers. From
-  v0.36.3 it leaves **Pending** until its next fix is applied.
+- **Failed**: the finding goes back to **In progress** for the developers. It leaves **Pending** until its next fix is applied.
 - **Partial**: the partial fix is recorded and the status stays unchanged; the
   lead or a reviewer decides what happens next.
 - **Unable to verify**: the fix could not be checked (for example the
@@ -765,7 +762,7 @@ attack simulations.
 4. **Covered techniques** lists every technique with at least one finding or
    simulation result.
 
-From v0.36.4 the figures count every pentest finding you can see and every simulation;
+The figures count every pentest finding you can see and every simulation;
 before, only the first ones.
 
 ## Attack simulation
@@ -805,7 +802,7 @@ security controls pass their tests, framework by framework.
 5. **Record result** on a control: the result (Pass, Fail, Partial, Not
    applicable), the evidence and notes.
 
-From v0.36.4 **Attack simulation** and **Control testing** load up to 1,000 rows and say
+**Attack simulation** and **Control testing** load up to 1,000 rows and say
 so when there are more. Recording a result is in the audit log, with the status before
 and after.
 

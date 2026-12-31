@@ -24,7 +24,7 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   can be less urgent than a high one that is being exploited in the wild.
 - **CISA KEV** (Known Exploited Vulnerabilities): CVEs **known to be exploited**.
   Being in KEV is the strongest priority signal.
-- **CISA SSVC exploitation** (from v0.32.0): CISA's assessment of each CVE, from
+- **CISA SSVC exploitation**: CISA's assessment of each CVE, from
   the signed vulnerability feed: `active` (exploited in the wild), `poc` (a public
   proof of concept) or `none`.
 - **Reachability**: whether an attacker can actually reach the asset (internet
@@ -35,8 +35,7 @@ OpenCTEM combines several risk signals into one **priority class**, `P0` to
   [Scoping](03-scoping.md#how-business-context-raises-criticality).
 - **Compensating controls** that protect the asset.
 
-The pages are under **Prioritization** in the sidebar: **Attack paths** (up to
-v0.36.x also **Exposure chains**), **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
+The pages are under **Prioritization** in the sidebar: **Attack paths**, **Threat intel**, **Emerging threats**, **Indicators (IOCs)**,
 **Detections**, **Business impact**, **Compensating controls** and **Priority
 rules**. The asset
 risk score is tuned under **Settings › Findings and assets › Risk scoring**.
@@ -99,7 +98,7 @@ How this was scored**: a score you can break down, not a black box.
   severity, raised by the asset's CIA rating, plus 1 for a crown jewel and 0.5
   for high data exposure or compliance impact.
 - **Likelihood** (0 to 5): 5 when the CVE is in KEV; otherwise EPSS × 5 (falling
-  back to the EPSS percentile). From v0.26.0 a CVE the feed gives no percentile for shows no percentile
+  back to the EPSS percentile). A CVE the feed gives no percentile for shows no percentile
   (it used to read "0th percentile").
 - **Exposure** (0 to 5): internet accessible is highest, then reachable or on a
   threat path, then network accessible; plus a bonus when it is reachable from
@@ -123,8 +122,7 @@ and relationship suggestions build the asset graph. It needs the permission
 `attack_surface:paths:read` (the owner, admin and member roles have it; the viewer role does
 not).
 
-From v0.37.0 this is one page and it starts with a list. Up to v0.36.x the list was a page of its own,
-**Exposure chains**; its address `/exposure-chains` now leads here.
+The page starts with a list. The old address `/exposure-chains` leads here.
 
 - **The list** holds the assets the internet can reach that have a known exploited or critical finding,
   the most urgent first, with the possible path to each. An asset that is itself on the internet is listed
@@ -145,7 +143,7 @@ From v0.37.0 this is one page and it starts with a list. Up to v0.36.x the list 
     **List view** shows the same routes as a list; it is the default on a
     phone.
   - **Full screen** on the graph (or `f`) shows it over the whole screen with
-    its legend; **Escape** returns to the page. (From v0.20.0.)
+    its legend; **Escape** returns to the page.
   - **Choke points** ranks the steps whose findings, once fixed, cut the most
     routes ("Fix this to cut 2 of 3 paths"). **View finding** opens the
     finding behind the step and **View N findings** opens exactly the N open
@@ -202,7 +200,7 @@ Tabs:
 - **Sync status** (**Data sync**): each feed (GitHub advisories, NVD, OSV,
   advisory cards, the program feed, EPSS and CISA KEV) with its name, a
   description, its last sync result, time, record count and next sync; a next
-  import in the past reads "overdue". From v0.32.0 the tab is read only: the
+  import in the past reads "overdue". The tab is read only: the
   platform runs the feeds, so it has no **Sync now** and no on/off switch.
 
 EPSS and KEV sync automatically. This page is an input to prioritization; it does not change any finding's
@@ -331,7 +329,7 @@ To create a rule:
    (default 50; higher runs first) and whether it is **Active**.
 4. **Add condition** for each condition. The operator list and the value input
    follow the field's type. A rule with no condition cannot be switched on.
-5. Click **Create**. From v0.32.0 a new rule that would be active first opens the
+5. Click **Create**. A new rule that would be active first opens the
    preview of the findings it re-prioritizes, before anything is saved; from
    there choose **Create and activate**, **Save as inactive**, or go back to the
    form. A rule whose **Active** switch is off is saved at once. From v0.37.0 a change
@@ -346,7 +344,7 @@ run** and **Delete** (permanent).
 anything. The server evaluates the full rule (severity, EPSS, KEV, asset context,
 compensating controls) exactly as a live classification would, and shows the
 would-be priority distribution and a sample of findings with their current and
-new class. From v0.32.0 the sample and the headline count only findings whose
+new class. The sample and the headline count only findings whose
 class would really change (`changed` in the answer). It also works on a rule you have not saved yet.
 
 Saving, changing or deleting a rule re-classifies the organization's findings

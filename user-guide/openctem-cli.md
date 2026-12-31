@@ -111,7 +111,7 @@ winget and Scoop packages are not offered yet.
 
 ## Import
 
-Set the address of your OpenCTEM web app and an [import-only API key](../scanning/ci-import-key.md) (from v0.35.0):
+Set the address of your OpenCTEM web app and an [import-only API key](../scanning/ci-import-key.md):
 
 ```powershell
 $env:OPENCTEM_URL = 'https://ctem.example.com'

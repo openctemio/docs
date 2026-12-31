@@ -24,7 +24,7 @@ remediation work without it.
 |---|---|---|
 | [AI triage](../user-guide/ai-suggestions-and-approval.md) | A second opinion on one finding: severity, how likely it is a false positive, steps to fix. It can also run on new findings by itself. | Off |
 | [AI agents](../user-guide/ai-agents.md) | An account of its own that analyzes a finding, comments on it and asks people for a decision. Named owners answer for it. | None exists |
-| [Assistant](../api/assistant.md) (from v0.36.1) | Answers questions from the data you can read. Used through the API; the console has no screen for it yet. | Off |
+| [Assistant](../api/assistant.md) | Answers questions from the data you can read. Used through the API; the console has no screen for it yet. | Off |
 | [Your own assistant](../user-guide/12-connect-an-ai-assistant.md) | Claude or another MCP client reads your data with your rights and uses its own model. | On for approved applications; nothing connects until a person allows it |
 
 To see how your own agent checks a finding, with or without Jira, read
@@ -81,8 +81,7 @@ To keep everything in your own network:
 
 ## Providers
 
-Anthropic Claude, OpenAI, Google Gemini, or a server or gateway at your own address. From v0.36.2
-that server can speak the OpenAI chat completions, OpenAI Responses, Anthropic Messages or Gemini
+Anthropic Claude, OpenAI, Google Gemini, or a server or gateway at your own address. That server can speak the OpenAI chat completions, OpenAI Responses, Anthropic Messages or Gemini
 format (before v0.36.2 OpenAI chat completions only), and Azure OpenAI, Amazon Bedrock, Vertex AI,
 Mistral, Cohere, DeepSeek, Groq and OpenRouter can be chosen by name. Models that think before they
 answer work too. See [a server or gateway of your own](../user-guide/10-settings-and-integrations.md#ai-server-of-your-own).

@@ -40,7 +40,7 @@ shown again; to change one, enter a new value.
 | Provider | Settings | Message format |
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
-| Microsoft Teams | The URL of a Workflows webhook (from v0.35.1, see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
+| Microsoft Teams | The URL of a Workflows webhook (see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |
@@ -158,7 +158,7 @@ control characters are removed and lengths are capped before sending).
 
 ## When a destination changes
 
-From v0.36.1, when someone adds a notification channel, webhook, event forwarding or ticketing
+When someone adds a notification channel, webhook, event forwarding or ticketing
 integration, or changes where it sends data, the organization's other active owners and
 administrators get an in-app notice: who, which integration and the new host (never a full
 address, token, chat id or recipient). Changes by one person within ten minutes are one notice. A

@@ -446,7 +446,7 @@ The consent screen is the one place where you decide. Read it before you choose 
 
 | On the screen | What it tells you |
 |---|---|
-| **Connect {application} to OpenCTEM?** | The name the application gave itself. A name is not proof of who it is: look at the next line. From v0.36.1 an application whose name starts with the product's name is refused, unless your organization registered it or the platform operator trusts its publisher. |
+| **Connect {application} to OpenCTEM?** | The name the application gave itself. A name is not proof of who it is: look at the next line. An application whose name starts with the product's name is refused, unless your organization registered it or the platform operator trusts its publisher. |
 | **Published by {host}** | The application's identity document is published on that host, and your organization (or the platform) trusts that host. This is the line to check: `claude.ai` for Claude on the web. |
 | **Registered by your organization** | An administrator registered this application in OpenCTEM. |
 | **Unverified: registered itself** with an **Unverified** badge | Nobody vouches for the name. See [Unverified applications](#unverified-applications). |
@@ -664,7 +664,7 @@ On the **Policy** tab, **Save changes** saves the whole form. It applies to exis
 |---|---|---|---|
 | **Access** | **AI assistants** | Off: no application or API key can use the MCP server, and existing connections stop working. | On |
 | **What assistants may do** | **Read** | The kinds of access a member can let an assistant have: findings, assets, attack paths, compliance, pentest, the scope check, remediation tasks and **Read what you may read yourself**. While that last one is ticked, the narrower ones are ticked and locked; to allow single parts only, untick it. Unticking one removes it from new consent screens (shown as **(not allowed by your organization)**) and from existing connections. At least one must stay ticked. | All read access |
-| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (from v0.33.1, unless the policy was saved with fewer) |
+| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
 | **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: from v0.36.4 the page says so and offers to turn them off. | Off |
@@ -733,7 +733,7 @@ unless noted):
 |---|---|
 | `mcp_grant.authorized` / `mcp_grant.denied` | A person chose **Allow** or **Cancel** on the consent screen. |
 | `mcp_grant.token_issued` | An application received its first tokens. |
-| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application, or replaced when the person connected the application again. From v0.36.4 the entry says why. |
+| `mcp_grant.revoked` | A connection ended: disconnected by the person, an administrator or the application, or replaced when the person connected the application again. The entry says why. |
 | `mcp_grant.proof_refused` | From v0.36.4: a real code or token was presented without its proof. One entry an hour for each. |
 | `mcp_grant.code_reused`, `mcp_grant.refresh_reused` | A one-time code or a rotated token was presented twice, which indicates theft. The connection is revoked. |
 | `mcp_settings.updated` | The organization policy changed, including publishers and the unverified switch. |
@@ -745,7 +745,7 @@ unless noted):
 | `mcp_grant.details_allowed`, `mcp_grant.details_removed` | A person let an application read details of findings, or this ended. |
 | `mcp_grant.details_limit_reached` | A person's applications reached the hourly limit of findings with details. At most one entry an hour. |
 
-From v0.36.1, what an AI application or an API key changes is also labelled with which one did it
+What an AI application or an API key changes is also labelled with which one did it
 and for whom. The label is in the audit entry and in the API (`via`); it cannot be changed or
 removed.
 
@@ -820,14 +820,14 @@ persuaded, so use the assistant in a way that limits the damage.
 | **This link is not a valid connection request.** / **This request is no longer available.** | The request expired (it lasts 10 minutes) or was already answered. | Start the connection again from the assistant. |
 | **Cannot connect the application** | A generic failure of the consent page; its text gives the reason. | Retry from the assistant; if it persists, send the text to your administrator. |
 | The assistant says it cannot sign in, or an authentication error after it worked before | The connection ended: disconnected, expired, your access changed, or DPoP became required. | Check **My connected AI apps**; connect again. |
-| The connection stopped and your organization requires two-factor | From v0.36.4 a connection follows that rule. You have no second factor on your account here. | Set up two-factor under **Account settings > Security**, then connect the application again. |
+| The connection stopped and your organization requires two-factor | A connection follows that rule. You have no second factor on your account here. | Set up two-factor under **Account settings > Security**, then connect the application again. |
 | A custom connector of Claude does not reach the address, but your browser does | It calls from the internet, on port 443 only. | See [Does it need a public address?](#does-it-need-a-public-address) |
-| An application that publishes its document on a private address cannot be connected | From v0.36.4 the document is read from public addresses only. Existing connections keep working. | An owner or administrator [registers the application](#register-an-organization-application) and gives it the client id. |
-| `invalid_argument` that names an argument | From v0.36.4 a tool refuses arguments it does not list. | Use the names from the tool list; update the application. |
+| An application that publishes its document on a private address cannot be connected | The document is read from public addresses only. Existing connections keep working. | An owner or administrator [registers the application](#register-an-organization-application) and gives it the client id. |
+| `invalid_argument` that names an argument | A tool refuses arguments it does not list. | Use the names from the tool list; update the application. |
 | `401 Invalid credentials` from the MCP endpoint | The token is wrong, expired, revoked, the membership ended, or a required DPoP proof is missing or invalid. | Reconnect. A `WWW-Authenticate: DPoP` header names the accepted algorithms. |
 | `403 Your organization does not allow API keys on the MCP server` | **API keys on the MCP server** is off. | Use OAuth, or ask an administrator. |
 | `403 IP_NOT_ALLOWED` | The organization's IP allowlist applies to MCP like the REST API. | Connect from an allowed network. |
-| `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. From v0.36.1 one person also has 3600 per hour over all their connections. | Wait; reduce automated polling. |
+| `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. One person also has 3600 per hour over all their connections. | Wait; reduce automated polling. |
 | `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Settings > AI > Who can use AI**. No new sign-in is needed. |
 | `ai_act_off` | Your organization does not let AI do this. | Do it in OpenCTEM, or ask an administrator about **When AI has to ask**. |
 | `rate_limited` on a change | The application made 100 changes in an hour or 500 in a day for you. | Wait for the time the answer names. |
@@ -860,7 +860,7 @@ For security reviewers.
   group. The consent page shows where the client is published and where the browser returns.
 - **Scope narrowing.** An access token carries the granted scopes intersected, on every request,
   with the permissions the user holds at that moment. Granting is also capped by the organization's policy.
-- **Password and two-factor.** From v0.36.4 each request also checks that the person's password and
+- **Password and two-factor.** Each request also checks that the person's password and
   two-factor did not change since they approved the connection. A member the organization's two-factor
   rule covers cannot connect or renew without a second factor.
 - **Membership on every request.** Each request re-checks that the user is an active member of the
@@ -879,7 +879,7 @@ For security reviewers.
   makes this mandatory for the organization; bearer-only clients are then refused at token issue and
   at refresh, and existing bearer grants stop working.
 - **Writes.** Six tools change something, each behind an access the policy allows or not. An
-  organization that never narrowed the policy allows every access (from v0.33.1), and an application gets one only when it
+  organization that never narrowed the policy allows every access, and an application gets one only when it
   asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied and
   `update_findings` confirms one finding or starts work on it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
   decides; `draft_pentest_finding` saves a draft that another campaign member confirms. None of them closes a finding or

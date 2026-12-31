@@ -174,7 +174,7 @@ the card shows **Running**, the page refreshes every two seconds meanwhile, and 
 message reports each feed's real outcome. A feed runs once at a time across servers;
 a feed that is off or not configured is not started, and a second request within 15
 seconds is refused. Turning a feed on or off needs the same roles and a
-confirmation. From v0.36.3 turning a feed off always asks first, because it stops
+confirmation. Turning a feed off always asks first, because it stops
 the updates of every organization.
 
 KEV and EPSS arrive only inside the signed vulnerability release: from v0.24.0 the

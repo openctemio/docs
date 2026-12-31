@@ -245,7 +245,7 @@ A finding the policy holds back shows **Not sent to Jira** with the reason next 
 its tickets. Its issue is created later by itself, when the finding or the policy
 changes, and people who may create tickets can still choose **Create anyway**.
 
-From v0.36.1 a GitHub connection has the same policy, for the issues automations open
+A GitHub connection has the same policy, for the issues automations open
 on GitHub: **Settings → Integrations → Source control**, the connection's
 menu, **When to create issues**. Until you change it, the defaults apply, so a workflow
 that opened an issue for every finding now skips findings below Medium and P2 unless
@@ -390,18 +390,18 @@ the trigger skipped is not looked at again.
   decide their own false positives. An automation never marks a finding a
   false positive, accepted, resolved or duplicate itself.
 - Notifications go through a notification integration (Slack, Teams, webhook)
-  or by email. **Send by** picks the kind; from v0.32.0 a Slack, Teams or webhook
+  or by email. **Send by** picks the kind; a Slack, Teams or webhook
   step has **Send to**, which lists the organization's configured channels of that
   kind by name (with **Add channel** when there is none), so no channel id has to
   be typed into the settings box.
-- From v0.36.4 an automation does not send a pentest finding to a channel: the step
+- An automation does not send a pentest finding to a channel: the step
   shows as refused, in **Preview** too. Any other step about a pentest finding runs
   only when the automation's owner (for **Run now**, the person who starts it) is a
   member of its campaign or an administrator.
 - From v0.37.0 **Run AI triage** runs only when the automation's owner may ask the AI (`ai_triage:trigger` and
   `findings:write`), and a message step fails when its channel did not take the message. See
   [What stops a rule](../how-it-works/remediation/automations.md#what-stops-a-rule).
-- From v0.32.0 saving an automation writes the automation, its steps and its
+- Saving an automation writes the automation, its steps and its
   connections in one transaction: a save that fails part way leaves the previous
   graph as it was.
 - For a person who may not change automations, **Edit in builder**, **Run now**

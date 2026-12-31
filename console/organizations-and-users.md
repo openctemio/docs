@@ -87,7 +87,7 @@ Each step needs a confirmation and is written to the admin activity log and to
 the organization's audit log. Once someone has accepted, or anyone is in the
 organization, the console can no longer invite an existing account into it.
 
-**The owner's address was typed wrong** (from v0.35.0). While the owner has never
+**The owner's address was typed wrong**. While the owner has never
 set a password or signed in, use **Change email** on the owner's row in the
 **Members** tab. The new address must not have an account. Every earlier link and
 invitation stops working, and a new one-time link is sent, or shown once when the
@@ -148,10 +148,10 @@ Open an organization for its tabs:
   the console, another platform owner must approve this, one who already was a
   platform owner before the block. Unblocking the owner is quicker. Other members are added by the organization's owners and
   administrators, not from the console.
-- **Limits**: caps for this organization, such as (from v0.36.3) monthly AI tokens, seats, assets, findings,
+- **Limits**: caps for this organization, such as monthly AI tokens, seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
   overrides the default storage quota). No limit applies unless one is set, except
-  **Open invitations** (from v0.36.1): an organization can have at most 500
+  **Open invitations**: an organization can have at most 500
   invitations waiting for an answer, unless you set another number here. A
   lower limit never removes anything: additions over it are refused. Changing a
   limit needs an operations admin or the Billing role and a confirmation, and is audited. From
@@ -226,7 +226,7 @@ reports, retests, syncs, sweeps, sensor commands) is skipped. Nothing is deleted
 
 **Lift suspension** makes every credential work again; schedules that came due run
 on their next tick. Both actions ask for a new code each time; one entered for an
-earlier action does not count (from v0.35.1). Both write a critical row in the admin activity log.
+earlier action does not count. Both write a critical row in the admin activity log.
 Use suspension for abuse, an unpaid invoice or a security incident; use deletion
 when the data must go.
 
@@ -319,7 +319,7 @@ Each action asks for a reason, which goes to the admin activity log. **Sign out 
 |---|---|
 | **Send password reset** | Emails the person a reset link, as "Forgot password" does. You never see the link. |
 | **Resend verification** | Emails a new verification link; the previous one stops working. |
-| **Unlock** | Clears the lockout after failed sign-ins. From v0.36.4 the page shows the failures that still count, and when and why the last counted one happened. |
+| **Unlock** | Clears the lockout after failed sign-ins. The page shows the failures that still count, and when and why the last counted one happened. |
 | **Sign out everywhere** | Ends every session of the account, in every organization and on every device. |
 | **Block account** / **Unblock account** | Blocks the account platform-wide: it cannot sign in, its sessions end now, and its API keys and MCP tokens stop working. Nothing it made is removed. Needs a fresh confirmation; a profile save cannot lift a block. Unblocking lets the person sign in again; old sessions stay ended. |
 | **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. Refused for 7 days after email was turned off. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |

@@ -59,7 +59,7 @@ For each finding you choose one of two actions:
 - **Keep open** needs a reason: still there (checked by hand), the scan cannot
   be trusted, wrong asset, or other with a note.
 
-From v0.36.4 **Keep open** holds: no later scan closes the finding, and it is
+**Keep open** holds: no later scan closes the finding, and it is
 not offered here again after each scan. The finding shows **Kept open by** with
 the person, the time and the reason. It ends when:
 
@@ -82,7 +82,7 @@ finding's eligibility is checked again when you decide.
 A finding that was seen again after the scan, or changed by someone in the
 meantime, is skipped and stays open.
 
-From v0.36.4 the list also holds findings of repositories. Only findings of the
+The list also holds findings of repositories. Only findings of the
 default branch are offered, and not one that a protected branch still has open.
 While a repository has several default branches, none of its findings is offered.
 Proposals that are no longer true are withdrawn.
@@ -98,7 +98,7 @@ Proposals that are no longer true are withdrawn.
   `POST /api/v1/findings/closure/proposals/decide` (confirm or dismiss up to
   200), `GET /api/v1/findings/closure/auto-closed` (the last 7 days) and
   `POST /api/v1/findings/{id}/reopen`.
-- From v0.36.4 `GET /api/v1/findings/{id}/kept-open` says who keeps a finding
+- `GET /api/v1/findings/{id}/kept-open` says who keeps a finding
   open, and `DELETE` on the same address ends it.
 
 ## Recently auto-closed
@@ -117,7 +117,7 @@ Owners and administrators choose how the platform handles a close in
 
 | Mode | What happens |
 |---|---|
-| **Automatic** | A covered scan that no longer finds an issue closes it. Critical findings wait for review. This is the mode of an organization that never saved one (from v0.33.1, older organizations included); when the closing policy cannot be read, the platform uses **Review first**. |
+| **Automatic** | A covered scan that no longer finds an issue closes it. Critical findings wait for review. This is the mode of an organization that never saved one (older organizations included); when the closing policy cannot be read, the platform uses **Review first**. |
 | **Review first** | Every close the platform would make waits in **Ready to close** until a person confirms it. |
 | **Off** | Only a person closes findings. |
 
@@ -177,7 +177,7 @@ stricter applies at once.
 ### Platform ceiling
 
 The operator of the platform decides whether scans may close findings at all
-on the installation. From v0.33.1 scans close by default; while an operator keeps
+on the installation. Scans close by default; while an operator keeps
 automatic closing in a dry run, nothing closes automatically, whatever your
 organization chose: the platform only records what it would have closed.
 
@@ -189,21 +189,20 @@ Self-hosted operators set this with the environment variable
 |---|---|
 | `off` | No automatic closing anywhere. |
 | `dry_run` | Dry run: the platform logs, counts and audits what it would close, and closes nothing. |
-| `enforce` (default from v0.33.1), or its alias `tenant` | Each organization's closing mode applies: in **Automatic**, a covered scan closes standard and high findings and proposes critical, P0 and known exploited ones; in **Review first**, every close is proposed; in **Off**, nothing closes. |
+| `enforce` (default), or its alias `tenant` | Each organization's closing mode applies: in **Automatic**, a covered scan closes standard and high findings and proposes critical, P0 and known exploited ones; in **Review first**, every close is proposed; in **Off**, nothing closes. |
 
 Proposed closes are stored in **Ready to close** only with `enforce` (or
 `tenant`).
 
 `INGEST_SOURCE_RESOLVE` (a connector such as Tenable.sc reporting a finding
 mitigated) and `INGEST_VEX` (a VEX `not_affected` statement) also default to
-`enforce` from v0.33.1, and a source's mitigated finding now passes the same
+`enforce`, and a source's mitigated finding passes the same
 closing mode: **Automatic** closes it, **Review first** proposes it, **Off**
-keeps it. From v0.35.0 a Tenable.sc finding also needs a check of the same machine
+keeps it. A Tenable.sc finding also needs a check of the same machine
 that proves the fix, which connector v0.4.0 or later reports
 ([Connectors](../how-it-works/integrations/connectors.md#security)).
 A VEX statement opens a false-positive request that a person with
-`findings:approve` decides. An installation that set a value keeps it; to keep the
-old behaviour set the three variables to `dry_run` (or `off`).
+`findings:approve` decides. An installation that set a value keeps it.
 
 **A confirmed retest** follows the closing mode too when the organization never saved
 its retest settings: **Automatic** resolves the finding, **Review first** proposes
@@ -214,9 +213,8 @@ saved value is kept.
 ### Proof needed to close
 
 **Settings > Findings and assets > Finding lifecycle**, **Proof needed to close**, decides what a person
-needs to close a finding by hand: **A note is enough** (the default from v0.33.1),
-**Proof for critical findings**, or **Proof for high and critical findings** (the
-rule before v0.33.1). With the default, a person who holds **Verify findings**
+needs to close a finding by hand: **A note is enough** (the default),
+**Proof for critical findings**, or **Proof for high and critical findings**. With the default, a person who holds **Verify findings**
 closes a critical, P0, known exploited, high or P1 finding with a note. The close
 is recorded as **Closed without proof**, a re-check is queued where one exists,
 and a re-check or later scan that still finds the issue reopens it. Lowering the
@@ -253,7 +251,7 @@ finding's host:
   100, and more than half of the tool's open findings on those assets), nothing
   closes: every candidate is proposed in **Ready to close** instead.
 
-- **Repository scans ran the same rules** (from v0.36.2). When a tool's rules or
+- **Repository scans ran the same rules**. When a tool's rules or
   version changed since a code finding was last reported, a CI run or sensor scan
   that no longer reports it leaves it open, marks it **Not seen recently** and
   says why on its timeline. When the new rules report it and then stop, it closes
@@ -262,15 +260,15 @@ finding's host:
   container image findings close as before. To find fixed findings that stayed
   open, filter by **Observation**, **Not seen recently**, and close them by hand.
 
-- **Same settings and place** (from v0.36.3). The later scan ran with the same
+- **Same settings and place**. The later scan ran with the same
   checks, severities, tags, own templates, excluded paths, intensity and depth,
   at the same address and port, with the same or a higher timeout and retries.
   Pace settings may differ. For an internal address it also ran in the same scan
   zone. Otherwise the finding stays open and its timeline says why.
-- **Same branch** (from v0.36.3). A repository scan closes only findings of the
+- **Same branch**. A repository scan closes only findings of the
   branch it scanned. Nothing closes while a repository has no default branch or
   several: set one on the repository.
-- **Several jobs with one tool** (from v0.36.4). When a pipeline runs one tool in
+- **Several jobs with one tool**. When a pipeline runs one tool in
   several jobs, for example one per folder, a finding closes when no job reports
   it and as many clean scans ran as when it was last reported. With fewer scans it
   stays open. Scans are counted, not told apart: after somebody ran a finished job
@@ -354,8 +352,6 @@ closes the open findings of what it matches with the reason "Asset out of
 scope". These closes never count as fixed, and lifting the exclusion reopens
 the findings. A **Do not scan** exclusion leaves findings open. See
 [Exclusions](../scanning/scope.md#exclusions).
-
-From v0.21.0:
 
 - **No SLA.** Such a finding leaves the SLA (`sla_status` `not_applicable`) instead of counting as
   met or missed, and it is left out of MTTR, fix rate, program, CTEM cycle and risk snapshot

@@ -10,11 +10,8 @@ nav_order: 10.45
 [AI agents](ai-agents.md) the notes that make their work fit the organization: runbooks, naming
 conventions and architecture notes. Built-in triage, remediation and summary runs retrieve the
 matching excerpts, and the AI agent cites them in its result. The page is shown to people who hold
-`ai_knowledge:read` (from v0.38.3 the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai_knowledge:manage`); writing, approving and deleting need `ai_knowledge:manage`. Owners and
+`ai_knowledge:read` (the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai_knowledge:manage`); writing, approving and deleting need `ai_knowledge:manage`. Owners and
 administrators hold both.
-
-This page describes v0.37.0 and later. Up to v0.36.x knowledge was a tab with sources and documents, without drafts,
-and approving a source approved the texts in it. The old address leads to the new page.
 
 Do not write down owners, criticality or SLAs: they come from your assets. Nothing in a knowledge
 file changes a finding by itself (see [what a citation can do](#how-ai-agents-use-it)).

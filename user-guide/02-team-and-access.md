@@ -60,7 +60,7 @@ There are two ways:
   button is disabled with the reason, and when an address is outside the
   organization, on an unverified domain or already has an account, the dialog
   says so and offers **Invite instead**, which opens the invite form with the
-  address filled in (from v0.32.0; the API answers 400
+  address filled in (the API answers 400
   `EXTERNAL_NEEDS_INVITATION` or `DIRECT_ADD_NEEDS_VERIFIED_DOMAIN`, or 409 with
   `details.reason: account_exists`).
 
@@ -72,7 +72,7 @@ email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
 join (**Settings › Security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
-them: choose a role (viewer, member or, from v0.36.1, Remediator; never administrator) and **Approve**
+them: choose a role (viewer, member or Remediator; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
 
@@ -100,7 +100,7 @@ Current members**. Each member's menu offers:
   (sessions end, API keys are suspended, the scans, report schedules and
   workflows they own are paused) but keeps their groups, grants and ownership so
   you can re-enable them later.
-- **Remove...** (called **Offboard** before v0.38.1): ends access for good. API keys are revoked and their access
+- **Remove...**: ends access for good. API keys are revoked and their access
   groups, grants, pentest engagements and roles are removed. The wizard asks you
   to hand their work to someone else (**Choose a new owner**) or return it to the
   queue unassigned. The membership stays as a record so history keeps their
@@ -122,10 +122,9 @@ Protections:
 ### Remediator and Remediation lead
 <a id="fixer-and-fix-lead"></a>
 
-From v0.36.1 two built-in roles are for people who fix findings, such as
+Two built-in roles are for people who fix findings, such as
 developers and system owners. Choose them like any role: for a member, in an
-invitation or in a directory group mapping. Nobody gets them by the upgrade.
-Before v0.38.2 they were called Fixer and Fix lead.
+invitation or in a directory group mapping. The API names them `fixer` and `fix_lead`.
 
 - **Remediator** sees the findings assigned to them and those on assets they or
   their team own. They comment, start a fix, mark it applied with a note, and
@@ -154,8 +153,8 @@ organization. A service account cannot own an organization.
 
 Any member, whatever their role, can leave from **Settings › You ›
 Membership**, **Leave organization**: access
-ends at once and the member's API keys for this organization are revoked. From
-v0.32.0 leaving no longer signs you out: the sessions that organization's identity
+ends at once and the member's API keys for this organization are revoked. The
+sessions that organization's identity
 provider started end, other sessions stay, and with no organization left you land
 in your account space. The only owner cannot leave: the button is disabled, says
 to transfer ownership first and offers **Transfer ownership**.
@@ -184,8 +183,6 @@ The built-in **system roles**:
 | **Viewer** | Read only |
 | **Remediator** (`fixer`) | Work on the findings assigned to them or on their and their team's assets |
 | **Remediation lead** (`fix_lead`) | Remediator, plus assigning findings and planning remediation tasks |
-
-Remediator and Remediation lead are new in v0.36.1 (see [Remediator and Remediation lead](#remediator-and-remediation-lead)).
 
 System roles cannot be edited or deleted.
 
@@ -241,7 +238,7 @@ that control which assets they can see.
     notifications). Removing an asset removes the team's access to it.
   - **Access**: the presets that give members what they can do and see, then the
     team's **Custom roles**: see [Give a team access](#give-a-team-access).
-  - **Scope rules**: **Add rule** (from v0.33.1 the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
+  - **Scope rules**: **Add rule** (the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
     either by **Tag match** (up to ten tags, **Any (OR)** or **All (AND)**) or by
     **Asset group match** (up to five asset groups), with an ownership type and a
     priority (0 to 100, higher first). **Preview** shows how many assets a rule
@@ -447,8 +444,7 @@ before a key expires, the person who made it gets one in-app notice.
 
 **Settings › AI › Outside AI apps (MCP)** (`/settings/mcp`) connects an AI
 application (any Model Context Protocol client) to your organization's data, as
-the person who connects it and never beyond what that person can see. Before v0.38.0 the
-page is called **AI assistants (MCP)** and stands under **People and access**.
+the person who connects it and never beyond what that person can see.
 
 Only people on **Settings › AI › Who can use AI** can use a connection
 or a key. The list starts empty.

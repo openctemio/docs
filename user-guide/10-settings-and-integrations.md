@@ -163,7 +163,7 @@ off here.
 accepted risks, and who is told. The page is a short list of rows. Each row
 says in plain words what is set now and has a **Change** button; its rules are
 below with the other finding settings. An organization that never saved a
-false positive or risk acceptance level has one person decide (from v0.33.1);
+false positive or risk acceptance level has one person decide;
 the page says so, and **Always** asks for a second person. The switch
 **High-risk automations and AI knowledge need a second person** sits on this page
 too; it is off by default and only the owner changes it.
@@ -172,7 +172,7 @@ too; it is off by default and only the owner changes it.
   **Accepted risks**, **Suppression rules** and **Scans**. The **Scans** row
   shows the scan approval mode in force and links to its own page.
   **What the tiers mean** is folded; open it to read it.
-  From v0.36.4 the **Suppression rules** row follows the two levels above it, and a
+  The **Suppression rules** row follows the two levels above it, and a
   raised level also applies to [exceptions already in force](exceptions.md#when-the-approval-level-is-raised).
 - **For every request** has three more rows: **Approvers**, **Deadline and high
   risk** and **Backup contact**.
@@ -351,7 +351,7 @@ access and never signs in.
   owners and administrators only, and the last-used address of a key is shown to
   administrators only.
 - **Read-only or import-only keys.** **Key can** has two choices: read (with the
-  read scopes you tick) or **Import only** (from v0.35.0), which sends scan reports
+  read scopes you tick) or **Import only**, which sends scan reports
   and does nothing else ([Import with an API key](../scanning/ci-import-key.md)). A
   key with a write scope is refused.
 - **No full data through a team.** A service account cannot be given full data
@@ -421,9 +421,7 @@ applies only once both owners agree.
 A request to a domain looks the same whether or not an organization manages
 it. Sending one always answers `202 Accepted` with a pending request, shown
 under **Request sent** with the domain you asked for; the other organization's
-name appears only after it accepts (v0.29.0 and later; before it, the answer
-told whether the domain was managed, and by whom: see
-[the advisory](https://github.com/openctemio/openctem/security/advisories/GHSA-8g7j-gwp3-gf5r)).
+name appears only after it accepts.
 When the other organization declines, the request stays pending on your side.
 An organization can send at most 10 requests in 24 hours, withdrawn ones
 included (`429` above that), and the other organization hears about requests
@@ -485,13 +483,11 @@ longer overwrite each other: an edit from an out-of-date copy is refused with
 ### Leaked credentials
 
 **Leaked credentials** (**Settings > Findings and assets > Leaked credentials**, API `/api/v1/organization/settings/credentials`; owners and
-administrators; from v0.20.0) decides whether the values of leaked secrets found
+administrators) decides whether the values of leaked secrets found
 for your organization are kept. When it is off, an import keeps only the masked
 form, the credential type and the fingerprint, and nothing can be revealed; values
-already kept stay. The fingerprint of a leaked secret is keyed per organization
-from v0.20.0, so the same password leaked for two organizations no longer has the
-same fingerprint; stored fingerprints are re-keyed on the first start after the
-upgrade, with nothing to do. While the platform default (**Settings > Leaked
+already kept stay. The fingerprint of a leaked secret is keyed per organization,
+so the same password leaked for two organizations has two fingerprints. While the platform default (**Settings > Leaked
 credentials** in the platform console) is unset, values are kept on a self-managed install
 and not kept on a managed service.
 
@@ -510,10 +506,9 @@ many packages were flagged. Changing it needs `settings:write`.
 ### Asset lifecycle
 
 **Settings › Findings and assets › Asset lifecycle** (`/settings/asset-lifecycle`) moves
-stale assets out of the active inventory automatically (from v0.36.3 an asset that a
+stale assets out of the active inventory automatically. An asset that a
 person set active again is left alone for 30 days, or **Keep a reactivated asset active
-(days)**), so that you focus on
-fresh exposure. Only owners and administrators can use it: the console asks for
+(days)**. Only owners and administrators can use it: the console asks for
 the `team:update` permission (without it the page says **Insufficient
 permissions**), and the server also asks for the owner or administrator role.
 
@@ -619,13 +614,12 @@ narrow what is sent.
   addresses go only to sensors whose network owner installed a local policy.
 - **Out-of-band callbacks** (interactsh) and **Custom templates**:
   callbacks are off by default and turning them on is audited at critical
-  severity. Custom templates are on by default from v0.33.2 (an organization
-  that turned them off keeps them off); the templates stay signed and bound by the
+  severity. Custom templates are on by default; the templates stay signed and bound by the
   tier ceiling.
 - **Refuse tools that skip TLS certificate verification**. The User-Agent and
-  headers your scans send moved to **Settings > Scanning > Scan
+  headers your scans send are under **Settings > Scanning > Scan
   identification** ([Scan identification](../scanning/scan-identification.md)).
-- **One-line install command** (from v0.36.1): when it is off, **Add sensor**
+- **One-line install command**: when it is off, **Add sensor**
   shows every step, for organizations that do not allow a script piped to a
   shell.
 - **Sensor keys and shared sensors**: the key-bound sensor identity and key
@@ -866,7 +860,7 @@ Expired, Disabled), last sync and **Manage**. Start from a category card to
 connect your first tool. Integrations are configured per organization, with the
 organization's own credentials.
 
-From v0.36.1, when a notification channel, webhook, event-forwarding or
+When a notification channel, webhook, event-forwarding or
 ticketing integration is added, or sends somewhere else, the other active owners
 and administrators get a notice in the console. It names who changed it, which
 integration and the new host, never a full address or a token.
@@ -888,7 +882,7 @@ Bitbucket or Azure DevOps so you can import repositories for scanning.
 3. From the row menu, **Sync repositories**, select the repositories and
    **Import** them. Imported repositories appear under the repository assets.
 
-From v0.36.4 an added repository is named by host and path
+An added repository is named by host and path
 (`github.com/acme/shop`); repositories added earlier keep their names. It is
 recognized by its id or its full path at the same code host, so two repositories
 with the same short name are two assets. Its default branch comes from the code host
@@ -900,7 +894,7 @@ the code host reports; without it the branch counts as chosen by a person.
 A row's menu also has **Test connection**, **Edit** and **Delete** (deleting a
 connection keeps the imported repositories but stops syncing them).
 
-From v0.32.1 a failed connection test or sync of an integration, a ticket move
+A failed connection test or sync of an integration, a ticket move
 and a notification delivery say what went wrong in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error),
 never the network error or the remote server's answer; the detail is in the
 server log. A URL whose host does not resolve and one whose host resolves to an
@@ -939,7 +933,7 @@ Tenable scan exports: hosts become assets and vulnerabilities become findings.
   second factor again). Every removal is in the audit log (repository,
   number of addresses, batch). A host's findings never close because it
   left the rotation repository: they close only when a later check of the
-  same machine proves the vulnerability is gone (from v0.35.0; needs
+  same machine proves the vulnerability is gone (needs
   connector v0.4.0 or later).
 - **DefectDojo**: when a DefectDojo connection exists, its card has **Sync now**,
   which pulls the latest findings (`integrations:manage`).
@@ -966,20 +960,20 @@ Step by step, with the permissions, the webhook and troubleshooting:
    - the Jira status names used for outbound changes, and an **inbound status
      mapping** from Jira statuses to finding statuses (confirmed, in progress or
      fix applied).
-3. From v0.36.1, **Changes to Jira** (row menu) says whether tickets move with
+3. **Changes to Jira** (row menu) says whether tickets move with
    their findings and get check results as comments, and **Changes from Jira**
    (bottom of the page) lets ticket moves reach findings, with or without a
    webhook. See [Connect Jira](connect-jira.md#5-bring-jira-status-changes-back).
 4. **Field mapping** (a button on the connection) maps
    OpenCTEM attributes to Jira fields, the Jira fields that come back and the
    status mapping, per project and issue type. Without a mapping, tickets use
-   the built-in fields: summary, description, priority (from v0.36.1 from the
+   the built-in fields: summary, description, priority (from the
    priority class, P0 to P3; see [Map fields](connect-jira.md#3-map-fields-optional)) and labels.
 5. **Routing rules** send tickets to different projects by severity, asset scope,
    asset criticality or finding tags. Rules are checked top to bottom and the
    first match wins; otherwise the default project is used.
 
-From v0.36.1 the list says whether each connection works (**Working**, **Needs
+The list says whether each connection works (**Working**, **Needs
 attention**, **Not working**, **Disconnected**, or not checked), with the cause.
 See [Whether a connection works](connect-jira.md#whether-a-connection-works).
 
@@ -1043,7 +1037,7 @@ notifications are set under
 4. Click **Create channel**, then **Send test** from the row menu. A toast says
    whether the test was delivered.
 
-From v0.36.4 the messages about approval requests, retests and missed deadlines of a
+The messages about approval requests, retests and missed deadlines of a
 pentest finding say only what happened. Its title, asset, reasons and notes are read
 in the console.
 
@@ -1052,7 +1046,7 @@ in the console.
 entries can be retried. Both need the integrations manage permission. See
 [Notification channels](../configuration/notifications.md).
 
-From v0.36.1 the same page has **Personal email** (under **People**): people get
+The same page has **Personal email** (under **People**): people get
 an e-mail when work is assigned to them, answered or due. It is on for new
 organizations and off for existing ones until an owner or administrator turns
 it on. See

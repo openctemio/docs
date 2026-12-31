@@ -16,8 +16,7 @@ are views: you look, filter and export; you change data elsewhere.
 Most dashboards need the dashboard read permission. Some are modules: if a
 module is off you see "Module not enabled", and if you lack the permission you see
 a "You don't have access" message rather than the numbers. Every figure follows
-your data scope and leaves out unpublished pentest findings. From v0.36.1
-dashboards, the executive summary and program metrics also leave out assets that
+your data scope and leaves out unpublished pentest findings. Dashboards, the executive summary and program metrics also leave out assets that
 are not yours, retired or archived, and the findings on them; one line says how
 many, for example "Out of scope: 28 open findings (3 critical)". A finding that
 went away without a fix is not counted as fixed. What the numbers
@@ -32,7 +31,7 @@ KEV catalog on internet-facing assets, by asset type"), use the
 scorecard**: is risk being retired (urgent things fixed in time, inventory owned,
 exposure falling), rather than how much activity there is.
 
-From v0.18.0 the page answers one question first and points at what to act on:
+The page answers one question first and points at what to act on:
 
 ![Program health: highest priority (P0) fixed within target, Where to act, and a strip of headline figures]({{ site.baseurl }}/assets/images/user-guide/program-health.png)
 *Figure: Insights, Program health.*
@@ -60,7 +59,7 @@ coverage, re-open rate and P1s rediscovered in scope, SLA compliance, exposure-c
 validation downgrade %); the 19 per-metric cards with **On track** pills of earlier releases are
 gone.
 
-From v0.36.1 trends and daily snapshots count in UTC days, weeks and months.
+Trends and daily snapshots count in UTC days, weeks and months.
 Opening a dashboard does not recompute it: its figures are kept as a snapshot
 (see [The dashboard](01-getting-started.md#stored-dashboard-figures-and-refresh-now)). The
 program metrics and the exposure trend are computed for the whole

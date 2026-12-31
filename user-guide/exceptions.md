@@ -93,8 +93,7 @@ Every rule carries a reason code from the closure reason list of its type.
 | False positive | `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code` |
 | Accepted risk, Won't fix | `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` |
 
-Before v0.32.0 the form did not ask for a reason code, so every create from it
-was refused; from v0.32.0 it asks for one. With the API:
+The form asks for one. With the API:
 
 ```bash
 curl -X POST https://openctem.example.com/api/v1/suppressions \
@@ -115,7 +114,7 @@ like one made in the console.
 
 ## Approve or reject a rule
 
-From v0.33.1 a rule follows **Settings > Organization > Approval rules** like a decision on
+A rule follows **Settings > Organization > Approval rules** like a decision on
 one finding: the **False positives** level for a false-positive rule, the **Accepted
 risks** level for an accepted-risk or won't-fix rule, judged on the worst open
 finding the rule matches. Where the level lets you decide alone (you may approve
@@ -161,7 +160,7 @@ You cannot approve:
 - a rule that matches findings on an asset you own;
 - a rule that changed after you opened it. Reload the page and review the
   current version.
-- from v0.36.4, a rule whose rule id, tool or path you changed while it waited.
+- a rule whose rule id, tool or path you changed while it waited.
   Like its requester, you need somebody else. The only active owner can still
   approve with a reason and a fresh code.
 
@@ -171,8 +170,7 @@ When the owner is the only person who can approve, the owner may approve
 their own rule. Clicking **Approve** on your own rule opens **Approve your own
 request**: enter why the rule may take effect without a second person, then click
 **Approve** and confirm it is you with any way you sign in: a passkey or
-security key, an authenticator code, or your password (from v0.33.2 an
-authenticator code is no longer the only one). It is not allowed within 7 days
+security key, an authenticator code, or your password. It is not allowed within 7 days
 of a member being suspended or removed, and is recorded in the audit log as a
 critical event.
 
@@ -206,7 +204,7 @@ While the rule is active:
 
 ### When the approval level is raised
 
-From v0.36.4 a rule closes a new finding only when as many people approved it as
+A rule closes a new finding only when as many people approved it as
 your approval levels ask **now** for a finding this serious. This matters when the
 level for false positives or accepted risks is "serious only" or "always". With both
 levels off nothing changes.
@@ -248,11 +246,11 @@ its end).
    **Exception deleted**.
 
 The rule stops matching at once, and the findings it closed come back exactly
-as when a rule expires. From v0.29.0 the platform does not erase the rule: it keeps it,
+as when a rule expires. The platform does not erase the rule: it keeps it,
 marked deleted, with who deleted it and when, every criterion, and the list of
 findings it closed. Deleted rules are hidden from **Exceptions**; read them
 with `GET /api/v1/suppressions?status=deleted` or by id. A deleted rule cannot
-be edited, approved or deleted again (`409`). Before v0.29.0 the rule was removed.
+be edited, approved or deleted again (`409`).
 
 ## Rules that come from repositories
 
@@ -269,7 +267,7 @@ other rule. See
 
 | What you see | Why | What to do |
 |---|---|---|
-| `validation error: reason_code is required: one of [...]` (API) | The request has no reason code | Send a `reason_code` (see [Reason codes](#reason-codes)); the console form asks for it from v0.32.0 |
+| `validation error: reason_code is required: one of [...]` (API) | The request has no reason code | Send a `reason_code` (see [Reason codes](#reason-codes)); the console form asks for it |
 | `validation error: description is required: say why the rule is safe` | The **Description** is empty | Write why the findings are safe to suppress |
 | `validation error: this rule needs a description of at least 20 characters (security tier)` | The rule matches high or critical findings | Write a longer description |
 | **Provide a rule ID or a path pattern so the exception can match findings.** | Neither criterion is set | Fill in **Rule ID**, **Path pattern** or both |
@@ -303,7 +301,7 @@ other rule. See
   expiring a rule reopens what it closed. The rule keeps its own history, and
   the audit log records each request, sign-off, approval, rejection, review
   and deletion.
-  From v0.36.4 it also records an edit, the end date being reached and an approval
+  It also records an edit, the end date being reached and an approval
   at creation. A rule in force without another person is recorded at high severity
   (`decided_alone`).
 - **Data scope applies.** The count in the approval dialog is organization

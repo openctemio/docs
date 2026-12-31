@@ -125,7 +125,7 @@ A finding marked not a real issue, accepted or a duplicate counts how many
 times scans saw it again since the decision, and when last. The finding page
 shows it as **Seen again**, for example "4 times since it was marked not a real
 issue". The count starts again at 0 with every new decision. Decided findings
-that existed before v0.30.0 start at 0. The finding API carries
+from before an upgrade to v0.30.0 start at 0. The finding API carries
 `decision_seen_count` and `decision_last_seen_at`.
 
 ## What a decision does

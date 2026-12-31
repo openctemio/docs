@@ -62,7 +62,7 @@ server locks it.
 
 ## Keys and trust
 
-**Keys and trust** (in the **General** group, from v0.32.0) lists the installation's keys,
+**Keys and trust** (in the **General** group) lists the installation's keys,
 certificates and signature roots in one place, read-only: the job signer's keys and root, the
 sensor CA, the platform CA, the pairing, content and template signing keys, the organizations'
 SAML certificates, the encryption and fingerprint keys and the keys derived from the encryption
@@ -114,7 +114,7 @@ every private range, the page says so and the list adds nothing until it is turn
 
 ## Outbound connections
 
-From v0.35.0, **Outbound connections** (in the **General** group) sets how the platform reaches
+**Outbound connections** (in the **General** group) sets how the platform reaches
 outside services: code hosts (GitHub, GitLab, Bitbucket, Azure DevOps), AI providers, Jira,
 scanner and import APIs, webhooks and chat, sign-in providers, and the vulnerability feeds and
 updates. E-mail is not affected: it goes directly to the mail server. Sensors have their own
@@ -216,7 +216,7 @@ not changed. Organizations created by self-service sign-up start with the
 
 ## Social login
 
-**Social login** (from v0.16.0) configures the Google, GitHub and Microsoft buttons
+**Social login** configures the Google, GitHub and Microsoft buttons
 of the organization sign-in page. Per provider: **Client ID**, **Client secret**
 (write-only), **Permissions requested** (empty uses the defaults shown), **Offer on the sign-in
 page**, the **Redirect URI to register** with a copy button, and **Test
@@ -265,7 +265,7 @@ refused until starting limits exist in one of the two places.
 One CAPTCHA protects registration, the request-access form and every sign-in after
 repeated failures, on the organization site and in this console. Without keys only
 the rate limits apply. **Check the secret key** asks Turnstile whether it knows the
-key. From v0.36.3 a new secret is also checked before it is saved: an unknown one is
+key. A new secret is also checked before it is saved: an unknown one is
 refused, and when Turnstile cannot be reached it is saved only with **Save without
 the check**, which the audit log records. Set both keys, or clear both to turn the CAPTCHA off. Changing it needs a
 reason.
@@ -412,7 +412,7 @@ data, so it is off by default.
   key comes from the server's environment, set `AI_PLATFORM_MAX_PARALLEL`;
 - from v0.36.2, under **Advanced**: **Sign-in**, **Requests a minute**, **Requests a minute for each
   organization**, **Time for an answer, in seconds**, **Certificate authority** and **Extra headers**;
-- **Test** (before v0.36.2 **Test the key**) asks the provider. From v0.36.2 it tests the values on
+- **Test** (before v0.36.2 **Test the key**) asks the provider. It tests the values on
   the page before you save them and stores nothing. The saved key and extra headers go only to the
   destination they were entered for: another address, provider, sign-in, certificate authority or
   private-network setting needs them again. A test needs the confirmation of protected actions, once
@@ -435,7 +435,7 @@ AI off stay one-person.
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` on the server lock the
 setting. See [AI triage](../api/ai-triage.md).
 
-From v0.36.1 a super admin can mark a server at your own address set here (before v0.36.2 an
+A super admin can mark a server at your own address set here (before v0.36.2 an
 OpenAI-compatible one) as internal and say who
 runs it (**Mark as internal**). Nothing is sent because of the mark. Each organization that uses the
 platform's model then chooses whether it gets real data, and may choose the data level **Restricted**. Another address or provider, or **Remove
