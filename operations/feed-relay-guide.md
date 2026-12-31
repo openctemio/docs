@@ -12,13 +12,14 @@ A **relay sensor** downloads the signed vulnerability feed and hands it to a pla
 internet access. Find your situation, follow that one recipe, and stop when it says the data has
 arrived.
 
-<!-- FIXED-VERSION: replace this whole note when the release with the fix is out. -->
 {: .warning }
-**Known issue in v0.38.3 and v0.38.4: a relay does not work in these releases.** The relay sensor
-enrolls, but the platform does not recognise that it can relay. **Feed delivery**
-lists it under "Not offered" with "it does not report that it can relay. Its log says why (Feed relay
-off: ...)." The recipes below need a release with the fix. Until then use
-[another way](vulnerability-feed-setup.md#all-four-options): direct, a proxy, a mirror or a folder.
+**A relay needs v0.38.6 or later.** In v0.38.3 and v0.38.4 the platform does not recognise that a sensor can
+relay: [upgrade](upgrade.md#from-v0384-to-v0386) first. A relay sensor that is already enrolled then works from its next
+heartbeat. If its token expired more than 24 hours before that, tick it under **Feed delivery** and save.
+
+{: .note }
+**Docker Compose, v0.38.6 only:** `./openctem relay-command` ends with "Address already in use" while OpenCTEM is running.
+Use [this command](#compose-relay-command) in its place in every recipe below.
 
 | Your situation | Recipe |
 |---|---|
@@ -151,6 +152,14 @@ open port.
 
    ```bash
    cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command
+   ```
+
+   **In v0.38.6** that command ends with "Address already in use" while OpenCTEM is running. Run this in the same folder
+   instead. It takes the same options and leaves OpenCTEM running:
+   {: #compose-relay-command }
+
+   ```bash
+   sed 's|dc run --rm --no-deps -T --entrypoint /app/bootstrap-admin api|dc exec -T api /app/bootstrap-admin|' openctem > openctem.relay && bash openctem.relay relay-command; rm -f openctem.relay
    ```
 
    It prints one block. The block holds a token that works once, for 30 minutes: do not send it in a

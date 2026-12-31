@@ -31,6 +31,47 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.4 to v0.38.6
+
+There is no v0.38.5 to install: it was tagged but never published, and v0.38.6 holds its content.
+
+No setting has to change. Back up first. The `migrate` step makes nine small changes to the database that do not block
+writes, and the API does not need to stop for them. Take the Compose file and the images from the same release. If you come
+from v0.38.3 or older, install v0.38.6 directly and read the sections below too.
+
+### Known issue
+
+On Docker Compose, `./openctem relay-command` ends with "Address already in use" while OpenCTEM is running. Use
+[this command](feed-relay-guide.md#compose-relay-command) instead.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| have a change of an AI application waiting for your confirmation | Confirm it before the upgrade, or let the application ask again afterwards. |
+| call `POST /api/v1/ci/code-scanning/repositories/{id}/baseline` from a script | It now answers 409 where it answered 202, because nothing ran such a scan. Run a pipeline on the default branch instead. |
+| run more than one API instance | Finish the update of every instance before you use the new lock that turns an organization's sign-in off. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| A relay sensor for vulnerability data is recognised from its next heartbeat. | If its token expired more than 24 hours before that, tick it under **Feed delivery** and save. |
+| The `feed.relay@1` row some installations added by hand is no longer needed. | You can delete it (below). It does no harm if it stays. |
+| Where a change of an AI application waits for you, **Confirm** carries it out. At most 10 changes of one application wait at a time. | Nothing. You no longer tell the application to call again. |
+| An AI application can change up to 200 findings in one call. Status changes, comments and asking for an approval no longer count against the 100 changes an hour and 500 a day. | Nothing. Every other change keeps those limits. |
+| Code beside a leaked secret is masked as strictly as the secret itself, also in tickets and for AI applications. | Nothing. Some lines now say `[line hidden]`. |
+| Machines that report no name of their own get their own asset. | Expect more assets after the next reports. |
+| Some SLA deadlines are counted again. | Expect breach notices for findings that were missed until now. |
+| `backup.sh` run by a user other than root no longer reports a complete backup as "FAILED". | On an existing installation, run the `sudo chown` command it prints, once. |
+
+To delete the row, run this on the server. Replace `openctem-postgres-1` if your database container has another name:
+
+```bash
+echo "DELETE FROM capabilities WHERE name='feed.relay@1' AND tenant_id IS NULL;" \
+  | docker exec -i openctem-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+```
+
 ## From v0.38.3 to v0.38.4
 
 No new required setting. Back up first. The `migrate` step makes fifteen changes to the database, and the API does not
@@ -49,6 +90,9 @@ What the changes do:
 7. One platform setting about who sets up sign-in, without effect yet.
 
 ### Known issues
+
+[v0.38.6](#from-v0384-to-v0386) fixes the second and the third. With an outside database, its pgBackRest overlay no
+longer starts and says why.
 
 The pgBackRest overlay backs up only the bundled PostgreSQL. With `DB_HOST` naming another database, use `backup.sh`.
 
@@ -486,6 +530,8 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
+| v0.38.4 | v0.38.6 | Back up first. Read [From v0.38.4 to v0.38.6](#from-v0384-to-v0386). There is no v0.38.5 to install. |
+| v0.37.0 to v0.38.3 | v0.38.6 | Back up first. Read every section from your version up to [From v0.38.4 to v0.38.6](#from-v0384-to-v0386). |
 | v0.38.2 | v0.38.3 | Back up first. Read [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
 | v0.38.1 | v0.38.3 | Back up first. Read [From v0.38.1 to v0.38.2](#from-v0381-to-v0382), then [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
 | v0.38.0 | v0.38.3 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381), then [From v0.38.1 to v0.38.2](#from-v0381-to-v0382) and [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
