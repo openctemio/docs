@@ -97,7 +97,7 @@ to your permissions. Administrative changes usually need the **Owner** or
   `https://minio.example.com:9000`), access key and secret key. Only
   administrators can change it.
 
-![The General settings of the organization: organization information, file storage, dashboard data and the danger zone]({{ site.baseurl }}/assets/images/user-guide/settings-general.png)
+![The General settings of the organization: name, logo, web address and time zone, and file storage]({{ site.baseurl }}/assets/images/user-guide/settings-general.png)
 *Figure: Organization settings, General.*
 
 The page saves with the bar at the bottom (see [Save changes](#save-changes)).
@@ -1041,7 +1041,7 @@ webhooks** and **email (SMTP)** for the whole organization. Your personal in-app
 notifications are set under
 [Organization settings › You › Notifications](01-getting-started.md#notifications-1).
 
-![The Notification channels page with a connected Slack channel]({{ site.baseurl }}/assets/images/user-guide/notification-channels.png)
+![The Notification channels page with connected Slack, Microsoft Teams and email channels, their severity filters and last use]({{ site.baseurl }}/assets/images/user-guide/notification-channels.png)
 *Figure: Organization settings, Integrations, Notification channels.*
 
 1. Click **Add channel** and pick the provider: a webhook URL for Slack, Teams

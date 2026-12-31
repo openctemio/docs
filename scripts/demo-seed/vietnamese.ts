@@ -79,8 +79,8 @@ export const words: Record<string, string> = {
   Executive: 'Lãnh đạo',
   'Security leadership': 'Lãnh đạo bảo mật',
   // AI
-  'The value of req.query.status reaches the SQL text without a check or a parameter. Anyone who can open the order list can change the query and read other customers\' orders. Use a parameter for the status, and allow only the known values.':
-    'Giá trị req.query.status đi thẳng vào câu SQL mà không được kiểm tra hay đưa qua tham số. Ai mở được danh sách đơn hàng cũng có thể đổi câu truy vấn và đọc đơn của khách hàng khác. Hãy dùng tham số cho trạng thái và chỉ nhận các giá trị đã biết.',
+  'The value of req.query.customer reaches the SQL text without a check or a parameter. Anyone who can open the order list can change the query and read other customers\' orders. Use a parameter for the customer, and check that the order list belongs to the person who asks.':
+    'Giá trị req.query.customer đi thẳng vào câu SQL mà không được kiểm tra hay đưa qua tham số. Ai mở được danh sách đơn hàng cũng có thể đổi câu truy vấn và đọc đơn của khách hàng khác. Hãy đưa mã khách hàng qua tham số và kiểm tra danh sách đơn hàng thuộc về người yêu cầu.',
   'The certificate is signed by the internal authority of the organization, which the scanner does not know.': 'Chứng chỉ do CA nội bộ của tổ chức ký, máy quét không biết CA này.',
   'The answer holds only the time of the host. Nothing in the output shows a weakness.': 'Phản hồi chỉ chứa giờ của máy. Kết quả không cho thấy điểm yếu nào.',
   'The cookie only keeps the language of the page. It holds no session.': 'Cookie chỉ lưu ngôn ngữ của trang, không chứa phiên đăng nhập.',
@@ -98,6 +98,10 @@ export const words: Record<string, string> = {
   'The response allows an unknown origin together with credentials.': 'Phản hồi cho phép origin lạ kèm thông tin đăng nhập.',
   'The response has no Strict-Transport-Security header.': 'Phản hồi không có header Strict-Transport-Security.',
   'The recorded output shows the affected version.': 'Kết quả đã lưu cho thấy phiên bản bị ảnh hưởng.',
+  'Reproduced from the scanner request.': 'Gửi lại yêu cầu của máy quét, kết quả vẫn như cũ.',
+  'The request that showed the weakness no longer does.': 'Yêu cầu từng cho thấy điểm yếu nay không còn kết quả đó.',
+  'The backup file is still served after the first fix.': 'Sau lần sửa đầu, máy chủ vẫn trả về tệp sao lưu.',
+  'The backup file can be downloaded without signing in.': 'Ai cũng tải được tệp sao lưu mà không cần đăng nhập.',
   'What should we fix first this week?': 'Tuần này nên sửa gì trước?',
   'Start with these three. Each is critical and on a system that others depend on:': 'Hãy bắt đầu với ba phát hiện này. Cả ba đều nghiêm trọng và nằm trên hệ thống mà nơi khác phụ thuộc:',
 }
@@ -108,13 +112,13 @@ const whole = [
   'pentest_campaigns.name', 'pentest_campaigns.description', 'findings.title', 'findings.resolution', 'finding_comments.content', 'scans.name',
   'scope_targets.description', 'scope_exclusions.reason', 'user_dashboards.name', 'ai_triage_results.analysis_summary', 'ai_assistant_conversations.title',
 ]
-const inside = ['ai_assistant_messages.content', 'ai_triage_verdicts.reasons', 'pentest_campaigns.objectives']
+const inside = ['ai_assistant_messages.content', 'ai_triage_verdicts.reasons', 'pentest_campaigns.objectives', 'validation_evidence.evidence']
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`
 function sql(pairs: [string, string][]) {
   const values = pairs.map(([a, b]) => `(${q(a)}, ${q(b)})`).join(',\n')
   const out = [`CREATE TEMP TABLE demo_words (a text, b text);`, `INSERT INTO demo_words VALUES ${values};`]
-  const cast = (t: string) => (/reasons|objectives/.test(t) ? (/reasons/.test(t) ? '::jsonb' : '::text[]') : '')
+  const cast = (t: string) => (/reasons|\.evidence/.test(t) ? '::jsonb' : /objectives/.test(t) ? '::text[]' : '')
   for (const w of whole) {
     const [t, c] = w.split('.')
     out.push(`UPDATE ${t} t SET ${c} = w.b FROM demo_words w WHERE t.${c} = w.a;`)

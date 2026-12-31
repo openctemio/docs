@@ -36,7 +36,8 @@ FROM users u, tenants t WHERE u.id = m.user_id AND t.id = m.tenant_id AND t.slug
 UPDATE users u SET last_login_at = now() - (('x' || substr(md5(u.email), 5, 4))::bit(16)::int % 190) * interval '1 hour'
 FROM tenant_members m, tenants t WHERE u.id = m.user_id AND t.id = m.tenant_id AND t.slug = 'example-corp' AND u.last_login_at IS NULL AND u.email !~ '^(riley|drew)@';
 INSERT INTO user_mfa (user_id, enabled, enabled_at)
-SELECT u.id, true, now() - interval '60 days' FROM users u WHERE u.email ~ '^(avery|casey|dana|jamie|noor|linh)@example\.com$' ON CONFLICT DO NOTHING;
+SELECT u.id, true, now() - interval '60 days' FROM users u WHERE u.email ~ '^(avery|casey|dana|jamie|noor|linh)@example\.com$'
+  OR (u.email ~ '@(academy|media|energy|health|logistics|retail)\.' AND u.status = 'active' AND ('x' || substr(md5(u.email), 1, 2))::bit(8)::int % 5 < 3) ON CONFLICT DO NOTHING;
 UPDATE api_keys SET last_used_at = now() - CASE WHEN name LIKE 'SIEM%' THEN interval '6 minutes' ELSE interval '9 hours' END, use_count = 2140, created_at = now() - interval '40 days' WHERE last_used_at IS NULL;
 -- An account is as old as the first membership, an organization older than its people.
 UPDATE users u SET created_at = m.at FROM (SELECT user_id, min(joined_at) AS at FROM tenant_members GROUP BY user_id) m WHERE m.user_id = u.id AND m.at < u.created_at;

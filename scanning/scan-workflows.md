@@ -39,7 +39,7 @@ steps, so they run on whichever implementation your sensors have:
 | Network | find the live hosts of address ranges (host discovery), scan ports, probe HTTP, then vulnerability templates |
 | Code / CI | secrets, SAST, dependency and IaC scans of a repository, in parallel |
 
-![The Workflows tab listing the organization's workflows]({{ site.baseurl }}/assets/images/scanning/workflows.png)
+![The Workflows tab listing the workflows that come with the platform and those of the organization]({{ site.baseurl }}/assets/images/scanning/workflows.png)
 *Figure: Scan workflows.*
 
 System workflows cannot be edited; clone one to change it. Some also have

@@ -219,7 +219,7 @@ configuration, verifying domains and requiring SSO do not wait for approval.
 ![The Single sign-on tab of an organization in the platform console: a change waiting for the owner's approval, the choice of identity provider, and the OIDC setup in use]({{ site.baseurl }}/assets/images/identity/admin-organization-sso.png)
 *Figure: Platform console, organization, Single sign-on.*
 
-![The Joining tab of the Sign-in settings, ending with the SSO changes section]({{ site.baseurl }}/assets/images/identity/sso-approvals.png)
+![The SSO changes section of the Sign-in settings: an identity provider proposed by the platform administrator, with Approve and Reject]({{ site.baseurl }}/assets/images/identity/sso-approvals.png)
 *Figure: The owner approves the change under Settings, Sign-in, Joining, SSO changes.*
 
 ## Step 7 (OIDC instead of SAML)

@@ -802,6 +802,32 @@ if (process.env.ADMIN_TEMP_PASSWORD || st.totp['admin@example.com']) {
   })
 }
 
+// A morning of platform administration, done for real, so the admin activity
+// shows what administrators do and not only the sign-ins of this script.
+if (st.totp['admin@example.com']) {
+  const ops = await adminSignIn(st, 'admin@example.com', process.env.ADMIN_TEMP_PASSWORD)
+  const act = (name: string, method: string, path: string, body: unknown) => step(name, () => ops.protectedCall(st, 'admin@example.com', method, `/api/v1/admin/${path}`, body))
+  const travel: any = await act('organization Example Travel', 'POST', 'tenants', { name: 'Example Travel', slug: 'example-travel', description: 'Booking and trips', owner_email: 'olivia@travel.example.org', owner_name: 'Olivia Example' })
+  const orgs: any = await ops.call('GET', '/api/v1/admin/tenants?per_page=100')
+  const id = (slug: string) => (orgs.data ?? orgs.items ?? []).find((o: any) => o.slug === slug)?.id
+  await act('limit of seats', 'PUT', `tenants/${id('example-academy')}/limits/seats`, { value: 25, reason: 'Contract for the winter term' })
+  await act('limit of assets', 'PUT', `tenants/${id('example-media')}/limits/assets`, { value: 5000, reason: 'Two new sites joined' })
+  await act('limit of platform scans', 'PUT', `tenants/${travel?.id ?? travel?.organization?.id ?? id('example-travel')}/limits/platform_scans_per_day`, { value: 10, reason: 'Trial period' })
+  await act('administrator invited', 'POST', 'administrators', { email: 'noah.ops@example.com', name: 'Noah Placeholder', role: 'ops_admin', reason: 'Joins the on-call rotation' })
+  // A wrong code is refused, and the refusal is in the log.
+  await ops.call('PUT', `/api/v1/admin/tenants/${id('example-energy')}/limits/seats`, { value: 40, reason: 'New team in the north' }, '000000').catch(() => {})
+  await act('limit of seats, second try', 'PUT', `tenants/${id('example-energy')}/limits/seats`, { value: 40, reason: 'New team in the north' })
+  await act('sign-in connection', 'POST', `tenants/${id('example-labs')}/sso/identity-providers`, {
+    provider: 'entra_id', display_name: 'Example Labs (Microsoft Entra ID)', client_id: '00000000-0000-0000-0000-0000000c0de2', client_secret: 'demo-client-secret-not-real',
+    tenant_identifier: '11111111-2222-3333-4444-666666666666', allowed_domains: ['example.org'], auto_provision: false, default_role: 'viewer',
+  })
+  const day = 86400e3
+  await act('announcement', 'POST', 'announcements', { message: 'Maintenance on Sunday from 02:00 to 03:00 UTC. Scans wait and go on afterwards.', severity: 'info', starts_at: new Date(Date.now() + 9 * day).toISOString(), ends_at: new Date(Date.now() + 10 * day).toISOString(), reason: 'Monthly database maintenance' })
+  await act('outbound connections', 'PUT', 'settings/outbound-connections', { mode: 'console', proxies: [{ id: 'main', url: 'http://proxy.example.com:3128' }], default: 'main', routes: {}, no_proxy: ['*.example.com'], proxy_lookup: [], ca_bundle: '', reason: 'The data center reaches the internet through a proxy', version: ((await ops.call('GET', '/api/v1/admin/settings/outbound-connections')) as any).version ?? 0 })
+  // example.com has no proxy: left on, the feeds fail and the console says so. KEEP_PROXY=1 only for the picture of that page.
+  if (!process.env.KEEP_PROXY) await act('outbound connections back', 'PUT', 'settings/outbound-connections', { mode: 'environment', proxies: [], default: '', routes: {}, no_proxy: [], proxy_lookup: [], ca_bundle: '', reason: 'The proxy is not needed any more', version: ((await ops.call('GET', '/api/v1/admin/settings/outbound-connections')) as any).version ?? 0 })
+}
+
 // An automation (it starts in Simulate) and an import mapping, for the pictures of both.
 await step('automation', () =>
   api('POST', '/api/v1/workflows', {

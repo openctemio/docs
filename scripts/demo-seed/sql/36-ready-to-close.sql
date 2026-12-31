@@ -22,7 +22,7 @@ BEGIN
            to_char((now() - f.n * interval '3 hours') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'held', f.title LIKE 'Directory%'),
          now() - f.n * interval '3 hours' + interval '10 minutes', now() - f.n * interval '3 hours'
   FROM (SELECT f.*, row_number() OVER (ORDER BY f.status = 'fix_applied' DESC, md5(f.title)) AS n FROM findings f
-        WHERE f.tenant_id = t_id AND f.tool_name IN ('nuclei', 'nessus') AND f.assigned_to IS NOT NULL
+        WHERE f.tenant_id = t_id AND f.severity <> 'info' AND f.tool_name IN ('nuclei', 'nessus') AND f.assigned_to IS NOT NULL
           AND (f.status = 'fix_applied' OR f.title LIKE 'Git Configuration%' OR f.title LIKE 'Open Redirect%' OR f.title LIKE 'Directory Listing%')
           AND f.status IN ('new', 'confirmed', 'in_progress', 'fix_applied')) f
   WHERE f.n <= 9

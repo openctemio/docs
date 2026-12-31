@@ -277,7 +277,7 @@ system runs are hidden, one line says how many runs continuous coverage
 started, with **Show system runs** and a link to the coverage settings. API:
 `GET /api/v1/scan-runs?origin=user|system`; each row carries `managed_by`.
 
-![The Runs tab with the run counts and a running scan]({{ site.baseurl }}/assets/images/scanning/scan-runs.png)
+![The Runs tab: the run counts, and the runs with their status, tasks, findings, duration and intensity]({{ site.baseurl }}/assets/images/scanning/scan-runs.png)
 *Figure: Scan runs.*
 
 | Status | Meaning | Final |

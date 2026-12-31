@@ -37,3 +37,13 @@ UPDATE assets a SET properties = COALESCE(a.properties, '{}'::jsonb) || jsonb_bu
     jsonb_build_object('type', 'AAAA', 'name', a.name, 'value', '2001:db8:10::' || substr(md5(a.name), 1, 3), 'ttl', 300),
     jsonb_build_object('type', 'CAA', 'name', a.name, 'value', '0 issue "letsencrypt.org"', 'ttl', 3600)))
 FROM tenants t WHERE t.slug = 'example-corp' AND a.tenant_id = t.id AND a.asset_type IN ('subdomain', 'domain');
+
+-- The internal zone holds the servers inside; the sensor at the edge has its own.
+INSERT INTO assets (id, tenant_id, name, asset_type, criticality, status, scope, exposure, created_at, first_seen, last_seen, discovered_at)
+SELECT md5('demo-address-' || v.name)::uuid, t.id, v.name, 'ip_address', 'high', 'active', 'internal', 'private', now() - interval '70 days', now() - interval '70 days', now() - interval '5 hours', now() - interval '70 days'
+FROM unnest(ARRAY['192.0.2.21', '192.0.2.22', '192.0.2.31', '192.0.2.40']) AS v(name), tenants t WHERE t.slug = 'example-corp' ON CONFLICT DO NOTHING;
+INSERT INTO scan_zones (id, tenant_id, name, description, ranges, created_at)
+SELECT md5('demo-zone-perimeter')::uuid, t.id, 'Perimeter', 'Public addresses, scanned from outside', ARRAY['203.0.113.0/24', '198.51.100.0/24']::cidr[], now() - interval '60 days'
+FROM tenants t WHERE t.slug = 'example-corp' ON CONFLICT DO NOTHING;
+UPDATE scan_zone_sensors m SET zone_id = z.id FROM scan_zones z, sensors s
+WHERE z.id = md5('demo-zone-perimeter')::uuid AND s.id = m.sensor_id AND s.name = 'edge-easm-01' AND m.tenant_id = z.tenant_id;

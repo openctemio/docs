@@ -271,7 +271,7 @@ admin activity log. Reads are limited to 120 a minute per administrator. Account
 linked to a platform administrator are listed (and readable) only for a platform
 owner; for other roles they are left out of the rows and the counts.
 
-![The Users page: search, the State filter and every account with its state, sign-in method, organizations and last sign-in]({{ site.baseurl }}/assets/images/console/users.png)
+![The Users page: search, the State filter and every account with its state, two-factor, sign-in method, organizations and last sign-in]({{ site.baseurl }}/assets/images/console/users.png)
 *Figure: Platform console, Users.*
 
 Open an account for its organizations, linked identities, active sessions and the

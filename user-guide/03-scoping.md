@@ -52,7 +52,7 @@ page that fixes it:
 - Attacker profiles chosen for the cycle
 - Threat model for each crown jewel
 
-![The Scoping overview before the first cycle: the next step, the figures for crown jewels, scope and cycle, and the readiness checklist opened]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
+![The Scoping overview: the next step, the figures for crown jewels, scope and the running cycle, and the readiness checklist opened]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
 *Figure: Scoping overview: what a cycle needs before it starts.*
 
 A row is hidden when its module is turned off.
@@ -548,7 +548,7 @@ widening entries can require a fresh identity check. As the only owner you
 confirm it is you with any way you sign in (from v0.33.2 an authenticator code
 is no longer the only one).
 
-![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a network, a domain, a cloud account and an out-of-scope rule that wait for a decision, with Approve and Reject]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Scope changes waiting for another administrator's approval.*
 
 ### Domain proof

@@ -359,7 +359,7 @@ entry themselves with a reason and a code from their authenticator app.
 This is recorded in the audit log and every administrator is told; nothing
 is ever approved automatically.
 
-![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a network, a domain, a cloud account and an out-of-scope rule that wait for a decision, with Approve and Reject]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Under Strict scan approval: a cloud account and an exclusion waiting for approval.*
 
 When an organization leaves Strict, entries and exclusions still pending are

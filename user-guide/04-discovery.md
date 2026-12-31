@@ -722,7 +722,7 @@ review and are never scanned; findings on them stay visible with the tag
 
 **Inventory** (`/assets`) opens on the full, filterable list of assets.
 
-![The asset inventory: the Inventory, Needs attention, Groups and Activity tabs, the health line beside the total, the Asset views filter, and each asset with its risk, scope, monitoring, criticality and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
+![The asset inventory: the Inventory, Needs attention, Groups and Activity tabs, the health line beside the total, the Asset views filter, and each asset with its risk, scope, service facts and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
 *Figure: The asset inventory.*
 
 - The first token of the toolbar is the open **lens** with its count. Its menu
@@ -907,7 +907,7 @@ Clicking an asset in a list opens its detail panel (a drawer; the expand icon in
 its header, or **Open full page** in the row menu, opens the same details as the
 full page `/assets/{id}`):
 
-![The detail drawer of the subdomain www.example.com: state and scope badges, Key facts, risk, scope and scanning, ownership and exposure]({{ site.baseurl }}/assets/images/user-guide/asset-drawer.png)
+![The detail drawer of the subdomain www.example.com: state and scope badges, DNS records, technologies, risk, and scope and scanning]({{ site.baseurl }}/assets/images/user-guide/asset-drawer.png)
 *Figure: The asset drawer.*
 
 - The header shows the asset's state with the scan-scope answer next to it
@@ -1036,7 +1036,7 @@ full page `/assets/{id}`):
   [Automatic coverage](../scanning/asset-coverage.md#the-coverage-section-of-an-asset)), timeline, technical details and **Identity history** (the merges that
   formed this asset).
 
-![The page of an asset: its type, criticality and exposure chips, the tabs, its risk by severity, the next steps, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
+![The page of an asset: its type, criticality and exposure chips, the tabs, its DNS records, its risk by severity, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
 
 **A repository's page** (from v0.36.4):
@@ -1078,7 +1078,7 @@ findings, with its properties and identity.
 environment and criticality, to track risk and findings per group and to use as
 scan targets and team scopes.
 
-![The Asset groups page with New group and a group with its environment, criticality, assets and risk score]({{ site.baseurl }}/assets/images/user-guide/asset-groups.png)
+![The Groups tab with New group, and the groups with their environment, criticality, assets, findings and risk score]({{ site.baseurl }}/assets/images/user-guide/asset-groups.png)
 *Figure: Asset groups.*
 
 1. The cards: **Groups**, **Critical groups**, **Assets in groups** and
@@ -1166,7 +1166,7 @@ The **Needs attention** tab shows how many reasons have work (not a number
 of assets: one asset can miss an owner and a scan at once). The page says the
 same over its list, for example "3 reasons need work".
 
-![The Needs attention page: the reasons on the left, such as No owner, Missing details, Missing link and Owner not confirmed, and the assets of the selected reason beside them]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
+![The Needs attention tab: the reasons, such as Not scanned in 30 days, No owner, Missing details and Owner not confirmed, each with its number of assets]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
 *Figure: Assets > Needs attention.*
 
 #### Relationships
@@ -1265,7 +1265,7 @@ security. Packages come from sensors that run an SCA tool, from CI jobs that
 upload a report and from SBOM imports; there is no manual add or delete. See also
 [Exposures and findings](05-exposures-and-findings.md).
 
-![The Components page with Import SBOM, the totals and a package with its versions, assets, vulnerabilities and license]({{ site.baseurl }}/assets/images/user-guide/components.png)
+![The Components page with Import SBOM, the totals, and the packages with their versions, assets, vulnerabilities, risk and license]({{ site.baseurl }}/assets/images/user-guide/components.png)
 *Figure: Software components.*
 
 - The header has **Export SBOM**, **Import VEX** (needs the approve permission

@@ -354,8 +354,8 @@ export const webAppSast: SastHit[] = [
     snippet: ORDERS_SINK,
     message: 'User input from req.query flows into a SQL string. Use a parameterised query.',
     flow: [
-      { line: 52, snippet: 'const customer = req.query.customer', message: 'Source: the customer parameter of the request', kind: 'source' },
-      { line: 57, snippet: ORDERS_SINK, message: 'Sink: the value is joined into the SQL string', kind: 'sink' },
+      { line: 52, snippet: 'const customer = req.query.customer', message: 'req.query.customer', kind: 'source' },
+      { line: 57, snippet: ORDERS_SINK, message: 'db.query', kind: 'sink' },
     ],
     context: {
       startLine: 47,

@@ -225,7 +225,7 @@ see which steps did not finish and why. Details: [Scans and scan runs](scanning/
 - **Discovery > Exposures**: attack-surface changes such as new subdomains, open ports or expiring
   certificates.
 
-![The findings list, from an earlier version with the quick views in the sidebar: the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 
 *Figure: the findings list after the first scans.*
 

@@ -121,7 +121,7 @@ switch on:
   identity provider, and, with **SSO must prove two-factor** on, to members of the provider who have
   no authenticator here. They set up two-factor and connect the application again.
 
-![The Sign-in tab of the Sign-in settings: two-factor authentication, re-verification, new accounts and network restriction]({{ site.baseurl }}/assets/images/identity/authentication.png)
+![The Sign-in tab of the Sign-in settings: two-factor authentication and re-verification]({{ site.baseurl }}/assets/images/identity/authentication.png)
 *Figure: Organization settings, Sign-in.*
 
 ### The platform two-factor floor

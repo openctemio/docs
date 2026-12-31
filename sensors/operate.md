@@ -363,7 +363,7 @@ changes anything. **Discovery > Sensors > Held results** (from v0.35.0; needs
 `sensors:write`) lists these reports, newest first, with the number still
 waiting.
 
-![The Held results tab: two reports waiting, each with its sensor, tool, contents and time]({{ site.baseurl }}/assets/images/sensors/held-results.png)
+![The Held results tab: a report waiting for a decision, with its sensor, tool, contents and time]({{ site.baseurl }}/assets/images/sensors/held-results.png)
 *Figure: Sensors, Held results.*
 
 1. Open a report to see its sensor, why it was held and the assets and findings

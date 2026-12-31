@@ -325,7 +325,7 @@ allowlist) for confirmation before saving. Every owner and administrator gets an
 in-app notice naming who changed what, and the audit log records such a change
 with **High** severity.
 
-![The Sign-in tab of the Sign-in settings: two-factor authentication, re-verification, new accounts and network restriction]({{ site.baseurl }}/assets/images/identity/authentication.png)
+![The Sign-in tab of the Sign-in settings: two-factor authentication and re-verification]({{ site.baseurl }}/assets/images/identity/authentication.png)
 *Figure: Organization settings, Sign-in.*
 
 The **Sign-in** tab has **Two-factor authentication**, **Re-verification**,

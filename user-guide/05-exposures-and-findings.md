@@ -38,7 +38,7 @@ workbench for every finding in the organization, whatever its source (static
 analysis, dependency scanning, dynamic scanning, secrets, infrastructure as
 code, containers, attack-surface scanning, pentest, imports, manual).
 
-![The findings list, from an earlier version with the quick views in the sidebar: the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
+![The findings list: the Basic and Query switch, the Practice and State filters, and each finding with its priority, title and location, severity, status, due date and the reason for its priority]({{ site.baseurl }}/assets/images/user-guide/findings-list.png)
 *Figure: The findings list.*
 
 ### Header and views
@@ -636,7 +636,7 @@ or fingerprint, and lists only duplicates on assets you may read. A finding keye
 by an earlier recipe says so and moves to the current one the next time a scanner
 reports it.
 
-![The Why this is one finding card: the rule that keyed the finding, the fields it was built from, the tool that reported it and the merged duplicates]({{ site.baseurl }}/assets/images/user-guide/finding-identity.png)
+![The Why this is one finding card: the rule that keyed the finding, the tool that reported it and the merged duplicates]({{ site.baseurl }}/assets/images/user-guide/finding-identity.png)
 *Figure: Why this is one finding.*
 
 **One finding per vulnerability across tools.** A finding that names only an
@@ -1021,7 +1021,7 @@ an SLA or an export counts: they keep reading the status.
 sidebar or the findings **More actions** menu) is
 the queue of requests to move findings to false positive or accepted risk.
 
-![The Approval requests page on its Finding requests tab: two requests waiting, each with the status asked for, the approval it needs, the requester, the justification and the date to decide by]({{ site.baseurl }}/assets/images/user-guide/finding-approvals.png)
+![The Approval requests page on its Finding requests tab: five requests waiting, each with the status asked for, the justification, the date to decide by, Approve and Reject]({{ site.baseurl }}/assets/images/user-guide/finding-approvals.png)
 *Figure: Approval requests.*
 
 - **Kind of request**: **Finding requests** (one finding each) or **Group
@@ -1072,7 +1072,7 @@ v0.37.0, see [Credential leaks](04-discovery.md#credential-leaks)).
 **Discovery › Exposures** has five tabs: **Overview**, **Vulnerabilities**,
 **Secrets**, **Code weaknesses** and **Misconfigurations**.
 
-![The Exposures page with its Overview, Vulnerabilities, Secrets, Code weaknesses and Misconfigurations tabs]({{ site.baseurl }}/assets/images/user-guide/exposures.png)
+![The Exposures page: the Overview, Vulnerabilities, Secrets, Code weaknesses and Misconfigurations tabs, the totals, and the exposures that need attention]({{ site.baseurl }}/assets/images/user-guide/exposures.png)
 *Figure: Exposures.*
 
 ### Overview: exposure events

@@ -375,7 +375,7 @@ For e-mail and the webhook the page shows the last alert, the last test and, whe
 one does not work, since when and why. Press **Send test** and answer **Seen** or
 **Not seen**. While no destination works, the console says **Alerts reach nobody**.
 
-![The Alerts page with the Chat or paging webhook section: the switch, the webhook address, the optional signing secret and Send a test alert]({{ site.baseurl }}/assets/images/console/alerts.png)
+![The Alert destinations page: email and webhook with their last alert or test and Send test for each, then the webhook switch, address and optional signing secret]({{ site.baseurl }}/assets/images/console/alerts.png)
 *Figure: Settings, Alerts.*
 
 - **Send alerts to the webhook** and **Webhook address**: the address is

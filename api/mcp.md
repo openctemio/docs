@@ -498,7 +498,7 @@ The console's **Organization settings > AI > Outside AI apps (MCP)** page (tabs 
 tokens are refused. Changing the policy, the registered applications or an access request is a
 [sensitive action](authentication.md#step-up-for-sensitive-actions).
 
-![The Policy tab of Outside AI apps (MCP): the switch for AI assistants, what they may read or change, and the connection and TLP limits]({{ site.baseurl }}/assets/images/api/mcp-policy.png)
+![The Policy tab of Outside AI apps (MCP) from Change on: the changes an application may make as the person, then how long a connection lasts and the highest TLP sent]({{ site.baseurl }}/assets/images/api/mcp-policy.png)
 
 ![The Applications tab of Outside AI apps (MCP): an access request from a member waiting for a decision, and the approved publishers]({{ site.baseurl }}/assets/images/api/mcp-applications.png)
 

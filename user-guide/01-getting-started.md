@@ -728,7 +728,7 @@ metric catalog at `GET /api/v1/me/dashboards/widget-catalog`. Details are in
 team, and your requests. Each tab is one queue with its count, and the count is
 always the total of the list it opens.
 
-![The My work page with the Assigned to me tab open]({{ site.baseurl }}/assets/images/user-guide/my-work.png)
+![The My work page on the Assigned to me tab: findings with their priority, severity, deadline and status]({{ site.baseurl }}/assets/images/user-guide/my-work.png)
 *Figure: My work.*
 
 - **Assigned to me**: open findings assigned to you or your groups, or on

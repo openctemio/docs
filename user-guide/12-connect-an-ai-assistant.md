@@ -349,7 +349,7 @@ When the assistant runs where your browser is not (an SSH session on a server, a
 desktop), the browser sign-in cannot return to it. Under the steps, open **The application runs on
 another machine**. It offers these ways:
 
-![The Connect tab of Outside AI apps (MCP) with The application runs on another machine open: sign in with a code through the mcp-remote bridge, as a command and as an MCP server entry, and paste the address back]({{ site.baseurl }}/assets/images/api/mcp-remote.png)
+![The application runs on another machine, opened on the Connect tab: sign in with a code, paste the address back, or forward the sign-in port over SSH]({{ site.baseurl }}/assets/images/api/mcp-remote.png)
 *Figure: Settings, Outside AI apps (MCP), Connect, The application runs on another machine.*
 
 
@@ -441,7 +441,7 @@ this page. If nothing is connected yet, set a client up, sign in, and test again
 
 The consent screen is the one place where you decide. Read it before you choose **Allow**.
 
-![The consent screen for an application registered by the organization: the organization, the two read permissions granted, the return address 127.0.0.1 and the warning to continue only if you started this]({{ site.baseurl }}/assets/images/user-guide/mcp-consent.png)
+![The consent screen for an application registered by the organization: what it may do as you, whether it gets details and evidence of findings, the return address 127.0.0.1, and Ask me before each change]({{ site.baseurl }}/assets/images/user-guide/mcp-consent.png)
 *Figure: The consent screen of an application your organization registered, running on your own computer.*
 
 | On the screen | What it tells you |

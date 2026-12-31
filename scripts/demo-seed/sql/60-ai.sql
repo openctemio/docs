@@ -69,9 +69,9 @@ SELECT :'check', id, :'t', verdict, :'alex' FROM pick WHERE n <= 6;
 -- One triage of a code finding, with the facts a person decides on.
 UPDATE findings SET assigned_to = :'sam', reviewer_id = :'alex', reviewer_at = now() - interval '2 days'
 WHERE tenant_id = :'t' AND title LIKE 'Tainted SQL string%' AND file_path = 'src/routes/orders.ts';
-INSERT INTO ai_triage_results (tenant_id, finding_id, triage_type, requested_by, status, started_at, completed_at, llm_provider, llm_model, severity_assessment, exploitability, false_positive_likelihood, analysis_summary)
-SELECT :'t', id, 'quick', :'alex', 'completed', now() - interval '2 minutes', now() - interval '1 minute', 'openai_compatible', 'example-model', 'critical', 'high', 0.05,
-  'The value of req.query.status reaches the SQL text without a check or a parameter. Anyone who can open the order list can change the query and read other customers'' orders. Use a parameter for the status, and allow only the known values.'
+INSERT INTO ai_triage_results (tenant_id, finding_id, triage_type, requested_by, status, started_at, completed_at, llm_provider, llm_model, severity_assessment, exploitability, false_positive_likelihood, metadata, analysis_summary)
+SELECT :'t', id, 'quick', :'alex', 'completed', now() - interval '2 minutes', now() - interval '1 minute', 'openai_compatible', 'example-model', 'critical', 'high', 0.05, '{"input_hash": "facts2:demo"}',
+  'The value of req.query.customer reaches the SQL text without a check or a parameter. Anyone who can open the order list can change the query and read other customers'' orders. Use a parameter for the customer, and check that the order list belongs to the person who asks.'
 FROM findings WHERE tenant_id = :'t' AND title LIKE 'Tainted SQL string%' AND file_path = 'src/routes/orders.ts';
 
 -- One question to the assistant, asked beside the findings list.

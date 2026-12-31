@@ -613,7 +613,7 @@ const openDataFlowTab = async (page: Page) => {
 // The finished AI check and the question of demo-seed/sql/60-ai.sql.
 const checkId = 'a1c00000-0000-4000-8000-000000000001'
 // A finding a retest closed.
-const retestedId = findings.find((f: any) => (f.title ?? '').startsWith('Backup File - Exposed'))?.id
+const retestedId = findings.find((f: any) => (f.title ?? '') === 'Backup File - Exposed' && f.status === 'resolved')?.id
 const openValidationTab = async (page: Page) => {
   await page.getByRole('tab', { name: T('Validation', 'Xác thực') }).first().click()
 }
@@ -920,14 +920,10 @@ const shots: Shot[] = [
     crop: dialog,
   },
   {
-    section: 'scanning/ci', name: 'ci-break-glass-list', route: '/ci-cd?view=runs&section=break-glass',
-    open: async (page) => {
-      await page.getByRole('button', { name: /show overrides/i }).first().click().catch(() => {})
-      await page.waitForTimeout(1000)
-      // The section sits under the runs list.
-      await page.locator('#ci-setup-break-glass').evaluate((el) => el.scrollIntoView({ block: 'start' }))
-      await page.evaluate(() => window.scrollBy(0, -80))
-    },
+    section: 'scanning/ci', name: 'ci-break-glass-list', route: '/ci-cd?view=runs&section=break-glass', height: 1600,
+    // The section sits under the runs list.
+    open: (page) => page.getByRole('button', { name: /show overrides/i }).first().click({ timeout: 5000 }).catch(() => {}),
+    start: (page) => page.locator('#ci-setup-break-glass').first(),
   },
   {
     section: 'scanning/ci', name: 'ci-break-glass-dialog', route: `/ci-cd?view=runs&run=${blockedRun}`,
@@ -1003,7 +999,7 @@ const shots: Shot[] = [
   { section: 'website', name: 'scope-entries', width: 1360, route: '/scope' },
   { section: 'website', name: 'assets-domains', width: 1360, route: '/assets?types=domain,subdomain' },
   // One path of several steps, with the findings on it.
-  { section: 'website', name: 'exposure-chains', width: 1360, route: '/attack-paths', open: openPath, crop: dialog, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 720 } },
+  { section: 'website', name: 'exposure-chains', width: 1360, height: 820, route: '/attack-paths', open: openPath, crop: dialog, phone: { height: 1100, open: openPath, from: (p) => dialog(p).getByRole('heading').first(), max: 720 } },
   // One finding with its retests.
   { section: 'website', name: 'retest-queue', width: 1360, route: () => retestedId && `/findings/${retestedId}`, open: openValidationTab, phone: { from: (p) => p.getByRole('tablist').first(), max: 720 } },
   { section: 'website', name: 'remediation', width: 1360, route: '/remediation' },
@@ -1012,11 +1008,11 @@ const shots: Shot[] = [
   { section: 'website', name: 'ready-to-close', width: 1360, route: '/findings/ready-to-close' },
   { section: 'website', name: 'ci-cd', width: 1360, route: '/ci-cd', phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
   { section: 'website', name: 'components', width: 1360, route: '/components', phone: { from: (p) => p.getByText(T('All packages', 'Tất cả gói'), { exact: true }).first(), max: 780 } },
-  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, around: (p) => [p.locator('main h1').first(), p.getByRole('tabpanel')], pad: 20, phone: { from: (p) => p.getByRole('tablist').first(), max: 780 } },
+  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, open: openDataFlowTab, width: 1360, max: 960, phone: { from: (p) => p.getByRole('tablist').first(), max: 780 } },
 
   // The website's use-case pictures: one part of a screen each.
   { section: 'website/use-cases', name: 'programme', width: 1360, route: '/insights/program-health' },
-  { section: 'website/use-cases', name: 'attack-surface', width: 1360, route: '/attack-surface/posture' },
+  { section: 'website/use-cases', name: 'attack-surface', width: 1360, max: 900, route: '/attack-surface/posture' },
   {
     section: 'website/use-cases', name: 'ci-gate', route: `/ci-cd?view=runs&run=${blockedRun}`, width: 1440, height: 900,
     around: (p) => [dialog(p).getByRole('heading').first(), dialog(p).locator('dd').last()], pad: 24,
@@ -1034,7 +1030,7 @@ const shots: Shot[] = [
   // database (demo-seed/sql/60-ai.sql); no AI provider is called.
   { section: 'website', name: 'ai-result', width: 1360, route: () => codeFindingId && `/findings/${codeFindingId}`, phone: { from: (p) => p.getByText(T("The AI's answer", 'AI trả lời'), { exact: true }).first(), max: 720 } },
   { section: 'website', name: 'ai-work', width: 1360, route: `/ai-work/${checkId}/results` },
-  { section: 'website', name: 'connect-agent', width: 1360, route: '/settings/mcp' },
+  { section: 'website', name: 'connect-agent', width: 1360, max: 900, route: '/settings/mcp' },
   { section: 'website', name: 'assistant', page: true, assistant: true, width: 1440, height: 900, route: '/findings', open: openQuestion, phone: { open: openQuestion, from: (p) => dialog(p).getByRole('heading').first(), max: 760 } },
   {
     section: 'website', name: 'ai-masking', route: '/settings/ai#ai-masking', height: 1600,
@@ -1069,10 +1065,6 @@ const shots: Shot[] = [
   {
     // Filled in, not saved: the scratch stack has no proxy.
     section: 'console', name: 'outbound-connections', as: 'admin', route: '/system/outbound-connections',
-    open: async (page) => {
-      await page.getByRole('radio', { name: /through a proxy/i }).click()
-      await page.getByLabel(/proxy address/i).first().fill('http://proxy.example.com:3128')
-    },
   },
   { section: 'console', name: 'limits', as: 'admin', route: '/system/limits' },
   { section: 'identity', name: 'admin-system-signup', as: 'admin', route: '/system/sign-up' },

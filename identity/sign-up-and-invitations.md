@@ -188,7 +188,7 @@ it (**Organization settings > Security > Sign-in > Joining > Verified domains**;
 | **Block new organizations for accounts on the domain** | People on the domain cannot create their own organizations |
 | **Include subdomains** | The settings also cover subdomains |
 
-![The Joining tab of the Sign-in settings at Verified domains: who can join with an example.com address, the domain options, and the trusted organizations]({{ site.baseurl }}/assets/images/identity/settings-domains.png)
+![The Verified domains section of the Sign-in settings: who can join with an example.com address, and the domain options]({{ site.baseurl }}/assets/images/identity/settings-domains.png)
 *Figure: Organization settings, Sign-in, Joining tab, Verified domains.*
 
 Everything is off until an owner turns it on, and stops at once when the domain claim lapses. Join

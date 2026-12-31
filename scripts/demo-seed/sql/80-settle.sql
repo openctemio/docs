@@ -126,3 +126,14 @@ UPDATE remediation_tasks t SET campaign_id = c.id FROM remediation_campaigns c
 WHERE c.name = 'Patch critical vulnerabilities' AND t.tenant_id = c.tenant_id AND t.title ~ '^(Upgrade Apache|Install the August|Update OpenSSH|Upgrade Tomcat)';
 UPDATE remediation_tasks SET campaign_id = NULL WHERE title LIKE 'Kernel update%' AND tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp');
 UPDATE report_schedules SET last_run_at = date_trunc('week', now()) + interval '7 hours', last_status = 'success', run_count = 9, created_at = now() - interval '70 days';
+
+-- One exposed file with its whole story: seen, still there after the first fix, gone after the second.
+INSERT INTO validation_evidence (id, tenant_id, finding_id, executor_kind, outcome, summary, created_at)
+SELECT md5('demo-story-' || x.n || f.id)::uuid, f.tenant_id, f.id, 'nuclei', 'detected', x.summary, f.resolved_at - x.before
+FROM findings f JOIN assets a ON a.id = f.asset_id,
+  (VALUES (1, 'The backup file is still served after the first fix.', interval '6 days 3 hours'), (2, 'The backup file can be downloaded without signing in.', interval '19 days 5 hours')) x(n, summary, before)
+WHERE f.tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp') AND f.title = 'Backup File - Exposed' AND f.status = 'resolved' AND a.name = 'https://shop.example.org'
+ON CONFLICT (id) DO UPDATE SET created_at = EXCLUDED.created_at;
+-- The page reads the stored result, not the columns beside it.
+UPDATE validation_evidence SET evidence = jsonb_build_object('ExecutorKind', executor_kind, 'Technique', COALESCE(technique, ''), 'Outcome', outcome, 'Summary', summary, 'StartedAt', created_at - interval '40 seconds', 'EndedAt', created_at)
+WHERE evidence = '{}'::jsonb AND tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp');

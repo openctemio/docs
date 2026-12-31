@@ -287,7 +287,7 @@ percentage is shown in the reason ("Compensating controls present (reduction:
 your organization's policy, for example "anything in KEV on a crown jewel is
 P0".
 
-![The Priority rules page with Tune risk scoring and Create rule]({{ site.baseurl }}/assets/images/user-guide/priority-rules.png)
+![The Priority rules page with Tune risk scoring and Create rule, and three rules with their conditions and order]({{ site.baseurl }}/assets/images/user-guide/priority-rules.png)
 *Figure: Priority rules.*
 
 How evaluation works:
