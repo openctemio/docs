@@ -55,14 +55,14 @@ sequenceDiagram
     Note over P,A: 5 Send the result
     alt Real, or not enough evidence
         A->>O: Comment
-        Note over O: Saved at once, or after<br/>you confirm it, status stays
+        Note over O: Saved at once unless you<br/>ask to confirm, status stays
     else Not real
         A->>O: False positive proposal
         O-->>A: Request filed, finding unchanged
     end
 
     Note over P,A: 6 A person decides
-    P->>O: Read the comment and move the finding,<br/>or let the agent ask and confirm it
+    P->>O: Read the comment and move the finding,<br/>or tell the agent to move it
     Note over P,O: Another person approves or rejects the proposal
 ```
 
@@ -96,12 +96,11 @@ sequenceDiagram
    finding as a false positive, with the reason. A proposal is refused for a pentest finding, and
    while another request on the finding waits. The agent can still comment.
 6. **A person decides.** You read the comment and decide about the finding. When it is real, you can also tell the agent
-   to confirm it or to start work on it: the agent gives you a link, and the status changes when you choose **Confirm** on
-   that page. A proposal is decided by another person, not by you and not by the agent.
+   to confirm it or to start work on it: the status changes at once. When you or your organization ask to be asked (and
+   always in v0.38.3 and older), the agent gives you a link and the status changes when you choose **Confirm** on that page. A proposal is decided by another person, not by you and not by the agent.
 
-**Does the comment wait for you?** It is saved at once when you chose more than **Read only** for the agent,
-unless you or your organization chose to be asked. Otherwise you open a link and confirm the exact text
-within five minutes, and the agent sends it again. See
+**Does a change wait for you?** From v0.38.4 it does not, unless you or your organization chose to be asked. Then you
+open a link and confirm the exact change, and the agent sends it again. See
 [When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
 {: .warning }
@@ -208,7 +207,7 @@ OpenCTEM later, the space stays and the steps above become [OpenCTEM with Jira](
 | | OpenCTEM | OpenCTEM and Jira | Jira only |
 |---|---|---|---|
 | Scope answer | From your scope entries | From your scope entries | From the text of the ticket |
-| Comment | Saved at once if you allowed it, otherwise you confirm it (always on v0.37.0) | The same | Written at once, unless your agent asks first |
+| Comment | Saved at once, unless you ask to confirm it | The same | Written at once, unless your agent asks first |
 | Not real | Another person decides | Another person decides | A person moves the ticket |
 | Fix checked by | Retest, scan or reviewer | Retest, scan or reviewer | The people and rules of your Jira space |
 | Record of the agent's calls | OpenCTEM audit log | OpenCTEM audit log | The ticket history and your agent |

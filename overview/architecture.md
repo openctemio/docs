@@ -175,10 +175,10 @@ Teams, Telegram, email, webhooks or Splunk HTTP Event Collector. Jira and GitHub
 issues are created and synchronised both ways.
 Reports are rendered and emailed on schedules. The read-only REST API and the MCP
 server serve the data to other tools; the MCP server reads with the permissions of
-the person who connected the assistant (or the scopes of an API key). Its three
-write tools work only for a connected person: a finding comment runs after that
-person confirms it in the web console, and a proposed finding status or a pentest
-draft waits for another person.
+the person who connected the assistant (or the scopes of an API key). Its change
+tools work only for a connected person: a change runs at once, or after that person
+confirms it in the web console when they or the organization ask for that, and a
+proposed finding status or a pentest draft waits for another person.
 
 ## AI in the platform
 
@@ -186,7 +186,7 @@ AI is optional and has three separate parts:
 
 | Part | What it is | What it may do |
 |---|---|---|
-| **Your own AI agents** | Assistants you already use, such as Claude, connected over [MCP](../api/mcp.md) | Read what the person who connected them may read (or what an API key allows). The few actions they offer need a confirmation in the web console or another person. |
+| **Your own AI agents** | Assistants you already use, such as Claude, connected over [MCP](../api/mcp.md) | Read what the person who connected them may read (or what an API key allows). The few changes they offer are made in that person's name, at once unless the person or the organization asks to confirm them; nothing is approved. |
 | **Built-in AI agents** | [AI agents](ai.md) and AI triage inside the platform | Explain and sort findings, ask for a retest or a decision. People approve; an AI agent never does. |
 | **The language model** | A provider with your own key, or a model you run yourself. Only the built-in part uses it | Nothing by itself: it receives the finding's text, with secrets masked first, and answers. |
 

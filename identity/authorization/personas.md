@@ -368,7 +368,7 @@ Answers questions about exposures for a signed-in person.
 
 - **Sees:** The person's own data scope.
 - **Access:** An OAuth grant on the MCP endpoint: granted scopes intersected with the person's live permissions; the administrator bypass never applies.
-- **Must not:** exceed the person's permissions; write without the person's confirmation
+- **Must not:** exceed the person's permissions; write where the person or the organization asked to confirm each change first
 
 ### Platform operator
 
