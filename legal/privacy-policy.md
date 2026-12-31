@@ -94,7 +94,7 @@ We do NOT:
 ### 4.2 Access Control
 
 - **Multi-tenant isolation**: All database queries filtered by `tenant_id`
-- **RBAC**: about 185 granular permissions across all modules
+- **RBAC**: about 190 granular permissions across all modules
 - **2-layer model**: Permissions (what you can DO) + Groups (what data you can SEE)
 - **Session limits**: Maximum 10 concurrent sessions per user (configurable)
 - **Account lockout**: 5 failed login attempts trigger a 15-minute lockout (configurable)

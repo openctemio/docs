@@ -56,7 +56,7 @@ sensor reads them from a local mirror or directory. The settings are on
 [Content and intelligence feeds](feeds.md).
 
 The `asn` and `rdap` lookups download public data sets: the IPtoASN routing dataset and the IANA
-RDAP bootstrap files. From sensor v0.41.0 point them at an https mirror on the sensor host with
+RDAP bootstrap files. Point them at an https mirror on the sensor host with
 [`SENSOR_ASN_DATASET_URL`](../sensors/settings.md#SENSOR_ASN_DATASET_URL) and
 [`SENSOR_RDAP_BOOTSTRAP_URL`](../sensors/settings.md#SENSOR_RDAP_BOOTSTRAP_URL), and set
 [`SENSOR_ASN_RDAP_FALLBACK=off`](../sensors/settings.md#SENSOR_ASN_RDAP_FALLBACK) so the `asn`

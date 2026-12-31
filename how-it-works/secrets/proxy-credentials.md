@@ -10,16 +10,14 @@ description: How the user names and passwords of your scan proxies are stored an
 {: .no_toc }
 
 An administrator pastes the organization's scan proxies, with their logins,
-in **Organization settings > Tools and sensors > Proxies**. The platform stores each login
+in **Settings > Tools and sensors > Proxies**. The platform stores each login
 encrypted. When one of your sensors runs a job through a pool, it receives
 that pool's logins as a sealed secret of that one task, keeps them in memory,
 and uses them only in its own forwarder.
 
 {: .note }
-> This is the delivery of platform v0.21.0 and later with sensor v0.38.0 and later
-> (sealed task secrets). The earlier route that answered pool logins in clear
-> inside TLS (`egress-credentials`) is removed, so a sensor older than v0.38.0 gets
-> no pool logins from v0.21.0: upgrade it before you use a pool with logins.
+> A sensor older than v0.38.0 gets no pool logins: upgrade it before you use a
+> pool with logins.
 
 1. TOC
 {:toc}

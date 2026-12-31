@@ -10,17 +10,16 @@ description: Where the keys a scanning tool needs come from today, and what happ
 {: .no_toc }
 
 Some tools use keys of their own, for example a key for a passive subdomain
-data source. From platform v0.21.0 an organization stores them in
-**Organization settings > Tools and sensors > Tool source keys**, and a key reaches a sensor only as a
+data source. An organization stores them in
+**Settings > Tools and sensors > Tool source keys**, and a key reaches a sensor only as a
 sealed secret of one of that organization's tasks. A credential typed into a
 scan's tool settings is refused.
 
 {: .note }
-> Platform v0.21.0 and later with sensor v0.38.0 and later. On such a sensor,
-> subfinder no longer reads the provider configuration in the sensor user's home
-> directory: its keys come from the task or, on an organization's own sensor, from
-> keys its operator configured for the sensor. Sensor v0.37.x still reads keys on
-> the host.
+> This needs sensor v0.38.0 or later. subfinder does not read the provider
+> configuration in the sensor user's home directory: its keys come from the task
+> or, on an organization's own sensor, from keys its operator configured for the
+> sensor.
 
 1. TOC
 {:toc}
@@ -57,7 +56,7 @@ flowchart TD
    does not receive another tool's keys.
 2. **Keys of the organization.** An administrator stores the keys of the data
    sources tools query (subfinder's passive sources and others) in
-   **Organization settings > Tools and sensors > Tool source keys**. They are encrypted with the
+   **Settings > Tools and sensors > Tool source keys**. They are encrypted with the
    installation's encryption key and bound to their organization and source,
    shown only by their last four characters, and every change is audited and,
    when the organization asks for re-verification on sensitive actions, needs a
@@ -66,8 +65,8 @@ flowchart TD
    connects is accepted only for the provider's own service.
 3. **Values in a scan's settings.** A scan or workflow step whose tool settings
    hold a credential is refused on save, update and clone with
-   `SCANNER_CONFIG_SECRET` (the message names the keys, never the values), and a
-   scan stored with one before v0.21.0 is blocked at trigger until you edit it.
+   `SCANNER_CONFIG_SECRET` (the message names the keys, never the values). An old
+   scan that still holds one is blocked at trigger until you edit it.
    Values that only look random stay warnings.
 
 ## When something fails

@@ -244,7 +244,7 @@ openctem_registry_docker_config_dir: /root/.docker
 
 | Variable | Meaning |
 |---|---|
-| `openctem_registry_mirror` | Replaces `ghcr.io/openctemio` for the OpenCTEM images the kit runs (API, web, gateway, migrations, console). The digest is unchanged |
+| `openctem_registry_mirror` | Replaces `ghcr.io/openctemio` for the OpenCTEM images the kit runs (server, web, gateway, migrations, console). The digest is unchanged |
 | `openctem_third_party_registry_mirror` | Third-party images (PostgreSQL, Redis, rclone, cloudflared and the cosign image) are read from `<mirror>/<original path>`, digest unchanged |
 | `openctem_registry_docker_config_dir` | Directory with the host's `docker login` for the cosign check, mounted read-only into the cosign container |
 | `openctem_registry_ca_file` | Absolute path of the registry's CA, when it is not in the system store |

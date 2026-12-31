@@ -35,7 +35,7 @@ Nexus raw proxy, therefore needs its range in that setting.
 
 Where the only way out is a corporate proxy, set it in the platform console under
 [Outbound connections](../console/settings.md#outbound-connections), or on the
-server with `OPENCTEM_EGRESS_PROXY` (from v0.35.0 the standard `HTTPS_PROXY` is
+server with `OPENCTEM_EGRESS_PROXY` (the standard `HTTPS_PROXY` is
 read too when that is unset). `OPENCTEM_EGRESS_NO_PROXY` lists hosts reached
 directly, such as an internal mirror. The Ansible kit's `openctem_feed_proxy`
 still sends only the platform's own feeds through a proxy.
