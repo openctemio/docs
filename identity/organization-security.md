@@ -105,8 +105,7 @@ IP allowlist, members who have not signed in for 90 days, pending requests to jo
 expire soon or are unused, idle directory sync tokens, sensor job opt-ins, a verified domain and
 active support access. Each check says **Passed**, **Warning**, **Risk** or **Information**, with a
 link to the page that fixes it, and the page shows a score out of 100 (the two two-factor checks
-weigh three times as much as the others; information checks do not count). The same score and the
-first three things to fix appear under **Needs attention** at the top of the settings overview.
+weigh three times as much as the others; information checks do not count).
 
 Below the checks, **Rules you can tighten** lists the rules that block work and are off by default, for
 example approval levels, scan approval, review before inventory and API key lifetime. Each row shows the
