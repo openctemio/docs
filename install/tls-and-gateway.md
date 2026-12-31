@@ -152,10 +152,8 @@ docker compose -f docker-compose.yml -f docker-compose.plain-http.yml up -d
   interface is `GATEWAY_BIND`, and the `.env` that `setup.sh` writes sets it to `0.0.0.0` (all
   interfaces). Set it to the address your proxy uses before you start the overlay, for example
   `127.0.0.1` for a proxy on the same host.
-- From v0.36.1 the overlay keeps the platform console's port (`OPENCTEM_ADMIN_BIND`, loopback by
-  default, and `OPENCTEM_ADMIN_PORT`). Up to v0.35.2 it publishes none: give the console its own
-  DNS name (`OPENCTEM_ADMIN_SITE=host`, `OPENCTEM_ADMIN_HOST`) and forward that name to the same
-  port.
+- The overlay keeps the platform console's port (`OPENCTEM_ADMIN_BIND`, loopback by
+  default, and `OPENCTEM_ADMIN_PORT`).
 - Set `OPENCTEM_TRUSTED_PROXIES` to your proxy's address (space-separated CIDRs)
   so client addresses survive; without it the platform console refuses every request. A proxy on the same host reaches the port through
   Docker, so the gateway sees the Docker network's gateway address (`.1` of the
@@ -241,7 +239,7 @@ gateway serves on a site of its own, never under the main address.
 - `off`: no console site.
 
 The site answers only clients in `OPENCTEM_ADMIN_ALLOWED_CIDRS` (loopback and
-private networks by default) and (from v0.36.3) only its own name and, in `port`
+private networks by default) and only its own name and, in `port`
 mode, `localhost` for an SSH tunnel (`https://localhost:8443`); any other host name
 gets `421`. With `OPENCTEM_TLS_MODE=http` and port mode, set `OPENCTEM_HOSTNAME` or
 `OPENCTEM_ADMIN_PUBLIC_URL` to the name administrators type, and let your proxy pass

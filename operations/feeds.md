@@ -235,7 +235,7 @@ bundle directory remain the other ways to receive the feeds.
 ## Feeds through a corporate proxy
 
 Where the platform may call out only through a proxy, set it in the platform console under
-[Outbound connections](../console/settings.md#outbound-connections) (from v0.35.0), or on the
+[Outbound connections](../console/settings.md#outbound-connections), or on the
 server with `OPENCTEM_EGRESS_PROXY` or, when that is not set, the standard `HTTPS_PROXY`. The feeds follow it like
 every other outbound request; **Advanced > Route per type > Vulnerability feeds and updates**
 can send them another way. The proxy must allow CONNECT to the feed hosts on 443. TLS stays end

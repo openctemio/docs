@@ -215,7 +215,7 @@ with `console.ingress` in host mode. The chart sets the API's `ADMIN_PUBLIC_URL`
 address security keys are bound to, from these values (`admin.publicUrl` overrides it).
 
 Only the networks in `admin.allowedCidrs` reach the console. The default is private
-networks, and behind a `LoadBalancer` or `NodePort` Service the chart (from 0.48.0) refuses
+networks, and behind a `LoadBalancer` or `NodePort` Service the chart refuses
 to render with a private range there, because a load balancer that hides the client's address
 would let everyone in. List your administrators' public networks as above, name the
 proxies in front in `gateway.caddy.frontProxies`, or, when the load balancer keeps
@@ -359,7 +359,7 @@ For a hosted multi-tenant service add `MANAGED_SERVICE: "true"` to `api.extraEnv
 It changes defaults only (for example, platform sensors need a verified domain
 before they scan a target) and needs no other setting. Keep every
 `ADMIN_AUDIT_SINK*` variable out of `api.extraEnv` and `api.extraEnvFrom`: this
-build does not support them, and from v0.22.0 the server refuses to start while
+build does not support them, and the server refuses to start while
 one is set ([upgrade step](../operations/upgrade.md#from-v021-to-v022)).
 
 ## Feeds

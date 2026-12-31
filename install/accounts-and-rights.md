@@ -117,7 +117,7 @@ server's certificate is from our own authority.
 The platform only calls out. Nothing on the internet has to call in, unless you
 want changes from Jira Cloud or GitHub, or sensors outside your network. The
 names depend on what you use: see
-[Outbound](index.md#outbound-from-the-api). From v0.35.0 one HTTPS proxy can
+[Outbound](index.md#outbound-from-the-api). One HTTPS proxy can
 carry all of it except e-mail; set it in the platform console under
 [Outbound connections](../console/settings.md#outbound-connections).
 
@@ -191,9 +191,7 @@ The rights one by one, the traps and the text to send:
 | **Slack** | An **incoming webhook** for one channel, from a Slack app of your workspace | It can post to that channel only. An administrator may have to approve the app |
 | **Telegram** | A bot from `@BotFather`, its token, and the chat ID | Add the bot to the group. In a channel, make it an administrator that may only post messages |
 
-**Teams before v0.35.1:** ask for the channel's e-mail address instead, and add it
-as a recipient of an **Email** notification channel. The reason and the steps:
-[Microsoft Teams](../configuration/notifications.md#microsoft-teams).
+
 
 **Do not give:** a bot or an app that can read messages, or a webhook to a
 channel that people outside the team can read.

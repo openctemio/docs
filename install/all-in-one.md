@@ -274,9 +274,8 @@ TLS mode `http` behind your proxy: the routing then stays in the image.
 
 Read the release's row in [Upgrading](../operations/upgrade.md) and back up. Then pull
 the new tag and recreate the container with the same volume and env file, and the same
-options as in [step 4](#4-run-the-container). Migrations run on start. An env file
-written before v0.34.0 needs the line `OPENCTEM_ADMIN_BIND=127.0.0.1` when the console
-port is published on `127.0.0.1`. Re-run the role script afterwards
+options as in [step 4](#4-run-the-container). Migrations run on start. The env file needs the line
+`OPENCTEM_ADMIN_BIND=127.0.0.1` when the console port is published on `127.0.0.1`. Re-run the role script afterwards
 ([step 1](#1-prepare-the-database-roles)).
 
 ```bash

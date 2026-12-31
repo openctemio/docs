@@ -338,11 +338,8 @@ The Compose file sets the API's `GOMEMLIMIT` from `API_GOMEMLIMIT` (default
 `1600MiB`, about 80% of the default 2 GB limit); keep it near 80% of
 `API_MEMORY_LIMIT`.
 
-For Medium also set `DB_MAX_OPEN_CONNS=40`. From v0.36.0, `.env` passes it to the
-API, together with `DB_MAX_IDLE_CONNS`, `DB_INGEST_MAX_CONNS` and the `INGEST_*`
-settings. In earlier releases these names do nothing in `.env`: add them to the
-`api` service in a `docker-compose.override.yml`, for example
-`DB_MAX_OPEN_CONNS: "40"`.
+For Medium also set `DB_MAX_OPEN_CONNS=40`. `.env` passes it to the API, together with
+`DB_MAX_IDLE_CONNS`, `DB_INGEST_MAX_CONNS` and the `INGEST_*` settings.
 
 ## Kubernetes
 

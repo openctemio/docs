@@ -182,14 +182,14 @@ there.
 | `openctem_admin_port`, `openctem_admin_bind` | `8443`, empty | Port mode: the console port and the address it is published on (empty is `127.0.0.1`; never a public address). |
 | `openctem_signup_mode` | `disabled` | `disabled`, `domain` or `open` ([Sign-up and invitations](../identity/sign-up-and-invitations.md)). `open` also needs the platform e-mail and, on the internet, Turnstile keys. |
 | `openctem_api_env` | `{}` | Extra non-secret API settings, for example `ASSET_COVERAGE_DAILY_BUDGET`. The role refuses names it manages itself and secret-looking names. |
-| `openctem_feed_proxy`, `openctem_feed_no_proxy` | empty | Send the platform's own feed downloads through an HTTPS proxy, and name hosts reached directly. A proxy that needs a password: leave `openctem_feed_proxy` empty and write the whole URL to `/opt/openctem/secrets/feed_proxy_url` (mode 0400, root). See [Feeds](../operations/feeds.md). For all outbound requests (from v0.35.0), set the proxy in the console under [Outbound connections](../console/settings.md#outbound-connections). |
+| `openctem_feed_proxy`, `openctem_feed_no_proxy` | empty | Send the platform's own feed downloads through an HTTPS proxy, and name hosts reached directly. A proxy that needs a password: leave `openctem_feed_proxy` empty and write the whole URL to `/opt/openctem/secrets/feed_proxy_url` (mode 0400, root). See [Feeds](../operations/feeds.md). For all outbound requests, set the proxy in the console under [Outbound connections](../console/settings.md#outbound-connections). |
 | `openctem_feed_relay_sensor` | `false` | Run a feed relay sensor beside the stack ([below](#feed-relay-sensor)). |
 | `openctem_sensor_feed_relay_origins` | `[]` | Extra https origins (a mirror) the feed relay sensor may fetch, added to the job signer's allowlist and to the kit's relay sensor; set the same list on a relay elsewhere as `SENSOR_FEED_RELAY_ORIGINS`. |
 | `openctem_job_signer` | `true` | Sign sensor jobs; the key is created on the VM. Keep it on: in production the API does not start without the signer. |
 | `openctem_tenable_connector_enabled` | `true` | Run the platform's own Tenable.sc connector beside the stack. It does nothing until an organization chooses **This platform**. After you create the organization, run the OpenCTEM stage again: that registers the connector. |
 | `openctem_recovery_kit_passphrase` | empty | Passphrase of the [recovery kit](#recovery-kit), from an `ansible-vault` file. |
 | `openctem_captcha_turnstile_site_key` | empty | Public Turnstile site key for `openctem_signup_mode: open`; the secret goes in `/opt/openctem/secrets/captcha_turnstile_secret` on the VM. |
-| `openctem_admin_audit_sink` | empty | Leave it empty. It renders the API's `ADMIN_AUDIT_SINK`, which the release's own images do not support from v0.22.0: the kit's checks stop the run, before the host is touched, while it is set ([below](#hosted-service)). |
+| `openctem_admin_audit_sink` | empty | Leave it empty. It renders the API's `ADMIN_AUDIT_SINK`, which the images do not support: the kit's checks stop the run, before the host is touched, while it is set ([below](#hosted-service)). |
 | `openctem_admin_audit_sink_dir` | `/opt/openctem/admin-audit` | The host directory of a file copy written by a release before v0.22.0. Nothing deletes it, and `openctem-backup` archives it while it exists. |
 | `openctem_wal_archive`, `backup_wal_bucket`, `backup_wal_prefix`, `backup_wal_remote_conf`, `backup_wal_retention_days` | `false`, empty, project name, `/opt/openctem/secrets/backup_remote.conf`, `14` | Continuous archiving to an S3-compatible bucket and point-in-time restore ([below](#continuous-archiving-and-point-in-time-restore)). |
 | `openctem_egress_policy`, `openctem_egress_allow` | `restricted`; empty | Outbound policy of the API container ([below](#outbound-firewall-of-the-stacks-containers)). |
@@ -396,11 +396,11 @@ administrators do, in every installation: see
 [Audit log](../security/audit-log.md#the-administrators-audit-log) for its verification, views
 and export.
 
-From v0.22.0 the release's own images do not support the `ADMIN_AUDIT_SINK*` settings, and the
+The images do not support the `ADMIN_AUDIT_SINK*` settings, and the
 server refuses to start while one is set. The kit stops earlier, in the checks of
 `50-openctem.yml` and before the host is touched:
 
-- when the inventory sets `openctem_admin_audit_sink` for such a release: unset it in the same
+- when the inventory sets `openctem_admin_audit_sink`: unset it in the same
   run that upgrades. The kit then renders no `ADMIN_AUDIT_SINK*` variable and no mount;
 - when a compose override file or an extra env file on the server still sets an
   `ADMIN_AUDIT_SINK*` variable: the run fails with the file names (never their content).
@@ -481,7 +481,7 @@ release:
 2. **Check the settings** the release adds or removes
    ([Release-specific guides](../operations/upgrade.md#release-specific-guides)). The kit runs the
    database role script itself, so skip that step of a guide. Upgrading from below v0.22.0: unset
-   `openctem_admin_audit_sink` ([above](#hosted-service)). From v0.9.x, see the end of this section.
+   `openctem_admin_audit_sink` ([above](#hosted-service)). 
 3. **Rehearse** (`--check --diff`, see [The apply cycle](#the-apply-cycle)) and apply:
 
    ```bash
@@ -495,25 +495,6 @@ fails**, keeps the running compose file as `compose.prev.yml`, pulls and starts 
 release (migrations run as one-shot jobs before the API starts), runs `openctem-verify`
 and, if anything fails, restores `compose.prev.yml` and verifies the previous release
 again. Expect a few minutes of downtime while images are pulled and migrations run.
-
-**Upgrading from v0.9.x to v0.10.x.** v0.10 requires `FINGERPRINT_KEY`, which keys the
-fingerprint of every stored secret finding. The kit manages it on the VM in
-`/opt/openctem/secrets/fingerprint_key`. On an **existing install** the first apply
-copies the current encryption key into it, because that is the key the existing
-fingerprints were made with; a fresh random value would give every known secret a new
-identity and reopen it as a new finding. A new install gets its own random key. You do
-nothing, but verify afterwards, without printing either file:
-
-```bash
-sudo stat -c '%a %U %s' /opt/openctem/secrets/fingerprint_key     # 400 root 65 (or more)
-sudo cmp /opt/openctem/secrets/fingerprint_key /opt/openctem/secrets/app_encryption_key   # silent on an upgraded install
-```
-
-Also remove `openctem_tenant_creation_mode` from your inventory if it is set (use
-`openctem_signup_mode`; the play stops while the old variable exists) and do not pass
-removed settings through `openctem_api_env`. v0.10.1 ships the platform console as its own
-service: decide where it is served ([`openctem_admin_site`](#the-inventory)) before the
-upgrade. Sensors keep working during and after the upgrade.
 
 ## Rollback
 

@@ -66,7 +66,7 @@ All options, as the release prints them (`./install.sh --help`):
 {% include generated/snippets/help/install.txt %}
 ```
 
-The installer also runs the platform's own Tenable.sc connector, as its own container, when the platform has a host name (v0.33.2 and later; it is used only on an installation with one organization): pass `--no-tenable-connector` to leave it out, or `--tenable-connector` to ask for it. See [Where the connector runs](../sensors/connector-tenable.md#where-the-connector-runs).
+The installer also runs the platform's own Tenable.sc connector, as its own container, when the platform has a host name (it is used only on an installation with one organization): pass `--no-tenable-connector` to leave it out, or `--tenable-connector` to ask for it. See [Where the connector runs](../sensors/connector-tenable.md#where-the-connector-runs).
 
 Without a person at a terminal, give every answer as an option or an `OPENCTEM_INSTALL_*` variable; a
 missing required answer is an error and `--yes` never asks. The one-time credentials then go only to
@@ -93,7 +93,7 @@ finishes with one warning naming the command to run. The installer also creates
 passphrase apart from it. See [Backup and restore](../operations/backup-restore.md#recovery-kit) for
 the restore drill.
 
-**Encrypted backups.** From v0.36.4 the installer also asks whether to encrypt backups with the
+**Encrypted backups.** The installer also asks whether to encrypt backups with the
 recovery passphrase. The default is no. Unattended, add `--encrypt-backups` to the command above.
 Without the passphrase an encrypted backup cannot be restored. See
 [Encrypt the backups](../operations/backup-restore.md#encrypt-the-backups).
@@ -116,9 +116,7 @@ also works; a checkout that is not at a release tag needs `--version vX.Y.Z`.
 
 The files live in `{{ site.data.versions.backend_dir }}/deploy/` of the
 [openctem repository](https://github.com/openctemio/openctem) at the release you deploy.
-Check out that release, so the files match the images. The backend directory is `api/` in
-releases up to v0.21.x and `server/` from v0.22.0 (the files themselves did not change); the
-commands on this page name the one of {{ site.data.versions.platform }}:
+Check out that release, so the files match the images:
 
 ```bash
 git clone https://github.com/openctemio/openctem.git
@@ -185,7 +183,7 @@ OPENCTEM_TLS_MODE=internal                  # internal | acme | files | http
 writes it into `.env`: from `--version vX.Y.Z`, else from the release you
 checked out (`{{ site.data.versions.backend_dir }}/deploy/VERSION` in a release tag's checkout, else the tag). From
 a branch checkout it stops and asks for `--version`. When you write `.env` by
-hand, set `OPENCTEM_VERSION={{ site.data.versions.platform }}` yourself: since v0.16.0 the compose file
+hand, set `OPENCTEM_VERSION={{ site.data.versions.platform }}` yourself: the compose file
 carries no default. The image names default to the current ones
 (`ghcr.io/openctemio/{{ site.data.versions.server_image }}`, `openctem-web`, `openctem-console`,
 `openctem-gateway`, `migrations`). Run the release of the files you checked
@@ -275,7 +273,7 @@ Next: [create the first administrator and organization](first-admin.md).
 | `tenable-connector`, `tenable-connector-enrollment` | `connector-tenable`, `{{ site.data.versions.server_image }}` | The platform's own Tenable.sc connector and its one-off enrollment. Added by the installer when the platform has a host name (overlay `docker-compose.tenable-connector.yml`). |
 | `migrate` | `migrations` | Applies database migrations, then exits. |
 | `bootstrap-admin` | `{{ site.data.versions.server_image }}` | One-off (profile `tools`): creates the first administrator and organization; not started by `up`. |
-| `db-check` | `migrations` | From v0.38.3: refuses a database with a migration this release does not ship, before any job changes it, then exits. |
+| `db-check` | `migrations` | Refuses a database with a migration this release does not ship, before any job changes it, then exits. |
 | `db-roles` | `postgres:17` | Creates or repairs the least-privilege roles before the migrations, then exits. |
 | `db-grants` | `postgres:17` | The same script again after the migrations, so tables a migration just created get their grants before the API starts, then exits. |
 | `datastore-tls` | `postgres:17` | Issues a private CA and server certificates for PostgreSQL and Redis, renews them when they are within 30 days of expiry, then exits. |
@@ -318,7 +316,7 @@ web console. It is its own app on its own site, set by `OPENCTEM_ADMIN_SITE`:
 | `host` | `https://<OPENCTEM_ADMIN_HOST>/`, its own DNS name on port 443 (must differ from `OPENCTEM_HOSTNAME`). Recommended for production: the browser then isolates the console from the main site. |
 | `off` | No console site. |
 
-**Port mode: how to reach it.** From v0.34.0 the port is published on `127.0.0.1` only
+**Port mode: how to reach it.** The port is published on `127.0.0.1` only
 (`OPENCTEM_ADMIN_BIND`, the default), so another computer cannot open it directly. Choose one:
 
 - an SSH tunnel: `ssh -L 8443:127.0.0.1:8443 you@<host>`, then open `https://localhost:8443/`;
@@ -363,14 +361,14 @@ email (SMTP) is not an environment variable: set it in the platform console,
 `CORS_ALLOWED_ORIGINS`, `SMTP_BASE_URL` and `OAUTH_FRONTEND_CALLBACK_URL`
 (`<APP_URL>/auth/callback`, where SSO sign-ins land) from it.
 
-From v0.36.1 the database pool and ingest settings are passed too (empty means the API's own
+The database pool and ingest settings are passed too (empty means the API's own
 default): `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, `DB_INGEST_MAX_CONNS`, `INGEST_MODE`,
 `INGEST_WORKERS`, `INGEST_MAX_RUNNING_PER_TENANT`, `INGEST_MAX_PENDING_PER_TENANT`,
 `INGEST_MAX_QUEUED_BYTES_PER_TENANT`, `INGEST_MAX_JOB_DURATION`,
 `INGEST_COVERAGE_AUTO_RESOLVE`, `INGEST_SOURCE_RESOLVE` and `INGEST_VEX`.
 
 The outbound and vulnerability feed settings are passed too (empty means the built-in
-default): `OPENCTEM_EGRESS_PROXY` and `OPENCTEM_EGRESS_NO_PROXY` (from v0.35.0, the proxy of all
+default): `OPENCTEM_EGRESS_PROXY` and `OPENCTEM_EGRESS_NO_PROXY` (the proxy of all
 the API's outbound requests), `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, `VULNFEED_BASE_URL`,
 `VULNFEED_MIRRORS`, `VULNFEED_BUNDLE_DIR` and `VULNFEED_ROOT_KEY_ID`. Set them in `.env` and run
 `docker compose up -d` ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)).
@@ -411,7 +409,7 @@ The platform administrators' actions are recorded in a tamper-evident,
 hash-chained audit log in every installation; see
 [Audit log](../security/audit-log.md#the-administrators-audit-log) for its
 verification, views and export. Do not set any `ADMIN_AUDIT_SINK*` variable:
-this build does not support them, and from v0.22.0 the server refuses to start
+this build does not support them, and the server refuses to start
 while one is set ([upgrade step](../operations/upgrade.md#from-v021-to-v022)).
 
 Memory limits default to 2 GB for the API, 1 GB for the web console, 512 MB
@@ -586,7 +584,7 @@ The `db-roles` and `db-grants` jobs re-apply
 tables get their grants without a manual step (the console's tables too, when
 `DB_ADMIN_USER` is set). If you run
 your own PostgreSQL and the `db-roles` job does not connect as a superuser, run
-the script yourself after every upgrade (from v0.38.3 run `openctem-migrate check` first), with the `admin_user` and
+the script yourself after every upgrade (run `openctem-migrate check` first), with the `admin_user` and
 `admin_password` variables when you use `DB_ADMIN_USER`:
 
 ```bash
