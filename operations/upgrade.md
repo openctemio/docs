@@ -62,6 +62,20 @@ without internet access can load the data from
 [a mirror on your network](vulnerability-feed-setup.md#option-2-set-a-mirror) or, on Docker Compose, from
 [a bundle directory](vulnerability-feed-setup.md#option-3-provide-a-bundle-directory).
 
+To use the relay sensor now, add the missing capability on the server. Replace `openctem-postgres-1` if your database
+container has another name:
+
+```bash
+echo "INSERT INTO capabilities (name, display_name, description, category, is_builtin) VALUES ('feed.relay@1','Feed relay','Relays the signed feeds','platform',true) ON CONFLICT DO NOTHING;" \
+  | docker exec -i openctem-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+```
+
+1. Within a minute the sensor is offered under **Feed delivery**. Tick it, choose **Relay** and save.
+2. Restart the relay sensor's container. Otherwise it can wait up to 15 minutes before it asks again.
+3. The first full import takes about 20 to 45 minutes.
+
+Keep this row until you run a release that fixes the fault. Removing it earlier stops the relay.
+
 ### Check before you upgrade
 
 | If you | Do this |
