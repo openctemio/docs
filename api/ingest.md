@@ -16,7 +16,7 @@ Schema, version 2.0). There are five ways to get results in:
 | A sensor runs the scan | the sensor | sensor key | you scan with OpenCTEM (built-in or [custom tools](../developers/tool-authoring.md)) |
 | A CI job | `openctem-ci` | the CI system's OIDC identity | you scan in pipelines; see [CI integration](../scanning/ci-integration.md) |
 | Upload a report another tool exported | a person in the console, or a session | session | you already have Nessus, Qualys, SARIF, trivy, ... output |
-| A scheduled job or scanner uploads its report | `openctem import`, or `curl` | an [import-only API key](../scanning/ci-import-key.md) (v0.35.0 and later) | your job has no CI identity and no sensor |
+| A scheduled job or scanner uploads its report | `openctem import`, or `curl` | an [import-only API key](../scanning/ci-import-key.md) | your job has no CI identity and no sensor |
 | Send CTIS directly over the sensor protocol | your own program | sensor key | you write a custom collector or connector |
 
 All of them end in the same ingest pipeline: CTIS validation, asset identity resolution,
@@ -121,9 +121,9 @@ Formats (detected from the content, not from the file name):
 | Code and dependencies | SARIF 2.1.0, semgrep, opengrep, trivy, grype, osv-scanner |
 | Secrets | gitleaks, betterleaks |
 | SBOM and advisories | CycloneDX (SBOM, VDR, VEX), SPDX, CSAF 2.0, OpenVEX |
-| Other platforms | CTIS 2.x, DefectDojo Generic Findings JSON, bug-bounty reports (`bounty_report`, JSON or CSV; from v0.35.0 they become `bug_bounty` findings) |
+| Other platforms | CTIS 2.x, DefectDojo Generic Findings JSON, bug-bounty reports (`bounty_report`, JSON or CSV; they become `bug_bounty` findings) |
 
-From v0.36.2 an import or scan of SARIF keeps the rule's long description, its advice on the fix and
+An import or scan of SARIF keeps the rule's long description, its advice on the fix and
 the scanner's message about the place. Findings already stored get the text with the next import or
 scan of the same tool. Fix advice is updated by a later report; text that a person wrote stays.
 

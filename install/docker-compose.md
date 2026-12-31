@@ -600,6 +600,7 @@ psql "$SUPERUSER_URL" -v ON_ERROR_STOP=1 \
 ## Next steps
 
 - [Create the first administrator](first-admin.md).
+- [Load the vulnerability data](../operations/vulnerability-feed-setup.md).
 - [Configure email](../configuration/email.md) so invitations and password
   resets are delivered.
 - [Set up backups](../operations/backup-restore.md) and

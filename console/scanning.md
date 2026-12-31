@@ -80,7 +80,7 @@ tabs, **Policy** and **Blocked names**.
 **Sensors and scanning > Platform sensors** lists the sensors the platform
 itself owns. Organizations never see them by name. The page does not depend on the
 shared scanning switch: while shared scanning is off it says that
-sensors connected now serve platform roles (passive discovery, the AI worker) and
+sensors connected now serve platform roles (feed relay, passive discovery, the AI worker) and
 start scanning for organizations only when shared scanning is turned on.
 
 ![The Platform sensors page: Enroll a sensor, two platform sensors with their status and version, and the Platform scan zones section]({{ site.baseurl }}/assets/images/console/platform-sensors.png)
@@ -91,7 +91,8 @@ The page holds:
 - **Enroll a platform sensor**, which issues a single-use enrollment token (an optional
   name and a lifetime of 5 to 60 minutes); start the sensor with
   [`SENSOR_INSTANCE_ENROLLMENT_TOKEN`](../sensors/settings.md#SENSOR_INSTANCE_ENROLLMENT_TOKEN) set to it and it pairs with its own key as a
-  sensor of this instance, with no organization and the least-privilege grant;
+  sensor of this instance, with no organization and the least-privilege grant. For a feed relay
+  use the command under [Feed delivery](#feed-delivery) instead;
 - the **sensor list**, with pause and retire;
 - the **instance scan zones** (the private address ranges platform sensors may reach).
 

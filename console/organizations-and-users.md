@@ -37,8 +37,7 @@ sign-in to another organization counts.
 Operations admin or above, with a confirmation:
 
 1. Click **New organization**.
-2. Enter the **Name**, the **Short name** (used in URLs; from v0.24.2 the SAML sign-in
-   addresses no longer contain it), the **Owner email** and, optionally, the owner name and a
+2. Enter the **Name**, the **Short name** (used in URLs), the **Owner email** and, optionally, the owner name and a
    description.
 3. Click **Create organization**.
    - **A new person** (no account yet): an account is created and becomes the
@@ -154,8 +153,7 @@ Open an organization for its tabs:
   **Open invitations**: an organization can have at most 500
   invitations waiting for an answer, unless you set another number here. A
   lower limit never removes anything: additions over it are refused. Changing a
-  limit needs an operations admin or the Billing role and a confirmation, and is audited. From
-  v0.21.0 the number of SSO connections (SAML plus OIDC) is the limit
+  limit needs an operations admin or the Billing role and a confirmation, and is audited. The number of SSO connections (SAML plus OIDC) is the limit
   `sso_connections`: at the limit only adding another connection is refused;
   changing or deleting one, signing in and requiring SSO keep working. Signing in
   through SSO and requiring it are security controls and are never denied.
@@ -205,12 +203,11 @@ Open an organization for its tabs:
 
 ### Limits with an end date
 
-A limit can have an end date. From v0.38.2, when it ends, the limit it replaced applies again. Before, no limit set here
-applied afterwards. Removing such a limit early also brings the earlier one back.
+A limit can have an end date. When it ends, the limit it replaced applies again. Removing such a limit early also brings the earlier one back.
 
 - **To choose what applies afterwards**, send `limit_after` with
   `PUT /api/v1/admin/tenants/{tenantId}/limits/{key}` (-1 means no limit).
-- **Set before the upgrade to v0.38.2?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
+- **Set before an upgrade from v0.38.1 or older?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
   these limits with their organization and end date (the first 500, and the total). For each, set a limit without an end date,
   or set it again with `limit_after`.
 
@@ -241,7 +238,7 @@ are kept without a link to the organization.
   an owner uses **Settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
-  active owner can open the sign-in page, sign in (from v0.36.3 with any sign-in method) and choose **Cancel deletion**;
+  active owner can open the sign-in page, sign in with any sign-in method and choose **Cancel deletion**;
   everything works again as before. When the 14 days end, the
   `organization-delete` background job deletes it.
 - **A super admin deletes it now.** **Delete now** in the **Danger zone** of the organization's Overview tab (any

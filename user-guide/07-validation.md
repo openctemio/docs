@@ -629,8 +629,7 @@ against the organization's daily evidence budget (`EVIDENCE_DAILY_CAP`; see
 [Environment variables](../configuration/environment-variables.md)); over the
 budget a manual add is refused.
 
-The API response of a pentest finding no longer carries `request_responses`: read
-them with `GET /api/v1/findings/{id}/evidence-items`.
+In the API, read them with `GET /api/v1/findings/{id}/evidence-items`.
 The `content_sha256` of an item is the hash of the item as the answer shows
 it, with its values masked.
 
@@ -762,8 +761,7 @@ attack simulations.
 4. **Covered techniques** lists every technique with at least one finding or
    simulation result.
 
-The figures count every pentest finding you can see and every simulation;
-before, only the first ones.
+The figures count every pentest finding you can see and every simulation.
 
 ## Attack simulation
 

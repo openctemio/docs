@@ -77,15 +77,14 @@ A pipeline proves who it is with a short-lived token of the CI system, so
 
 | Tracker | What works |
 |---|---|
-| [Jira Cloud](../user-guide/connect-jira.md) | Tickets, epics, field mapping, routing, status both ways. Creating tickets needs v0.35.1 or later |
+| [Jira Cloud](../user-guide/connect-jira.md) | Tickets, epics, field mapping, routing, status both ways |
 | [GitHub Issues](../how-it-works/remediation/tickets.md) | Issues and status both ways. Issues are created by an automation or over the API |
 
 ## Messages and events
 
 [Notification channels](../configuration/notifications.md): e-mail, Slack, Microsoft Teams, Telegram,
 Discord, Mattermost and signed webhooks. [Splunk](../user-guide/10-settings-and-integrations.md#event-forwarding)
-receives events. Microsoft Teams needs v0.35.1 or later
-([before that](../configuration/notifications.md#microsoft-teams)).
+receives events.
 
 ## Sign-in
 
@@ -100,9 +99,9 @@ receives events. Microsoft Teams needs v0.35.1 or later
 
 AI is off until you turn it on.
 
-- **Language models for the built-in AI agents:** Anthropic Claude, OpenAI, Google Gemini, or any
-  server that speaks the OpenAI API, such as Azure OpenAI, vLLM, Ollama, LM Studio, LiteLLM and
-  OpenRouter. A model in your own network is set by a
+- **Language models for the built-in AI agents:** Anthropic Claude, OpenAI, Google Gemini, Azure OpenAI,
+  Amazon Bedrock, Vertex AI, Mistral, Cohere, DeepSeek, Groq, OpenRouter, or a server of your own, such as
+  vLLM, Ollama, LM Studio or LiteLLM. A model in your own network is set by a
   [platform administrator](../console/settings.md#ai-provider); a server an
   [organization sets for itself](../user-guide/10-settings-and-integrations.md#ai) needs a public
   `https` address.

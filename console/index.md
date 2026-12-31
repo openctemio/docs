@@ -127,13 +127,11 @@ Installation details: [Docker Compose](../install/docker-compose.md),
    provider for administrators, the page also offers **Sign in with
    {provider}** (see [Admin sign-in](security.md#admin-sign-in)).
 2. Confirm it is you: **Use security key or passkey**, or enter the six-digit
-   **Verification code** from your authenticator app, or **Use a backup code** (before v0.36.1 the screens say recovery code).
+   **Verification code** from your authenticator app,  or **Use a backup code**.
    Two-step verification is required for every administrator. The first time,
    scan the QR code (or type the **Setup key**) and click **Verify and finish
-   setup**. Backup codes are a factor of their own: from v0.32.0 they
-   can be generated and are accepted at sign-in also on a console without
-   security keys (no `ADMIN_PUBLIC_URL` or `APP_URL`), and the second step offers
-   a backup code once you hold unused ones. Security keys still need the
+   setup**. Backup codes work also on a console without
+   security keys; the second step offers one once you hold unused codes. Security keys need the
    console's own address.
 3. With a temporary password (only the first administrator, created with
    `bootstrap-admin`, has one), the console asks you to change it first. Changing

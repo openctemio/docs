@@ -32,15 +32,14 @@ finding data. Saving needs an owner or administrator with `settings:write` and a
 is audited without the key. (A "recent sign-in" on this page is a
 [sensitive action](authentication.md#step-up-for-sensitive-actions): it is asked for only when the
 organization turned that on.) An own provider is subject to the same consent, data-egress policy,
-rate limit as platform mode; each result records the provider and model. Up to v0.38.3 the platform's monthly token cap
-applies too. From v0.38.4 it does not: the organization sets its own monthly stop, or none.
+rate limit as platform mode; each result records the provider and model. The platform's monthly token
+limit does not apply to it: the organization sets its own monthly stop, or none.
 
 Platform mode needs a provider set by the operator, in the platform console or with
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (provider and model:
 `AI_PLATFORM_PROVIDER` and `AI_PLATFORM_MODEL`, see
 [Environment variables](../configuration/environment-variables.md)), and the AI triage module turned
-on for the organization. When no model is named, a current model of the provider is used (from
-v0.35.2): `claude-sonnet-5-6`, `gpt-6-luna` or `gemini-3.8-flash`. The API refuses to start while the removed `AI_TRIAGE_ENABLED` is set. Automatic triage of
+on for the organization. When no model is named, a current model of the provider is used: `claude-sonnet-5-6`, `gpt-6-luna` or `gemini-3.8-flash`. The API refuses to start while the removed `AI_TRIAGE_ENABLED` is set. Automatic triage of
 new findings is an organization setting (platform defaults `AI_AUTO_TRIAGE_DEFAULT_ENABLED`, off,
 and `AI_AUTO_TRIAGE_DEFAULT_SEVERITIES`, `critical,high`).
 
@@ -52,17 +51,17 @@ an `oct_` key whose scopes include the permissions listed.
 | Method and path | Purpose | Needs |
 |---|---|---|
 | `POST /api/v1/findings/{id}/ai-triage` | request a triage; body `{"mode": "quick"}` or `"detailed"` (default `quick`) | `findings:write` and `ai_triage:trigger` |
-| `GET /api/v1/findings/{id}/ai-triage` | the latest result for the finding | `findings:read` (up to v0.36.x also `ai_triage:read`) |
-| `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` (up to v0.36.x also `ai_triage:read`) |
-| `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` (up to v0.36.x also `ai_triage:read`) |
+| `GET /api/v1/findings/{id}/ai-triage` | the latest result for the finding | `findings:read` |
+| `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` |
+| `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` |
 | `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/ai-triage` | from v0.36.1: request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
-| `DELETE /api/v1/findings/{id}/ai-triage/request` | from v0.36.1: take your own waiting request back | `findings:write` and `ai_triage:trigger` |
-| `DELETE /api/v1/findings/ai-triage/requests` | from v0.36.1: take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
-| `DELETE /api/v1/findings/{id}/ai-triage/waiting` | from v0.36.1: cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
-| `GET` and `PUT /api/v1/organization/settings/ai/queue` | from v0.36.1: what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
-| `GET /api/v1/findings/ai-triage/requests` | from v0.37.0: the findings you asked the AI about in the last 30 days, with where each stands | `findings:read` |
-| `PUT /api/v1/findings/{id}/ai-triage/look` | from v0.37.0: note that you looked at an answer that differs from the finding and keep the finding as it is; one look counts for everybody | `findings:write`, a signed-in person who may open the finding |
+| `POST /api/v1/findings/ai-triage` | request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/request` | take your own waiting request back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/ai-triage/requests` | take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
+| `DELETE /api/v1/findings/{id}/ai-triage/waiting` | cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
+| `GET` and `PUT /api/v1/organization/settings/ai/queue` | what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
+| `GET /api/v1/findings/ai-triage/requests` | the findings you asked the AI about in the last 30 days, with where each stands | `findings:read` |
+| `PUT /api/v1/findings/{id}/ai-triage/look` | note that you looked at an answer that differs from the finding and keep the finding as it is; one look counts for everybody | `findings:write`, a signed-in person who may open the finding |
 | `POST /api/v1/findings/ai-triage/bulk` | **deprecated** (sunset 2027-01-15): the old path of the request for several findings | as `POST /api/v1/findings/ai-triage` |
 
 Triage runs asynchronously. A request answers `202` with a job:
@@ -100,10 +99,10 @@ Then read the result. `status` moves from `pending` to `processing` to `complete
 
 Real-time progress is also pushed to the console over its WebSocket.
 
-From v0.36.3 `GET /api/v1/findings/{id}/ai-triage` also returns `last_answer` while the newest run is
+`GET /api/v1/findings/{id}/ai-triage` also returns `last_answer` while the newest run is
 not completed.
 
-From v0.37.0:
+Also:
 
 - a result names the person whose question it was (`given_by`; its `id` is absent when the account is gone) and, for readers
   with `ai_triage:read`, what the question was made with (`settings`: product version, provider, model, highest data class,
@@ -128,14 +127,14 @@ positive, the platform opens a pending false-positive
 - The finding does not change until a person approves. Any approver may decide the request,
   since no person requested it; it is never approved automatically.
 - Never for critical or high findings.
-- From v0.36.1 only when the verdict quotes the code location and the model, asked a second time
+- Only when the verdict quotes the code location and the model, asked a second time
   without the finding's own text, says the same. Otherwise the result is "unsure" and asks for a
   person. Findings without a code location get no request.
 - Not repeated while a request for the finding is pending, or after a person rejected or canceled
   an AI proposal for it.
 - Nothing is proposed when the model's output needed correcting or the finding contained text
   that looks like a prompt injection.
-- From v0.36.1 nothing is proposed for a pentest finding, and the person who asked for the triage
+- Nothing is proposed for a pentest finding, and the person who asked for the triage
   is checked again (active member, permissions, data scope) before a request is filed. The result
   then stays a suggestion, with the reason.
 
@@ -195,30 +194,26 @@ The organization's masking policy is read and changed with
 sign-in, audited), and `POST .../masking/preview` returns the exact masked context of one finding
 (see [data masking](../user-guide/ai-data-masking.md)).
 
-From v0.36.2 `POST .../masking/real-data` and `.../real-data/secrets` need `version`, the value of
+`POST .../masking/real-data` and `.../real-data/secrets` need `version`, the value of
 `connection.version` from `GET .../masking`; without it, or after the connection changed, they answer
 409. The connection test (`POST .../settings/ai/test`) answers with `models`, `model`, `window` and
-`format`; the platform's (`POST /api/v1/admin/settings/ai/test`) takes the fields of the settings, or
-no body for the saved ones, and answers 200 instead of 204.
+`format`; the platform's (`POST /api/v1/admin/settings/ai/test`) takes the fields of the settings, or no body for the saved ones.
 
 AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
 
 ## Limits and data handling
 
-- From v0.36.1 requests wait in a queue: at most 100 per person and 1,000 per organization. A
+- Requests wait in a queue: at most 100 per person and 1,000 per organization. A
   request over that is refused as a whole with `429` `AI_QUEUE_FULL_PERSON` or
   `AI_QUEUE_FULL_ORG`. A second request for a finding that already waits or runs joins it.
-  Before v0.36.1 the limit was 10 requests a minute per organization.
 - Use of the platform's AI is limited by the organization's monthly token limit (2,000,000 by default,
-  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`). From v0.36.3 a platform administrator can set another limit
+  `AI_TRIAGE_BUDGET_DEFAULT_TOKENS`). A platform administrator can set another limit
   for one organization. When the monthly count cannot be read, automatic triage waits and an AI
   agent's own run is refused (`budget_unavailable`).
 - An answer that was cut off (`answer_cut`) or that the provider declined (`content_blocked`) is no
-  result: nothing of it is kept, and its tokens count toward the monthly limit (from v0.35.2).
-  From v0.36.4 an answer longer than 256 KB is not used either and ends as cut off.
+  result: nothing of it is kept, and its tokens count toward the monthly limit. An answer longer than 256 KB is not used either and ends as cut off.
 - When the provider does not have the configured model, the triage fails with `model_not_available`
-  (the organization's own provider) or `platform_model_not_available`, and `llm_model` names the
-  model (from v0.35.2). The setting itself is never changed.
+  (the organization's own provider) or `platform_model_not_available`, and `llm_model` names the model. The setting itself is never changed.
 - The finding's details are sent to the configured model provider, with hosts, addresses, people
   and secrets replaced by placeholders first (see
   [data masking](../user-guide/ai-data-masking.md)). Decide on the provider with that in mind.

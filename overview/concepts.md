@@ -167,7 +167,7 @@ A **sensor** is software you run where the targets are. It connects out to the
 platform with its own key, sends heartbeats, claims tasks it has the tools for,
 runs the scanners, and reports results. A sensor's **role** says what it does:
 **scanner** (assesses other hosts it can reach), **collector** (pushes data from
-systems inside your network) or, planned, **AI worker** (runs AI agents) and
+systems inside your network), **AI worker** (runs AI analysis jobs and nothing else) or, planned,
 **endpoint** (reports about the host it runs on).
 
 ```mermaid

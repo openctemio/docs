@@ -11,9 +11,6 @@ OpenCTEM, by a person. The decision stays on the finding: later scans, CI jobs
 and other scanners that report the same issue do not raise it again. This page
 explains how a decision is made, how it carries over, and when it ends.
 
-This behaviour needs platform v0.9.6 or later, sensor v0.22.1 or later and
-the CI CLI v0.3.0 or later.
-
 ## The lifecycle
 
 ```mermaid
@@ -124,8 +121,7 @@ noise:
 A finding marked not a real issue, accepted or a duplicate counts how many
 times scans saw it again since the decision, and when last. The finding page
 shows it as **Seen again**, for example "4 times since it was marked not a real
-issue". The count starts again at 0 with every new decision. Decided findings
-from before an upgrade to v0.30.0 start at 0. The finding API carries
+issue". The count starts again at 0 with every new decision. The finding API carries
 `decision_seen_count` and `decision_last_seen_at`.
 
 ## What a decision does

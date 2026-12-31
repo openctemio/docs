@@ -63,7 +63,7 @@ Read the release notes and the upgrade notes of the release.
 - Time synchronised (NTP): tokens, signatures and certificates depend on it.
 - Outbound HTTPS for the threat-intelligence feeds and, in TLS mode `acme`, Let's Encrypt. If the
   platform may not reach the internet, choose another feed mode instead: through a relay sensor,
-  through an HTTPS proxy, or from a bundle directory ([Feeds](../operations/feeds.md)).
+  through an HTTPS proxy, or from a bundle directory ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)).
 
 ## 4. Configure
 

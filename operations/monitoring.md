@@ -190,8 +190,8 @@ reads `openctem_feed_last_success_timestamp_seconds{source}`, which moves only o
 import (a run that found nothing newer counts), and `openctem_feed_failing{source}` is 1 while the
 last run failed. The API also logs "vulnerability corpus is stale" once there has been no successful
 import for six hours, or the newest bundle is over three days old, and counts the failure in
-`ControllerErrors`. In the platform console, **Threat intelligence > Sync status** shows **Last
-successful import** next to a failed feed. If you keep your own rules file, copy the `FeedStale` rule
+`ControllerErrors`. In the platform console, each card on **Sensors and scanning > Threat intelligence** shows its
+**Last success** and, for a failed feed, the reason. If you keep your own rules file, copy the `FeedStale` rule
 from `deploy/observability/prometheus/rules/openctem.yml` in the release. The runbook is in the
 [full guide](https://github.com/openctemio/openctem/blob/develop/server/docs/operations/monitoring.md).
 

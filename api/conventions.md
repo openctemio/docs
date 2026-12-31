@@ -154,7 +154,7 @@ closing status needs a note and is a [sensitive action](authentication.md#step-u
 filter per hour, and a person may have one operation running. Every run writes a summary audit row
 and every changed finding its own.
 
-From v0.36.2 a running change reads its author's membership, permissions and data access again before
+A running change reads its author's membership, permissions and data access again before
 every 100 findings. Findings the author can no longer see are skipped and counted. If the author lost
 access or a permission the change needs, the operation ends with status `stopped` and `stop_reason`
 `person_inactive` or `permission_lost`; what was changed stays. Every operation has `remaining`, the
@@ -206,19 +206,16 @@ is something to add.
 An object you may not see is always `404`, never `403`, so a response does not reveal that it
 exists. This holds for the organization in the URL too: on `/api/v1/tenants/{tenant}/...`, a
 signed-in person who is not a member of the named organization (or who left it) gets the same
-`404` "Tenant not found" as for an organization that does not exist (v0.29.0 and later; before,
-`403` "You are not a member of this tenant" told which organizations exist). A suspended member
+`404` "Tenant not found" as for an organization that does not exist. A suspended member
 still gets `403`.
 
-From v0.32.0 one mapping turns every service error into its status, so the same kind of error
+One mapping turns every service error into its status, so the same kind of error
 gets the same status everywhere: not found `404`, a duplicate or conflicting change `409`, invalid
 input `400`, a refusal `403`, a query that took too long `503`. A request that would repeat a
 unique value (a second business unit of the same name, a custom tool named like a platform tool, a
-taken group slug) answers `409` "Resource conflict", never naming the constraint or the value;
-before, some of these answered `500` (a taken group slug `400`). Creating an organization,
+taken group slug) answers `409` "Resource conflict", never naming the constraint or the value. Creating an organization,
 changing its URL and creating the first organization at sign-up answer `409`
-`ORGANIZATION_URL_NOT_AVAILABLE` when the URL is taken or reserved (it was a `400` validation
-error); the answer names no URL and no organization. Errors written by middleware (an unsupported
+`ORGANIZATION_URL_NOT_AVAILABLE` when the URL is taken or reserved; the answer names no URL and no organization. Errors written by middleware (an unsupported
 or unreadable compressed body, a recovered failure) use the JSON envelope too. Every other `5xx`
 keeps a generic message; the error stays in the server log with the request id.
 
@@ -227,7 +224,7 @@ allowed values as suggestions.
 
 ### Lists of ids
 
-From v0.32.0 every list of ids in a request body (`asset_ids`, `finding_ids`, `ids`, `zone_ids`
+Every list of ids in a request body (`asset_ids`, `finding_ids`, `ids`, `zone_ids`
 and the others) has a ceiling. The list is trimmed and de-duplicated, and a longer one answers
 `400 TOO_MANY_IDS`; `message` and `details.params.max` name the ceiling (for example 500 for
 linking assets or findings to a compensating control, 100 for attacker profiles on a cycle). For
@@ -238,7 +235,7 @@ The sensor plane (`/api/v2/sensor`) returns RFC 9457 problem documents
 
 ## Changes made by AI agents and API keys
 
-From v0.36.1 the answer says who acted through an AI agent or an API key, in the field `via`: on a
+The answer says who acted through an AI agent or an API key, in the field `via`: on a
 finding's timeline, comments, approval, severity and retest requests, scan approval requests, scan
 runs, remediation tasks and their history. Findings, a finding's timeline, approvals, scan
 approvals, scan runs, remediation tasks and the audit log take the filter `via` (`any` for every AI
@@ -248,8 +245,7 @@ agent, or one label's id), as do the findings and audit exports.
 
 Most of the tenant API does not read an `Idempotency-Key` header. The exceptions are the file import
 (`POST /api/v1/findings/imports`, see [Ingesting results](ingest.md#upload-a-report-another-tool-exported))
-and the CI results upload. From v0.36.1, `POST /api/v1/scans/{id}/trigger` and
-`POST /api/v1/scans/quick` read it too. For the rest, make retries safe yourself: `GET`, `PUT`
+and the CI results upload. `POST /api/v1/scans/{id}/trigger` and `POST /api/v1/scans/quick` read it too. For the rest, make retries safe yourself: `GET`, `PUT`
 and `DELETE` are idempotent; before retrying a `POST` that may have succeeded, check whether the
 object exists.
 
@@ -266,7 +262,7 @@ Several limits apply; the first one a request hits answers `429`.
 | Global | 100 requests/s, burst 200 (`RATE_LIMIT_RPS`, `RATE_LIMIT_BURST`) | client address |
 | Authenticated reads (`GET` on tenant routes) | 120 requests/min (`RATE_LIMIT_READ_PER_MIN`) | user |
 | API key or MCP connection | the key's `rate_limit` per hour, if set; at most 60 requests at once (burst 60) | key |
-| AI applications of one person (from v0.36.1) | 3,600 requests an hour, shared by all of them | person |
+| AI applications of one person | 3,600 requests an hour, shared by all of them | person |
 | Sign-in, password reset, second factor | stricter fixed limits | client address, account |
 | Finding import | 6 per minute, burst 3 | organization |
 | Asset CSV import | 10 per minute, burst 3 | client address |

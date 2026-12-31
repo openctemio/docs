@@ -44,7 +44,7 @@ an import can name the exact version it was written for.
 
 ## The mapping editor
 
-In the console, open **Import mappings** and choose **New mapping** (or open an
+Open **Settings > Integrations > Import mappings** and choose **New mapping** (or open an
 existing one). The editor has three panes:
 
 | Pane | What it shows |

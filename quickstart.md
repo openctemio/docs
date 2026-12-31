@@ -242,6 +242,8 @@ Details: [Exposures and findings](user-guide/05-exposures-and-findings.md),
 - Invite your team: [Sign-up and invitations](identity/sign-up-and-invitations.md)
   and [Roles, groups and permissions](identity/roles-and-permissions.md), or
   connect your identity provider ([Identity and access](identity/index.md)).
+- Load the vulnerability data, if the console still says it has not been loaded:
+  [Set up the vulnerability feed](operations/vulnerability-feed-setup.md).
 - Schedule the scan, and scan code in CI with
   [CI integration](scanning/ci-integration.md).
 - Add business context and run the loop as CTEM cycles: [User guide](user-guide/index.md).

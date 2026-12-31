@@ -16,7 +16,7 @@ OpenCTEM has one credential per audience. Use the one that matches what you are 
 | A script, report job or dashboard reading data | a tenant API key `oct_...` | no, keys are read-only |
 | An AI assistant | an OAuth connection a person approves, or a tenant API key `oct_...`, on the [MCP server](mcp.md) | only through a person's OAuth connection: comments, reported fixes and status changes (at once, or confirmed by the person when asked for), and proposals and pentest drafts another person decides ([what it may change](../user-guide/what-your-ai-app-can-do.md#change-something)) |
 | An integration that needs its own identity (SIEM export, ticketing bridge) | an API key minted for a [service account](#service-accounts) | no, keys are read-only |
-| A scheduled job or scanner that sends scan reports | an [import-only key](#import-only-keys) of a service account (v0.35.0 and later) | only report uploads |
+| A scheduled job or scanner that sends scan reports | an [import-only key](#import-only-keys) of a service account | only report uploads |
 | A sensor | a sensor key `octs_...` (obtained by pairing or an enrollment token `octe_...`) | sensor results only |
 | A CI job | the CI system's OIDC identity, exchanged for a short-lived run token | CI results only |
 | Your identity provider (provisioning) | a SCIM token | SCIM only |
@@ -45,8 +45,7 @@ the token's own session on every request, whatever organization the token was is
 seconds per session and organization, failing closed).
 
 The console keeps the access token in a cookie (`auth_token`) and calls the API through its own
-server, which adds the session. From v0.32.0 the web console's own session refresh no longer returns the access
-token in its response body and the browser keeps no copy of it: every browser request, file uploads
+server, which adds the session. The browser keeps no copy of it: every browser request, file uploads
 included, goes through the same-origin server, which adds the token from the httpOnly cookie. Tabs
 share a refresh by announcing the signed-in user and the session expiry, never a token. Token lifetimes are set with `AUTH_ACCESS_TOKEN_DURATION` (default
 `15m`) and `AUTH_REFRESH_TOKEN_DURATION` (default `168h`); see
@@ -135,11 +134,11 @@ A refresh token is used once and replaced. A rotated token presented again withi
 gets the successor only from the same user agent with the browser's client binding: a random
 per-browser secret that the web console keeps in an HttpOnly cookie and sends in
 `X-Refresh-Client-Binding`. A request without it, such as a script that posts the token in the body,
-has no grace, and a reused token ends the session. From v0.26.0.
+has no grace, and a reused token ends the session.
 
 `POST /api/v1/auth/account-token` (the refresh of a session without an organization's token, for example a person with no
 organization or one held back by an organization's two-factor or identity-provider rule) rotates the same way and
-has the same grace from v0.28.0: two tabs refreshing at once no longer end the session, and the hand-out is audited
+has the same grace: two tabs refreshing at once do not end the session, and the hand-out is audited
 (`auth.refresh_grace`, flow `account_token`).
 
 ## Tenant API keys
@@ -284,7 +283,7 @@ a key carries at most what the account holds and is read-only on the REST API, u
 [import-only key](#import-only-keys).
 Create one in **Settings > People > Service accounts**.
 
-From v0.38.3, opening an account shows its roles and teams, how many assets it sees and its keys, with **Add role**, **Add
+Opening an account shows its roles and teams, how many assets it sees and its keys, with **Add role**, **Add
 to team** and **Remove**. A new account opens this way by itself. The lists offer no role with full access, no role with a
 right you do not have and no team that sees all assets. The built-in Viewer and Remediator roles can be given to a service
 account. Change its roles here: `PATCH` of a member answers 400 for a service account, and directory group synchronisation
@@ -301,7 +300,7 @@ Deleting the account removes its roles, team memberships and keys at once.
 
 ### Import-only keys
 
-From v0.35.0 an owner or administrator can mint a service account key that only sends scan reports.
+An owner or administrator can mint a service account key that only sends scan reports.
 In the console set **Key can** to **Import only**; over the API send `"access": "import"` and no
 scopes to `POST /api/v1/service-accounts/{id}/api-keys`.
 
@@ -329,7 +328,6 @@ else. See [Pairing and enrollment](../sensors/pairing.md).
 
 - The platform admin console (`/api/v1/admin/...`) accepts only an admin console session, signed
   in on the console's own site (`OPENCTEM_ADMIN_SITE`, see
-  [Environment variables](../configuration/environment-variables.md)); the tenant web app no longer
-  serves `/admin`. It has no API key.
+  [Environment variables](../configuration/environment-variables.md)); it has no API key.
 - SCIM provisioning (`/scim/v2/...`) uses a SCIM bearer token created by an organization Owner.
   See [SCIM](../identity/scim.md).

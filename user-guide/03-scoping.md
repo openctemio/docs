@@ -515,18 +515,23 @@ dropped. The scan preview and the run page list the targets exclusions left
 out, with the rule that matched. Every step is described in
 [How scope and exclusions reach sensors](../scanning/scope-to-sensors.md).
 
-**Assets nobody has classified yet.** An inventory asset that no scope entry
-covers and nobody excluded or marked not yours gets low-impact checks by
-default (common ports at a low rate, the home page and `/.well-known/`,
-certificate and technology fingerprinting). Platform guardrails keep it
+### Assets nobody has classified yet
+
+An inventory asset that no scope entry
+covers and nobody excluded or marked not yours is scanned like the rest, on
+your own installation and on your organization's own sensors. On the hosted
+service, its shared sensors make only low-impact checks (common ports at a low
+rate, the home page and `/.well-known/`, certificate and technology
+fingerprinting). Platform guardrails keep it
 passive when it sits on a shared, CDN or cloud network, nothing is known
 about its network, names of three or more domains point at its address
 (shared hosting), or it is a name outside your domains. A name that resolves
-only through a wildcard DNS record stays passive until a person confirms it.
-**Settings › Scanning › Scope policy** > **Scan unclassified assets** sets
-this to **Off (passive only)**, **Low-impact (default)** or **Full** (the
-scan's own intensity, still behind the guardrails); Strict scan approval
-always means Off. A port scan of a name reaches only the web ports while an
+only through a wildcard DNS record stays passive until a scope entry covers it; the hosted service's shared
+sensors wait until a person confirms it.
+**Settings › Scanning › Scope policy** > **Scan unclassified assets** decides this. **Off (passive only)** stops these scans everywhere, and Strict scan
+approval always means Off. **Low-impact (default)** and **Full** differ only on
+the hosted service's shared sensors; elsewhere both mean the scan's own
+intensity. A port scan of a name reaches only the web ports while an
 address it resolves to is not in scope, or while the name is served through
 a CDN or edge provider's shared address. Exclusions and **Not ours** always
 win. See [Unclassified assets](../scanning/scope.md#unclassified-assets).

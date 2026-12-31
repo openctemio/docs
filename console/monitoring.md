@@ -20,9 +20,7 @@ backup, restore and upgrade run from the deployment kit on the host
 
 ## Health
 
-**Health** (`/health`) shows the state of the installation as the API sees it, in
-one page. It replaces the separate Health and System pages of v0.10 (their
-addresses `/operations` and `/system` no longer exist).
+**Health** (`/health`) shows the state of the installation as the API sees it, in one page.
 
 ![The Health page: the Summary, Queues and sensors and Background jobs tabs, with the Services, Storage, Backup and Certificates, schema and version sections]({{ site.baseurl }}/assets/images/console/health.png)
 *Figure: Monitoring, Health.*
@@ -95,6 +93,4 @@ nothing is downloaded or installed automatically.
 
 {: .note }
 The release feed is signed keyless (Sigstore) and verified offline with the trusted root
-built into the release, so there is no key to configure. An instance older than v0.19.0
-cannot read the current feed format and keeps the versions built into its release until
-you upgrade.
+built into the release, so there is no key to configure. 

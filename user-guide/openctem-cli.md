@@ -98,8 +98,7 @@ This builds the binary on your host. Its integrity comes from the Go module prox
   `Zone.Identifier` stream), and Explorer's Extract All copies the mark onto the files it unpacks. Microsoft Defender SmartScreen then warns
   "Windows protected your PC" when a marked, unsigned program runs. The install script removes the mark with
   `Unblock-File` only after the checksum matched, so trust rests on the checksum and, with cosign, on the signature of the
-  release workflow instead of a publisher certificate. `Invoke-WebRequest`, `curl.exe` and Expand-Archive did not
-  add or copy the mark in our test on Windows Server 2025; `Unblock-File` covers a zip that arrived through a browser,
+  release workflow instead of a publisher certificate. `Invoke-WebRequest`, `curl.exe` and Expand-Archive do not add or copy the mark; `Unblock-File` covers a zip that arrived through a browser,
   e-mail or a file share, or a host whose policy marks downloads, and does nothing on an unmarked file. Never unblock a file whose checksum did not match.
 - **Go install.** A binary built with `go install` carries no mark, so SmartScreen does not prompt. It needs Go on the
   host.

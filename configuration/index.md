@@ -46,8 +46,8 @@ Related: [TLS and the gateway](../install/tls-and-gateway.md),
 | TLS mode | `OPENCTEM_TLS_MODE` | `internal` |
 | Who may sign up and create organizations | `SIGNUP_MODE` (`disabled`, `domain`, `open`); the console sign-up policy can only stay at or below it | `disabled` |
 | Fingerprint key for secret findings | `FINGERPRINT_KEY` (at least 32 characters; required outside development) | none |
-| Whether platform sensors need a verified domain | Platform console, **Scanning > Platform scanning** | off |
-| Whether scans need approval | Platform console, **Scanning > Scan approval** (each organization decides by default) | off |
+| Whether platform sensors need a verified domain | Platform console, **Settings > Platform scanning** | off |
+| Whether scans need approval | Platform console, **Settings > Scan approval** (each organization decides by default) | off |
 | Ranges and names no organization may scan | `SCOPE_DENY_EXTRA` | none (built-in deny list only) |
 | System email | Platform console, **Settings > Email** (`BOOTSTRAP_SMTP_*` for headless installs) | off |
 | Sensor mTLS listener (protocol v3) | `SENSOR_MTLS_LISTEN_ADDR`; the gateway routes it on port 443 | `:9443` |
@@ -55,7 +55,7 @@ Related: [TLS and the gateway](../install/tls-and-gateway.md),
 | Platform console address and who may reach it | `OPENCTEM_ADMIN_SITE` (`port`, `host`, `off`), `OPENCTEM_ADMIN_HOST` or `OPENCTEM_ADMIN_PORT`, `OPENCTEM_ADMIN_BIND`, `OPENCTEM_ADMIN_ALLOWED_CIDRS` | `port` on `8443`, published on `127.0.0.1` only, private networks only (Compose) |
 | Administrators' audit log: tamper-evident chain, verification, views and export ([Audit log](../security/audit-log.md#the-administrators-audit-log)) | none: always on. The `ADMIN_AUDIT_SINK*` settings are not supported by this build, and the server refuses to start while one is set | on |
 | How the platform reaches outside services (a corporate proxy) | Platform console, [Outbound connections](../console/settings.md#outbound-connections); `OPENCTEM_EGRESS_PROXY` / `OPENCTEM_EGRESS_NO_PROXY`, else `HTTPS_PROXY` / `NO_PROXY` | direct |
-| Where the vulnerability, KEV, EPSS and release feeds come from ([Feeds](../operations/feeds.md)) | Platform console, feed delivery (direct, relay through a sensor, or bundle directory `VULNFEED_BUNDLE_DIR`); proxy in [Outbound connections](../console/settings.md#outbound-connections) | direct |
+| Where the vulnerability, KEV, EPSS and release feeds come from ([Feeds](../operations/feeds.md)) | Platform console, **Sensors and scanning > Threat intelligence > Feed delivery** (direct, relay through a sensor, or bundle directory `VULNFEED_BUNDLE_DIR`); proxy in [Outbound connections](../console/settings.md#outbound-connections) | direct |
 | Metrics | `METRICS_TOKEN` | off |
 | Audit log retention | `AUDIT_RETENTION_ENABLED`, `AUDIT_RETENTION_DAYS`, `ADMIN_AUDIT_RETENTION_*` | 365 days, then archived through the storage provider; admin audit pruning in dry run |
 | Attachment storage ([File storage](file-storage.md)) | `STORAGE_PROVIDER`, `STORAGE_SSE`, `STORAGE_CLAMD_ADDRESS`; the per-organization quota is in the console, **Settings > Limits** | `local`, bucket default, no malware scan, 20 GiB per organization |

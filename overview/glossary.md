@@ -12,7 +12,7 @@ adds the API, database and code names and the Vietnamese console wording.
 
 | Term | Meaning |
 |---|---|
-| **AI agent** | An AI principal that works on an organization's data under its own identity, with people who answer for it and a role: analyst, remediator, reporter, hunter or router. Everything it does carries an AI label and is audited. Always "AI agent": a bare "agent" is never a sensor. |
+| **AI agent** | An AI principal that works on an organization's data under its own identity, with people who answer for it and a role: analyst, remediator, reporter, hunter or router. Everything it does carries an AI label and is audited. |
 | **AI assistant (MCP)** | An AI application that connects to the MCP server with a sign-in flow and works with an organization's data as the person who approved it, within the organization's policy (**Settings > AI > Outside AI apps (MCP)**). See [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md). |
 | **API key** | A credential for scripts and AI clients, shown once as `oct_...`. Bound to one organization and the user who created it; read-only on the REST API, also used by the MCP server. An **import-only** key of a service account can only send scan reports ([Import-only keys](../api/authentication.md#import-only-keys)). |
 | **Asset** | Anything an organization owns that can be attacked: domain, IP address, host, service, web endpoint, certificate, repository, cloud account, container image, identity and more. |
@@ -57,7 +57,7 @@ adds the API, database and code names and the Vietnamese console wording.
 | **Scan workflow** | A reusable graph of steps (which tools run, in which order) that scans use. |
 | **Scan zone** | A set of address ranges plus the sensors that can reach them. Network scans go to the narrowest matching zone, whose sensors share the work. |
 | **Scope** | What an organization may test: targets and exclusions, checked whenever a scan is triggered. |
-| **Sensor** | Software run in your networks that connects out to the platform with its own key, claims tasks and reports results. Roles: scanner (assesses other hosts), collector (pushes data from systems inside your network), and, planned, AI worker (runs AI agents) and endpoint (reports about its own host). |
+| **Sensor** | Software run in your networks that connects out to the platform with its own key, claims tasks and reports results. Roles: scanner (assesses other hosts), collector (pushes data from systems inside your network), AI worker (runs AI analysis jobs only) and, planned, endpoint (reports about its own host). |
 | **Sensor key** | A sensor's credential, `octs_...`. Bound to one organization (or to the platform for platform sensors). |
 | **Severity** | The impact of a finding as rated by its source (critical, high, medium, low, info). Not the same as priority. |
 | **Shared sensor** | A sensor the operator runs for every organization, for public targets; organizations use it through scans but never see it. An owner can opt the organization out. Not available yet. |

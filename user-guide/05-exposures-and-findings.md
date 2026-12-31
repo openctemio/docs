@@ -244,6 +244,12 @@ filter **Whose turn** and a column of that name, which you turn on under
 **Display**. The person a finding is assigned to is its **Assignee**, on its page,
 in the filters and in the CSV file.
 
+**Who checks it.** A finding can also have a reviewer: the person who decides whether it is real and
+whether the fix holds. Whoever makes the first decision on a finding becomes its reviewer. The change is on the
+finding's **Activity**, and the CSV file has the columns **Reviewer** and **Triaged by**. In
+the filter box, `reviewer=me` shows yours and `reviewer=nobody` the free ones. Being the reviewer gives no
+access. Set another reviewer through the API (`PUT /api/v1/findings/{id}/reviewer`).
+
 Findings of the same priority and severity come in the order they are due, overdue and nearest first (API:
 `sort=open_sla_deadline`). The export and search follow the same order.
 
@@ -1041,8 +1047,8 @@ the queue of requests to move findings to false positive or accepted risk.
 - When nobody else can decide a request because you are the owner and only
   active member of the organization, **Approve myself (sole member)** opens
   **Approve your own request**: give a reason and confirm it is you with any
-  way you sign in (a passkey or security key, an authenticator code or your
-  password). An accepted risk
+  way you sign in (an authenticator code, your password or your identity
+  provider). An accepted risk
   approved this way ends within 7 days (P0 or known exploited), 45 days (P1)
   or 90 days. It is audited, marked **Self-approved** everywhere, and the
   organization's notification channels and backup contact are told.

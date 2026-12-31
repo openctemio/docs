@@ -228,8 +228,7 @@ each change are under **All events**. No row leaves the log.
 The log is append-only (the database refuses `UPDATE` and `TRUNCATE`, also of the chain evidence tables) and a
 hash chain whose state the console shows. Request bodies are stored with secrets,
 passwords, keys, tokens and codes redacted, and address fields (`url`, `*url`,
-`*webhook*`) keep only their scheme and host. Rows written before v0.16.0 may still
-hold a full webhook address: rotate the alert webhook after upgrading. The network
+`*webhook*`) keep only their scheme and host. The network
 address, user agent and request body of an entry are shown only to administrators
 whose roles read the administrators or the Users directory (platform owner,
 platform admin, support, security auditor); a read-only administrator sees the

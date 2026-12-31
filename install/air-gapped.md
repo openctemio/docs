@@ -1051,7 +1051,7 @@ process. See [Versioning](../operations/versioning.md#the-release-feed).
 ### Threat intelligence: EPSS and KEV
 
 Each signed vulnerability release carries the CISA KEV catalog and the EPSS
-scores as signed side files, and from v0.24.0 that is their only source: the
+scores as signed side files, and that is their only source: the
 platform never calls CISA or FIRST. Load the vulnerability feed from
 `VULNFEED_BUNDLE_DIR`, a mirror or a relay sensor and KEV and EPSS arrive with
 it; nothing else to set. See

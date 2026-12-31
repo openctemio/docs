@@ -87,7 +87,7 @@ connection. See [Ticket sync](../how-it-works/remediation/ticket-sync.md).
 
 ## What the Remediator role allows
 
-**Remediator** is a built-in role. Before v0.38.2 it was called **Fixer**.
+**Remediator** is a built-in role.
 
 | You can | Someone else does |
 |---|---|

@@ -33,8 +33,7 @@ provider and model, and:
 
 The result also says **Real**, **Likely false positive** or **Cannot tell**, with the
 quotes it rests on, and names what was too long to send whole. For a web, network or cloud finding a
-person files the false-positive request. A failed analysis no longer hides the last answer: the page
-keeps it and offers **Try again**. To ask about many findings at once, use the
+person files the false-positive request. When an analysis fails, the page keeps the last answer and offers **Try again**. To ask about many findings at once, use the
 [AI check](ai-check.md).
 
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is

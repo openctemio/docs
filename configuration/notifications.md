@@ -66,11 +66,10 @@ Microsoft switched off the old Office 365 connector webhooks
   `*.api.powerplatform.com` and `*.logic.azure.com`.
 
 {: .note }
-> Needs OpenCTEM v0.35.1 or later. Earlier releases show delivered messages as
-> failed and send them again: use an **Email** channel to the
+> We have not tried the webhook on a real Teams channel yet. If **Send test** fails, use an **Email**
+> channel to the
 > [e-mail address of the Teams channel](https://support.microsoft.com/en-us/teams/teams-channels/send-an-email-to-a-channel-in-microsoft-teams)
-> instead. We have not tried the webhook on a real Teams channel yet; if **Send
-> test** fails, use the e-mail address too.
+> instead.
 
 Microsoft's own steps:
 [Send messages in Teams using incoming webhooks](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498).
@@ -99,8 +98,7 @@ Each channel has a **detail level** that decides what leaves the platform (API f
 | Description (at most 600 characters) | | | yes |
 | Secrets, evidence, requests and responses, credentials, owner e-mail, internal IDs | never | never | never |
 
-New channels are **Standard**. Channels created before v0.21.0 became **Full** or **Minimal**;
-switch them to **Standard** if that fits better. The level is applied before the
+New channels are **Standard**. The level is applied before the
 channel's message template, so a template can only use what the channel may send.
 
 Every channel (Slack, Teams, Telegram, e-mail, webhook, Splunk HEC) builds its message from the
@@ -123,7 +121,7 @@ channel list and edit dialog say why until you fix it.
 
 ### Links in messages
 
-From v0.37.0 an address in the title, body or a field of a Slack or Teams message is shown as `https[:]//...` and cannot be
+An address in the title, body or a field of a Slack or Teams message is shown as `https[:]//...` and cannot be
 clicked, as in e-mail and Telegram. The buttons of a message still open OpenCTEM. In an automation, put an address into the
 link field of the step.
 
@@ -210,7 +208,7 @@ result per channel.
 
 ## Network requirements
 
-The API sends notifications itself (from v0.35.0 through the proxy of
+The API sends notifications itself (through the proxy of
 [Outbound connections](../console/settings.md#outbound-connections), if one is set; e-mail never uses
 it), so it needs outbound HTTPS to
 `hooks.slack.com`, your Teams webhook host, `api.telegram.org`, your webhook

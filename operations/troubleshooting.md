@@ -180,13 +180,20 @@ in [Sensors: troubleshooting](../sensors/troubleshooting.md).
 
 ## Vulnerability data banner
 
-Every user sees "Vulnerability data has not been loaded yet", "Vulnerability data is
-out of date" or "The platform has not been able to check its vulnerability data
-recently": the platform does not receive the signed vulnerability feed (the CVE
-catalog, CISA KEV and EPSS). Open the platform console, **Sensors and scanning > Threat
-intelligence**, and follow
-[Set up the vulnerability feed: Troubleshooting](vulnerability-feed-setup.md#troubleshooting),
-which maps each banner, state and error code to its cause and fix.
+"Vulnerability data has not been loaded yet", "Vulnerability data is out of date" or "The
+platform has not been able to check its vulnerability data recently": the platform does not
+receive the signed vulnerability feed (the CVE catalog, CISA KEV and EPSS). In the platform
+console, open **Sensors and scanning > Threat intelligence**:
+
+- **The server reaches the internet:** under **Feed delivery**, choose **Direct**, then **Sync now**
+  on the **Vulnerability bundles** card. There is nothing to install.
+- **It does not:** on the platform server, run `sudo openctem-relay-command` (installer kit) or
+  `./openctem relay-command` in the `deploy` folder (Docker Compose), and paste the block it
+  prints on a host that has internet access. If **Feed delivery** still shows Direct after that,
+  choose **Relay** and **Save**.
+
+Every message, its cause and its fix:
+[Set up the vulnerability feed](vulnerability-feed-setup.md#troubleshooting).
 
 ## Disk full
 

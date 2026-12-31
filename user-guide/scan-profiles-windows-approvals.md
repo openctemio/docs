@@ -133,9 +133,7 @@ testing windows apply on top of your policies.
 2. In **Override scan windows**, choose **Windows to lift** (**Every policy**
    or **One policy**), how long (**For**: 15 minutes to 24 hours), a
    **Reason** (10 to 500 characters). Click **Override**. You confirm it is you
-   with any way you sign in (a passkey or security key, an authenticator code or your
-   password) in the console's re-verification dialog, so an account that signs in with a
-   passkey only can override too.
+   with any way you sign in (an authenticator code, your password or your identity provider).
 3. You see **Scan windows overridden**, and the banner **Scan windows are
    overridden** shows on **Scans**, **Runs** and **Scan windows** until it
    ends. **End now** ends it early.
@@ -282,7 +280,7 @@ A refused **Run now** creates no run; a refused scheduled run is recorded as
 | `your platform administrator sets scan approval for this organization` (`SCAN_APPROVAL_FORCED`) | The mode is enforced for the installation | Ask the platform administrator |
 | `only an owner or administrator may start an emergency run` | Emergency runs are for owners and admins | Ask one of them |
 | **That code is not valid. Enter the current code from your authenticator app.** | A code sent with an API override is wrong or reused | Enter the current code, or omit it and re-verify |
-| **Confirm it is you** (the re-verification dialog) | The override needs a recent re-verification | Confirm with a passkey, an authenticator code or your password; an organization that asks every time under **Sign-in** asks again for each override |
+| **Confirm it is you** (the re-verification dialog) | The override needs a recent re-verification | Confirm with an authenticator code, your password or your identity provider; an organization that asks every time under **Sign-in** asks again for each override |
 | `a bug-bounty program's testing windows cannot be overridden` | Program windows are never lifted | Wait for the program's window |
 | `an organization can have at most 50 scan window policies` | Policy limit reached | Combine or delete policies |
 | **A selected group, unit, zone, scope entry or program no longer exists. Remove it and save again.** | A target filter points at something deleted | Remove it and save |
