@@ -159,6 +159,8 @@ interface Shot {
   until?: Phone['until']
   // Cut the picture around these parts of the page (their common box).
   around?: Around
+  // Work out the region on the page as it is laid out.
+  clipBy?: (page: Page) => Promise<{ x: number; y: number; width: number; height: number }>
   // End the picture shortly under the content, where no row is cut.
   fit?: boolean
   // The file of the English website picture ends in -en.
@@ -244,6 +246,34 @@ async function aroundClip(page: Page, around: Around, pad = 12) {
   return { x, y, width: right - x, height: bottom - y }
 }
 
+// The data flow of a code finding: the main column only, from 'from' down to
+// the end of the card that holds the file and its code. The side column is left
+// out, so nothing is cut at an edge.
+async function codeClip(page: Page, from: ReturnType<Page['locator']>, lead: number) {
+  const panel = page.getByRole('tabpanel')
+  await from.waitFor({ timeout: 15000 })
+  await panel.getByText('export default router').first().waitFor({ timeout: 15000 })
+  await from.evaluate((el) => {
+    el.scrollIntoView({ block: 'start' })
+    window.scrollBy(0, -80)
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight && p.scrollTop > 0) p.scrollTop = Math.max(0, p.scrollTop - 80)
+  })
+  await page.waitForTimeout(400)
+  const top = (await from.boundingBox())!.y
+  const card = await panel.evaluate((el) => {
+    const holds = Array.from(el.querySelectorAll('*')).filter(
+      (e) => e.textContent!.includes('src/routes/orders.ts') && e.textContent!.includes('export default router') && parseFloat(getComputedStyle(e).borderBottomWidth) > 0,
+    )
+    const r = holds[holds.length - 1].getBoundingClientRect()
+    return { bottom: r.bottom }
+  })
+  const column = (await panel.boundingBox())!
+  const vp = page.viewportSize()!
+  const x = Math.max(0, Math.round(column.x - 16))
+  const y = Math.max(0, Math.round(top - lead))
+  return { x, y, width: Math.min(vp.width - x, Math.round(column.width + 32)), height: Math.min(vp.height, Math.round(card.bottom + 16)) - y }
+}
+
 // The part of a phone page to show: from the title down to the last place that
 // cuts through no text, icon, table row or control.
 async function phoneClip(page: Page, phone: Phone) {
@@ -322,7 +352,7 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
   if (PHONE) {
     const p = shot.phone ?? {}
     if (p.height) await page.setViewportSize({ width: 390, height: p.height })
-    shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, until: p.until, fit: false, clip: undefined, height: undefined, width: undefined }
+    shot = { ...shot, route: p.route ?? shot.route, open: p.open ?? shot.open, crop: p.crop, pad: p.pad, trim: p.crop === flowCard, around: p.around, until: p.until, fit: false, clipBy: undefined, clip: undefined, height: undefined, width: undefined }
   } else if (shot.height || shot.width) await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 })
   if (shot.withEmail)
     await page.route('**/auth/providers*', async (route) => {
@@ -383,7 +413,7 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
         buf = await sharp(buf).extract({ left: 0, top: 0, width: meta.width!, height }).png().toBuffer()
       }
     } else {
-      const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip
+      const clip = shot.clipBy ? await shot.clipBy(page) : shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip
       buf = await page.screenshot({ clip, animations: 'disabled' })
     }
     const file = await save(buf, shot.section, shot.name + SUFFIX)
@@ -517,6 +547,11 @@ const labsId = st.ids.labs
 const workflowId = workflows.find((w: any) => w.name === 'External attack surface')?.id
 // The blocked pull request run of demo-seed/sql/45-docs-extra.sql.
 const blockedRun = 'd0c5d0c5-0000-4000-8000-000000000001'
+// The code finding with the data flow (src/routes/orders.ts, from the SARIF fixture).
+const codeFindingId = rows(await get('/api/v1/findings?search=Tainted%20SQL%20string&per_page=20').catch(() => ({ data: [] }))).find((f: any) => f.file_path === 'src/routes/orders.ts')?.id
+const openDataFlowTab = async (page: Page) => {
+  await page.getByRole('tab', { name: T('Data flow', 'Luồng dữ liệu') }).click()
+}
 
 // Starts `openctemio-sensor pair` (it only pairs, then exits) and returns the
 // code it prints. stopPairing() denies the request and removes the container.
@@ -910,7 +945,9 @@ const shots: Shot[] = [
   { section: 'website', name: 'attack-surface', route: '/attack-surface', height: 738, phone: { crop: (p) => p.locator('[data-slot="card"]').filter({ hasText: T('Posture', 'Mức an toàn') }).filter({ has: p.locator('a[href*="posture"]') }).last(), height: 1200 } },
   { section: 'website', name: 'certificates', route: '/attack-surface/certificates', height: 818 },
   { section: 'website', name: 'ready-to-close', route: '/findings/ready-to-close', height: 760, fit: true },
-  { section: 'website', name: 'ci-cd', route: '/ci-cd', height: 760, fit: true, phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
+  { section: 'website', name: 'ci-cd', route: '/ci-cd', height: 900, fit: true, phone: { from: (p) => p.getByText(T('CI pipelines', 'Pipeline CI'), { exact: true }).first() } },
+  { section: 'website', name: 'components', route: '/components', height: 846, fit: true, phone: { from: (p) => p.getByText(T('All packages', 'Tất cả gói'), { exact: true }).first(), max: 780 } },
+  { section: 'website', name: 'code-finding', route: () => codeFindingId && `/findings/${codeFindingId}`, height: 1100, open: openDataFlowTab, clipBy: (p) => codeClip(p, p.locator('main h1').first(), 8), phone: { from: (p) => p.getByRole('tablist').first(), max: 780 } },
 
   // The website's use-case pictures: one part of a screen each.
   { section: 'website/use-cases', name: 'programme', route: '/', height: 1200, trim: true, open: openOperations, crop: flowCard, phone: { height: 1600, open: openOperations, crop: flowCard, until: stageHealth } },

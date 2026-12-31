@@ -206,6 +206,8 @@ if (process.env.SKIP_IMPORTS !== '1') {
   await step('import payments-api trivy', () =>
     importFile(fx.trivyReport('github.com/example-corp/payments-api', fx.paymentsDeps, [], fx.paymentsSecrets), 'trivy')
   )
+  for (const [repo, deps] of Object.entries(fx.extraDeps))
+    await step(`import ${repo.split('/').pop()} trivy`, () => importFile(fx.trivyReport(repo, deps, [], []), 'trivy'))
   await step('import infra-terraform trivy', () =>
     importFile(fx.trivyReport('github.com/example-corp/infra-terraform', null, fx.infraMisconf, []), 'trivy')
   )
@@ -511,7 +513,7 @@ await step('ci trust config', () =>
     issuer: 'https://token.actions.githubusercontent.com',
     default_branch: 'main',
     enabled: true,
-    rules: { owners: ['example-corp'], repositories: ['example-corp/web-app', 'example-corp/payments-api'], refs: ['refs/heads/main', 'refs/pull/*'], events: ['push', 'pull_request'], allow_fork_pull_requests: false, require_protected_ref: false },
+    rules: { owners: ['example-corp'], repositories: ['web-app', 'payments-api', 'infra-terraform', 'mobile-api', 'identity-service', 'admin-portal', 'search-indexer', 'docs-site'].map((r) => `example-corp/${r}`), refs: ['refs/heads/main', 'refs/pull/*'], events: ['push', 'pull_request'], allow_fork_pull_requests: false, require_protected_ref: false },
   })
 )
 await step('ci trust config (GitLab)', () =>
@@ -521,7 +523,7 @@ await step('ci trust config (GitLab)', () =>
     issuer: 'https://gitlab.com',
     default_branch: 'main',
     enabled: true,
-    rules: { owners: ['example-platform'], refs: ['refs/heads/main'], events: ['push', 'merge_request_event'] },
+    rules: { owners: ['example-platform', 'example-corp'], refs: ['refs/heads/main'], events: ['push', 'merge_request_event'] },
   })
 )
 await step('ci gate policy', () =>
