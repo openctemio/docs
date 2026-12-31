@@ -52,7 +52,7 @@ flowchart LR
 3. **Detections.** **Prioritization > Detections** lists matches that were
    stored before the route was removed. No new match is made, so no finding
    is reopened by a runtime detection.
-4. **Outbound (works).** **Organization settings > Integrations > Event forwarding** forwards
+4. **Outbound (works).** **Settings > Integrations > Event forwarding** forwards
    findings, exposures and SLA breaches to Splunk through the HTTP
    Event Collector. Events go through the same delivery queue, filters and
    retries as other notifications: see

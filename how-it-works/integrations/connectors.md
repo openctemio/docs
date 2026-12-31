@@ -42,7 +42,7 @@ them only to its own connector, for each job.
 ```mermaid
 flowchart TD
   pair["Pair the connector image as a sensor<br/>(keys and Tenable.sc address in its own config)"] --> grant["Approve it with the grant profile<br/>scan-connector or collector:tenable_sc"]
-  grant --> connect["Organization settings > Integrations > Vulnerability scanners:<br/>connect, pick the sensor, type the instance name"]
+  grant --> connect["Settings > Integrations > Vulnerability scanners:<br/>connect, pick the sensor, type the instance name"]
   connect --> check{"Sensor is one of this<br/>organization's own sensors?"}
   check -->|"no, or a shared platform sensor"| refused["Refused"]
   check -->|yes| saved["Integration saved<br/>(with a connector of your own, no Tenable.sc key or address on the platform)"]
@@ -108,7 +108,10 @@ sequenceDiagram
 After a successful sync, the public names and addresses the reports wrote
 are added to scope (the connector's **assets in scope** switch, on by
 default). The first successful sync only announces this to administrators;
-later syncs add them, with origin `connector`.
+later syncs add them, with origin `connector`. When a member who sees only part
+of the assets created the connector or changed its address, credentials or
+filters, nothing is added until somebody with access to all assets confirms the
+connector once, on its card. Syncs, assets and findings go on meanwhile.
 
 Connectors can also run scans. A Tenable.sc scan in OpenCTEM is an ordinary
 scan whose step is one `connector_scan` command for the connector's sensor.
@@ -143,7 +146,7 @@ Its targets pass the same scope and active-probe checks as any scan
 - Reports are bound to the command and its tool. A sync never changes
   existing assets' settings and never reopens a finding a person resolved.
 - A sync never closes a finding because Tenable.sc stopped reporting it.
-- From v0.35.0 a "mitigated" result does not close a finding on its own either.
+- A "mitigated" result does not close a finding on its own either.
   A finding closes only on a **host check** of the same machine, taken after
   the finding was last seen, that shows all of this: the scan completed, the host
   answered, the login worked when the check needs one, the check was in the scan
