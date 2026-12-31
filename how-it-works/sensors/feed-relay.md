@@ -49,7 +49,7 @@ sequenceDiagram
     I->>I: verify signatures, key set, sequence, expiry, size and digest
 ```
 
-1. In the admin console a platform administrator turns on relay delivery for
+1. In the platform console a platform administrator turns on relay delivery for
    feeds and picks one to three shared sensors that report the feed relay
    role.
 2. The platform plans a round: the exact files each feed needs. The job

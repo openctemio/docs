@@ -50,7 +50,7 @@ flowchart TD
 5. The result lists an outcome for every target, adds the targets refused at
    admission and the coverage gaps (for example targets the egress check
    kept the tool from reaching), and records what the run was confined by.
-   Sensor v0.44.0 and later adds a **run log**: how many requests went to each
+   It also carries a **run log**: how many requests went to each
    host and when, and which checks ran
    ([Run log](../../scanning/scans-and-runs.md#run-log-what-a-run-sent)).
 6. The result is tied to the job by its id and the lease epoch the sensor

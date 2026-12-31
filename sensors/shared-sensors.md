@@ -66,7 +66,7 @@ enrolled today for the platform's own work (see
 
 ## Turn shared sensors on
 
-In the platform admin console open **Scanning > Platform scanning**. Only super
+In the platform console open **Scanning > Platform scanning**. Only super
 administrators change these settings; each change needs a fresh authenticator
 code and a reason, is written to the admin audit log and e-mailed to the other
 administrators.
@@ -152,7 +152,7 @@ of use and Cert Spotter's unauthenticated tier is for personal use: the
 operator of the platform sensor answers for the sources' terms, and a
 service run for other organizations gives its sensors a Cert Spotter key.
 
-**DNS posture lookups.** From v0.45.0 a platform sensor with a pinned job-signing
+**DNS posture lookups.** A platform sensor with a pinned job-signing
 key also offers to answer the platform's DNS questions (`check.dns_posture@1`). No
 released platform asks for them yet: the platform ignores the offer, and
 everything else works. When one does, a job covers one organization's registered
@@ -225,10 +225,8 @@ sensors are turned on and the organization is allowed.
 
 ## Operate the fleet
 
-From v0.36.1 the platform no longer offers protocol v3 to a shared sensor.
-Before, a shared sensor without `SENSOR_TRANSPORT=v2` could show online and
-fetch no job and no lookup. Nothing needs to change on the sensor. Its
-heartbeat also reports waiting shared work, so an idle sensor fetches it soon
+A shared sensor uses protocol v2 by design; `SENSOR_TRANSPORT=grpc` or `https`
+on it is an error at start. Its heartbeat also reports waiting shared work, so an idle sensor fetches it soon
 instead of at its 5-minute safety poll.
 
 **Scanning > Platform scanning > Shared sensors** lists the shared fleet, the queue and who uses it:
@@ -277,7 +275,7 @@ refuses anything outside them.
 - A scan's **Sensor** setting offers **Auto** (organization sensors first, then
   shared sensors), **Organization sensors** and **Shared sensors**.
 - The organization owner can switch on **Never use shared sensors** in
-  **Organization settings > Scanning > Sensor job safety**: the organization's scans then run only
+  **Settings > Scanning > Sensor job safety**: the organization's scans then run only
   on its own sensors.
 - Per-organization limits (`platform_scans_per_day`,
   `platform_scans_concurrent`) cap the shared scans an organization starts per

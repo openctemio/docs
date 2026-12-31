@@ -22,7 +22,7 @@ each signed scan job, and the sensor maps each one to the tool's native flag.
 
 ## Where to set them
 
-**Organization defaults:** **Organization settings > Tools and sensors > Tool defaults** lists every
+**Organization defaults:** **Settings > Tools and sensors > Tool defaults** lists every
 tool that at least one of your sensors reports with a settings schema, with the
 options every sensor of the organization runs it with. Save and reset are per
 tool; owners and administrators (`sensors:write`) change them, everyone with
@@ -67,7 +67,7 @@ An option's value is resolved in layers, in this order:
 | Layer | Set by | May |
 |---|---|---|
 | Tool default | The tool's manifest | The starting value |
-| Organization | **Organization settings > Tools and sensors > Tool defaults** | Raise or lower |
+| Organization | **Settings > Tools and sensors > Tool defaults** | Raise or lower |
 | Sensor | **Tool settings** on the sensor | Raise or lower, within the allowed range |
 | Scan or workflow step | The scan's options | Only lower |
 | Job decision | The platform, per job (for example the per-target time budget) | Only lower |
@@ -102,7 +102,7 @@ the console shows exactly what your sensor declares.
 
 | Tool | Option (native flag) |
 |---|---|
-| nuclei | `rate_limit` (`-rate-limit`, common), `concurrency` (`-c`, common), `timeout` (`-timeout`, common), `retries` (`-retries`, common), `bulk_size` (`-bs`, sensor only), `max_host_errors` (`-mhe`), `scan_strategy` (`-ss`), `tags`, `exclude_tags`, `severity`, `response_read_kb` (`-rsr`, sensor only), `response_save_kb` (`-rss`), `template_ids` (`-id`, at most 8; sensor v0.38.4 or later) |
+| nuclei | `rate_limit` (`-rate-limit`, common), `concurrency` (`-c`, common), `timeout` (`-timeout`, common), `retries` (`-retries`, common), `bulk_size` (`-bs`, sensor only), `max_host_errors` (`-mhe`), `scan_strategy` (`-ss`), `tags`, `exclude_tags`, `severity`, `response_read_kb` (`-rsr`, sensor only), `response_save_kb` (`-rss`), `template_ids` (`-id`, at most 8) |
 | naabu | `rate` (`-rate`, common), `retries` (`-retries`, common), `ports` (`-p`), `top_ports` (`-top-ports`), `exclude_ports` (`-exclude-ports`) |
 | httpx | `rate_limit` (`-rl`, common), `threads` (`-threads`, common), `timeout` (`-timeout`, common), `retries` (`-retries`, common), `ports` (`-ports`), `follow_redirects` (`-follow-host-redirects`), `tech_detect` (`-tech-detect`), `tls_grab` (`-tls-grab`) |
 | dnsx | `rate_limit` (`-rl`, common), `threads` (`-t`, common), `timeout` (`-timeout`, common), `retries` (`-retry`, common), `record_types`, `wildcard_filter` (`-auto-wildcard`) |
@@ -164,7 +164,7 @@ Related: [Tools and capabilities](../scanning/tools.md),
 
 Every tool that connects to a scan's targets runs under a **per-host budget**: 20 requests per second
 and 8 requests in flight toward one host by default (the Standard level). The budget is counted per host,
-whatever the scheme, port, path or spelling of the scan's targets (sensor v0.42.0 and later).
+whatever the scheme, port, path or spelling of the scan's targets.
 
 | Level | Requests per second per host | In flight per host |
 |---|---|---|

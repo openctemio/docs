@@ -30,7 +30,7 @@ downloads it from its upstream, verifies it, and switches to it atomically:
 
 Mirrors, local paths and the refresh interval are sensor settings:
 [Scanner content without internet access](network.md#scanner-content-without-internet-access).
-The organization's content policy (**Organization settings > Tools and sensors > Scanner content**)
+The organization's content policy (**Settings > Tools and sensors > Content freshness**)
 sets refresh intervals, maximum ages and pinned versions. Check what a
 sensor holds with `openctemio-sensor -content-status`, or in the sensor's
 sheet under **Discovery > Sensors**.
@@ -62,7 +62,7 @@ There are two kinds of packs:
 | Pack | Managed by | Where |
 |---|---|---|
 | **Organization pack** | People with `scans:content:write` (owners and administrators by default); a [sensitive action](../identity/two-factor.md#re-verification-policy) | API: `/api/v1/content-packs` (upload, list, download, revoke). Signed with the organization's content key. |
-| **Platform pack** | Platform super administrators, each change with a reason and a fresh authenticator code | Admin console, **Sensors and scanning > Content packs**: **Add pack** uploads an archive or imports a release by `https` URL with its expected digest. Each pack name has a `stable` and a `canary` channel. Signed with the platform content key. From v0.36.1, when feeds come through a relay sensor, a pack is uploaded, not imported from a URL. |
+| **Platform pack** | Platform super administrators, each change with a reason and a fresh authenticator code | In the platform console, **Sensors and scanning > Content packs**: **Add pack** uploads an archive or imports a release by `https` URL with its expected digest. Each pack name has a `stable` and a `canary` channel. Signed with the platform content key. When feeds come through a relay sensor, a pack is uploaded, not imported from a URL. |
 
 Organizations read the platform packs and channels with `scans:content:read`
 (`/api/v1/platform-content-packs`). Revoking a platform pack moves every
@@ -154,7 +154,7 @@ Two kinds of platform pack are not sent to sensors at all:
 `web-fingerprints` and `secret-rules` are run by the platform on the web
 content each report already carries (see
 [Detection rules](../scanning/easm.md#detection-rules)). Wordlists are managed
-under **Organization settings > Tools and sensors > Wordlists** ([EASM](../scanning/easm.md)).
+under **Settings > Tools and sensors > Wordlists** ([EASM](../scanning/easm.md)).
 
 ## Content catalog
 
@@ -165,7 +165,7 @@ installs for itself. Everything is verified offline: the instance never needs
 to reach a catalog server.
 
 **Trust.** A signed catalog bundle is imported by a platform super
-administrator (admin console, with a reason and a fresh authenticator code;
+administrator (in the platform console, with a reason and a fresh authenticator code;
 `POST /api/v1/admin/content-catalog/import`, audited). The import checks the
 bundle against the catalog roots pinned in the release, the signed index and
 the revocation list, and every package's digests and publisher signature
@@ -180,7 +180,7 @@ writes a high-severity admin audit entry at start-up. A separate secret,
 `APP_CONTENT_SIGNING_KEY`, is the master of each organization's content pack
 signing key; see [Environment variables](../configuration/environment-variables.md).
 
-**Use it.** **Organization settings > Tools and sensors > Content catalog** (needs `content:read`, held by every
+**Use it.** **Settings > Tools and sensors > Content catalog** (needs `content:read`, held by every
 default role):
 
 | Tab | What it does |
