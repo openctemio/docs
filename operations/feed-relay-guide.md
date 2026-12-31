@@ -148,11 +148,13 @@ open port.
    built-in certificate (`OPENCTEM_TLS_MODE=internal`) add `-k` to the first line; the relay checks
    that certificate itself.
 
-2. **On the OpenCTEM server,** in the folder you installed from, run:
+2. **On the OpenCTEM server,** in the folder that holds `openctem`, run:
 
    ```bash
-   cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command
+   ./openctem relay-command
    ```
+
+   The folder is `openctem-compose-vX.Y.Z` after the one-command install, or `{{ site.data.versions.backend_dir }}/deploy` in a git checkout.
 
    **In v0.38.6** that command ends with "Address already in use" while OpenCTEM is running. Run this in the same folder
    instead. It takes the same options and leaves OpenCTEM running:
@@ -167,9 +169,6 @@ open port.
 
 3. **On the relay host,** paste the whole block and press Enter. It writes the folder
    `~/openctem-relay`, downloads the relay image and starts it. You see `Started. Check: ...`.
-
-   If the server is published on another port than 443, the block still names 443. Add the port to
-   `SENSOR_API_URL` in the block before you paste it, for example `https://openctem.example.com:4443`.
 
 4. **On the relay host,** check the log. You see these two lines, usually within a minute:
 
@@ -397,7 +396,7 @@ flowchart TD
 
    ```bash
    sudo openctem-relay-command                              # installer kit
-   cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command    # Docker Compose
+   ./openctem relay-command                      # Docker Compose, in the folder that holds openctem
    ```
 
 5. **On the relay host,** paste the whole block and press Enter. Docker reads your proxy file by itself. It writes the folder
@@ -474,7 +473,7 @@ that one. Follow [recipe 2](#another-machine-compose). The relay's log also says
 
    ```bash
    sudo openctem-relay-command                              # installer kit
-   cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command    # Docker Compose
+   ./openctem relay-command                      # Docker Compose, in the folder that holds openctem
    ```
 
 4. **On the relay host,** paste the whole block and press Enter. Docker reads your file by itself. It writes the folder
@@ -562,7 +561,7 @@ Each relay host needs the same connections as in [recipe 1](#another-machine-kit
 
    ```bash
    sudo openctem-relay-command -name relay-2                             # installer kit
-   cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command --name relay-2  # Docker Compose
+   ./openctem relay-command --name relay-2       # Docker Compose, in the folder that holds openctem
    ```
 
 3. **On the second machine,** paste the block, then check that the log says
@@ -600,7 +599,7 @@ block again does not help.
 
    ```bash
    sudo openctem-relay-command                              # installer kit
-   cd {{ site.data.versions.backend_dir }}/deploy && ./openctem relay-command    # Docker Compose
+   ./openctem relay-command                      # Docker Compose, in the folder that holds openctem
    ```
 
 2. **On the relay host,** paste it. It replaces the old token, and the relay tries the new one at
