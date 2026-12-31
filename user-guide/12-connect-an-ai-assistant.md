@@ -22,6 +22,8 @@ This page is for three readers:
 The endpoint, the tool list and the API-key method are in the [MCP server reference](../api/mcp.md).
 How an agent checks a finding step by step, with and without Jira, is on
 [Work with your own AI agent](work-with-your-ai-agent.md).
+To judge code and secret findings, the application also needs the repository:
+[Let your AI application read the source code](let-your-ai-app-read-code.md).
 
 {: .note }
 > **On v0.37.0 or older** some parts of this page are different. The settings page is called AI assistants (MCP) and
