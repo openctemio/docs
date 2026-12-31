@@ -119,7 +119,7 @@ flowchart LR
 ```
 
 - Each person sets **In-app notifications**, the **Minimum severity** and
-  the **Notification types** under **Organization settings > You > Notifications**. With no
+  the **Notification types** under **Settings > You > Notifications**. With no
   settings saved, everything is shown.
 - The same rule decides the list, the unread count and the live push, so
   they never disagree. A notice about a finding or an asset reaches only
@@ -134,16 +134,16 @@ flowchart LR
 
 ### Personal email
 
-From v0.36.1 people can get an e-mail when work is assigned to them, their
+People can get an e-mail when work is assigned to them, their
 request is decided, a fix of theirs is verified or needs more work, a finding
 they fixed comes back, or something of theirs is due within 3 days or overdue.
 
 - **What it holds:** what happened and how often, up to 10 links that need a
   sign-in, and a link to My work. No titles, severities, asset names, CVEs or
   comments.
-- **Who gets it:** the organization has it on (**Organization settings >
+- **Who gets it:** the organization has it on (**Settings >
   Integrations > Notification channels**, **Personal email**) and the person has
-  not switched it off (**Organization settings > You >
+  not switched it off (**Settings > You >
   Notifications**, **Email me about my work**). Only people who can still open
   the item get it, and never the person who did it.
 - **How often:** events within 5 minutes come as one e-mail; at most one every
@@ -177,9 +177,12 @@ they fixed comes back, or something of theirs is due within 3 days or overdue.
 - **Bounded by the detail level.** A channel sends no description below
   **Full** and no asset or finding facts at **Minimal**; secrets, evidence
   and internal IDs never leave at any level.
-- **Pentest findings.** From v0.36.4 the channel messages about approval requests,
-  retests and missed deadlines of a pentest finding say what happened, without its
-  title, asset, reasons or notes.
+- **Pentest findings.** Channel messages about approval requests, retests and
+  missed deadlines of a pentest finding say what happened, without its title,
+  asset, reasons or notes. In-app notices about it reach only its campaign's
+  team and the owners and administrators.
+- **Requests by AI.** When an AI asks for a false positive or an accepted risk,
+  the channel message says only that a request is waiting and links to it.
 - **Organization isolation.** An event is delivered only to its own
   organization's channels. The queue, the history and redelivery need the
   Manage integrations permission (`integrations:manage`), because the queue

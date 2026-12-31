@@ -139,7 +139,9 @@ flowchart LR
 3. **SBOM** (**Components**, **Export SBOM**) writes CycloneDX 1.6 or SPDX
    2.3 JSON for one asset or for every asset you can see.
 4. **Campaign findings** (a pentest campaign's **Export**) writes the
-   campaign's findings for its team (not clients) as CSV, Excel or JSON.
+   campaign's findings for its team (not clients) as CSV, Excel or JSON. When
+   the campaign has more than 10,000 findings, the page says so before the
+   download and the file name ends in `-first-10000`.
 
 ## When something fails
 
@@ -169,8 +171,6 @@ flowchart LR
   exports and schedule changes (with their recipients) are audited too.
 - Report text written in Markdown is escaped; raw HTML stays text and only
   http, https and mailto links are kept.
-- The campaign findings export is not written to the audit log, and it stops
-  at 10,000 findings without telling you.
 
 ## Related
 

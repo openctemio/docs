@@ -84,10 +84,12 @@ stateDiagram-v2
   in_progress --> done: all closed, at least one verified fixed
   open --> on_hold: Put on hold
   in_progress --> on_hold: Put on hold
-  on_hold --> in_progress: Resume
+  verifying --> on_hold: Put on hold
+  on_hold --> open: Resume, then the findings decide the state again
   open --> canceled: Cancel task, findings released
   in_progress --> canceled: Cancel task, findings released
   open --> archived: emptied by a move
+  in_progress --> archived: emptied by a move
   done --> [*]
   closed_unverified --> [*]
   canceled --> [*]
