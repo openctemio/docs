@@ -356,6 +356,7 @@ services:
   web:             { image: "registry.example.com/openctem/openctem-web@sha256:<web>" }
   console:         { image: "registry.example.com/openctem/openctem-console@sha256:<console>" }
   migrate:         { image: "registry.example.com/openctem/migrations@sha256:<migrations>" }
+  db-check:        { image: "registry.example.com/openctem/migrations@sha256:<migrations>" }
   api:             { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
   signer:          { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }
   bootstrap-admin: { image: "registry.example.com/openctem/{{ site.data.versions.server_image }}@sha256:<server>" }

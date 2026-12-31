@@ -245,7 +245,7 @@ docker compose up -d
 docker compose ps -a
 ```
 
-The one-shot jobs `datastore-tls`, `db-roles`, `migrate`, `db-grants` and
+The one-shot jobs `datastore-tls`, `db-check`, `db-roles`, `migrate`, `db-grants` and
 `gateway-init` run and exit with code 0; `gateway`, `web`, `console`, `api`, `signer`,
 `postgres` and `redis` stay up. The first start takes a minute or two while
 PostgreSQL initialises and the migrations run.
@@ -275,6 +275,7 @@ Next: [create the first administrator and organization](first-admin.md).
 | `tenable-connector`, `tenable-connector-enrollment` | `connector-tenable`, `{{ site.data.versions.server_image }}` | The platform's own Tenable.sc connector and its one-off enrollment. Added by the installer when the platform has a host name (overlay `docker-compose.tenable-connector.yml`). |
 | `migrate` | `migrations` | Applies database migrations, then exits. |
 | `bootstrap-admin` | `{{ site.data.versions.server_image }}` | One-off (profile `tools`): creates the first administrator and organization; not started by `up`. |
+| `db-check` | `migrations` | From v0.38.3: refuses a database with a migration this release does not ship, before any job changes it, then exits. |
 | `db-roles` | `postgres:17` | Creates or repairs the least-privilege roles before the migrations, then exits. |
 | `db-grants` | `postgres:17` | The same script again after the migrations, so tables a migration just created get their grants before the API starts, then exits. |
 | `datastore-tls` | `postgres:17` | Issues a private CA and server certificates for PostgreSQL and Redis, renews them when they are within 30 days of expiry, then exits. |
@@ -585,7 +586,7 @@ The `db-roles` and `db-grants` jobs re-apply
 tables get their grants without a manual step (the console's tables too, when
 `DB_ADMIN_USER` is set). If you run
 your own PostgreSQL and the `db-roles` job does not connect as a superuser, run
-the script yourself after every upgrade, with the `admin_user` and
+the script yourself after every upgrade (from v0.38.3 run `openctem-migrate check` first), with the `admin_user` and
 `admin_password` variables when you use `DB_ADMIN_USER`:
 
 ```bash

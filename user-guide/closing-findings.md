@@ -297,6 +297,17 @@ Retests also need evidence that survives a second look:
 - A report observed before a finding was resolved no longer reopens it; a
   report observed after the fix still does.
 
+### A check without a result
+
+From v0.38.3 a finding stays open when the check that found it has no result, because it was not sent or got no answer. Its
+timeline says why.
+
+- A sensor that confines its tools sends only web checks with nuclei: findings of other ports and protocols, and of your own
+  templates, stay open unless the sensor says that the check ran. The run log says how many checks could not be sent, and why.
+- A retest a sensor cannot send says so, and the finding does not change.
+- A host where too many checks got no answer is shown as not fully covered; the other hosts of the run are judged as usual.
+- Sensors report unanswered checks from v0.46.0.
+
 ## When a detected version changes
 
 Findings matched from your software inventory (a product and version that a

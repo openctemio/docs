@@ -25,7 +25,10 @@ curl --cacert ca/openctem-root-ca.crt https://ctem.example.com/health
 docker compose exec gateway wget -qO- http://api:8080/ready
 ```
 
-- The one-shot jobs `gateway-init`, `datastore-tls`, `db-roles`, `migrate` and
+- From v0.38.3 `db-check` stops the start when the database has a migration this release does not ship, which happens
+  after going back to an older release. Nothing is changed: see `docker compose logs db-check` and start the newer
+  release again.
+- The one-shot jobs `gateway-init`, `datastore-tls`, `db-check`, `db-roles`, `migrate` and
   `db-grants` must show `Exited (0)`. A non-zero exit stops everything after it: read its log.
 - `/ready` reports the database and Redis checks separately.
 - Every API response carries `X-Request-ID`; search the API log for it to find

@@ -210,6 +210,7 @@ Permissions are named `module[:resource]:action`, for example `findings:triage` 
 | CTEM | `ctem:cycles`, `ctem:attacker_profiles`, `ctem:business_services`, `ctem:compensating_controls`, `ctem:priority_rules`, `ctem:verification_checklists` (each read and write) |
 | AI triage | `ai_triage:read`, `ai_triage:trigger` |
 | AI knowledge | `ai_knowledge:read`, `ai_knowledge:manage` |
+| AI care (from v0.38.3) | `ai_settings:read`, `ai_settings:limit`, `ai_access:manage`, `ai_connections:manage` |
 
 `*` stands for the read, write and delete actions of that resource. Outside AI apps (MCP) have their own
 access settings (**Organization settings > AI > Outside AI apps (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
@@ -315,3 +316,23 @@ own platform roles (base roles `platform_owner`, `platform_admin`, `platform_vie
 administrator's account may also be an ordinary member of an organization, where it holds only its
 organization role. See [Roles and elevation](../console/index.md#roles-and-elevation) and
 [Identity and access](index.md#platform-administrators-and-organization-users).
+
+## Permissions for managing AI
+
+From v0.38.3 an organization can hand on the care of AI without making somebody an administrator. The built-in Owner and
+Administrator roles have these four at once; no custom role changes, also not one copied from the Administrator. An AI
+application, an AI agent, an API key and a service account never have one.
+
+| Permission | Lets a person |
+|---|---|
+| `ai_settings:read` | See how AI is set up, its limits and queue, and the rules for outside AI applications. Never the provider's key. |
+| `ai_settings:limit` | Pause AI in one press, turn parts off, lower limits and take back what was allowed. Turning on or raising stays with owners and administrators; others get `403 AI_LOOSENING_ADMIN`. |
+| `ai_access:manage` | Choose [who can use AI](../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai), at most at their own level, and not their own entry or that of an owner or administrator. |
+| `ai_connections:manage` | See, narrow and end people's AI connections, and stop details for them. |
+
+Turning AI on, providers, masking and allowing data stay with owners and administrators. A save of the automatic triage,
+use cases or assistant settings over somebody else's change answers `409`: reload and save again.
+
+The built-in Member role can, from v0.38.3, read approved [AI knowledge](../user-guide/ai-knowledge-sources.md) that is in
+use and open to them.
+

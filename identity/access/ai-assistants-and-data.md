@@ -26,11 +26,12 @@ administrator.
   [who can use AI](../../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai).
   The key of a service account counts by the person who created the account.
 - **Texts and evidence stay out unless allowed.** An administrator and you can let a
-  verified application read the [details of findings](../../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings).
+  verified application, or from v0.38.3 a terminal sign-in, read the [details of findings](../../user-guide/what-your-ai-app-can-do.md#details-and-evidence-of-findings).
 - **The connection ends with your membership.** If you are suspended or removed, connect again
   after your access is restored.
-- **If you are in no team, it sees nothing.** The tools return empty lists even though the console
-  shows hundreds of assets to you as owner. Nothing is broken: the connection's data scope is empty.
+- **If it may read nothing, it sees nothing.** This is so for a person in no team without full data access, an API key
+  of such a person, and a connection made before v0.38.3 that was not widened: the tools return empty lists even though the console
+  can show assets to an owner. Nothing is broken: the data scope is empty.
 
 Such empty results carry a notice (since v0.16.0): the tools that list assets, findings, finding
 statistics and active vulnerabilities return a `scope_notice` saying that your data scope covers 0
@@ -44,24 +45,14 @@ Add the person to a team that owns the assets they want the assistant to read (s
 [Roles, teams and what members can see](roles-teams-and-data.md#a-member-in-no-team-sees-no-assets)).
 The connection picks the change up on its next request.
 
-## Full-organization access (opt-in)
+## A connection reads what its person reads
 
-A person whose role has access to all organization data (owner, administrator, or a role with full
-data access) can let one connection read all organization data (since v0.16.0). The option, **Allow
-access to all organization data**, appears on the consent screen only for such people. Safeguards:
+From v0.38.3 a connection made in the browser or with a code reads what its person may read, checked at every request. An
+owner, an administrator or a role with full data access reads all organization data through it, and loses that with the
+role. Private bug-bounty programs and pentest campaigns stay as for the person in the console, and the organization's AI
+policy and highest TLP still apply. A connection made earlier reads only the person's own data until they choose **Read
+everything I may read**. API keys keep the data of the person's teams and scope rules. See
+[What a connection reads](../../user-guide/12-connect-an-ai-assistant.md#what-a-connection-reads).
 
-| Safeguard | Detail |
-|---|---|
-| Off by default | You must choose it for each connection. |
-| Your identity is confirmed | The consent asks for a fresh sign-in confirmation. |
-| Tied to your role | Checked on every request: when you lose the role, the connection returns to scoped data at once. |
-| Shorter life | 7 days in total, with a refresh token that expires after 24 hours unused and an access token that lasts 5 minutes (scoped connections last longer). |
-| Visible | The connection shows an **All organization data** badge in **My connected AI apps** (your own list) and in the organization's list. |
-| Reversible | You, or an organization administrator, can choose **Limit to own data** to return it to scoped data without disconnecting it, or **Disconnect** it. |
-| Audited | The audit log records when it was allowed and when it was removed. |
-| Still bounded | Private bug-bounty program assets and pentest campaigns you are not a member of stay hidden, as for you in the console. |
-| Never for API keys or terminal codes | API keys never get this access, and neither does an assistant signed in from a terminal with a code (v0.18.0 and later). |
-
-On releases before v0.16.0 the option is not offered and every connection is scoped. See
-[Connect an AI assistant](../../user-guide/12-connect-an-ai-assistant.md) for the consent screen
-and [MCP server](../../api/mcp.md) for the reference.
+On v0.16.0 to v0.38.2 a connection reads the person's own data, and a person with full data access can allow all
+organization data for one connection on the consent screen.

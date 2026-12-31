@@ -68,7 +68,7 @@ flowchart LR
         CON -->|"console listener"| API
         API -->|TLS| PG[("postgres<br/>:5432")]
         API -->|TLS| RD[("redis<br/>:6379")]
-        MIG["migrate, db-roles,<br/>datastore-tls<br/>(one-shot jobs)"] -.-> PG
+        MIG["db-check, db-roles, migrate,<br/>datastore-tls<br/>(one-shot jobs)"] -.-> PG
     end
 ```
 
