@@ -36,9 +36,8 @@ for each root domain, and lists what to fix to reach the next grade
 ([Posture](../user-guide/04-discovery.md#posture)).
 
 Discovered assets join the inventory at once. Scope decides what is actively
-scanned: entries authorize the full scan, and assets no entry covers get
-low-impact checks by default
-([Unclassified assets](scope.md#unclassified-assets)).
+scanned: entries authorize the full scan, and what assets no entry covers get
+is a setting ([Unclassified assets](scope.md#unclassified-assets)).
 
 ## How it works
 
@@ -149,7 +148,7 @@ An asset with an open dangling or takeover exposure is never demoted to stale
 and carries the tag `dangling_cname` while the exposure is open, so it stays
 tracked and is checked again until the name points somewhere you own.
 
-From v0.36.1 the DNS checks never ask a name server with a private address,
+The DNS checks never ask a name server with a private address,
 even when that range is open for other platform requests. When a delegation
 cannot be judged for that reason, the asset's coverage shows **Not checked**
 and names the name server, and an exposure found earlier stays open. A run that
@@ -157,7 +156,7 @@ runs out of time checks the names it missed first in the next run.
 
 ## Domains about to expire
 
-From v0.36.1 a domain whose registration ends within 30 days raises an
+A domain whose registration ends within 30 days raises an
 exposure under **DNS and domains**, so you can renew it in time. It uses the
 registration data that lookups already store, or an expiry date typed on the
 asset. Only registrable domains count.
@@ -328,7 +327,7 @@ its task list and the asset's coverage section say why:
   target, not a failure of the platform, so it does not raise the platform-side
   coverage alert.
 
-The fixes the page links to: allow the scanner addresses (**Organization settings > Tools and sensors >
+The fixes the page links to: allow the scanner addresses (**Settings > Tools and sensors >
 Proxies** lists them) and scan again, use another proxy pool, or lower the scan
 rate. Scans never try to get past an edge.
 
@@ -438,11 +437,11 @@ unless your organization turned this off or uses Strict scan approval.
   inventory view; **Show all** shows them.
 
 A person's decision always wins over automation. Names marked Not ours,
-dependencies, monitor-only names and names that resolve only through a
-wildcard DNS record are never actively probed. Names that discovery found
-and nobody has decided on yet are unclassified: they get what **Scan
-unclassified assets** allows (low-impact checks by default, behind the
-platform guardrails).
+dependencies and monitor-only names are never actively probed. A name that
+resolves only through a wildcard DNS record is not probed while no scope entry
+covers it. Names that discovery found and nobody has decided on yet are
+unclassified: they get what
+[**Scan unclassified assets**](scope.md#unclassified-assets) allows.
 
 ## Certificates
 
@@ -472,7 +471,7 @@ problem:
 | Exposure | When | Severity |
 |---|---|---|
 | `certificate_expired` | The certificate has expired | High |
-| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days (from v0.36.1 also when a later scan finds the same certificate) |
+| `certificate_expiring` | The certificate expires within 30 days | Medium, high within 7 days |
 | `ssl_issue`, issue `not_yet_valid` | The certificate is not valid yet | Medium |
 | `ssl_issue`, issue `name_mismatch` | No name of the certificate covers the host | Medium |
 | `ssl_issue`, issue `foreign_certificate` | No name of the certificate shares the host's registrable domain. This is typically a hosting platform's default certificate on a name that points at an unclaimed site; the exposure is marked as a takeover candidate with the host's CNAME chain | High |
@@ -520,7 +519,7 @@ enumeration job reads, in this order:
 Learned labels and your lists are carried inside the signed job and never stored
 on a sensor beyond the task.
 
-**Organization settings > Tools and sensors > Wordlists** (`/settings/scanning/wordlists`) manages
+**Settings > Tools and sensors > Wordlists** (`/settings/scanning/wordlists`) manages
 your lists. Seeing the page needs `scans:content:read`; changing needs
 `scans:content:write`.
 
@@ -566,7 +565,7 @@ anything is stored. There are two kinds:
   found; the value is never stored or logged.
 
 The platform ships the packs `web-fingerprints-core` and `secret-rules-core`,
-installed on first start when no stable pack of that name exists. **Organization settings >
+installed on first start when no stable pack of that name exists. **Settings >
 Tools and sensors > Detection rules** (`/settings/scanning/detection-rules`) shows
 **Platform rules** and manages **Your rules**: a **Name**, a **Kind**
 (**Technology** or **Sensitive data**), a **Category**, a **Severity** (sensitive
@@ -588,7 +587,7 @@ your own web services and tells you when they change, for example when a sign-in
 a script from a new host.
 
 ![The Page changes tab of Attack surface: a change of a checkout page with a new third-party script, a smaller change of a sign-in page, and the watched pages below]({{ site.baseurl }}/assets/images/scanning/page-changes.png)
-*Figure: Attack surface, Changes, Page changes.*
+*Figure: Attack surface, Page changes.*
 
 - **Watched pages.** **Watch** a URL of one of your web services and choose **What to follow**:
   **Scripts only** (the default: the scripts the page loads and, for each first-party script, its
@@ -634,5 +633,5 @@ New or reopened EASM exposures reach your notification channels as
 
 Re-sightings announce nothing; rejected assets never alert.
 
-From v0.36.1 an expiring domain or certificate is announced a second time when
+An expiring domain or certificate is announced a second time when
 7 days or less are left.

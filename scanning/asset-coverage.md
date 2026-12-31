@@ -19,7 +19,7 @@ is visible instead of silently skipped.
 
 ## Turning it on or off
 
-**Organization settings > Scanning > Scope policy > Automatic coverage**. It is on by
+**Settings > Scanning > Scope policy > Automatic coverage**. It is on by
 default, except while the organization's scan approval is **Strict**, where
 it stays off until you turn it on. Scope, exclusions, scan windows and the
 platform guardrails still decide what may be scanned, and intrusive (T2)
@@ -58,9 +58,9 @@ Three of these have a switch of their own:
   only, on a confined sensor. It sends at most 300 requests per web service in
   30 days and 50,000 a day per organization (the platform operator's
   `PATH_DISCOVERY_REQUESTS_PER_ORIGIN` and `PATH_DISCOVERY_DAILY_REQUESTS`).
-  It is on by default. From v0.36.1 an owner or administrator with scope
-  approval turns it off or on in **Organization settings > Scanning > Scope
-  policy**, under **Advanced**, **Path discovery**; before, only in the API
+  It is on by default. An owner or administrator with scope
+  approval turns it off or on in **Settings > Scanning > Scope
+  policy**, under **Advanced**, **Path discovery**
   (`path_discovery` in `PUT /api/v1/scope/settings`).
 - **Screenshots** are off by default. They need **Screenshots of web assets**
   in the attack surface [monitoring settings](easm.md#monitoring-settings) and
@@ -134,7 +134,7 @@ first reason that applies, and nothing is started:
 
 | Reason | Fix |
 |---|---|
-| The check's tool is switched off, or an organization policy refuses the run | **Organization settings > Tools and sensors > Tools**, or the policy named |
+| The check's tool is switched off, or an organization policy refuses the run | **Settings > Tools and sensors > Tools**, or the policy named |
 | No active scope entry, while **Scan unclassified assets** is **Off (passive only)** | Add scope entries |
 | No sensor reports the tool, or the sensors' grant or local policy does not allow it | Install the tool, or widen the grant or policy |
 | Sensors with the tool are offline, or too old | Start or upgrade them |
