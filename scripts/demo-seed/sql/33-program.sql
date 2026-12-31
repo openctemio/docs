@@ -81,3 +81,9 @@ FROM (SELECT f.*, COALESCE(f.resolved_at, now() - interval '9 hours') AS at, row
       WHERE f.tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp') AND f.tool_name = 'nuclei' AND f.rule_id IS NOT NULL
         AND (f.verification = 'retest' OR f.status = 'in_progress')) f JOIN assets a ON a.id = f.asset_id
 WHERE NOT EXISTS (SELECT 1 FROM finding_retests r WHERE r.finding_id = f.id);
+
+-- What the running cycle looks at: the names and code of the portal and the shop.
+INSERT INTO ctem_cycle_scope_snapshots (cycle_id, asset_id, included_at)
+SELECT c.id, a.id, now() - interval '19 days' FROM ctem_cycles c JOIN assets a ON a.tenant_id = c.tenant_id
+WHERE c.status = 'active' AND c.name LIKE '%customer portal and shop' AND a.name ~ '(shop|portal|app|www|api|auth|payments)' AND a.asset_type IN ('subdomain', 'web_application', 'application', 'api', 'host', 'repository', 'database')
+  AND NOT EXISTS (SELECT 1 FROM ctem_cycle_scope_snapshots x WHERE x.cycle_id = c.id AND x.asset_id = a.id);

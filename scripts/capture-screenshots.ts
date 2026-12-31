@@ -184,6 +184,8 @@ interface Shot {
   max?: number
   // Start a documentation picture at this part of the page, not at its title.
   start?: (page: Page) => ReturnType<Page['locator']>
+  // Only the column of the page that holds `start`.
+  column?: boolean
   dark?: boolean
   as?: 'alex' | 'admin' | 'adminro' | 'anon'
   height?: number
@@ -273,13 +275,17 @@ async function contentClip(page: Page, max = 860, from?: number) {
 
 // Scrolls a part of the page to the top and returns where the picture starts.
 async function startAt(page: Page, loc: ReturnType<Page['locator']>) {
+  // Parts below the fold load when they come into view, and the page grows.
+  await loc.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await page.waitForTimeout(1500)
   await loc.evaluate((el) => {
     el.scrollIntoView({ block: 'start' })
+    if (el.getBoundingClientRect().top > 90) return // the end of the page is already in view
     for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight && p.scrollTop > 0) { p.scrollTop = Math.max(0, p.scrollTop - 90); return }
     window.scrollBy(0, -90)
   })
   await page.waitForTimeout(400)
-  return Math.max(0, Math.round((await loc.boundingBox())!.y - 20))
+  return Math.max(0, Math.round((await loc.boundingBox())!.y - 11))
 }
 
 type Around = (page: Page) => ReturnType<Page['locator']>[]
@@ -452,6 +458,10 @@ async function shoot(ctx: BrowserContext, shot: Shot) {
       }
     } else {
       const clip = shot.around ? await aroundClip(page, shot.around, shot.pad) : PHONE ? await phoneClip(page, shot.phone ?? {}) : shot.fit ? await fitClip(page) : shot.clip ?? (shot.page || shot.width === 390 ? undefined : await contentClip(page, shot.max ?? (shot.section.startsWith('website') ? 660 : undefined), shot.start && (await startAt(page, shot.start(page)))))
+      if (shot.column && clip) {
+        const b = (await shot.start!(page).locator('xpath=..').boundingBox())!
+        Object.assign(clip, { x: b.x - 20, width: b.width + 40 })
+      }
       buf = await page.screenshot({ clip, animations: 'disabled' })
     }
     const file = await save(buf, shot.section, shot.name + SUFFIX)
@@ -746,11 +756,8 @@ const shots: Shot[] = [
   { section: 'scanning', name: 'scope-approvals', width: 1400, route: '/scope?tab=approvals' },
   {
     // Scope policy, at its Proved domains section.
-    section: 'scanning', name: 'scope-domain-proof', route: '/scope/domain-proof',
-    open: async (page) => {
-      await page.getByRole('heading', { name: 'Proved domains' }).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
-      await page.evaluate(() => window.scrollBy(0, -96))
-    },
+    section: 'scanning', name: 'scope-domain-proof', route: '/scope/domain-proof', height: 2000,
+    start: (page) => page.getByRole('heading', { name: 'Proved domains' }).first(),
   },
   {
     section: 'user-guide', name: 'scoping-overview', route: '/scoping',
@@ -762,7 +769,7 @@ const shots: Shot[] = [
 
   // Discovery
   { section: 'user-guide', name: 'assets-inventory', route: '/assets' },
-  { section: 'user-guide', name: 'asset-detail', route: () => assetId('api.example.com') && `/assets/${assetId('api.example.com')}` },
+  { section: 'user-guide', name: 'asset-detail', max: 550, route: () => assetId('api.example.com') && `/assets/${assetId('api.example.com')}` },
   {
     section: 'user-guide', name: 'asset-drawer', route: '/assets', height: 900, crop: dialog,
     open: async (page) => {
@@ -838,7 +845,7 @@ const shots: Shot[] = [
   { section: 'user-guide', name: 'reports', route: '/reports' },
 
   // Scanning
-  { section: 'scanning', name: 'scans-list', route: '/scans' },
+  { section: 'scanning', name: 'scans-list', width: 1480, route: '/scans' },
   { section: 'scanning', name: 'scan-runs', route: '/scans/runs' },
   {
     // The hours around the last finished run, so the answer is "yes".
@@ -886,8 +893,8 @@ const shots: Shot[] = [
   // CI/CD
   { section: 'scanning/ci', name: 'ci-pipelines', route: '/ci-cd' },
   { section: 'scanning/ci', name: 'ci-trust', route: '/ci-cd?tab=connections', start: (page) => page.getByText('Tokens refused before verification', { exact: true }).first() },
-  { section: 'scanning/ci', name: 'ci-refusals', route: '/ci-cd?tab=connections&refused=1', height: 900, crop: dialog },
-  { section: 'scanning/ci', name: 'ci-run-blocked', route: `/ci-cd?view=runs&run=${blockedRun}`, height: 900, crop: dialog },
+  { section: 'scanning/ci', name: 'ci-refusals', route: '/ci-cd?tab=connections&refused=1', height: 900, crop: dialog, trim: true },
+  { section: 'scanning/ci', name: 'ci-run-blocked', route: `/ci-cd?view=runs&run=${blockedRun}`, height: 900, crop: dialog, trim: true },
   { section: 'scanning/ci', name: 'ci-coverage', route: '/ci-cd?view=coverage' },
   { section: 'scanning/ci', name: 'ci-gate-policy', route: '/ci-cd?tab=gate' },
   {
@@ -937,18 +944,18 @@ const shots: Shot[] = [
 
   // Settings
   { section: 'user-guide', name: 'settings-security-overview', route: '/settings/security' },
-  { section: 'identity', name: 'settings-domains', route: '/settings/domains', start: (page) => page.getByText('Verified domains', { exact: true }).first() },
+  { section: 'identity', name: 'settings-domains', max: 610, route: '/settings/domains', start: (page) => page.getByText('Verified domains', { exact: true }).first() },
   { section: 'identity', name: 'authentication', route: '/settings/authentication' },
   {
     // Sign-in, Joining tab: the SSO changes section at the end of the page.
-    section: 'identity', name: 'sso-approvals', route: '/settings/sso-approvals',
+    section: 'identity', name: 'sso-approvals', route: '/settings/sso-approvals', height: 2000,
     start: (page) => page.getByRole('heading', { name: 'SSO changes' }).first(),
   },
   { section: 'scanning', name: 'tools', route: '/settings/scanning/tools' },
   { section: 'sensors', name: 'sensor-products', route: '/settings/scanning/sensor-products' },
 
   // Sensors
-  { section: 'sensors', name: 'sensors-list', route: '/sensors' },
+  { section: 'sensors', name: 'sensors-list', max: 640, route: '/sensors' },
   { section: 'sensors', name: 'held-results', route: '/sensors?tab=held' },
   { section: 'sensors', name: 'scan-zones', route: '/sensors?tab=zones' },
   {
@@ -973,9 +980,9 @@ const shots: Shot[] = [
   { section: 'api', name: 'mcp-policy', route: '/settings/mcp?tab=policy', start: (page) => page.getByText('Change', { exact: true }).first() },
   { section: 'api', name: 'mcp-applications', route: '/settings/mcp?tab=applications' },
   {
-    section: 'api', name: 'mcp-remote', route: '/settings/mcp', height: 2000, pad: 16,
+    section: 'api', name: 'mcp-remote', route: '/settings/mcp', height: 2800, max: 1080, column: true,
     open: (page) => page.getByRole('button', { name: /another machine/i }).first().click(),
-    crop: (page) => page.getByRole('button', { name: /another machine/i }).first().locator('xpath=../..'),
+    start: (page) => page.getByRole('button', { name: /another machine/i }).first(),
   },
   { section: 'api', name: 'mcp-device-code', route: '/oauth/device', authCard: true },
   {

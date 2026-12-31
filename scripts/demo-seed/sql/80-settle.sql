@@ -69,13 +69,24 @@ FROM (SELECT id, row_number() OVER (ORDER BY md5(justification)) AS n FROM findi
   (SELECT id, row_number() OVER (ORDER BY email) AS n FROM users WHERE email ~ '^(avery|dana|noor|casey|jamie|sam)@example\.com$') u
 WHERE a.id = n.id AND u.n = 1 + (n.n % 5);
 
--- The daily figures behind the trends, counted from the findings. The seed holds
--- few urgent findings that were closed long ago, so the older days get more:
--- the backlog of an organization that works on it goes down.
+-- The backlog of an organization that works on it: most of the slower findings
+-- were already there three months ago, and many of them are closed since.
+UPDATE findings f SET first_detected_at = x.at, created_at = least(f.created_at, x.at)
+FROM (SELECT id, now() - (96 + ('x' || substr(md5(id::text), 1, 7))::bit(28)::int % 70) * interval '1 day' AS at FROM findings
+      WHERE tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp') AND pentest_campaign_id IS NULL AND priority_class IN ('P2', 'P3')
+        AND first_detected_at > now() - interval '90 days' AND first_detected_at < now() - interval '7 days'
+        AND (resolved_at IS NULL OR resolved_at > now() - interval '90 days')) x WHERE x.id = f.id;
+
+-- The likely, less severe ones were known for longer than the deadline that ranking gave them.
+UPDATE findings f SET first_detected_at = x.at, created_at = least(f.created_at, x.at)
+FROM (SELECT id, now() - (33 + ('x' || substr(md5(id::text), 1, 7))::bit(28)::int % 85) * interval '1 day' AS at FROM findings
+      WHERE tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp') AND pentest_campaign_id IS NULL AND priority_class = 'P1'
+        AND severity IN ('medium', 'low', 'info') AND resolved_at IS NULL) x WHERE x.id = f.id;
+
+-- The daily figures behind the trends, counted from the findings.
 UPDATE risk_snapshots s SET p0_open = c.p0, p1_open = c.p1, p2_open = c.p2, p3_open = c.p3,
   findings_open = c.p0 + c.p1 + c.p2 + c.p3, findings_closed_today = c.closed
-FROM (SELECT day, closed, greatest(p0, 9 + age / 12 + (age % 7) / 4) AS p0, greatest(p1, 64 + age / 5 + (age % 11) / 3) AS p1,
-    greatest(p2, 34 + age / 8 + (age % 13) / 4) AS p2, greatest(p3, 80 + age / 9 + (age % 5)) AS p3
+FROM (SELECT day, closed, p0, p1, p2, p3
   FROM (SELECT g.day, current_date - g.day::date AS age, count(*) FILTER (WHERE f.priority_class = 'P0' AND f.open_then) AS p0, count(*) FILTER (WHERE f.priority_class = 'P1' AND f.open_then) AS p1,
         count(*) FILTER (WHERE f.priority_class = 'P2' AND f.open_then) AS p2, count(*) FILTER (WHERE f.priority_class = 'P3' AND f.open_then) AS p3,
         count(*) FILTER (WHERE f.closed = g.day) AS closed
@@ -112,5 +123,6 @@ FROM (SELECT id, now() - (('x' || substr(md5(vuln_id), 1, 7))::bit(28)::int % 26
 
 -- The patch campaign holds the big updates.
 UPDATE remediation_tasks t SET campaign_id = c.id FROM remediation_campaigns c
-WHERE c.name = 'Patch critical vulnerabilities' AND t.tenant_id = c.tenant_id AND t.title ~ '^(Upgrade Apache|Install the August|Update OpenSSH|Upgrade Tomcat|Kernel update)';
+WHERE c.name = 'Patch critical vulnerabilities' AND t.tenant_id = c.tenant_id AND t.title ~ '^(Upgrade Apache|Install the August|Update OpenSSH|Upgrade Tomcat)';
+UPDATE remediation_tasks SET campaign_id = NULL WHERE title LIKE 'Kernel update%' AND tenant_id = (SELECT id FROM tenants WHERE slug = 'example-corp');
 UPDATE report_schedules SET last_run_at = date_trunc('week', now()) + interval '7 hours', last_status = 'success', run_count = 9, created_at = now() - interval '70 days';
