@@ -326,7 +326,7 @@ Every list follows the same pattern:
   matches the filters, no permission, or the list could not be loaded) and offer
   one next step, such as **Clear filters** or **Retry**.
 
-![The findings list on a phone: one toolbar row and a card for each finding with its priority, asset, due date, severity and status]({{ site.baseurl }}/assets/images/user-guide/phone-findings.png)
+![The findings list on a phone: one toolbar row and a card for each finding with its priority, asset, due date, severity and status]({{ site.baseurl }}/assets/images/user-guide/phone-findings.png){: width="390" }
 *Figure: Findings on a phone.*
 
 ## The dashboard
