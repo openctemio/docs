@@ -56,7 +56,7 @@ sequenceDiagram
 
 1. **Who may create.** Creating a ticket needs the `findings:write`
    permission, and the finding must be in your data scope (out of scope
-   answers as not found). An automation runs as the member it runs for.
+   answers as not found). An automation uses the rights of its owner.
 2. **Create policy.** Each Jira connection and each GitHub connection has a policy under
    **When to create issues**: a minimum severity, a minimum priority class,
    findings in the KEV catalog always pass, the finding status from which the
@@ -86,7 +86,7 @@ sequenceDiagram
      the fingerprint or the description;
    - a finding that exposes data never sends its title, description or fix
      guidance, and is titled "Data exposure finding";
-   - from v0.36.2 one masking rule holds everywhere text goes out: the ticket,
+   - one masking rule holds everywhere text goes out: the ticket,
      mapped fields, a remediation task's title, description and findings table,
      comments and GitHub issues. For secret and data exposure findings it also
      covers phone, identity and card numbers. It recognizes patterns, not names,
@@ -99,25 +99,20 @@ sequenceDiagram
    An organization can also save one [route table](#one-route-table-across-jira-sites)
    that replaces these per-connection rules across all its Jira sites.
 7. **No duplicates.** A finding already linked to an issue in that project
-   (or that GitHub repository) returns the existing issue. From v0.36.1, when you
-   name no project, an issue in any project still used for tickets counts, so a
+   (or that GitHub repository) returns the existing issue. When you name no
+   project, an issue in any project still used for tickets counts, so a
    change of the default project does not open a second one. Each issue the
-   platform files carries a marker: a Jira issue property and the label
-   `openctem-ref-<id>` (from v0.35.0 also a short reference line in the
-   description, for projects without a Labels field), or a hidden last line in a
-   GitHub issue body. Before
-   creating, the platform looks for that marker and adopts the issue it
-   finds, so a create whose answer was lost is not filed twice.
-   From v0.36.3 closing one finding, or claiming its fix, does not close an
-   issue that another finding still needs. The issue moves when the last one is
-   done. A new ticket or GitHub issue for a code finding also shows its data
-   flow, step by step.
+   platform files carries a marker: a Jira issue property, the label
+   `openctem-ref-<id>` and a short reference line in the description, or a
+   hidden last line in a GitHub issue body. Before creating, the platform
+   looks for that marker and adopts the issue it finds, so a create whose
+   answer was lost is not filed twice.
 8. **What is sent.** A published ticket field mapping for the project and
    issue type fills the issue's fields. Without one, the built-in fields are
-   used: summary, description, priority from severity (Critical to Highest
-   by default; from v0.36.1 from the priority class, while that table and the
-   default priority are unchanged), and the labels `openctem`, `security` and the
-   severity.
+   used: summary, description, priority, and the labels `openctem`, `security`
+   and the severity. The priority follows the priority class (P0 is Highest,
+   P3 is Low), or your own severity table when you changed it. A ticket for a
+   code finding also shows its data flow, step by step.
 9. **The link.** The issue is linked to the finding and shown under its
    tickets. Status changes then flow both ways; see
    [Ticket two-way sync](ticket-sync.md).
