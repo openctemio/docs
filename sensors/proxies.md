@@ -32,7 +32,7 @@ sensor to the platform is a different setting, `SENSOR_CONTROL_PROXY`
   addresses are still scanned directly.
 - A pool **assigned to a sensor** carries the targets its answer names: public
   addresses only, or every address, private targets included
-  (see [Where a pool leads](#where-a-pool-leads); up to v0.36.x always every address). Use the second for a network
+  (see [Where a pool leads](#where-a-pool-leads)). Use the second for a network
   segment that can only reach its targets through a proxy.
 - Nothing about scope changes: the sensor still checks every target against
   the job's scope and the sensor's own allowed ranges **before** it opens a
@@ -53,7 +53,7 @@ pool cards below (press a tile again to clear it), and **Pools shown** counts wh
 summary, routing strategy, assigned sensors, **Test**, **Edit**) and the same
 edit dialog, so the default pool can set its strategy and description too.
 
-1. Open **Organization settings > Tools and sensors > Proxies**.
+1. Open **Settings > Tools and sensors > Proxies**.
 2. On the **Default pool** card choose **Add proxies**, paste your proxies,
    one per line (syntax below), and **Save**.
 3. Turn on **Use proxies for scans**.
@@ -134,8 +134,7 @@ forwarder. The scan tools never see them.
 
 {: .warning }
 These credentials reach a sensor only as a sealed task secret, and only a
-sensor v0.38.0 or later that is paired with a key and trusted. An older sensor, a bearer-key sensor or
-an untrusted one gets no pool logins and refuses a job whose pool needs them.
+sensor that is paired with a key and trusted. A bearer-key sensor or an untrusted one gets no pool logins and refuses a job whose pool needs them.
 Pools without credentials are not affected
 ([Proxy credentials](../how-it-works/secrets/proxy-credentials.md)).
 
@@ -187,7 +186,7 @@ pool is off, and when its validation jobs wait.
 
 ### Where a pool leads
 
-From v0.37.0 a pool says where it leads, because nothing in a proxy's address tells it. The console asks **Where does this
+A pool says where it leads, because nothing in a proxy's address tells it. The console asks **Where does this
 proxy lead?** for a new pool and when a sensor first uses a pool without an answer. Nothing is chosen for you; the dialog
 shows the addresses the proxies and the sensor were seen to use.
 
@@ -196,7 +195,7 @@ shows the addresses the proxies and the sensor were seen to use.
 | **Out to the internet** | Public addresses only. The sensor scans internal addresses itself, without the proxy. |
 | **Into your network** | Every address, internal ones too. Choose it also for a proxy with a public address that leads inside. |
 
-- A pool that a sensor already used before the upgrade keeps carrying every target until somebody answers. The question is
+- A pool that a sensor already used before an upgrade from v0.36.x keeps carrying every target until somebody answers. The question is
   on the Proxies page and on the sensor, and the people who may change pools get one notice for each such pool.
 - The organization default pool carries public targets only, whatever the answer.
 - API: `carries` is `public` or `all` in `/api/v1/proxy-pools`. Setting a pool without an answer for a sensor is refused with
@@ -245,7 +244,7 @@ score (0 to 100 %) and a state:
 - Every quarantine is written to the audit log (`proxy_pool.endpoint_quarantined`;
   `source: task_reports` when job results decided it).
 - If one proxy fails during a job, the sensor tries the next ranked proxy, at
-  most once per proxy. From sensor v0.43.1, a connection the proxy
+  most once per proxy. A connection the proxy
   failed to set up is first tried once more through the same proxy after a
   short pause, and when every proxy of the pool is briefly out the sensor
   waits a few seconds for one instead of failing the connection. A pool with
@@ -289,7 +288,7 @@ never connects to your proxies, so a proxy on a private network can be tested
 by a sensor inside that network. You can test a pool before you turn it on or
 assign it.
 
-1. Open **Organization settings > Tools and sensors > Proxies** and choose **Test** on the pool.
+1. Open **Settings > Tools and sensors > Proxies** and choose **Test** on the pool.
 2. Pick the sensors under **Run the test from (up to 3 sensors)** and choose
    **Run test**.
 3. Each proxy shows a **Result**, the **Exit address** seen by the platform's
@@ -300,7 +299,7 @@ assign it.
   quarantine it.
 - A pool can be tested once a minute. Every test and its outcome are audited.
 - It needs `sensors:egress:write`, and a sensor that accepts platform proxy
-  pools (sensor v0.27.0 or later, not set to `direct-only`). If none is online
+  pools (not set to `direct-only`). If none is online
   the dialog says so.
 - The sensors connect, through each proxy, to the platform's test page
   (`/api/v1/proxy-test-echoes/...`, which answers only the token of a running
@@ -320,7 +319,7 @@ A scan never silently leaves a proxy:
   **Direct**.
 - Validation jobs (re-checks of findings) contact the target too. A sensor
   that a pool applies to receives them only when it sends them through the
-  pool (sensor v0.27.0 or later). Older sensors leave them waiting for a sensor
+  pool. Other sensors leave them waiting for a sensor
   without a pool or one set to Direct.
 - A task that waits for this reason says so on the run page, one sentence per
   sensor (reasons `egress_unsupported` for scan and retest jobs,
@@ -400,7 +399,7 @@ a sandbox without network confinement, or CI mode.
 | A proxy is quarantined although the pool's own health looked fine | Jobs through it reported hosts it could not carry. Run **Test** on the pool, fix the proxy, then **Reset health** |
 | The pool card says "Scans through this pool are missing hosts" | Some jobs in the last 24 hours could not reach hosts through the pool, or a proxy was quarantined and is back. Check the proxy's last error, run **Test**, and add a second proxy if the pool has only one |
 | Jobs wait with `egress_pool_quarantined` | Every proxy of the pool is quarantined. They start when the first proxy is back; to start sooner, fix the proxy and use **Reset health** |
-| **Test** says no sensor can run it | No online sensor of the organization accepts platform proxy pools. Upgrade a sensor to v0.27.0 or later, and check it is not set to `direct-only` |
+| **Test** says no sensor can run it | No online sensor of the organization accepts platform proxy pools. Check that a sensor is online, runs confined and is not set to `direct-only` |
 | A test shows **No answer from the test page** | The proxy works but cannot reach the platform's test page. Check `PROXY_TEST_ECHO_URL` and that the proxy may reach that https origin |
 | Jobs fail with `egress_unavailable` | The pool chosen for the sensor is turned off, or the sensor's tools do not run behind its forwarder ([Which tools use the pool](#which-tools-use-the-pool)). Turn the pool on, choose another path, or run the sensor confined |
 | Jobs refused with `egress_refused_by_host` | The sensor host's `SENSOR_SCAN_EGRESS` or `SENSOR_SCAN_EGRESS_ALLOW` does not allow the proxy |
@@ -408,4 +407,4 @@ a sandbox without network confinement, or CI mode.
 | A proxy is stuck in probation | It gets a small share of traffic: run a scan through it, or wait for the next job |
 | Scans of non-443 ports fail through an HTTP proxy | The proxy refuses `CONNECT` to those ports; see [Requirements for your proxies](#requirements-for-your-proxies) |
 | A scan is partial with `proxy_unavailable` gaps | The pool could not carry those connections: proxies down, credentials refused, or a port the proxy does not allow. Check the pool's health table |
-| Validation jobs stay pending | The sensors a pool applies to do not send validation through the pool (older than v0.27.0). Upgrade them, or run validation from a sensor set to Direct |
+| Validation jobs stay pending | The sensors a pool applies to do not send validation through the pool (an old release). Upgrade them, or run validation from a sensor set to Direct |

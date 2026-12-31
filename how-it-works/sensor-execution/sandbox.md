@@ -65,17 +65,18 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    P["Start-up probe of the sandbox"] --> N{"Network confinement works?"}
-    N -- "yes" --> A{"All other controls work?"}
-    N -- "no, network required or shared sensor" --> STOP["Sensor refuses to start, says why"]
+    P["Start-up probe of the sandbox"] --> A{"Sandbox and file access rules work?"}
+    A -- "no" --> R["Online; refuses tools that contact their targets, passive lookups run"]
+    A -- "yes" --> N{"Network confinement works?"}
+    N -- "yes" --> OK["Every task fully confined"]
+    N -- "no, required" --> R
     N -- "no, auto" --> W["Runs, tools not network confined, warning"]
-    A -- "yes" --> OK["Every task fully confined"]
-    A -- "no, required" --> STOP
-    A -- "no, auto" --> D["Runs with the controls it has, lists what is missing"]
+    R -- "shared sensor, or SENSOR_SANDBOX_REQUIRED_EXIT=1 with required" --> STOP["Sensor refuses to start, says why"]
 ```
 
 `SENSOR_SANDBOX` and `SENSOR_SANDBOX_NETWORK` take `auto` (the default),
-`required` or `off`. A shared sensor always requires both. Jobs that need a
+`required` or `off`. `SENSOR_SANDBOX=off` runs every tool unconfined, also the
+ones that contact their targets. A shared sensor always requires both controls. Jobs that need a
 proxy pool run only on a sensor whose tasks are network confined.
 
 ## When something fails
