@@ -14,6 +14,17 @@ This page is for you, on your own computer or on a server where the application 
 1. TOC
 {:toc}
 
+## First: scan again
+
+Scanning the repository again with the current CI runner or sensor is often enough, because it sends
+the code lines. A finding from an older scan may have none. Scan again first, then ask the
+application to check the finding.
+
+For a leaked secret, prefer this to opening the repository: a line the application reads there holds
+the value, and the application and its model provider see it.
+
+Set up access below when the application still says that it needs more of the code.
+
 ## When you need it, and what you get
 
 | With the repository | Without it |
