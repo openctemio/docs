@@ -795,8 +795,8 @@ review and are never scanned; findings on them stay visible with the tag
   **View**), **Monitoring** (see below) and **Scope** (**In scope** when a
   scope entry covers the asset). The scope labels say "passive only" for
   assets no entry covers, but such an asset is scanned unless **Scan
-  unclassified assets** is off ([Assets nobody has classified
-  yet](03-scoping.md#assets-nobody-has-classified-yet)).
+  unclassified assets** is off
+  ([Assets nobody has classified yet](03-scoping.md#assets-nobody-has-classified-yet)).
 - Select rows for bulk actions (they need `assets:write`): **Assign owner**
   (a user or group, with an ownership role), **Set criticality**, **Add tag**,
   **Add to unit**, **Add to service**, **Mark out of scope** (why: **Not ours**,
