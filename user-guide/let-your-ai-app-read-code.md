@@ -72,8 +72,13 @@ sign-in in the credential store of the system, or in a plain text file when ther
 
 ### GitLab, including your own GitLab server
 
-Install [GitLab CLI](https://gitlab.com/gitlab-org/cli), then run one of these. Use `gitlab.com` as
-the host name for GitLab.com.
+Install [GitLab CLI](https://gitlab.com/gitlab-org/cli) 1.125 or later and check it with
+`glab --version`. The package of your Linux system can be much older: then `glab` answers
+`unknown flag: --web`. Take the package from the
+[releases of GitLab CLI](https://gitlab.com/gitlab-org/cli/-/releases) instead, for example
+`sudo apt install ./glab_VERSION_linux_amd64.deb` on Ubuntu and Debian.
+
+Then run one of these. Use `gitlab.com` as the host name for GitLab.com.
 
 ```bash
 # a computer with a browser
