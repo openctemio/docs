@@ -7,8 +7,8 @@ nav_order: 2
 # Team and access
 
 How to bring people into your organization and control what they can do and
-what they can see. These pages are in the settings area (**Organization settings** in the
-sidebar footer), under **People** and **Security**. Most actions need an
+what they can see. These pages are in the settings area (**Settings** at the bottom of the
+sidebar), under **People** and **Security**. Most actions need an
 **Admin** or **Owner** role; some are owner-only.
 
 Access control has three layers that work together:
@@ -25,13 +25,13 @@ explained in [Who can see and do what](../identity/access/index.md).
 
 ## Members
 
-**Organization settings › People › Members** (`/settings/members`) has three tabs, each with its count:
+**Settings › People › Members** (`/settings/members`) has three tabs, each with its count:
 **Current members**, **Pending invitations** and **Requests to join** (shown
 when the organization lets people ask to join). **Invite user** is the page's
 main action; **Add user** sits beside it.
 
 ![The Members settings page with its Current members, Pending invitations and Requests to join tabs, and Invite user and Add user]({{ site.baseurl }}/assets/images/identity/members.png)
-*Figure: Organization settings, Members.*
+*Figure: Settings, Members.*
 
 ### Add people
 
@@ -60,7 +60,7 @@ There are two ways:
   button is disabled with the reason, and when an address is outside the
   organization, on an unverified domain or already has an account, the dialog
   says so and offers **Invite instead**, which opens the invite form with the
-  address filled in (from v0.32.0; the API answers 400
+  address filled in (the API answers 400
   `EXTERNAL_NEEDS_INVITATION` or `DIRECT_ADD_NEEDS_VERIFIED_DOMAIN`, or 409 with
   `details.reason: account_exists`).
 
@@ -71,8 +71,8 @@ Pending invitations are listed on the **Pending invitations** tab, with **Resend
 email**, **Cancel invitation** and a copy-link action.
 
 When the organization lets people with a verified address on its domain ask to
-join (**Organization settings › Security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
-them: choose a role (viewer, member or, from v0.36.1, Remediator; never administrator) and **Approve**
+join (**Settings › Security › Sign-in › Joining › Verified domains**), the **Requests to join** tab lists
+them: choose a role (viewer, member or Remediator; never administrator) and **Approve**
 or **Reject**. Requests expire after 30 days. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain).
 
@@ -100,7 +100,7 @@ Current members**. Each member's menu offers:
   (sessions end, API keys are suspended, the scans, report schedules and
   workflows they own are paused) but keeps their groups, grants and ownership so
   you can re-enable them later.
-- **Remove...** (called **Offboard** before v0.38.1): ends access for good. API keys are revoked and their access
+- **Remove...**: ends access for good. API keys are revoked and their access
   groups, grants, pentest engagements and roles are removed. The wizard asks you
   to hand their work to someone else (**Choose a new owner**) or return it to the
   queue unassigned. The membership stays as a record so history keeps their
@@ -122,10 +122,9 @@ Protections:
 ### Remediator and Remediation lead
 <a id="fixer-and-fix-lead"></a>
 
-From v0.36.1 two built-in roles are for people who fix findings, such as
+Two built-in roles are for people who fix findings, such as
 developers and system owners. Choose them like any role: for a member, in an
-invitation or in a directory group mapping. Nobody gets them by the upgrade.
-Before v0.38.2 they were called Fixer and Fix lead.
+invitation or in a directory group mapping. The API names them `fixer` and `fix_lead`.
 
 - **Remediator** sees the findings assigned to them and those on assets they or
   their team own. They comment, start a fix, mark it applied with a note, and
@@ -152,10 +151,10 @@ organization. A service account cannot own an organization.
 
 ### Leave the organization
 
-Any member, whatever their role, can leave from **Organization settings › You ›
+Any member, whatever their role, can leave from **Settings › You ›
 Membership**, **Leave organization**: access
-ends at once and the member's API keys for this organization are revoked. From
-v0.32.0 leaving no longer signs you out: the sessions that organization's identity
+ends at once and the member's API keys for this organization are revoked. The
+sessions that organization's identity
 provider started end, other sessions stay, and with no organization left you land
 in your account space. The only owner cannot leave: the button is disabled, says
 to transfer ownership first and offers **Transfer ownership**.
@@ -166,9 +165,9 @@ OpenCTEM uses **allow-only, role-based access control**: a member's abilities ar
 the union of the permissions their roles grant. There are no deny rules.
 
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
-*Figure: Organization settings, Roles: the built-in roles and their permission counts.*
+*Figure: Settings, Roles: the built-in roles and their permission counts.*
 
-**Organization settings › People › Roles** (`/settings/roles`) lists the roles. The cards
+**Settings › People › Roles** (`/settings/roles`) lists the roles. The cards
 **Roles**, **System roles** and **Custom roles** also act as filters. Columns:
 **Role**, **Risk** (a label from **Low risk** to **Full control** with a line
 such as "Changes assets, findings and 2 more"), **Data access**, **Level** and
@@ -184,8 +183,6 @@ The built-in **system roles**:
 | **Viewer** | Read only |
 | **Remediator** (`fixer`) | Work on the findings assigned to them or on their and their team's assets |
 | **Remediation lead** (`fix_lead`) | Remediator, plus assigning findings and planning remediation tasks |
-
-Remediator and Remediation lead are new in v0.36.1 (see [Remediator and Remediation lead](#remediator-and-remediation-lead)).
 
 System roles cannot be edited or deleted.
 
@@ -217,7 +214,7 @@ never what they can do.
 
 See [Asset owners and assignment rules](asset-owners.md) for owners, direct access grants and assignment rules step by step.
 
-**Organization settings › People › Teams** (`/settings/teams`) organizes members into teams
+**Settings › People › Teams** (`/settings/teams`) organizes members into teams
 that control which assets they can see.
 
 > Members who are in no team see no assets or findings until you add them to a
@@ -241,7 +238,7 @@ that control which assets they can see.
     notifications). Removing an asset removes the team's access to it.
   - **Access**: the presets that give members what they can do and see, then the
     team's **Custom roles**: see [Give a team access](#give-a-team-access).
-  - **Scope rules**: **Add rule** (from v0.33.1 the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
+  - **Scope rules**: **Add rule** (the form opens with a **Suggested** list built from your assets' tags and asset groups, a tag that names the team first; **Use** fills the form and nothing is saved until you save) to assign assets to the team automatically,
     either by **Tag match** (up to ten tags, **Any (OR)** or **All (AND)**) or by
     **Asset group match** (up to five asset groups), with an ownership type and a
     priority (0 to 100, higher first). **Preview** shows how many assets a rule
@@ -280,7 +277,7 @@ owner and administrator are never granted through a team.
 
 When a preset's template changes, the team shows **Update available**; review it
 and choose **Apply update**. Nothing changes until you do. The role behind a
-preset is managed by the team: it does not appear in **Organization settings › People ›
+preset is managed by the team: it does not appear in **Settings › People ›
 Roles** and cannot be edited or assigned by hand. Under the presets, the **Access** tab
 lists the **Custom roles** you bound to the team by hand, each with its **Give
 the role to a person** action.
@@ -316,7 +313,7 @@ Rules can be **Active** or **Inactive**, edited and deleted.
 
 ## Sign-in policy
 
-**Organization settings › Security › Sign-in** (`/settings/sign-in`) holds the
+**Settings › Security › Sign-in** (`/settings/sign-in`) holds the
 organization's sign-in rules. Administrators can read them; only the owner can
 change them, after signing in again (step-up). The page saves with the bar at
 the bottom, shows who changed it last, and lists any change that weakens
@@ -326,14 +323,15 @@ in-app notice naming who changed what, and the audit log records such a change
 with **High** severity.
 
 ![The Sign-in tab of the Sign-in settings: two-factor authentication and re-verification]({{ site.baseurl }}/assets/images/identity/authentication.png)
-*Figure: Organization settings, Sign-in.*
+*Figure: Settings, Sign-in.*
 
 The **Sign-in** tab has **Two-factor authentication**, **Re-verification**,
 **New accounts** and **Network restriction**. The **Joining** tab has **Who may
 join**, **Personal accounts**, **Verified domains**, **Trusted organizations**
 and **SSO changes**.
 
-On the **Sign-in** tab:
+On the **Sign-in** tab (what each two-factor rule asks of whom:
+[Two-factor requirements](../identity/access/two-factor-requirements.md)):
 
 - **Require for everyone**: members who sign in with a password
   must set up an authenticator app at their next sign-in. Members who sign in
@@ -373,22 +371,22 @@ Further sections:
 
 What scan jobs may do on your sensors (private targets, out-of-band callbacks,
 custom templates, the tool User-Agent and TLS, sensor identity and key binding,
-shared sensors) is on **Organization settings › Scanning ›
+shared sensors) is on **Settings › Scanning ›
 [Sensor job safety](10-settings-and-integrations.md#sensor-job-safety)**.
 
 **Single sign-on** (SAML or OIDC) and verified domains are configured per
 organization by the **platform administrator**, not on this page; the page says
 so and tells you whom to contact. When the platform administrator proposes an SSO
-change, an owner approves or rejects it under **Organization settings › Security › Sign-in**,
+change, an owner approves or rejects it under **Settings › Security › Sign-in**,
 **Joining** tab, **SSO changes**; nothing takes effect until an owner
 approves it. Once a domain is verified for SSO, an owner decides under
-**Organization settings › Security › Sign-in › Joining › Verified domains** who may join with it (see
+**Settings › Security › Sign-in › Joining › Verified domains** who may join with it (see
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#joining-by-domain)).
 See [Identity and access](../identity/index.md).
 
 ## Directory sync (SCIM)
 
-**Organization settings › People › Directory sync (SCIM)** (`/settings/scim`) lets your
+**Settings › People › Directory sync (SCIM)** (`/settings/scim`) lets your
 identity provider create and remove accounts automatically. Owners generate, rotate and revoke
 tokens; administrators see them.
 
@@ -408,11 +406,11 @@ group to Admin). See [SCIM](../identity/scim.md).
 
 ## API keys
 
-**Organization settings › People › API keys** (`/settings/api-keys`) creates keys for scripts
+**Settings › People › API keys** (`/settings/api-keys`) creates keys for scripts
 and tools that call the API.
 
 ![The API keys page: Generate API key, the keys list and the maximum key lifetime]({{ site.baseurl }}/assets/images/api/api-keys.png)
-*Figure: Organization settings, API keys.*
+*Figure: Settings, API keys.*
 
 1. Click **Generate API key**.
 2. Enter a **Name** and an optional description.
@@ -445,12 +443,11 @@ before a key expires, the person who made it gets one in-app notice.
 
 ## Outside AI apps (MCP)
 
-**Organization settings › AI › Outside AI apps (MCP)** (`/settings/mcp`) connects an AI
+**Settings › AI › Outside AI apps (MCP)** (`/settings/mcp`) connects an AI
 application (any Model Context Protocol client) to your organization's data, as
-the person who connects it and never beyond what that person can see. Before v0.38.0 the
-page is called **AI assistants (MCP)** and stands under **People and access**.
+the person who connects it and never beyond what that person can see.
 
-Only people on **Organization settings › AI › Who can use AI** can use a connection
+Only people on **Settings › AI › Who can use AI** can use a connection
 or a key. The list starts empty.
 
 A strip under the title shows the state: **On** or **Off**, **Read-only** or **Read and
@@ -472,13 +469,13 @@ highest TLP. The tabs:
   applications**, **API keys on the MCP server** and **Require proof of possession (DPoP)**, and
   whether applications may read details and evidence of findings. Changes apply to existing connections at once.
 
-Your own connections are under **Organization settings › You › My connected AI
+Your own connections are under **Settings › You › My connected AI
 apps**. See [Connect an AI application](12-connect-an-ai-assistant.md),
 [What your AI app can do](what-your-ai-app-can-do.md) and [MCP server](../api/mcp.md).
 
 ## Audit log
 
-**Organization settings › Security › Audit log** (`/settings/audit-log`) records who did
+**Settings › Security › Audit log** (`/settings/audit-log`) records who did
 what, when and with what result. Reading it needs the audit permission (owners
 and administrators) and **full data access**, because the log names assets and
 findings: without the permission the page shows **Access denied**, and with a
@@ -486,12 +483,12 @@ restricted data scope it shows **Full data access required**; ask an
 administrator to widen your data access.
 
 ![The Audit log page with Check integrity and Export, and recent actions with their actor, resource, result and severity]({{ site.baseurl }}/assets/images/security/audit-log.png)
-*Figure: Organization settings, Audit log.*
+*Figure: Settings, Audit log.*
 
-- Cards for the last seven days: **Events (7 days)**, **Successful**, **Failed**
-  and **Denied**.
 - Search by actor, action or resource, hide events performed by the system
-  itself, and filter by **Result** and **Severity**.
+  itself, and filter by period, result and severity.
+- What a platform administrator changed for the organization is listed with its reason, under the
+  name **Platform administrator**.
 - Click an event to see who did it and when, the request (IP address, request
   ID), the changes and the metadata. Request and resource IDs can be copied.
 - **Export** downloads the events that match the current filters as **CSV** or

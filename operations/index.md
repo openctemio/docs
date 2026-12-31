@@ -23,6 +23,7 @@ settings in [Configuration](../configuration/index.md).
 | [Scaling](scaling.md) | What scales how, and the knobs that matter. |
 | [Troubleshooting](troubleshooting.md) | Start-up failures, migrations, sign-in, refused requests, disk. |
 | [Diagnose and get support](support.md) | The doctor check, the support bundle and what it holds. |
+| [Feed relay, step by step](feed-relay-guide.md) | One recipe per situation for a relay sensor that brings the feed to a platform without internet access. |
 | [Set up the vulnerability feed](vulnerability-feed-setup.md) | Getting the signed vulnerability feed onto any platform, including one without internet access: outbound access, a mirror, a bundle folder or a relay sensor. |
 | [Log reference](logs.md) | Where each component logs, log formats, request IDs, notable messages. |
 

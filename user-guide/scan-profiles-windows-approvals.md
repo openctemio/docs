@@ -13,9 +13,9 @@ them holds it back.
 
 | Setting | Answers | Where |
 |---|---|---|
-| Scan profile | Do the results of this scan pass or fail? | **Organization settings › Scanning › Scan profiles** (`/settings/scanning/profiles`) |
-| Scan windows | When may scans touch these targets, and how fast? | **Organization settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) |
-| Scan approval | Does a person approve this scan before it runs? | **Organization settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`), and the inbox **Discovery › Scans › Approvals** (`/scans/approvals`) |
+| Scan profile | Do the results of this scan pass or fail? | **Settings › Scanning › Scan profiles** (`/settings/scanning/profiles`) |
+| Scan windows | When may scans touch these targets, and how fast? | **Settings › Scanning › Scan windows** (`/settings/scanning/scan-windows`) |
+| Scan approval | Does a person approve this scan before it runs? | **Settings › Scanning › Scan approval** (`/settings/scanning/scan-approval`), and the inbox **Discovery › Scans › Approvals** (`/scans/approvals`) |
 
 How they work inside: [Scan windows](../how-it-works/scans/scan-windows.md)
 and [Scan approvals](../how-it-works/scans/scan-approvals.md).
@@ -132,10 +132,8 @@ testing windows apply on top of your policies.
 1. On **Scan windows**, under **Overrides**, click **Override windows**.
 2. In **Override scan windows**, choose **Windows to lift** (**Every policy**
    or **One policy**), how long (**For**: 15 minutes to 24 hours), a
-   **Reason** (10 to 500 characters). Click **Override**. From v0.33.1 you confirm it is you
-   with any way you sign in (a passkey or security key, an authenticator code or your
-   password) in the console's re-verification dialog, so an account that signs in with a
-   passkey only can override too.
+   **Reason** (10 to 500 characters). Click **Override**. You confirm it is you
+   with any way you sign in (an authenticator code, your password or your identity provider).
 3. You see **Scan windows overridden**, and the banner **Scan windows are
    overridden** shows on **Scans**, **Runs** and **Scan windows** until it
    ends. **End now** ends it early.
@@ -186,7 +184,7 @@ approved**. You see **Saved "..." and submitted it for approval**, and the
 scan shows the badge **Awaiting approval** and **Waiting for approval** with
 **N more approvals needed**.
 
-From v0.36.3, approving needs access to every target of the scan. An approver
+Approving needs access to every target of the scan. An approver
 without it is told so and can still reject.
 
 Approvers open **Discovery › Scans › Approvals**. The list shows **Awaiting
@@ -243,7 +241,7 @@ opens** with **Check scan windows**, and the task list says **Waiting for scan
 window ..., which never opens: fix the policy.** Change the policies or remove
 those targets from the scan.
 
-From v0.32.0 such a scan can still be saved (a workflow or a single check): the
+Such a scan can still be saved (a workflow or a single check): the
 New scan review counts those targets as skipped, with their own reason and the
 fix, and the wizard saves the scan without running it. Starting it stays refused
 until a policy changes.
@@ -282,7 +280,7 @@ A refused **Run now** creates no run; a refused scheduled run is recorded as
 | `your platform administrator sets scan approval for this organization` (`SCAN_APPROVAL_FORCED`) | The mode is enforced for the installation | Ask the platform administrator |
 | `only an owner or administrator may start an emergency run` | Emergency runs are for owners and admins | Ask one of them |
 | **That code is not valid. Enter the current code from your authenticator app.** | A code sent with an API override is wrong or reused | Enter the current code, or omit it and re-verify |
-| **Confirm it is you** (the re-verification dialog) | The override needs a recent re-verification | Confirm with a passkey, an authenticator code or your password; an organization that asks every time under **Sign-in** asks again for each override |
+| **Confirm it is you** (the re-verification dialog) | The override needs a recent re-verification | Confirm with an authenticator code, your password or your identity provider; an organization that asks every time under **Sign-in** asks again for each override |
 | `a bug-bounty program's testing windows cannot be overridden` | Program windows are never lifted | Wait for the program's window |
 | `an organization can have at most 50 scan window policies` | Policy limit reached | Combine or delete policies |
 | **A selected group, unit, zone, scope entry or program no longer exists. Remove it and save again.** | A target filter points at something deleted | Remove it and save |

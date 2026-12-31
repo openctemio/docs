@@ -62,7 +62,7 @@ server locks it.
 
 ## Keys and trust
 
-**Keys and trust** (in the **General** group, from v0.32.0) lists the installation's keys,
+**Keys and trust** (in the **General** group) lists the installation's keys,
 certificates and signature roots in one place, read-only: the job signer's keys and root, the
 sensor CA, the platform CA, the pairing, content and template signing keys, the organizations'
 SAML certificates, the encryption and fingerprint keys and the keys derived from the encryption
@@ -85,8 +85,7 @@ platform's outbound requests may reach: webhooks, integrations, CI identity issu
 relays and the vulnerability feed mirrors. Everything else on 10.0.0.0/8, 172.16.0.0/12,
 192.168.0.0/16 and fc00::/7 stays blocked. Use it for hosts on your own network, for example
 a self-managed GitLab or a mail relay. Every organization's webhooks, integrations and CI
-connections can reach a range opened here, so open only the hosts the platform needs. From
-v0.32.1 a bug-bounty program's scope file and researcher API never use these ranges: they are
+connections can reach a range opened here, so open only the hosts the platform needs. A bug-bounty program's scope file and researcher API never use these ranges: they are
 read from public addresses only.
 
 - **Set on the server** shows the ranges of `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, read
@@ -114,7 +113,7 @@ every private range, the page says so and the list adds nothing until it is turn
 
 ## Outbound connections
 
-From v0.35.0, **Outbound connections** (in the **General** group) sets how the platform reaches
+**Outbound connections** (in the **General** group) sets how the platform reaches
 outside services: code hosts (GitHub, GitLab, Bitbucket, Azure DevOps), AI providers, Jira,
 scanner and import APIs, webhooks and chat, sign-in providers, and the vulnerability feeds and
 updates. E-mail is not affected: it goes directly to the mail server. Sensors have their own
@@ -216,7 +215,7 @@ not changed. Organizations created by self-service sign-up start with the
 
 ## Social login
 
-**Social login** (from v0.16.0) configures the Google, GitHub and Microsoft buttons
+**Social login** configures the Google, GitHub and Microsoft buttons
 of the organization sign-in page. Per provider: **Client ID**, **Client secret**
 (write-only), **Permissions requested** (empty uses the defaults shown), **Offer on the sign-in
 page**, the **Redirect URI to register** with a copy button, and **Test
@@ -265,7 +264,7 @@ refused until starting limits exist in one of the two places.
 One CAPTCHA protects registration, the request-access form and every sign-in after
 repeated failures, on the organization site and in this console. Without keys only
 the rate limits apply. **Check the secret key** asks Turnstile whether it knows the
-key. From v0.36.3 a new secret is also checked before it is saved: an unknown one is
+key. A new secret is also checked before it is saved: an unknown one is
 refused, and when Turnstile cannot be reached it is saved only with **Save without
 the check**, which the audit log records. Set both keys, or clear both to turn the CAPTCHA off. Changing it needs a
 reason.
@@ -316,8 +315,7 @@ same setting is `GET`/`PUT /api/v1/admin/settings/email-relay`. Sign-in and acco
 security mail always uses this deployment's server. See
 [Email](../configuration/email.md).
 
-The `SMTP_*` environment variables were removed in v0.9.0 (except `SMTP_BASE_URL`);
-a headless install stores the first setting with `bootstrap-admin` and
+There are no `SMTP_*` environment variables (except `SMTP_BASE_URL`); a headless install stores the first setting with `bootstrap-admin` and
 `BOOTSTRAP_SMTP_*`.
 
 ## Legal
@@ -397,22 +395,20 @@ in platform mode, without their own provider. It is a cost and a processor of th
 data, so it is off by default.
 
 - **Offer platform AI** (off: organizations in platform mode cannot run AI triage);
-- **Provider** (Anthropic Claude, OpenAI or Google Gemini, and from v0.36.2 the other choices
-  in [A server or gateway of your own](../user-guide/10-settings-and-integrations.md#ai-server-of-your-own)),
-  **Model** and **API key**. A server at your own address (before v0.36.2 only an
-  **OpenAI-compatible server**) takes a **Base URL** and its key is optional;
+- **Provider** (Anthropic Claude, OpenAI or Google Gemini, and the other choices in [A server or gateway of your own](../user-guide/10-settings-and-integrations.md#ai-server-of-your-own)),
+  **Model** and **API key**. A server at your own address takes a **Base URL** and its key is optional;
 - **Allow private addresses** lets the base URL sit on a private network (10.x,
   172.16-31.x, 192.168.x) and use http, for a self-hosted model. Loopback,
   link-local and cloud-metadata addresses stay refused, and the toggle never
   applies to an organization's own provider;
 - a **model allow-list** limits the platform model;
-- from v0.36.1, **Requests at the same time**: how many questions the model gets at once, for all
-  organizations (1 to 100). Left empty, v0.36.1 uses 5 for a cloud provider and 2 for a server at your
-  own address; from v0.36.2 the connection starts there and finds a number up to 16 by itself. When the
+- **Requests at the same time**: how many questions the model gets at once, for all
+  organizations (1 to 100). Left empty, the connection starts at 5 for a cloud
+  provider and 2 for a server at your own address, and finds a number up to 16 by itself. When the
   key comes from the server's environment, set `AI_PLATFORM_MAX_PARALLEL`;
-- from v0.36.2, under **Advanced**: **Sign-in**, **Requests a minute**, **Requests a minute for each
+- under **Advanced**: **Sign-in**, **Requests a minute**, **Requests a minute for each
   organization**, **Time for an answer, in seconds**, **Certificate authority** and **Extra headers**;
-- **Test** (before v0.36.2 **Test the key**) asks the provider. From v0.36.2 it tests the values on
+- **Test** asks the provider. It tests the values on
   the page before you save them and stores nothing. The saved key and extra headers go only to the
   destination they were entered for: another address, provider, sign-in, certificate authority or
   private-network setting needs them again. A test needs the confirmation of protected actions, once
@@ -420,7 +416,7 @@ data, so it is off by default.
 
 **Allow organizations to use their own provider** (on by default) is a policy of
 its own: organizations may send their findings to their own AI provider with their
-own key (**Organization settings › AI › AI settings**, see
+own key (**Settings › AI › AI settings**, see
 [AI](../user-guide/10-settings-and-integrations.md#ai)). Turning it off stops every
 own provider at its next call; none falls back to the platform key.
 
@@ -435,8 +431,7 @@ AI off stay one-person.
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` on the server lock the
 setting. See [AI triage](../api/ai-triage.md).
 
-From v0.36.1 a super admin can mark a server at your own address set here (before v0.36.2 an
-OpenAI-compatible one) as internal and say who
+A super admin can mark a server at your own address set here as internal and say who
 runs it (**Mark as internal**). Nothing is sent because of the mark. Each organization that uses the
 platform's model then chooses whether it gets real data, and may choose the data level **Restricted**. Another address or provider, or **Remove
 the mark**, ends every organization's choice. Marking needs a reason and a fresh confirmation, and

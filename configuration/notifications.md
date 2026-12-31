@@ -11,10 +11,10 @@ See how it works: [Notification delivery](../how-it-works/remediation/notificati
 
 Notification channels send an organization's events (new findings, SLA
 breaches, approvals, offline sensors and more) to Slack, Microsoft Teams,
-Telegram, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
+Telegram, Mattermost, Discord, email, a Splunk event collector or any HTTPS endpoint. Channels are configured per organization
 in the web console; the operator needs no environment variables for them beyond
 a working [encryption key](environment-variables.md#encryption-keys). A Splunk
-event collector is added on its own page, **Organization settings >
+event collector is added on its own page, **Settings >
 Integrations > Event forwarding**.
 
 Users also get in-app notifications in the console; those need no setup.
@@ -26,7 +26,7 @@ Users also get in-app notifications in the console; those need no setup.
 
 ## Add a channel
 
-1. In the console, open **Organization settings**, **Integrations**, **Notification channels**.
+1. In the console, open **Settings**, **Integrations**, **Notification channels**.
 2. Add a channel, pick the provider, and fill in its settings (below).
 3. Choose the **event types** and **severities** the channel receives, and its **detail level** (see [Detail levels](#detail-levels)).
 4. Use **Send test** to check delivery (tests are limited to one every 30
@@ -40,7 +40,8 @@ shown again; to change one, enter a new value.
 | Provider | Settings | Message format |
 |---|---|---|
 | Slack | Incoming webhook URL | Slack blocks with a colour per severity. |
-| Microsoft Teams | The URL of a Workflows webhook (from v0.35.1, see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
+| Microsoft Teams | The URL of a Workflows webhook (see [Microsoft Teams](#microsoft-teams)) | Adaptive card. |
+| Mattermost, Discord | Incoming webhook URL | The Slack format. For Discord the console adds `/slack` to the address. |
 | Telegram | Bot token and chat ID (`-1001234567890` for a group, or `@channelname`) | Markdown with link buttons. |
 | Email | SMTP relay, sender and recipients (see [Email](#email)) | HTML email. |
 | Webhook | Any HTTPS URL | JSON (see [Webhook payload](#webhook-payload)). |
@@ -66,11 +67,10 @@ Microsoft switched off the old Office 365 connector webhooks
   `*.api.powerplatform.com` and `*.logic.azure.com`.
 
 {: .note }
-> Needs OpenCTEM v0.35.1 or later. Earlier releases show delivered messages as
-> failed and send them again: use an **Email** channel to the
+> We have not tried the webhook on a real Teams channel yet. If **Send test** fails, use an **Email**
+> channel to the
 > [e-mail address of the Teams channel](https://support.microsoft.com/en-us/teams/teams-channels/send-an-email-to-a-channel-in-microsoft-teams)
-> instead. We have not tried the webhook on a real Teams channel yet; if **Send
-> test** fails, use the e-mail address too.
+> instead.
 
 Microsoft's own steps:
 [Send messages in Teams using incoming webhooks](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498).
@@ -99,8 +99,7 @@ Each channel has a **detail level** that decides what leaves the platform (API f
 | Description (at most 600 characters) | | | yes |
 | Secrets, evidence, requests and responses, credentials, owner e-mail, internal IDs | never | never | never |
 
-New channels are **Standard**. Channels created before v0.21.0 became **Full** or **Minimal**;
-switch them to **Standard** if that fits better. The level is applied before the
+New channels are **Standard**. The level is applied before the
 channel's message template, so a template can only use what the channel may send.
 
 Every channel (Slack, Teams, Telegram, e-mail, webhook, Splunk HEC) builds its message from the
@@ -123,7 +122,7 @@ channel list and edit dialog say why until you fix it.
 
 ### Links in messages
 
-From v0.37.0 an address in the title, body or a field of a Slack or Teams message is shown as `https[:]//...` and cannot be
+An address in the title, body or a field of a Slack or Teams message is shown as `https[:]//...` and cannot be
 clicked, as in e-mail and Telegram. The buttons of a message still open OpenCTEM. In an automation, put an address into the
 link field of the step.
 
@@ -158,7 +157,7 @@ control characters are removed and lengths are capped before sending).
 
 ## When a destination changes
 
-From v0.36.1, when someone adds a notification channel, webhook, event forwarding or ticketing
+When someone adds a notification channel, webhook, event forwarding or ticketing
 integration, or changes where it sends data, the organization's other active owners and
 administrators get an in-app notice: who, which integration and the new host (never a full
 address, token, chat id or recipient). Changes by one person within ten minutes are one notice. A
@@ -204,13 +203,13 @@ that caused them, then delivered by a background worker every few seconds. Each
 channel is retried on its own (after 1 min, 5 min, 30 min, 2 h, 6 h, 12 h and
 24 h), so one failing channel does not affect the others, and a channel that got
 the event is not sent it again. A delivery can be sent again from its history
-(`POST /api/v1/integrations/{id}/deliveries/{delivery_id}/redeliver`). **Organization settings**, **Integrations**, **Notification channels** shows the
+(`POST /api/v1/integrations/{id}/deliveries/{delivery_id}/redeliver`). **Settings**, **Integrations**, **Notification channels** shows the
 queue (**Queue**) and each channel's delivery history (**View events**), with the
 result per channel.
 
 ## Network requirements
 
-The API sends notifications itself (from v0.35.0 through the proxy of
+The API sends notifications itself (through the proxy of
 [Outbound connections](../console/settings.md#outbound-connections), if one is set; e-mail never uses
 it), so it needs outbound HTTPS to
 `hooks.slack.com`, your Teams webhook host, `api.telegram.org`, your webhook

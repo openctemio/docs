@@ -25,6 +25,7 @@ severity filters match.
 |---|---|
 | Slack | an incoming-webhook message with blocks |
 | Microsoft Teams | an Adaptive Card to an incoming webhook |
+| Mattermost, Discord | the Slack message, to their incoming webhook |
 | Telegram | a Markdown message through a bot to a chat |
 | Email | an HTML message over the organization's SMTP settings |
 | Generic webhook | a JSON `POST` to any HTTPS URL (below) |
@@ -48,9 +49,8 @@ Delivery rules that apply to every channel:
   when connecting: loopback, link-local, private and cloud-metadata addresses are refused, even if
   DNS changes later. The operator can open private ranges for a receiver on the internal network with
   `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`.
-- **Outbound proxy.** From v0.35.0 webhooks and chat messages can leave through the operator's proxy
-  (`OPENCTEM_EGRESS_PROXY`, else the standard `HTTPS_PROXY`). Email (SMTP) is not proxied. See
-  [Environment variables](../configuration/environment-variables.md).
+- **Outbound proxy.** Webhooks and chat messages leave through the operator's proxy when one is set
+  ([Outbound connections](../console/settings.md#outbound-connections)). Email (SMTP) is not proxied.
 - **Detail level per channel.** `detail_level` (`minimal`, `standard`, the default, or `full`) decides the
   content: minimal sends only the headline, severity, organization and a link back; standard adds the
   asset, what it is, why it matters and the next step; full adds the description. The payload's
@@ -128,8 +128,7 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 Any `2xx` answer is success; anything else, or no answer within 30 seconds, is a failure and is
 retried. Only the first 1 MiB of a response body is read.
 
-Older releases sent `"event_type": "notification"` for every event, and `"test"` with a new id each
-time from a message step of an automation; match the event types instead.
+
 
 ### Verifying generic webhooks
 
@@ -262,7 +261,7 @@ The Splunk channel posts to `<endpoint>/services/collector/event` with
 ## Outbound: ticketing
 
 Jira and GitHub Issues integrations create tickets from findings and remediation campaigns with the
-organization's own credentials (console: **Organization settings > Integrations > Ticketing**). Status changes
+organization's own credentials (console: **Settings > Integrations > Ticketing**). Status changes
 come back through the inbound webhooks below.
 
 An organization with several Jira integrations names one with `integration_id` in the body of
@@ -296,14 +295,14 @@ unsigned or badly signed request is `401`, and nothing is read from it.
 ### Jira
 
 Each Jira integration has its own webhook URL, so no organization id is sent and there is no
-platform-wide secret. In the console open **Organization settings > Integrations > Ticketing**, choose the Jira
+platform-wide secret. In the console open **Settings > Integrations > Ticketing**, choose the Jira
 integration and **Inbound webhook**: the dialog shows the URL and lets you generate a secret
 (shown once) or enter the one you set in Jira. The secret is stored encrypted and never returned.
 In Jira, create a webhook with that URL and secret and four events: **Issue updated**, **Issue
 deleted**, **Comment created** and **Comment updated**. The console steps are in
 [Connect Jira](../user-guide/connect-jira.md#5-bring-jira-status-changes-back).
 
-From v0.36.1 a Jira webhook is optional: with the connection's switch **Changes from Jira** on,
+A Jira webhook is optional: with the connection's switch **Changes from Jira** on,
 OpenCTEM asks Jira for moves of linked tickets every 2 minutes (every 15 minutes when the webhook
 works). See [Ticket two-way sync](../how-it-works/remediation/ticket-sync.md#changes-from-jira-without-a-webhook).
 
@@ -376,6 +375,5 @@ The `/api/v1/webhooks/incoming/` prefix is closed to new routes; inbound webhook
 
 ### SIEM and EDR detections (not available)
 
-The former inbound telemetry route was part of the retired sensor protocol v1. Protocol v2 has no
-telemetry route yet, so pushing SIEM or EDR detections into OpenCTEM is not available. Outbound
+Pushing SIEM or EDR detections into OpenCTEM is not available. Outbound
 delivery to Splunk HEC (above) is available.

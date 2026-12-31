@@ -28,8 +28,7 @@ the maintainers' working reference is
 - One tag publishes every image from the same commit: `{{ site.data.versions.server_image }}`,
   `openctem-web`, `openctem-console` (the platform admin console app),
   `openctem-gateway`, the all-in-one `openctem`, `migrations` and `seed`, all
-  under `ghcr.io/openctemio/` (the `admin-cli` image ended with v0.15.6;
-  `bootstrap-admin` is in the `{{ site.data.versions.server_image }}` image), for amd64 and arm64, signed with
+  under `ghcr.io/openctemio/` , for amd64 and arm64, signed with
   cosign and with SBOMs on the GitHub Release.
 - Run all platform images at the same version.
 
@@ -101,7 +100,7 @@ see [Vulnerability disclosure](../security/vulnerability-disclosure.md).
 ## Where changes are recorded
 
 - **Release notes** on each
-  [GitHub Release](https://github.com/openctemio/openctem/releases) from v0.35.1 on
+  [GitHub Release](https://github.com/openctemio/openctem/releases) 
   ([older ones](upgrade.md#releases-before-v0351)), generated
   from the changelog and grouped as security, behaviour changes, removals,
   deprecations, additions, changes and fixes.
@@ -177,9 +176,7 @@ than the built-in one.
 The feed is signed keyless (Sigstore) by the `release-feed` workflow of `openctemio/openctem`;
 there is no signing key to hold. The platform verifies it offline, with the Sigstore trusted
 root embedded in the release, and accepts only that workflow on `main` or a release tag. The
-published file has the format `openctem.io/release-bundle/v2`: a platform older than v0.19.0
-cannot read it, and keeps the sensor and SDK versions built into its release until it is
-upgraded. The online check goes direct, through the proxy set in
+ published file has the format `openctem.io/release-bundle/v2`. The online check goes direct, through the proxy set in
 [Outbound connections](../console/settings.md#outbound-connections) or on the server, or, in feed relay mode, through a relay sensor ([Feeds](feeds.md)).
 
 Operators see it in the platform console under **Monitoring > Software updates**: the running

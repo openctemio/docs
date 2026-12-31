@@ -98,10 +98,9 @@ sequenceDiagram
    finding as a false positive, with the reason. A proposal is refused for a pentest finding, and
    while another request on the finding waits. The agent can still comment.
 6. **A person decides.** You read the comment and decide about the finding. When it is real, you can also tell the agent
-   to confirm it or to start work on it: the status changes at once. When you or your organization ask to be asked (and
-   always in v0.38.3 and older), the agent gives you a link and the status changes when you choose **Confirm** on that page. A proposal is decided by another person, not by you and not by the agent.
+   to confirm it or to start work on it: the status changes at once. When you or your organization ask to be asked, the agent gives you a link and the status changes when you choose **Confirm** on that page. A proposal is decided by another person, not by you and not by the agent.
 
-**Does a change wait for you?** From v0.38.4 it does not, unless you or your organization chose to be asked. Then you
+**Does a change wait for you?** No, unless you or your organization chose to be asked. Then you
 open a link and confirm the exact change, and the agent sends it again. See
 [When it asks you first](what-your-ai-app-can-do.md#when-it-asks-you-first).
 
@@ -152,8 +151,7 @@ sequenceDiagram
 - **One place for the result.** The agent writes to OpenCTEM only. If it also wrote to the ticket,
   the two could disagree.
 - **A comment stays in OpenCTEM.** It is not copied to the ticket.
-- **The ticket follows** when **Finding moves, ticket follows** is on for the connection (from
-  v0.36.1, off by default). For a false positive, Jira has no standard status: name yours in a
+- **The ticket follows** when **Finding moves, ticket follows** is on for the connection (off by default). For a false positive, Jira has no standard status: name yours in a
   published [field mapping](connect-jira.md#3-map-fields-optional).
 - **A ticket never closes a finding.** Done in Jira claims a fix. A retest, a scan or a reviewer
   confirms it. Turn on **Changes from Jira** for this direction.

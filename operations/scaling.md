@@ -54,8 +54,7 @@ CPU and memory, and use the knobs below.
 | `SERVER_REQUEST_TIMEOUT` | `30s` | Long reports or exports time out. |
 
 With Docker Compose, set the `DB_*` and `INGEST_*` names of this table in `.env`
-from v0.36.0 on. In earlier releases `.env` does not pass them to the API: see
-[Sizing](../install/sizing.md#docker-compose).
+([Sizing](../install/sizing.md#docker-compose)).
 
 ## Web console and platform console
 

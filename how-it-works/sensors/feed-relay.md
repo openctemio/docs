@@ -86,6 +86,7 @@ sequenceDiagram
 
 ## Related
 
+- [Feed relay, step by step](../../operations/feed-relay-guide.md): set one up, for each situation
 - [Shared sensors](../../sensors/shared-sensors.md)
 - [Shared sensors and zones](shared-sensors-zones.md)
 - [Air-gapped sensors](../../airgap/sensors.md)

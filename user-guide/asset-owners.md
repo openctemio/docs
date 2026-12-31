@@ -57,7 +57,7 @@ yet, so choosing it fails with **Failed to add owner** (see
 
 ## See the assets you own
 
-From v0.36.2 the asset list's **Views** menu has the view **Mine**. It lists the
+The asset list's **Views** menu has the view **Mine**. It lists the
 assets on which you are a primary or secondary owner by name, with the list's
 usual columns and filters. A team's ownership and the other owner types do not
 count. **My work** shows **Assets I own** with the count when you may read assets
@@ -120,10 +120,10 @@ When nothing is left you see **Nothing needs attention here**.
 
 ## Confirm that you still own an asset
 
-From v0.35.0 the owners of crown jewels and of public assets rated critical or
+The owners of crown jewels and of public assets rated critical or
 high are asked now and then whether the asset is still theirs. This is on by
 default. An owner of the organization or an administrator turns it off with
-**Ask owners to confirm** (**Organization settings › Findings and assets › Asset
+**Ask owners to confirm** (**Settings › Findings and assets › Asset
 lifecycle**, section **Owner confirmation**), and sets how long an answer lasts
 with **Every N days**, from 30 to 730 (180 by default). Each person who owns such
 an asset gets one notification in the app that names the assets, and one reminder
@@ -191,7 +191,7 @@ An assignment rule sends each new finding that matches its conditions to a
 team. Rules never assign people or assets, and they do not change who can see
 a finding: the data scope still applies.
 
-1. Open **Organization settings › People › Teams** and select the
+1. Open **Settings › People › Teams** and select the
    **Assignment rules** tab (`/settings/teams?tab=assignment-rules`).
 2. Click **Create rule**. In **Create assignment rule**, fill in:
    - **Name** (2 to 200 characters), for example `Critical findings to

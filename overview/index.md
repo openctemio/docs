@@ -143,7 +143,7 @@ These pages describe what ships in the current release ({{ site.data.versions.pl
 | Known false positives that hold across scanner engines, a second person for decisions where the organization asks for one, and data-flow traces on SAST findings | |
 | Static analysis with opengrep and the signed OpenCTEM rules pack, on sensors and in CI | |
 | Content packs delivered to sensors by digest, with file-level deltas | Built-in scanners that run the packs the platform delivers (today [sensors fetch that content themselves](../sensors/content-delivery.md#what-a-sensor-scans-with-today)) |
-| Content catalog: signed content packages installed, pinned and rolled back from offline bundles (**Organization settings > Tools and sensors > Content catalog**) | Delivering installed catalog packages to sensors |
+| Content catalog: signed content packages installed, pinned and rolled back from offline bundles (**Settings > Tools and sensors > Content catalog**) | Delivering installed catalog packages to sensors |
 | Automatic coverage: a coverage policy per asset type and a ledger of when each asset was last checked for each kind of test, with gap alerts | |
 
 The design documents (RFCs) and the roadmap live in the

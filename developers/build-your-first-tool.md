@@ -73,8 +73,8 @@ Open `tool.yaml` and narrow what the scaffold filled in from the capability:
   `rate` (requests per second) with `"x-octm-common": "rate"`, so the platform's limits and the
   sensor's rate cap reach it.
 
-`openctem tool validate .` checks the result. Every error names the field as a JSON pointer and,
-from SDK v0.38.0, the fix (`did you mean "misconfiguration"?`).
+`openctem tool validate .` checks the result. Every error names the field as a JSON pointer  and
+says the fix (`did you mean "misconfiguration"?`).
 
 ## 5. Write the check
 
@@ -135,10 +135,9 @@ openctem tool test .                   # self-tests and protocol checks
 openctem tool test --capability --scope --fuzz 30s .
 ```
 
-- **Fixtures.** From SDK v0.38.0 the scaffold's fixture asks the kit to serve a
+- **Fixtures.** The scaffold's fixture asks the kit to serve a
   canned HTTP response on loopback (`"serve"` in `fixtures/task.json`, targets written as
-  `{{fixture.url}}`), so self-tests never reach a host on the internet. With an older scaffold,
-  point the fixture's target at a local server yourself.
+  `{{fixture.url}}`), so self-tests never reach a host on the internet.
 - **`--capability`** runs the capability's own suite on local fixtures (for `vuln.templates@1`:
   an app exposing `/.git/config` and `/.env`).
 - **`--scope`** gives the tool one target while another address listens nearby. Any connection
@@ -213,7 +212,7 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
 
 1. **It joins your catalog.** Once the sensor reports the tool, open the sensor (**Discovery >
    Sensors**), tab **Manifest**: the tool is listed with its contract, its descriptor digest and
-   its options. It also appears under **Organization settings > Tools and sensors > Tools**, enabled. Nothing in the
+   its options. It also appears under **Settings > Tools and sensors > Tools**, enabled. Nothing in the
    platform has to change.
 2. **Allow it to run.** A tool your operator installed is **unverified** and runs as **T2**
    (intrusive), whatever tier it asks for. The sensor must be **Trusted** and its grant must
@@ -236,13 +235,5 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
 | A step does not pick the tool | The step's error names each tool it skipped and why (`NO_MATCHING_TOOL`), for example a param the tool does not take |
 | A task failed | Open the run, then **Tasks**, then **Logs**: the tool's log lines and the outcome with its error class (`target_unreachable`, `invalid_input`, `refused_by_policy`, ...) |
 
-## Version notes
 
-| Feature | Needs |
-|---|---|
-| `openctem tool init/validate/run/test/diff/describe` | sdk-go v0.34.0 or later |
-| Release binaries, `openctem version`, errors that name the fix, kit-served fixtures | sdk-go v0.38.0 or later |
-| Tools join the organization's catalog | platform v0.9.6 or later |
-| `tools manifests` lists operator-installed tools | sensor releases after v0.23.2 |
-| Capability steps offer declared tools | platform releases after v0.14.0 |
 {% endraw %}

@@ -25,7 +25,7 @@ curl --cacert ca/openctem-root-ca.crt https://ctem.example.com/health
 docker compose exec gateway wget -qO- http://api:8080/ready
 ```
 
-- From v0.38.3 `db-check` stops the start when the database has a migration this release does not ship, which happens
+- `db-check` stops the start when the database has a migration this release does not ship, which happens
   after going back to an older release. Nothing is changed: see `docker compose logs db-check` and start the newer
   release again.
 - The one-shot jobs `gateway-init`, `datastore-tls`, `db-check`, `db-roles`, `migrate` and
@@ -41,19 +41,18 @@ docker compose exec gateway wget -qO- http://api:8080/ready
 | `failed to load configuration` with `... is required` or `... must be ...` | A missing or invalid setting. In production several settings are enforced. | Fix the variable named in `error`. See [Production checks](../configuration/environment-variables.md#production-checks). |
 | `retired environment variables are set and no longer read: AGENT_...` | A pre-sensor variable name. | Rename it as the message says (`AGENT_` to `SENSOR_`). |
 | `AUTH_JWT_SECRET is a known development default` / `APP_ENCRYPTION_KEY is the docker-compose default` | A published example secret outside `APP_ENV=development`. | Generate real values (`openssl rand -hex 64` / `openssl rand -hex 32`). Changing the encryption key on an existing database needs a [key rotation](backup-restore.md#rotating-the-encryption-key). |
-| The start stops and the log names `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY` | From v0.35.0 the API reads its outbound proxy from these variables, and the value is not a proxy URL. | Correct it (`http://`, `https://` or `socks5://`, host and port, no path), or remove it. |
+| The start stops and the log names `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY` | The API reads its outbound proxy from these variables, and the value is not a proxy URL. | Correct it (`http://`, `https://` or `socks5://`, host and port, no path), or remove it. |
 | `KEYCLOAK_BASE_URL must be set in production` | `AUTH_PROVIDER` is `oidc` or `hybrid` (the default is `local`) without a Keycloak URL. | Set `AUTH_PROVIDER=local`, or set the Keycloak variables. |
 | `FINGERPRINT_KEY is required when APP_ENV="production"` (or `must be at least 32 characters`) | The secret that keys the identity of secret findings is missing or short. | Generate one with `openssl rand -hex 32`. On an installation that already stores secret findings set it to the current `APP_ENCRYPTION_KEY` value, and never change it afterwards. |
-| `ADMIN_AUDIT_SINK is set, but its feature is provided by an extension in this release and this build has none that declares it: unset it, or run a build that includes it` (or the same with another `ADMIN_AUDIT_SINK_*` name) | From v0.22.0 this build does not support the `ADMIN_AUDIT_SINK*` settings and refuses to start while one is set. | Unset every `ADMIN_AUDIT_SINK*` variable: `.env` and override files (Compose), the env file (all-in-one), `api.extraEnv` and `api.extraEnvFrom` (Helm), `openctem_admin_audit_sink` (the Ansible kit). See [Upgrading](upgrade.md#from-v021-to-v022). |
-| `MANAGED_SERVICE in production requires the off-box administrators' audit sink` | A release from v0.11 to v0.21 with `MANAGED_SERVICE=true` and no `ADMIN_AUDIT_SINK`. | Upgrade to v0.22.0 or later, which has no such requirement, or unset `MANAGED_SERVICE` on a self-managed installation. |
+| `ADMIN_AUDIT_SINK is set, but its feature is provided by an extension in this release and this build has none that declares it: unset it, or run a build that includes it` (or the same with another `ADMIN_AUDIT_SINK_*` name) | This build does not support the `ADMIN_AUDIT_SINK*` settings and refuses to start while one is set. | Unset every `ADMIN_AUDIT_SINK*` variable: `.env` and override files (Compose), the env file (all-in-one), `api.extraEnv` and `api.extraEnvFrom` (Helm), `openctem_admin_audit_sink` (the Ansible kit). See [Upgrading](upgrade.md#from-v021-to-v022). |
 | `database schema check failed — refusing to start` | Migrations did not run, failed (dirty), or the database predates the migration baseline. | See [Migrations](#migrations). |
 | `failed to connect to database` | Host, credentials, or TLS (`DB_SSLMODE`). | Check `DB_*`; production refuses `DB_SSLMODE=disable`. |
 | `failed to connect to redis` | Host, password, or TLS. | Check `REDIS_*`; production requires TLS and a 32+ character password. |
-| `jira webhook preflight: connected Jira integrations have no webhook secret` (warning) | A connected Jira integration without a webhook secret; its inbound webhooks are refused. | The organization sets the secret in **Organization settings > Integrations > Ticketing > Inbound webhook**. |
+| `jira webhook preflight: connected Jira integrations have no webhook secret` (warning) | A connected Jira integration without a webhook secret; its inbound webhooks are refused. | The organization sets the secret in **Settings > Integrations > Ticketing > Inbound webhook**. |
 
 ## Migrations
 
-Since v0.16.0 the migration runner (`openctem-migrate`) records every applied
+The migration runner (`openctem-migrate`) records every applied
 migration in `schema_migrations_applied`; `schema_migrations` keeps one row, a
 fence version while the database is clean, or the failed migration's version and
 `dirty = t`. Read the state:
@@ -126,14 +125,14 @@ every migration; elsewhere run `least-privilege-roles.sql` again with `admin_use
 | `401 Session has expired` soon after sign-in | Clock skew between hosts, or a short `SESSION_TIMEOUT_MINUTES`. | Sync time (NTP); check the setting. |
 | An account is locked | `AUTH_MAX_LOGIN_ATTEMPTS` failures within the lockout window. | Wait for `AUTH_LOCKOUT_DURATION` (default 15 minutes). |
 | No user can sign in on a new install | No accounts exist yet. | Create them with [`bootstrap-admin`](../install/first-admin.md). |
-| A platform administrator lost the authenticator or password | The platform console requires the password and a second factor (an authenticator code or a security key). | Another platform administrator (for example the break-glass one) resets the credentials in the platform console, under **Security > Administrators**. |
+| A platform administrator lost the authenticator or password | The platform console requires the password and a second factor (an authenticator code or a security key). | Another platform administrator (for example the break-glass one) resets the credentials in the platform console, under **Security and audit > Administrators**. |
 | A break-glass administrator cannot sign in on the organization site | By design: a break-glass account is refused there with the same answer as a wrong password, and the API logs `alert=break_glass_main_site_sign_in`. | Sign in at the [platform console](../install/first-admin.md#sign-in). |
-| The platform console does not open on `https://<host>:8443` from another computer | From v0.34.0 Compose publishes the console's port on the server itself only. | Use an SSH tunnel, or set `OPENCTEM_ADMIN_BIND` to a private or VPN address of the server ([Docker Compose](../install/docker-compose.md#platform-console)). |
+| The platform console does not open on `https://<host>:8443` from another computer | Compose publishes the console's port on the server itself only. | Use an SSH tunnel, or set `OPENCTEM_ADMIN_BIND` to a private or VPN address of the server ([Docker Compose](../install/docker-compose.md#platform-console)). |
 | The platform console answers `403` | Your address is outside the console's allowed networks (`OPENCTEM_ADMIN_ALLOWED_CIDRS`, private ranges by default), or a proxy in front is not in `OPENCTEM_TRUSTED_PROXIES`. The page says which. | Reach it from an allowed network (VPN), widen the list, or list the proxy. |
 | Signed out of the console after a few minutes | Console sessions end after 15 minutes without use and 8 hours at most; an administrator holds at most 3 sessions, and opening a fourth ends the oldest. | Sign in again. Page refreshes in an idle tab do not count as activity. |
 | A console change fails with `401` right after an upgrade or restart | The session-bound CSRF token no longer matches (a different `AUTH_JWT_SECRET`, or a console tab open across an upgrade). | Reload the page, or sign in again. With several API replicas every one must hold the same `AUTH_JWT_SECRET` ([Scaling](scaling.md#the-consoles-csrf-key-must-be-shared)). |
 | A console change fails with `503 AUDIT_UNAVAILABLE` | A platform administrator's write is recorded before it runs; the audit log could not be written, so nothing changed. | Check the database and the API log, then repeat the change. |
-| A console change fails with `428 SECOND_APPROVAL_REQUIRED` | The action needs a second platform owner ([four-eyes approvals](../security/hardening.md#four-eyes-approvals)). | Ask for approval in the dialog; the other platform owner approves under **Security > Approvals**; then repeat the action within 24 hours. |
+| A console change fails with `428 SECOND_APPROVAL_REQUIRED` | The action needs a second platform owner ([four-eyes approvals](../security/hardening.md#four-eyes-approvals)). | Ask for approval in the dialog; the other platform owner approves under **Security and audit > Approvals**; then repeat the action within 24 hours. |
 
 ## Users see no assets or findings
 
@@ -180,13 +179,20 @@ in [Sensors: troubleshooting](../sensors/troubleshooting.md).
 
 ## Vulnerability data banner
 
-Every user sees "Vulnerability data has not been loaded yet", "Vulnerability data is
-out of date" or "The platform has not been able to check its vulnerability data
-recently": the platform does not receive the signed vulnerability feed (the CVE
-catalog, CISA KEV and EPSS). Open the platform console, **Sensors and scanning > Threat
-intelligence**, and follow
-[Set up the vulnerability feed: Troubleshooting](vulnerability-feed-setup.md#troubleshooting),
-which maps each banner, state and error code to its cause and fix.
+"Vulnerability data has not been loaded yet", "Vulnerability data is out of date" or "The
+platform has not been able to check its vulnerability data recently": the platform does not
+receive the signed vulnerability feed (the CVE catalog, CISA KEV and EPSS). In the platform
+console, open **Sensors and scanning > Threat intelligence**:
+
+- **The server reaches the internet:** under **Feed delivery**, choose **Direct**, then **Sync now**
+  on the **Vulnerability bundles** card. There is nothing to install.
+- **It does not:** on the platform server, run `sudo openctem-relay-command` (installer kit) or
+  `./openctem relay-command` in the `deploy` folder (Docker Compose), and paste the block it
+  prints on a host that has internet access. If **Feed delivery** still shows Direct after that,
+  choose **Relay** and **Save**.
+
+Every message, its cause and its fix:
+[Set up the vulnerability feed](vulnerability-feed-setup.md#troubleshooting).
 
 ## Disk full
 
@@ -208,14 +214,5 @@ user or organization name, no key, and masked logs. See
 ./support.sh bundle    # openctem-support-<time>.tar.gz
 ```
 
-On v0.23.0 or older, collect the raw files:
-
-```bash
-docker compose ps -a > report-ps.txt
-docker compose images > report-images.txt
-docker compose logs --since 1h api web gateway migrate > report-logs.txt
-```
-
-Review the raw files before sharing them: raw logs contain email addresses, host names
-and IP addresses. Never share `.env`. Report security issues privately, as
+Raw logs contain email addresses, host names and IP addresses: share the bundle instead. Never share `.env`. Report security issues privately, as
 described in [Vulnerability disclosure](../security/vulnerability-disclosure.md).

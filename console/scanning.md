@@ -80,7 +80,7 @@ tabs, **Policy** and **Blocked names**.
 **Sensors and scanning > Platform sensors** lists the sensors the platform
 itself owns. Organizations never see them by name. The page does not depend on the
 shared scanning switch: while shared scanning is off it says that
-sensors connected now serve platform roles (passive discovery, the AI worker) and
+sensors connected now serve platform roles (feed relay, passive discovery, the AI worker) and
 start scanning for organizations only when shared scanning is turned on.
 
 ![The Platform sensors page: Enroll a sensor, two platform sensors with their status and version, and the Platform scan zones section]({{ site.baseurl }}/assets/images/console/platform-sensors.png)
@@ -91,7 +91,8 @@ The page holds:
 - **Enroll a platform sensor**, which issues a single-use enrollment token (an optional
   name and a lifetime of 5 to 60 minutes); start the sensor with
   [`SENSOR_INSTANCE_ENROLLMENT_TOKEN`](../sensors/settings.md#SENSOR_INSTANCE_ENROLLMENT_TOKEN) set to it and it pairs with its own key as a
-  sensor of this instance, with no organization and the least-privilege grant;
+  sensor of this instance, with no organization and the least-privilege grant. For a feed relay
+  use the command under [Feed delivery](#feed-delivery) instead;
 - the **sensor list**, with pause and retire;
 - the **instance scan zones** (the private address ranges platform sensors may reach).
 
@@ -125,7 +126,7 @@ Scans skip assets that no active mapping covers.
 
 **Content packs** are the templates, rules and wordlists the platform ships to
 sensors. **Add pack** (upload an archive, tar or tar.gz up to 128 MiB, or import
-from a URL with its expected digest; from v0.36.1 upload only when feeds come through a relay sensor) lints the files, leaves out the ones that
+from a URL with its expected digest; upload only when feeds come through a relay sensor) lints the files, leaves out the ones that
 fail, flags suspected secrets for your acknowledgement, classifies the pack and
 signs it; sensors run only signed packs. A pack is delivered through a
 **channel**: **Point {channel} here** rolls a version out to the sensors on that
@@ -136,7 +137,7 @@ admin, a fresh code and a reason.
 ## Content catalog
 
 **Content catalog** is the instance's signed catalog of rules, templates, sensors
-and other packages that organizations install from (under **Organization settings › Scanning** in the organization app).
+and other packages that organizations install from (in the organization's **Settings › Tools and sensors › Content catalog**).
 
 ![The Content catalog page: Publish a package and Import a bundle, the signed packages with their type and version, and the Trust section]({{ site.baseurl }}/assets/images/console/content-catalog.png)
 *Figure: Scanning, Content catalog.*
@@ -174,14 +175,13 @@ the card shows **Running**, the page refreshes every two seconds meanwhile, and 
 message reports each feed's real outcome. A feed runs once at a time across servers;
 a feed that is off or not configured is not started, and a second request within 15
 seconds is refused. Turning a feed on or off needs the same roles and a
-confirmation. From v0.36.3 turning a feed off always asks first, because it stops
+confirmation. Turning a feed off always asks first, because it stops
 the updates of every organization.
 
-KEV and EPSS arrive only inside the signed vulnerability release: from v0.24.0 the
-platform never calls CISA or FIRST, and the former "Where KEV and EPSS come from"
-setting is gone. **Sync now** on the KEV or EPSS card imports the newest release. While
+KEV and EPSS arrive only inside the signed vulnerability release: the
+platform never calls CISA or FIRST. **Sync now** on the KEV or EPSS card imports the newest release. While
 any of the three feeds is out of date or was never loaded, users are told and
-the administrators are alerted (from v0.36.3 the console shows one line on Threat
+the administrators are alerted (the console shows one line on Threat
 intelligence, an item under **Needs attention** and a small mark in the header
 instead of a red box on every page); setup and every error code:
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
@@ -203,7 +203,11 @@ the last good import, the feed age, the round in progress and why a feed is stal
 sensor whether it is online and the bytes it relayed in the last 24 hours, and the alerts sent
 to administrators. **Switch to direct now** (confirmed, audited) is the escape hatch; the
 platform never falls back on its own. A new Compose install with the bundled sensor starts in
-relay mode; an existing installation stays direct until you choose. Setup, reasons and alerts:
+relay mode; an existing installation stays direct until you choose.
+
+To add a relay on another host, run one command on the platform server and paste the block it prints:
+`sudo openctem-relay-command` (installer kit) or `./openctem relay-command` in the `deploy` folder
+(Docker Compose). **Issue token** on the Platform sensors page is not for relays. Setup, reasons and alerts:
 [Feeds](../operations/feeds.md#feed-relay-no-outbound-access-from-the-platform).
 
 ### Vulnerability feed address

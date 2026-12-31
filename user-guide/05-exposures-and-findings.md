@@ -216,20 +216,16 @@ the last page it can answer and **Last page** stays off. A page that is still
 too deep says so and offers **Go to page 1**. Narrow the filter to reach older
 findings.
 
-The findings list, its filters, the table controls, the bulk bar and saved views
-are translated into English and Vietnamese.
-
 ### Columns and badges
 
-From v0.36.1 the default columns are **Priority**, the title, **Severity**,
+The default columns are **Priority**, the title, **Severity**,
 **Status**, **Due / SLA** and **Why**. **Why** says the first part of the reason
 for the priority; the whole reason is its tooltip. **Location** (the asset),
 **Signals and EPSS**, **Source** and **Created** are under **Display**, where
 columns are listed by name. While **Location** is hidden, the line under the
 title names the asset first. On a narrower screen the table drops
 **Signals and EPSS**, then **Why**, then **Due / SLA**, then **Severity**, so the
-title keeps its room. In v0.35.x **Location** and **Signals and EPSS** show by
-default and there is no **Why** column. The choice of columns and the row
+title keeps its room. The choice of columns and the row
 density stay in the page link and are saved with a view.
 
 Every row is one line. The title cell shows the title and then the finding's id
@@ -237,22 +233,24 @@ Every row is one line. The title cell shows the title and then the finding's id
 in its tooltip. **Location** is the asset name; the path or URL on the asset is
 in its tooltip. **Due / SLA** is the time left ("In 5 d") while on track, and a
 coloured pill when at risk or late ("3 d overdue"). Click a row to open the
-drawer, which shows everything a cell cuts. On a phone, each card shows the
-title, the asset and the place on it, the id and the time left. From v0.37.0 the
-card starts with the priority, the severity and the time left.
+drawer, which shows everything a cell cuts. On a phone, each card starts with the
+priority, the severity and the time left, then the title, the asset and the
+place on it, and the id.
 
 **Whose turn it is.** Under its status a finding says what it waits for: **Waiting
 for review**, **Waiting for a fix**, **Waiting for approval**, or that it is being
 retested. **No assignee yet** means that nobody was given it. The list has the
 filter **Whose turn** and a column of that name, which you turn on under
 **Display**. The person a finding is assigned to is its **Assignee**, on its page,
-in the filters and in the CSV file. Before v0.38.2 the page said **Fixer**, and
-the filter and the CSV header said **Assigned to**.
+in the filters and in the CSV file.
 
-The list shows **10,000+** when more findings match. Up to 10,000 the number is
-exact.
+**Who checks it.** A finding can also have a reviewer: the person who decides whether it is real and
+whether the fix holds. Whoever makes the first decision on a finding becomes its reviewer. The change is on the
+finding's **Activity**, and the CSV file has the columns **Reviewer** and **Triaged by**. In
+the filter box, `reviewer=me` shows yours and `reviewer=nobody` the free ones. Being the reviewer gives no
+access. Set another reviewer through the API (`PUT /api/v1/findings/{id}/reviewer`).
 
-From v0.37.0 findings of the same priority and severity come in the order they are due, overdue and nearest first (API:
+Findings of the same priority and severity come in the order they are due, overdue and nearest first (API:
 `sort=open_sla_deadline`). The export and search follow the same order.
 
 Wherever a finding is named outside the console (the export, Jira summaries and
@@ -319,7 +317,7 @@ In the grouped view:
 
 A scan can run into a target that is limiting it: an edge protection page, a rate limit, a
 site that answers every path alike. A finding matched on such an answer may be the limit page
-and not the application. From v0.23.0 the platform **holds** the findings a scan command first
+and not the application. The platform **holds** the findings a scan command first
 saw on a host its result names as throttled, blocked, edge protected, at the rate floor or
 answering every path alike. A held finding is kept with its evidence and listed, and a person can
 still open, triage, assign or ticket it by hand, but until it is checked it stays out of:
@@ -335,8 +333,7 @@ still open, triage, assign or ticket it by hand, but until it is checked it stay
 At most one notice per scan command, `finding_held_critical` (on by default for new
 integrations), says how many critical findings that command held.
 
-A finding has a **verification state**: `unchecked` (the default, and every finding that existed
-before v0.23.0), `held`, `verified` or `not_reproduced`. A held finding has one or more
+A finding has a **verification state**: `unchecked` (the default), `held`, `verified` or `not_reproduced`. A held finding has one or more
 **hold reasons**: `target_throttled` is set today; `edge_block_page`, `throttled_response`,
 `soft_404`, `timing_based` and `oob_weak` are reserved. A held sighting never downgrades a finding
 that was already there or was verified.
@@ -359,7 +356,7 @@ The **Awaiting verification** button opens the verify view: fixes marked
 "Vulnerability still present"); rejected findings go back to the assignee as In
 progress.
 
-From v0.29.0, verifying is recorded and needs a second person:
+Verifying is recorded and needs a second person:
 
 - A verify (`POST /api/v1/findings/{id}/verify`) saves who verified and when,
   writes a `finding.verified` audit entry and a timeline entry. It works only
@@ -428,7 +425,7 @@ itself:
 | <kbd>A</kbd> | **Request risk acceptance** (needs approval and an end date) |
 | <kbd>O</kbd> | **Assign** |
 | <kbd>M</kbd> | **Add to task** (offers to move the finding when it is already in an active task) |
-| <kbd>R</kbd> | **Retest** (from v0.36.3 it asks first, and is off with the reason when a retest would not run) |
+| <kbd>R</kbd> | **Retest** (it asks first, and is off with the reason when a retest would not run) |
 | <kbd>S</kbd> | **Skip** |
 | <kbd>E</kbd> | **Evidence** |
 | <kbd>Q</kbd> | Show or hide the queue |
@@ -455,7 +452,7 @@ suggestion** only fills the false-positive request form, and you send it.
 
 ### Practices: vulnerabilities and compliance
 
-From v0.21.0 every finding has a **practice**, the program that triages it, derived when it is
+Every finding has a **practice**, the program that triages it, derived when it is
 written from its type, source, tool and asset: `aspm` (code and dependencies), `infra`,
 `external`, `cloud`, `compliance`, `offensive`, `identity`, `runtime` or `other`. `compliance`
 means exactly a benchmark check result.
@@ -475,12 +472,10 @@ means exactly a benchmark check result.
   medium; level 2 or 3: low; a warning: low), raised one band on a crown jewel, a critical asset
   or in production, and is never P0 or P1 by itself; exploitation signals do not apply. Filter on
   `compliance_level` and `compliance_result`.
-- **Their own SLA.** SLA policies apply either to vulnerabilities or to compliance (Settings >
-  SLA policies); compliance findings follow only compliance policies (platform defaults P1 30,
+- **Their own SLA.** SLA policies apply either to vulnerabilities or to compliance (**Settings > Findings
+  and assets > SLA policies**); compliance findings follow only compliance policies (platform defaults P1 30,
   P2 90, P3 180 days) and leave vulnerability dashboard figures.
-- **Existing installations:** findings stored before v0.21.0 read as practice `other` and keep
-  their old compliance severity until an operator runs the commands in the upgrade guide
-  ([From v0.20 to v0.21](../operations/upgrade.md)).
+
 
 ## A single finding
 
@@ -531,10 +526,10 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
   findings;
   needs `findings:write`). See [Validation](07-validation.md#re-verify-a-finding).
 - **AI triage** (when the AI triage module is on and AI is configured): asks for
-  an assessment; the result appears as **AI analysis** on the Overview tab. From
-  v0.37.0 the page says whether the question waits (with how many ahead, when known),
+  an assessment; the result appears as **AI analysis** on the Overview tab. The
+  page says whether the question waits (with how many ahead, when known),
   is being worked on or is on hold and why, and everybody who may open the finding reads the answer.
-- The **AI work** page lists the findings you asked the AI about, from v0.37.0. When the answer differs from the finding,
+- The **AI work** page lists the findings you asked the AI about. When the answer differs from the finding,
   **Keep it as it is** notes that you looked and changes nothing on the finding.
 - **Ask about this** in the **⋯** menu, when your organization has [Ask](ask.md) on.
 - The **⋯** menu: **Copy link**, **Create ticket** and **Mark as duplicate**
@@ -551,7 +546,7 @@ issue**), then who found it ("Found by Vulnerability scan (nessus)"), the CVE
 the default branch first, then the protected ones (marked **protected**).
 Each branch reads **Open**, **Fixed** with the date, or **Not scanned since**
 a date: the branch was not scanned for longer than your organization's
-setting (30 days by default; **Organization settings › Findings and assets › Branch
+setting (30 days by default; **Settings › Findings and assets › Branch
 status**), so its state there is unknown. When the default branch is fixed
 but a protected branch still has the finding, a line says so, for example
 "Fixed on main, still on release/1.x". The finding stays open until every
@@ -563,7 +558,7 @@ To list every finding that is fixed on the default branch but still open on
 a protected branch (the fixes to carry over to a release line), add the
 filter **Fixed on default, open on a protected branch**.
 
-**What an AI did for a person.** From v0.37.0 a change or comment that an AI application, an AI agent or an API key made
+**What an AI did for a person.** A change or comment that an AI application, an AI agent or an API key made
 for somebody names both in the history ("Le Ha, via Claude") with a mark: **AI agent**, **AI application**, or **AI
 application, not verified** when only the application itself says who it is. The filter **AI took part** (**Add filter**,
 **Work**) lists such findings.
@@ -705,7 +700,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - You start watching when you comment, change the status of one finding or claim
   its fix, are assigned it, or request an approval on it. A bulk status change
   subscribes nobody. Stopping on one finding always wins over starting again.
-  **Organization settings › You › Notifications › Watch what I take part in** (on by
+  **Settings › You › Notifications › Watch what I take part in** (on by
   default) turns the automatic start off; the bell still works.
 - **Add** (for people who may assign findings) adds up to 10 watchers at once, all
   or none; the picker lists only members who can read the finding. A finding has
@@ -715,7 +710,7 @@ added, was assigned, and so on), the owners of the asset as context, and a
 - Notifications to a watcher say "Finding assigned" instead of "You have been
   assigned", and notifications about the same finding that come within 10 minutes
   fold into the unread one instead of adding rows.
-- Offboarding a member removes their watches.
+- Removing a member from the organization removes their watches.
 
 **Retest** (needs the verify permission) re-checks a finding the way what
 raised it allows, and the button's tooltip says how:
@@ -799,7 +794,7 @@ scored** for the transparent priority score (see
   finding's evidence (added, removed, re-roled or reordered) raises its evidence
   version, which a pentest write-up uses to say when it is out of date (see
   [Pentest findings](07-validation.md#write-a-finding)).
-  From v0.36.4 only the secret value in evidence is hidden: the next parameter, form
+  Only the secret value in evidence is hidden: the next parameter, form
   field or page element stays readable. A value nobody can reveal says so beside it.
   For a leaked secret the page keeps the name beside the hidden value, marks a private
   key as `[hidden, 24 lines]`, shows up to 5 lines above and 5 below once the CI runner
@@ -870,7 +865,7 @@ stateDiagram-v2
 | `new` | open | The first report from a scan, an import or an integration; or the platform when the suppression rule that closed a finding is deleted or expires. |
 | `confirmed` | open | A person; or the platform when a closed finding is seen again, a retest finds it still vulnerable, an accepted risk expires, or a re-scan reports another taint source for a false positive or accepted risk. |
 | `in_progress`, `fix_applied` | in progress | A person, or a Jira or GitHub issue linked to the finding. |
-| `resolved` | closed | A person with the verify permission, a passing retest (from v0.33.1 it follows the organization's closing mode unless the organization saved `auto_resolve` through `/api/v1/organization/settings/retest`: a saved `false` keeps the finding waiting for a person), or a scan that no longer sees it (`INGEST_COVERAGE_AUTO_RESOLVE=enforce`, the default from v0.33.1; `dry_run` only records what it would resolve). |
+| `resolved` | closed | A person with the verify permission, a passing retest (it follows the organization's closing mode unless the organization saved `auto_resolve` through `/api/v1/organization/settings/retest`: a saved `false` keeps the finding waiting for a person), or a scan that no longer sees it (`INGEST_COVERAGE_AUTO_RESOLVE=enforce`, the default; `dry_run` only records what it would resolve). |
 | `false_positive`, `accepted` | closed | An approved request, or an approved [suppression rule](08-mobilization.md#exceptions). |
 | `duplicate` | closed | A person. |
 | `draft`, `in_review` | open, hidden | Pentest findings before publication; left out of dashboards and the open findings list. |
@@ -951,7 +946,7 @@ applied) can be marked `accepted`, through an exception request
 ### Sub-statuses and your own lifecycle
 
 An organization can add its own labels inside each status and its own rules for
-moving between them, under **Organization settings › Findings and assets › Finding lifecycle** (needs the
+moving between them, under **Settings › Findings and assets › Finding lifecycle** (needs the
 **Manage Finding Lifecycles** permission). A label never changes what a metric,
 an SLA or an export counts: they keep reading the status.
 
@@ -989,13 +984,13 @@ an SLA or an export counts: they keep reading the status.
   timeline, and the CI gate refuses an acceptance that has no end. Accepted
   findings that had none when the platform was upgraded were given one then.
 - Resolving a finding by hand needs the verify permission.
-- Who approves, and how many people, is set under **Organization settings ›
+- Who approves, and how many people, is set under **Settings ›
   Organization › Approval rules** (see [Settings](10-settings-and-integrations.md#approvals)).
   The **False positives** and **Accepted risks** rows have two separate settings, each **Always** (a second person), **Only
   for serious findings** (a second person for critical or high findings, known
   exploited vulnerabilities, P0 or P1, a validated exploit, or a crown-jewel or
   internet-exposed asset) or **Never** (anyone with approval permission decides
-  alone). From v0.33.1 an organization that never saved a level has one person
+  alone). An organization that never saved a level has one person
   decide: anyone with the approve permission marks a false positive or accepts a
   risk alone, and so for the decisions that follow those levels (lowering a
   finding's severity or an asset's exposure, criticality or crown-jewel flag, bulk
@@ -1009,7 +1004,7 @@ an SLA or an export counts: they keep reading the status.
   also tier approvals by the risk of the finding; the **Approvers** and **Deadline
   and high risk** rows set a security pool and an expiry for the decision.
   Moving or clearing the end date of a member of the security pool team needs the same
-  recent sign-in as adding or removing that member (v0.28.0 and later); other teams are unchanged.
+  recent sign-in as adding or removing that member; other teams are unchanged.
   A request made by a ticket, a VEX statement or AI triage, with no person behind
   it, needs one more sign-off. When VEX `not_affected` statements in a scan report
   request false positives (`INGEST_VEX=enforce`), the approvers in scope are
@@ -1045,14 +1040,12 @@ the queue of requests to move findings to false positive or accepted risk.
   Approving confirms your sign-in first; one rejection reason goes to every
   requester.
 - The requester can **Withdraw request** or **Remind approvers** on their own
-  request. A withdrawn request reads **Withdrawn** (before v0.32.0 the action was
-  called Cancel request and the status Canceled).
+  request. A withdrawn request reads **Withdrawn**.
 - When nobody else can decide a request because you are the owner and only
   active member of the organization, **Approve myself (sole member)** opens
   **Approve your own request**: give a reason and confirm it is you with any
-  way you sign in (a passkey or security key, an authenticator code or your
-  password; from v0.33.2 an authenticator code is no longer the only one, so an
-  account that signs in with a passkey only can approve too). An accepted risk
+  way you sign in (an authenticator code, your password or your identity
+  provider). An accepted risk
   approved this way ends within 7 days (P0 or known exploited), 45 days (P1)
   or 90 days. It is audited, marked **Self-approved** everywhere, and the
   organization's notification channels and backup contact are told.
@@ -1066,8 +1059,8 @@ in [Known false positives](known-false-positives.md).
 
 ## Exposures
 
-Leaked accounts and other leaked secrets are left out here for people without the permission **See leaked accounts** (from
-v0.37.0, see [Credential leaks](04-discovery.md#credential-leaks)).
+Leaked accounts and other leaked secrets are left out here for people without the permission **See leaked accounts** (see
+[Credential leaks](04-discovery.md#credential-leaks)).
 
 **Discovery › Exposures** has five tabs: **Overview**, **Vulnerabilities**,
 **Secrets**, **Code weaknesses** and **Misconfigurations**.
@@ -1129,7 +1122,7 @@ Each source uses a stable fingerprint, so a repeated scan only updates the last
 seen time (and can reactivate a resolved exposure) instead of creating a new
 record.
 
-From v0.36.4 exposures left from very old versions are listed here too, with the type
+Exposures left from very old versions are listed here too, with the type
 "custom", their dates and their state. Most installations have none.
 
 Where the data settles one, an exposure also shows its
