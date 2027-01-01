@@ -2,14 +2,19 @@
 title: Let your AI application read the source code
 parent: User guide
 nav_order: 12.2
-description: Sign in to Git so that your AI application can read the repository behind a code or secret finding. Browser sign-in first, a read-only token as the other way, how to check and how to remove it.
+description: How your AI application reads the repository behind a code finding. With the Git connector it already has, a browser sign-in, a new connector or a read-only token. How to check it and how to remove it.
 ---
 
 # Let your AI application read the source code
 {: .no_toc }
 
-Your AI application needs to read the repository to judge a code finding or a leaked secret.
-This page is for you, on your own computer or on a server where the application runs.
+To judge a code finding, your AI application often needs to read the repository.
+
+**It already has a connector for your Git provider, or the repository is open in it? Then there is
+nothing to do.** It uses that by itself. Just ask it to check your findings.
+
+When nothing can read the code yet, the application tells you once which repositories are missing and
+what to do. This page has the same steps, and more about tokens, servers and how to end the access.
 
 1. TOC
 {:toc}
@@ -20,28 +25,48 @@ Scanning the repository again with the current CI runner or sensor is often enou
 the code lines. A finding from an older scan may have none. Scan again first, then ask the
 application to check the finding.
 
-For a leaked secret, prefer this to opening the repository: a line the application reads there holds
-the value, and the application and its model provider see it.
+## A leaked secret
 
-Set up access below when the application still says that it needs more of the code.
+The application does not open the place of a leaked secret: what it reads there, the application and
+its model provider see. It judges the finding from what OpenCTEM sends, without the value.
+
+To fix one, revoke or change the secret first and tell the application that you did. After that it
+may open the file and take the old value out.
 
 ## When you need it, and what you get
 
 | With the repository | Without it |
 |---|---|
-| The application reads the line of the finding and the code around it, then says real, not real or what is still open. | Many code and secret findings end as "not enough data". |
+| The application reads the line of the finding and the code around it, then says real, not real or what is still open. | Many code findings end as "not enough data". |
 
-- OpenCTEM does not get your code or your sign-in. The sign-in stays with Git on your machine.
+- OpenCTEM does not get your code or your sign-in. The sign-in stays with Git on your machine, or with
+  the connector of your application.
 - The AI application and its model provider do see the lines the application reads.
 - An application that runs commands as you can use the sign-ins Git has stored. Sign in with no more
   rights than you are ready to lend it.
-- Tell it to read only: no push and no change in the repository while it checks findings.
+- With the [OpenCTEM skills](12-connect-an-ai-assistant.md#skills) it only reads while it checks
+  findings. Without them, tell it so: no push and no change in the repository.
 
 ## Quickest: a folder that already has the repository
 
 Start the application in the folder where the repository is cloned, or name that folder to it. It can
 read the commits that are on the machine without any new sign-in. To get a newer commit, or a
 repository that is not there yet, the machine needs a sign-in.
+
+## Which way for your application
+
+| Application | github.com | GitHub Enterprise | GitLab, also your own | Bitbucket Cloud | Azure DevOps |
+|---|---|---|---|---|---|
+| Claude Code, Codex, Cursor, Gemini CLI | [Browser sign-in](#github) | [Browser sign-in](#github) | [Connector](#connect-your-git-provider) or [browser sign-in](#gitlab-including-your-own-gitlab-server) | [Browser sign-in](#azure-devops-and-bitbucket) or [connector](#connect-your-git-provider) | [Browser sign-in](#azure-devops-and-bitbucket) or [local connector](#azure-devops-on-your-computer) |
+| VS Code | [Connector](#connect-your-git-provider) or [browser sign-in](#github) | [Browser sign-in](#github) | [Connector](#connect-your-git-provider) or [browser sign-in](#gitlab-including-your-own-gitlab-server) | [Browser sign-in](#azure-devops-and-bitbucket) or [connector](#connect-your-git-provider) | [Connector](#connect-your-git-provider) or [browser sign-in](#azure-devops-and-bitbucket) |
+| Claude, web and desktop | [Connector](#claude-and-chatgpt) | [No simple way](#when-there-is-no-way) | [Connector](#claude-and-chatgpt), when the server is on the internet | [Connector](#claude-and-chatgpt) | [No simple way](#when-there-is-no-way) |
+| ChatGPT | [Connector](#claude-and-chatgpt) | [No simple way](#when-there-is-no-way) | [Connector](#claude-and-chatgpt), when the server is on the internet | [Connector](#claude-and-chatgpt) | [No simple way](#when-there-is-no-way) |
+
+Bitbucket Data Center or another Git server: an [SSH key](#ssh-keys-instead), or a folder that
+already has the repository.
+
+A browser sign-in works at once, in the conversation that is open. A connector can be limited to
+reading, but most applications have to start again first.
 
 ## Which sign-in
 
@@ -62,11 +87,12 @@ In the commands, `git.example.com` stands for your server and
 Install [GitHub CLI](https://cli.github.com/), then:
 
 ```bash
-gh auth login
-gh auth setup-git
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
 ```
 
-Choose your GitHub server and HTTPS, then sign in in the browser with the one-time code that is shown.
+For GitHub Enterprise, put your own server in place of `github.com`. Sign in in the browser with the
+one-time code that is shown. It worked when you see "Logged in as".
 The second command makes GitHub CLI the helper Git asks for the sign-in. GitHub CLI keeps the
 sign-in in the credential store of the system, or in a plain text file when there is none.
 
@@ -174,16 +200,163 @@ belong to one repository and can be read-only:
 [GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys),
 [GitLab](https://docs.gitlab.com/user/project/deploy_keys/).
 
+## Connect your Git provider
+
+A connector (an MCP server of the Git provider) lets the application read files without a copy of the
+repository. You sign in with your own account, and it sees what you may see.
+
+| Git provider | Address | Limited to reading |
+|---|---|---|
+| GitLab 19.3 or later | `https://git.example.com/api/v4/mcp` | With the header `X-Gitlab-Mcp-Server-Read-Only: true`, from GitLab 19.7 |
+| Bitbucket Cloud | `https://mcp.atlassian.com/v2/mcp` | No switch. Allow only reading when it asks |
+| GitHub, in VS Code | `https://api.githubcopilot.com/mcp/readonly` | By the address |
+| Azure DevOps, in VS Code | `https://mcp.dev.azure.com/ORGANIZATION` | With the header `X-MCP-Readonly: true` |
+
+On GitLab, an administrator or the owner of the group has to turn the MCP server on first. An older
+GitLab ignores the header: then the connector can also write. The Bitbucket workspace has to belong to
+an Atlassian organization.
+
+### Applications on your computer
+
+The examples connect GitLab. For another provider, use its address, a name such as `bitbucket`, and
+leave the header out.
+
+**Claude Code**
+
+```bash
+claude mcp add -s user --transport http gitlab https://git.example.com/api/v4/mcp --header "X-Gitlab-Mcp-Server-Read-Only: true"
+```
+
+Start again with `claude --continue`, type `/mcp`, choose the connector and sign in.
+
+**Codex**
+
+```bash
+codex mcp add gitlab --url https://git.example.com/api/v4/mcp
+```
+
+Limit it to reading in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.gitlab.http_headers]
+"X-Gitlab-Mcp-Server-Read-Only" = "true"
+```
+
+Then sign in with `codex mcp login gitlab` and start again with `codex resume`.
+
+**Cursor**: open Cursor Settings, Tools & MCP, New MCP Server, and add this. Save, sign in and open a
+new chat.
+
+```json
+{
+  "mcpServers": {
+    "gitlab": {
+      "url": "https://git.example.com/api/v4/mcp",
+      "headers": { "X-Gitlab-Mcp-Server-Read-Only": "true" }
+    }
+  }
+}
+```
+
+**VS Code**: open the Command Palette, choose "MCP: Add Server", then HTTP, and enter the address.
+Trust it and sign in. For GitLab and Azure DevOps, run "MCP: Open User Configuration" and add the
+header to the entry:
+
+```json
+{
+  "servers": {
+    "gitlab": {
+      "type": "http",
+      "url": "https://git.example.com/api/v4/mcp",
+      "headers": { "X-Gitlab-Mcp-Server-Read-Only": "true" }
+    }
+  }
+}
+```
+
+**Gemini CLI**
+
+```bash
+gemini mcp add -s user --transport http gitlab https://git.example.com/api/v4/mcp --header "X-Gitlab-Mcp-Server-Read-Only: true"
+```
+
+Start again with `gemini --resume`, then type `/mcp auth gitlab`.
+
+### Azure DevOps on your computer
+
+Azure DevOps has a connector that runs on your machine. It needs
+[Node.js 20 or later](https://nodejs.org/en/download) and opens the browser to sign in the first time
+it is used. Put your organization in place of `ORGANIZATION`. `-d repositories` leaves out everything
+but the repositories; it does not limit it to reading.
+
+```bash
+# Claude Code
+claude mcp add -s user azure-devops -- npx -y @azure-devops/mcp ORGANIZATION -d repositories
+
+# Codex
+codex mcp add azure-devops -- npx -y @azure-devops/mcp ORGANIZATION -d repositories
+
+# Gemini CLI
+gemini mcp add -s user azure-devops npx -- -y @azure-devops/mcp ORGANIZATION -d repositories
+```
+
+### Claude and ChatGPT
+
+**Claude, web and desktop**
+
+- github.com: Customize, Connectors, GitHub, Connect. Then choose **+** in the conversation, Add from
+  GitHub, and choose the repository.
+- GitLab and Bitbucket: Customize, Connectors, Add custom connector, the address from the table above,
+  Connect.
+
+**ChatGPT**
+
+- github.com: Settings, Plugins, GitHub, and choose only the repositories you need. They appear after
+  some minutes.
+- GitLab and Bitbucket: Plugins, **+**, Add custom MCP server, the address. Then open a new
+  conversation. This may need a business plan and an administrator.
+
+### When an administrator has to allow it
+
+In many organizations only an administrator can add a connector. Fill this in and send it:
+
+> Please allow the connector (name, address) in (application), for reading only, and only for
+> (repositories). Each person signs in with their own account and sees what they may see already.
+
+### When there is no way
+
+Claude and ChatGPT on the web reach no server behind a VPN, and have no simple way to GitHub Enterprise
+or Azure DevOps. What works instead:
+
+- Do the same job in an application on your computer.
+- Scan the repository again with the current CI runner or sensor, which sends the code lines.
+- Ask a colleague who can read the repository to check these findings.
+
+## After you connect
+
+Write "done" in the conversation. The application makes one small read, says which servers work now
+and goes on with the findings it put aside. Write "skip" to go on without the code.
+
+| You did | Then |
+|---|---|
+| A browser sign-in or a token for Git | Nothing to restart, go on in the same conversation |
+| A connector in Claude Code, Codex or Gemini CLI | Start again with `claude --continue`, `codex resume` or `gemini --resume` |
+| A connector in Cursor or ChatGPT | Open a new conversation and say "Go on checking my findings" |
+| A connector in VS Code | Go on. No new tool: open a new conversation |
+| GitHub in Claude | Go on in the same conversation |
+
+What is already recorded in OpenCTEM stays.
+
 ## Check that it works
 
 Run this, or ask your AI application to run it. It never asks a question:
 
 ```bash
-GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git ls-remote https://git.example.com/team/app.git
+GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never GIT_ASKPASS= git ls-remote https://git.example.com/team/app.git HEAD
 ```
 
 In Windows PowerShell, set `$env:GIT_TERMINAL_PROMPT=0` and `$env:GCM_INTERACTIVE="never"` first,
-then run `git ls-remote`. A list of branches means it works.
+then run `git ls-remote`. A line with a commit means it works.
 
 | Git says | It means | Do |
 |---|---|---|
@@ -196,12 +369,6 @@ then run `git ls-remote`. A list of branches means it works.
 If it works in your terminal but not in the application, the application may run commands in a
 sandbox that cannot reach the keychain. See its documentation.
 
-## An application without a terminal
-
-A chat application such as the Claude or ChatGPT app cannot run Git. Use its own connector for your Git
-provider, when your organization allows it. Otherwise it works from the lines OpenCTEM sends, when
-[details of findings are allowed](what-your-ai-app-can-do.md#details-and-evidence-of-findings).
-
 ## Afterwards
 
 | You signed in with | End it |
@@ -211,6 +378,7 @@ provider, when your organization allows it. Otherwise it works from the lines Op
 | Git Credential Manager | Remove the entry (below). For Azure DevOps a Microsoft sign-in can also stay in the cache that Microsoft developer tools share. |
 | A token | Revoke the token where you made it, then remove the entry (below). |
 | An SSH or deploy key | Delete the key where you added it. |
+| A connector | Remove it in the application, for example `claude mcp remove gitlab`, `codex mcp remove gitlab` or `gemini mcp remove -s user gitlab`. Then revoke the access in your account at the Git provider. |
 
 To remove the stored entry on macOS or Linux:
 
