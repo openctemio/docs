@@ -87,6 +87,8 @@ relays and the vulnerability feed mirrors. Everything else on 10.0.0.0/8, 172.16
 a self-managed GitLab or a mail relay. Every organization's webhooks, integrations and CI
 connections can reach a range opened here, so open only the hosts the platform needs. A bug-bounty program's scope file and researcher API never use these ranges: they are
 read from public addresses only.
+With several organizations, read
+[when not to open a range](../overview/traffic.md#several-organizations-on-one-platform) first.
 
 - **Set on the server** shows the ranges of `OPENCTEM_HTTPSEC_ALLOW_PRIVATE_CIDRS`, read
   only ("Changed only in the server's environment ... and a restart").
@@ -118,6 +120,7 @@ outside services: code hosts (GitHub, GitLab, Bitbucket, Azure DevOps), AI provi
 scanner and import APIs, webhooks and chat, sign-in providers, and the vulnerability feeds and
 updates. E-mail is not affected: it goes directly to the mail server. Sensors have their own
 proxies ([Sensor proxies](../sensors/proxies.md)).
+See [How traffic flows](../overview/traffic.md).
 
 ![The Outbound connections page with Through a proxy chosen: the proxy address and sign-in, Advanced, and the status of each type of connection with Test]({{ site.baseurl }}/assets/images/console/outbound-connections.png)
 *Figure: Settings, Outbound connections.*

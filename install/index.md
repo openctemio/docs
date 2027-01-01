@@ -241,6 +241,9 @@ and the order in which to scale. In short:
 
 ## Network
 
+[How traffic flows](../overview/traffic.md) shows which side opens each connection,
+with sensors and proxies.
+
 ### Inbound
 
 | Port | Who connects | Notes |

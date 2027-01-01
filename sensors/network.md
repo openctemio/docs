@@ -11,6 +11,9 @@ See how it works: [Egress check on every connection](../how-it-works/sensor-exec
 A sensor only makes outbound connections. It needs no inbound port, no VPN
 and no route from the platform into your network.
 
+For the whole picture (platform, sensors, proxies and firewall rules) see
+[How traffic flows](../overview/traffic.md).
+
 | Traffic | From the sensor to | Needed for |
 |---|---|---|
 | Control | The platform URL on TCP 443 (HTTPS; gRPC on the same port when the platform offers it, or the [dedicated sensor host name or port](transport.md#a-dedicated-sensor-host-name) if one is set up) | Pairing, heartbeats, jobs, results |
