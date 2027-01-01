@@ -17,6 +17,7 @@ behave and sets a failing proxy aside until it recovers.
 This page is about the path from a sensor to its **targets**. The path from a
 sensor to the platform is a different setting, `SENSOR_CONTROL_PROXY`
 ([Network requirements and egress](network.md#proxies)).
+[How traffic flows](../overview/traffic.md) shows every path in one picture.
 
 1. TOC
 {:toc}
