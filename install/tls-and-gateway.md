@@ -126,6 +126,46 @@ files, restart the gateway (`docker compose restart gateway`). The gateway runs 
 1000 in Compose and 1004 in the all-in-one image, and must be able to read both files. If the issuing CA
 is private, clients must trust it as described for `internal`.
 
+### Changing from the built-in certificate to your own
+
+The API gives each new sensor the root certificate in `./ca/openctem-root-ca.crt`.
+In v0.38.4 to v0.38.6 that file stays the built-in root when you move from
+`internal` to `files` or `acme`. New sensors then receive the wrong root and
+cannot connect. Correct it once, in the folder of the Compose files, after the
+gateway serves the new certificate.
+
+**Your certificate comes from a private CA.** Put the root certificate of that
+CA in place. The file holds certificates only, never a key:
+
+```bash
+cp /path/to/your-ca-root.crt ca/openctem-root-ca.crt.new
+chmod 0644 ca/openctem-root-ca.crt.new
+mv -f ca/openctem-root-ca.crt.new ca/openctem-root-ca.crt
+```
+
+Nothing needs a restart.
+
+**Your certificate is publicly trusted.** Sensors need no root of yours. In
+`.env`, leave these two empty:
+
+```bash
+SENSOR_CA_CERT_FILE=
+TENABLE_CONNECTOR_CA_CERT_FILE=
+```
+
+Then set the built-in root aside and start the stack again, with every `-f` file
+you normally use:
+
+```bash
+mv ca/openctem-root-ca.crt ca/openctem-root-ca.crt.internal
+docker compose up -d
+```
+
+Do not run the `mv` without the two empty settings: the bundled sensor, the relay
+and the Tenable connector stop when a file they are told to use is missing.
+
+In both cases, sensors paired before the change must be paired again.
+
 ### `http`: behind your own TLS proxy
 
 Only when an existing proxy or load balancer already terminates TLS for
