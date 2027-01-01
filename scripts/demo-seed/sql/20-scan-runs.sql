@@ -176,6 +176,11 @@ BEGIN
 
   UPDATE scan_run_targets SET created_at = base WHERE run_id = r.id AND origin = 'seed';
 
+  -- Each task carries its targets; the task list counts them.
+  UPDATE commands c SET payload = c.payload || jsonb_build_object('targets', t.keys)
+  FROM scan_run_steps s, LATERAL (SELECT jsonb_agg(target_key ORDER BY target_key) AS keys FROM scan_run_targets WHERE run_id = r.id AND stage_key = s.step_key AND decision = 'planned') t
+  WHERE s.scan_run_id = r.id AND c.id = s.command_id AND t.keys IS NOT NULL AND NOT c.payload ? 'targets' AND NOT c.payload ? 'context';
+
   -- Stage plans (what the run map shows per stage).
   INSERT INTO scan_run_stage_plans (tenant_id, run_id, stage_key, stage, tool, tier, chained, inputs, planned, max_hop, planned_at)
   SELECT t_id, r.id, s.step_key, ws.capabilities[1], tool_of ->> ws.capabilities[1],

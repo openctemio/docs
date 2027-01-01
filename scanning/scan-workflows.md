@@ -39,7 +39,7 @@ steps, so they run on whichever implementation your sensors have:
 | Network | find the live hosts of address ranges (host discovery), scan ports, probe HTTP, then vulnerability templates |
 | Code / CI | secrets, SAST, dependency and IaC scans of a repository, in parallel |
 
-![The Workflows tab listing the organization's workflows]({{ site.baseurl }}/assets/images/scanning/workflows.png)
+![The Workflows tab listing the workflows that come with the platform and those of the organization]({{ site.baseurl }}/assets/images/scanning/workflows.png)
 *Figure: Scan workflows.*
 
 System workflows cannot be edited; clone one to change it. Some also have
@@ -201,8 +201,8 @@ A value the tool's settings schema refuses fails the step at save time
   parsing, scope exclusions, the run's scan zone, the scope check of the
   person who triggered the run and the ownership check. A passive (T0) step
   may take any discovered name; an active (T1) step takes names your scope
-  authorizes, and unclassified inventory assets only as the scope policy
-  allows (low-impact checks by default, see [Scope](scope.md)); an intrusive
+  authorizes, and assets no entry covers only as the
+  [scope policy](scope.md#unclassified-assets) allows; an intrusive
   (T2) step never takes derived targets.
 - A derived target is at most **3 discovery hops** from the seeds. A port,
   service or URL on a host the run already reached keeps that host's hop.

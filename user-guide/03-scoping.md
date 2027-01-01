@@ -52,7 +52,7 @@ page that fixes it:
 - Attacker profiles chosen for the cycle
 - Threat model for each crown jewel
 
-![The Scoping overview before the first cycle: the next step, the figures for crown jewels, scope and cycle, and the readiness checklist opened]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
+![The Scoping overview: the next step, the figures for crown jewels, scope and the running cycle, and the readiness checklist opened]({{ site.baseurl }}/assets/images/user-guide/scoping-overview.png)
 *Figure: Scoping overview: what a cycle needs before it starts.*
 
 A row is hidden when its module is turned off.
@@ -132,7 +132,7 @@ against the metrics it measured between activation and close, and records one of
 
 The **Outcome** tab shows each verdict and the cycle's **Completion rate**:
 met ÷ (met + unmet). Not-measurable criteria are left out; a cycle whose criteria
-are all not measurable has no completion rate. From v0.35.0 the criteria are
+are all not measurable has no completion rate. The criteria are
 measured on the assets frozen into the cycle's scope, and the outcome says
 "Measured on the assets of this cycle". A cycle without a scope snapshot, and an
 outcome recorded by an earlier release, count the whole organization and say so.
@@ -467,11 +467,11 @@ exact rules (one name or address); **By rule** is then turned off with the
 reason. **Archive** (up to 100 at once), next to it, hides assets from the
 default list and does not change scanning.
 
-From v0.36.1, assets that are **Not ours**, **Retired** or archived, and their
+Assets that are **Not ours**, **Retired** or archived, and their
 findings, also leave the lists and the figures. Each page says how many are
 hidden. **Do not scan** hides nothing. See
 [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
-From v0.36.4 an archived or retired asset that is
+An archived or retired asset that is
 [seen again](../scanning/scope.md#archived-or-retired-but-seen-again) comes back
 into the lists until you decide.
 
@@ -492,12 +492,10 @@ in the excluded range stop too, with a sample. It adds one **Do not scan**
 exclusion through the normal path (same permission, audit and approval
 rule). See [CDN and edge addresses](../scanning/easm.md#cdn-and-edge-addresses).
 
-{: .note }
-From v0.20.0, the built-in list of edge ranges covers more CDN and shared
-front-end providers, so their addresses are no longer offered for scope. On the
-Decisions card the one-click add takes only addresses with strong ownership
-evidence (for example, inside a network your organization set); every other
-address is added from its own row after you read it.
+Addresses in the built-in list of CDN and shared front-end ranges are not
+offered for scope. On the Decisions card the one-click add takes only addresses
+with strong ownership evidence (for example, inside a network your organization
+set); every other address is added from its own row after you read it.
 
 **How an exclusion reaches the sensors.** Every way a scan starts (scheduled,
 manual or quick scans, workflow runs and each later step, automation,
@@ -517,18 +515,23 @@ dropped. The scan preview and the run page list the targets exclusions left
 out, with the rule that matched. Every step is described in
 [How scope and exclusions reach sensors](../scanning/scope-to-sensors.md).
 
-**Assets nobody has classified yet.** An inventory asset that no scope entry
-covers and nobody excluded or marked not yours gets low-impact checks by
-default (common ports at a low rate, the home page and `/.well-known/`,
-certificate and technology fingerprinting). Platform guardrails keep it
+### Assets nobody has classified yet
+
+An inventory asset that no scope entry
+covers and nobody excluded or marked not yours is scanned like the rest, on
+your own installation and on your organization's own sensors. On the hosted
+service, its shared sensors make only low-impact checks (common ports at a low
+rate, the home page and `/.well-known/`, certificate and technology
+fingerprinting). Platform guardrails keep it
 passive when it sits on a shared, CDN or cloud network, nothing is known
 about its network, names of three or more domains point at its address
 (shared hosting), or it is a name outside your domains. A name that resolves
-only through a wildcard DNS record stays passive until a person confirms it.
-**Organization settings › Scanning › Scope policy** > **Scan unclassified assets** sets
-this to **Off (passive only)**, **Low-impact (default)** or **Full** (the
-scan's own intensity, still behind the guardrails); Strict scan approval
-always means Off. A port scan of a name reaches only the web ports while an
+only through a wildcard DNS record stays passive until a scope entry covers it; the hosted service's shared
+sensors wait until a person confirms it.
+**Settings › Scanning › Scope policy** > **Scan unclassified assets** decides this. **Off (passive only)** stops these scans everywhere, and Strict scan
+approval always means Off. **Low-impact (default)** and **Full** differ only on
+the hosted service's shared sensors; elsewhere both mean the scan's own
+intensity. A port scan of a name reaches only the web ports while an
 address it resolves to is not in scope, or while the name is served through
 a CDN or edge provider's shared address. Exclusions and **Not ours** always
 win. See [Unclassified assets](../scanning/scope.md#unclassified-assets).
@@ -545,22 +548,21 @@ them at once: one dialog lists the changes, and changes you may not decide
 (your own requests, ones you already approved) are left out and counted. You
 can never approve your own request as an ordinary approver, and approving
 widening entries can require a fresh identity check. As the only owner you
-confirm it is you with any way you sign in (from v0.33.2 an authenticator code
-is no longer the only one).
+confirm it is you with any way you sign in.
 
-![The Waiting view of the Scope page: a cloud account, an out-of-scope rule and repositories that wait for a second administrator, each with Remind approvers]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
+![The Waiting view of the Scope page: a network, a domain, a cloud account and an out-of-scope rule that wait for a decision, with Approve and Reject]({{ site.baseurl }}/assets/images/scanning/scope-approvals.png)
 *Figure: Scope changes waiting for another administrator's approval.*
 
 ### Domain proof
 
-Proving that you control a domain is in **Organization settings › Scanning ›
+Proving that you control a domain is in **Settings › Scanning ›
 Scope policy**, section **Proved domains**. Proof does not put anything in
 scope; scope entries do. See
 [Proof of control](../scanning/scope.md#proof-of-control) for the steps and for
 when proof is needed.
 
 ![The Proved domains section of the Scope policy settings: Prove a domain, two verified domains and one waiting for its TXT record]({{ site.baseurl }}/assets/images/scanning/scope-domain-proof.png)
-*Figure: Organization settings, Scope policy, Proved domains.*
+*Figure: Settings, Scope policy, Proved domains.*
 
 ### Networks
 
@@ -579,7 +581,7 @@ Monitoring**, in which case seeds are kept but not looked up.
 
 ### Scope policy
 
-**Organization settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
+**Settings › Scanning › Scope policy** (`/settings/scope`) sets how scope may
 change. Only scope approvers can edit it; saving can ask you to confirm your
 identity, is audited and notifies every administrator.
 
@@ -601,7 +603,7 @@ most used ones:
 | **Widest range one scan target may name** | /8 to /24 | /16 |
 | **Automatic coverage** | on or off | on (off under Strict until turned on) |
 | **Require proof for CI scopes** | on or off | off |
-| **Path discovery** (under **Advanced**; from v0.36.1) | on or off | on |
+| **Path discovery** (under **Advanced**) | on or off | on |
 
 The **In effect now** section shows the resulting approval count, whether
 active probes need domain proof (set by the platform operator), the scan
@@ -612,7 +614,7 @@ approval mode and that scope checks are always on.
   confirms them (a scope entry still lets scans reach them).
 - **Review discovered assets first** makes names outside every permanent
   entry wait in **Attack surface › Review** before they join the
-  inventory. From v0.33.1 it applies to names pasted into an asset group and to
+  inventory. It applies to names pasted into an asset group and to
   hosts of an imported recon directory too: off, they join the inventory as discovered
   and get passive checks only. It never changes what may be scanned.
 - **Confirming an asset adds it to scope** adds the exact entry when a
@@ -650,7 +652,7 @@ sensors. Events about a private program's assets reach only the notification
 channels you attach to it.
 
 A program's scope can also be synced from the program's published scope file or
-its platform's researcher API. From v0.32.1 both are read from public addresses
+its platform's researcher API. Both are read from public addresses
 only (a private range the platform operator opened for integrations does not
 apply to them), and a failed sync says what went wrong in one fixed sentence,
 for example "could not connect" or "credentials refused".

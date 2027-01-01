@@ -26,7 +26,7 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 274 |
+| [Findings](features/findings.md) | `ai_triage` | 280 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
 | [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 162 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
@@ -46,9 +46,9 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 | [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 88 |
 | [Members, roles and teams](features/access.md) |  | 101 |
 | [Organization settings and audit](features/organization.md) | `priority_rules` | 135 |
-| [MCP and AI clients](features/mcp.md) | `ai_triage` | 48 |
-| [Sign-in and own account](features/account.md) |  | 94 |
-| [Platform admin console](features/admin-console.md) |  | 269 |
+| [MCP and AI clients](features/mcp.md) | `ai_triage` | 49 |
+| [Sign-in and own account](features/account.md) |  | 95 |
+| [Platform admin console](features/admin-console.md) |  | 272 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes

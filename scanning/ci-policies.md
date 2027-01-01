@@ -14,7 +14,7 @@ For AppSec admins: what fails a pipeline, how a policy is chosen, and how to
 change it safely. Open **CI/CD** and the **Gate** tab (section **Gate policy**).
 
 Changing gate policies and expected scans needs `scans:ci:policy`. Owners and
-administrators have it, and so does the **AppSec engineer** role template, so
+administrators have it, and so does the **Application security engineer** role template, so
 an AppSec team can run the gate without being administrators.
 
 1. TOC
@@ -34,7 +34,7 @@ Whatever the policy says:
   does not block and follows the policy like any finding;
 - false positives, duplicates and approved suppression rules are honored, and
   accepted risks until their end date (see [below](#accepted-risk-ends));
-- from v0.36.4 a suppression rule covers a finding only when as many people approved
+- a suppression rule covers a finding only when as many people approved
   it as your [approval levels](../user-guide/exceptions.md#when-the-approval-level-is-raised)
   ask now for a finding this serious. Otherwise the finding counts;
 - a scanner that fails to run fails the run;
@@ -69,8 +69,8 @@ live secrets) and passes. Every reason is still shown in the verdict, the job lo
 and the pull request feedback, and the Gate tab says that pipelines are not
 failed yet and how to fail them. Turning blocking on for one
 repository or business unit blocks only that scope; other repositories keep
-warning. Only organizations whose pipelines the built-in policy already failed
-before v0.33.1 keep enforce. A saved mode
+warning. Only an organization whose pipelines the built-in policy failed in an
+earlier release keeps enforce. A saved mode
 (organization, business unit or repository) always wins, and blocking stays off
 unless your organization turns it on. To fail pipelines, choose **Set policy**
 and mode **Enforce**.
@@ -82,8 +82,8 @@ and mode **Enforce**.
 | New findings only | Only findings the change introduced count, compared with the target branch | On |
 | Known exploited (KEV) fails | A vulnerability on the CISA KEV list fails, whatever its severity | On |
 | EPSS threshold | 0 to 1; a vulnerability at or above it fails | Off |
-| Block only when a fix exists | A dependency or image vulnerability with no known fix does not block. From v0.36.3 a fix is a newer version named by the scanner, the CVE catalog or the upgrade advice, and the job log says "not known" when there is none. KEV still fails; code, secret and IaC findings are not affected | Off |
-| Fail the job when the platform cannot be reached | From v0.36.1. An outage stops merges instead of only warning, where the mode is **Enforce** ([below](#when-the-platform-cannot-be-reached)) | Off |
+| Block only when a fix exists | A dependency or image vulnerability with no known fix does not block. A fix is a newer version named by the scanner, the CVE catalog or the upgrade advice, and the job log says "not known" when there is none. KEV still fails; code, secret and IaC findings are not affected | Off |
+| Fail the job when the platform cannot be reached | An outage stops merges instead of only warning, where the mode is **Enforce**. No released CI runner knows it yet ([below](#when-the-platform-cannot-be-reached)) | Off |
 
 The dialog also holds the [gate baseline](ci-integration.md#the-gate-baseline)
 settings (record it on the first run, grace days, secrets in the baseline) and
@@ -96,18 +96,18 @@ monitor), `allow_repo_policy` and `enabled`
 ## When the platform cannot be reached
 
 By default an outage never fails a build: the job passes with a warning that
-nothing was judged. From v0.36.1, turn on **Fail the job when the platform
-cannot be reached** if nothing may merge unjudged. It can be set for the
-organization, a business unit or one repository, and locked like the other
-settings.
+nothing was judged. If nothing may merge unjudged, set
+`OPENCTEM_ON_UPLOAD_ERROR: fail` in the pipeline.
+
+The policy also has **Fail the job when the platform cannot be reached**, for the
+organization, a business unit or one repository. **No released CI runner knows
+this setting yet**: the current one keeps passing with the warning, so use the
+variable for now. With a runner that knows it:
 
 - It works only in **Enforce** mode. In **Warn** the job still passes.
 - The job ends with exit code `2` and says that the platform could not be
   reached. A gate that fails on findings stays exit code `1`.
 - `OPENCTEM_ON_UPLOAD_ERROR: warn` in a pipeline does not turn it off.
-- The runner needs a release newer than v0.7.1. No such release exists yet, so
-  set `OPENCTEM_ON_UPLOAD_ERROR: fail` in the pipeline for now. An older runner
-  keeps passing with the warning.
 - The job learns the setting when it signs in. A job that cannot sign in at all
   still passes: set `OPENCTEM_ON_UPLOAD_ERROR: fail` in that pipeline for this
   case.
@@ -158,11 +158,10 @@ for one fails with **Expected scan missing**. A pull request that edits its
 pipeline to drop a scanner therefore cannot pass on silence. Coverage also
 alerts when an expected repository stops being scanned.
 
-From v0.36.4 a scan counts for what it did, not for what its tool could do. A job
+A scan counts for what it did, not for what its tool could do. A job
 that only scanned infrastructure code is no dependency scan, even when the same
-tool can do both. An expected scan that no job of the shared run did fails with
-**Expected scan missing**, so a project can turn red after the upgrade: add the
-missing job, or take the scan off the expected ones. Uploaded files that do not
+tool can do both: add the missing job, or take the scan off the expected ones.
+Uploaded files that do not
 name their scan, and jobs that report in runs of their own, get the note
 **Expected scan not seen**, which never fails the run.
 

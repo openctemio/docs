@@ -1,20 +1,17 @@
 ---
-title: "Organization settings > AI > Knowledge"
+title: "Settings > AI > Knowledge"
 parent: User guide
 nav_order: 10.45
 ---
 
-# Organization settings > AI > Knowledge
+# Settings > AI > Knowledge
 
-**Organization settings > AI > Knowledge** (`/settings/ai/knowledge`) is where an organization gives its
+**Settings > AI > Knowledge** (`/settings/ai/knowledge`) is where an organization gives its
 [AI agents](ai-agents.md) the notes that make their work fit the organization: runbooks, naming
 conventions and architecture notes. Built-in triage, remediation and summary runs retrieve the
 matching excerpts, and the AI agent cites them in its result. The page is shown to people who hold
-`ai_knowledge:read` (from v0.38.3 the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai_knowledge:manage`); writing, approving and deleting need `ai_knowledge:manage`. Owners and
+`ai_knowledge:read` (the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai_knowledge:manage`); writing, approving and deleting need `ai_knowledge:manage`. Owners and
 administrators hold both.
-
-This page describes v0.37.0 and later. Up to v0.36.x knowledge was a tab with sources and documents, without drafts,
-and approving a source approved the texts in it. The old address leads to the new page.
 
 Do not write down owners, criticality or SLAs: they come from your assets. Nothing in a knowledge
 file changes a finding by itself (see [what a citation can do](#how-ai-agents-use-it)).
@@ -49,7 +46,7 @@ text, file name and folder shown. AI agents get only text that is still exactly 
 the version in use keeps serving.
 
 By default the author may approve it (a self-approval). An organization that turns on **High-risk automations and AI
-knowledge need a second person** under **Organization settings > Organization > Approval rules** needs a second person, the organization owner
+knowledge need a second person** under **Settings > Organization > Approval rules** needs a second person, the organization owner
 excepted; everybody who wrote in a version counts as its author. **Reject** asks what should change, and the writer sees the
 reason beside the text. Approving asks for a recent sign-in when the organization asks for re-verification.
 

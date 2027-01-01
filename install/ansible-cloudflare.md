@@ -438,7 +438,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
 - [ ] Service tokens: one per client, short enough lifetimes, expiry on a calendar, revoked when a client is retired.
 - [ ] The tunnel token is in the 0700 secrets directory (0400, uid 65532); the dashboard's copy is not in a ticket or chat; rotate it yearly (Tunnel, Refresh token, then place it as in step 3 and recreate the connector).
 - [ ] `openctem_admin_allowed_cidrs` is what you decided: staff ranges, or every address with Access as the gate and the warning understood.
-- [ ] `openctem_admin_audit_sink` is empty and no file on the server sets an `ADMIN_AUDIT_SINK*` variable: the release's own images do not support them from v0.22.0 ([hosted service](ansible.md#hosted-service)).
+- [ ] `openctem_admin_audit_sink` is empty and no file on the server sets an `ADMIN_AUDIT_SINK*` variable: the images do not support them ([hosted service](ansible.md#hosted-service)).
 - [ ] Optional: continuous archiving to a bucket for point-in-time restore ([guide](ansible.md#continuous-archiving-and-point-in-time-restore)); the VM's outbound policy ([firewall](ansible.md#outbound-firewall-of-the-stacks-containers)) still lets the API and the connector reach what they need.
 - [ ] Cloudflare account hardening: MFA for every Cloudflare administrator, a short list of them, audit logs reviewed.
 - [ ] Break-glass: the platform break-glass account works and is offline; know how to reach the VM without Cloudflare (SSH from an admin network, or the hypervisor console), because if Cloudflare is unavailable the console is too.
@@ -460,7 +460,7 @@ In addition to [the shared checklist](ansible.md#security-checklist):
   ```
 
   A remotely managed tunnel needs none of this: its routes live in Cloudflare.
-- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay sensor ([Feeds](../operations/feeds.md)). The default outbound policy blocks private addresses: add a private proxy to `openctem_egress_allow`.
+- **Feeds without direct internet**: the API reaches its public feeds directly by default. Set `openctem_feed_proxy` to send them through your HTTPS proxy (a proxy with a password goes in the server file `feed_proxy_url` in the secrets directory), or receive them through a relay on another host: run `sudo openctem-relay-command` and paste the block it prints there ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)). The default outbound policy blocks private addresses: add a private proxy to `openctem_egress_allow`.
 - **Rollback**: [shared procedure](ansible.md#rollback). Rolling back OpenCTEM does not touch
   Cloudflare: the Access applications and routes stay.
 - **Take OpenCTEM offline at once**: disable the public hostname route in the dashboard (the connector

@@ -13,8 +13,7 @@ Local accounts (email and password) can protect their sign-in with a time-based 
 actions ask for a fresh proof of identity even inside a signed-in session (step-up).
 
 Accounts that sign in only through SSO have no password in OpenCTEM; their second factor is the
-identity provider's. In v0.35.x the backup codes are called recovery codes, and **Sign out other
-devices** is **Sign out others**. The platform admin console has its own second step, which is always required (see [Platform administrators](#platform-administrators)).
+identity provider's. The platform admin console has its own second step, which is always required (see [Platform administrators](#platform-administrators)).
 
 ## Turning on 2FA
 
@@ -71,14 +70,14 @@ A password change, a password reset and **Sign out other devices** also end your
 applications in every organization (their tokens and any unredeemed authorization code). Tick **Also
 revoke API keys (N)** (on by default) to revoke the API keys you own as well.
 
-From v0.36.4 the time of the last password or two-factor change is checked on every request of an
+The time of the last password or two-factor change is checked on every request of an
 application, and a change of two-factor ends them too. Connect the application again afterwards.
 
 Codes are single-use: a code from a time step that was already used is refused. Wrong codes count
 toward the account lockout (`AUTH_MAX_LOGIN_ATTEMPTS`, default 5; `AUTH_LOCKOUT_DURATION`, default
 15 minutes, doubled for each further run of failures up to 24 hours), the same counter as wrong
-passwords. From v0.36.4 older failures are [forgotten with time](../how-it-works/identity/sign-in.md#the-flow).
-From v0.28.0 a wrong authenticator or backup code typed on the account settings (turning two-factor off,
+passwords. Older failures are [forgotten with time](../how-it-works/identity/sign-in.md#the-flow).
+A wrong authenticator or backup code typed on the account settings (turning two-factor off,
 getting new backup codes, moving to a new authenticator) counts too and is audited (`auth.mfa_failed`), and new
 backup codes are refused while the account is locked. A sign-in challenge expires after 5 minutes and is
 cancelled after 5 wrong codes.
@@ -88,13 +87,13 @@ stored as bcrypt hashes.
 
 ## Requiring 2FA in an organization
 
-An owner turns on **Require for everyone** under **Two-factor authentication** in **Organization settings > Security > Sign-in**. **Require for owners and administrators** is a narrower switch
+An owner turns on **Require for everyone** under **Two-factor authentication** in **Settings > Security > Sign-in**. **Require for owners and administrators** is a narrower switch
 (it also covers members who hold a privileged role, directly or through a team) that is on for every
 organization created from now on (organizations created before keep it off until
 an owner turns it on; it is on and locked while the first switch is on). The creator of a new
 organization without 2FA gets the organization but no access token (`403 MFA_ENROLLMENT_REQUIRED`) and
 enrols at the next sign-in. Other rules can also demand 2FA: a person outside the organization who
-holds a role above member, or whose personal address is allowed only with 2FA, must prove a second
+holds a privileged role, or whose personal address is allowed only with 2FA, must prove a second
 factor every time they open the organization (see
 [Sign-up and invitations](sign-up-and-invitations.md#people-outside-the-organization)). With the
 switch on:
@@ -102,27 +101,24 @@ switch on:
 - A member who has not enrolled is asked to enrol at their next sign-in and gets no session until they
   do.
 - An access token for the organization is refused (`403 MFA_ENROLLMENT_REQUIRED`) for a password
-  session without 2FA. The console signs the user out and back in, which leads to enrolment. A
+  session without 2FA. The console takes the person to set-up. A
   requirement turned on mid-session takes effect within one access-token lifetime (15 minutes by
   default).
 - A session from **this organization's own** SSO (OIDC or SAML) passes: the organization's identity
   provider owns the second factor, unless **SSO must prove two-factor** is on (below).
-- Any other federated session (social sign-in with Google, GitHub or Microsoft, or another
-  organization's SSO) is refused for this organization; the person signs in with password and 2FA, or
-  through this organization's SSO.
+- A social sign-in (Google, GitHub or Microsoft) counts like a password: the person also types the code
+  of their own authenticator, or sets one up in place within 15 minutes of signing in.
+- A session from another organization's SSO is refused for this organization; the person signs in with
+  password and 2FA, or through this organization's SSO.
 - Owners and admins see each member's 2FA status in the members list (`enabled`, `disabled`, or
   `idp` for SSO users).
-- From v0.36.4 connected AI applications follow the rule too. Those of a covered member without a
+- Connected AI applications follow the rule too. Those of a covered member without a
   second factor end when the rule is turned on, and cannot be renewed. The settings page shows the
   number before you save, and offers to revoke the API keys of these members as well (kept by
   default).
-- Where two-factor was already required before the upgrade, such a connection stops within about 10
-  minutes of its next use. The same happens once to a member who has a password but signs in at your
-  identity provider, and, with **SSO must prove two-factor** on, to members of the provider who have
-  no authenticator here. They set up two-factor and connect the application again.
 
-![The Sign-in tab of the Sign-in settings: two-factor authentication, re-verification, new accounts and network restriction]({{ site.baseurl }}/assets/images/identity/authentication.png)
-*Figure: Organization settings, Sign-in.*
+![The Sign-in tab of the Sign-in settings: two-factor authentication and re-verification]({{ site.baseurl }}/assets/images/identity/authentication.png)
+*Figure: Settings, Sign-in.*
 
 ### The platform two-factor floor
 
@@ -146,13 +142,14 @@ The platform sets the lowest two-factor requirement every organization is held t
   whichever ends later (both settable, 0 to 90 days; raising the floor starts a new grace period).
   **Account settings > Security** shows the date (`grace_due_at` in the account's two-factor status). An
   organization's own requirement has no grace.
-- **In the organization settings.** **Organization settings > Security > Sign-in** shows the floor in force
+- **In the organization settings.** **Settings > Security > Sign-in** shows the floor in force
   and locks the switches it raises ("The platform requires two-factor authentication for owners,
   administrators and members with a privileged role. You can require it for everyone, not less.").
   Saving settings below the floor is refused (`422 MFA_BELOW_PLATFORM_FLOOR`).
 - **What counts.** The same as for an organization's own requirement: a password sign-in with an
   authenticator, or the organization's own identity provider unless the organization requires the
-  provider to prove two-factor. A social sign-in never counts.
+  provider to prove two-factor. A social sign-in counts only with the code of the person's own
+  authenticator.
 
 ### A second factor before creating credentials
 
@@ -165,7 +162,7 @@ request is refused with `403 MFA_ENROLLMENT_REQUIRED` and the web console opens 
 
 By default, a sign-in through the organization's own identity provider counts as two-factor: the
 provider is trusted to have asked for a second factor. An owner can turn on **SSO must prove
-two-factor** under **Organization settings > Security > Sign-in > Two-factor authentication** (with step-up). With it
+two-factor** under **Settings > Security > Sign-in > Two-factor authentication** (with step-up). With it
 on, a member who must use 2FA and signs in through the organization's SSO gets access only if the
 provider says, in its signed response, that a second factor was used:
 
@@ -181,10 +178,10 @@ switch off is recorded as a High audit event and the owners and admins are told.
 
 ## Recovery
 
-- **Lost device, backup codes available:** sign in with a backup code, then turn 2FA off and on
-  again with the new device (or generate new codes).
+- **Lost device, backup codes available:** sign in with a backup code, then use **Replace
+  authenticator** under **Account settings > Security**. It also works where 2FA is required.
 - **Lost device and codes:** an owner or admin of the organization resets it under
-  **Organization settings > People > Members**, row menu **Reset 2FA** (step-up required). The reset removes the factor and
+  **Settings > People > Members**, row menu **Reset 2FA** (step-up required). The reset removes the factor and
   backup codes, signs the person out everywhere, is audited and emailed to them. If the organization
   requires 2FA, they enrol again at the next sign-in.
 - **Nobody in the organization can reset it** (for example the person is the only owner): a platform
@@ -240,9 +237,8 @@ There is no way to turn it off.
 ## Step-up re-authentication
 
 Some actions could hand the organization to someone who has stolen a session. For those, the API
-asks the person to prove their identity again, recently, in the same session. Since v0.31.2 only a
-small core of actions always asks. Everything else that used to ask is a **sensitive action**, which
-asks only when the organization turns it on. How often each kind asks is the organization's
+asks the person to prove their identity again, recently, in the same session. Only a
+small core of actions always asks. The rest are **sensitive actions**, which ask only when the organization turns it on. How often each kind asks is the organization's
 [re-verification policy](#re-verification-policy).
 
 These core actions always ask, once per 10 minutes, or every time if the organization chose that:
@@ -253,29 +249,28 @@ These core actions always ask, once per 10 minutes, or every time if the organiz
   allowlist, allowed domains and the re-verification policy itself);
 - approving an SSO change, and changing a domain's sign-up policy;
 - changing SCIM group mappings, and creating or rotating a SCIM token;
-- resetting another member's two-factor, offboarding a member or erasing their data, and deleting
+- resetting another member's two-factor, removing a member or erasing their data, and deleting
   your own account;
 - revealing a stored secret;
 - creating an API key;
 - setting up trust between organizations, and granting support access;
 - making someone an administrator or owner, and every other grant of a privileged role;
 - changing a proxy pool: creating, editing or deleting one, its proxies or credentials, turning the
-  organization default on or off, and setting a sensor's network path (since v0.33.3).
+  organization default on or off, and setting a sensor's network path.
 
-Every other action that used to ask is now a sensitive action. This covers invitations and created
+The sensitive actions are invitations and created
 users, member, team and role changes, integrations and their secrets, sensors and enrollment
 tokens, the secret store, content sources, storage settings, CI and code host settings, connected
 apps, scope, scan and retest approvals, audit export, deleting a service account or a key, and
-leaving an organization. It also covers the actions that were already sensitive: governance
-settings, finding approvals and closing several findings at once. Approving a new sensor's pairing
-is the exception: it always takes your code or password in its own form. From v0.36.1 that proof
-also counts as a re-verification of your session for 10 minutes. See the
+leaving an organization, governance settings, finding approvals and closing several findings at once.
+Approving a new sensor's pairing always takes your code or password in its own form. That proof also
+counts as a re-verification of your session for 10 minutes. See the
 [re-verification policy](#re-verification-policy) below for when they ask.
 
 ### Re-verification policy
 
 Owners choose how often people confirm their identity again. The setting is under
-**Organization settings > Security > Sign-in**, in **Re-verification**. Each tier has its own
+**Settings > Security > Sign-in**, in **Re-verification**. Each tier has its own
 rule:
 
 | Tier | Actions | Choices | Default for a new organization |
@@ -311,7 +306,7 @@ When needed, the console shows one dialog and retries the action:
 |---|---|
 | Has an authenticator | a current TOTP code (a password or backup code is not accepted) |
 | Local account without an authenticator | the password |
-| SSO account without an authenticator | "Sign in again" at the identity provider, which is asked for a fresh authentication (`prompt=login` and `max_age=0` for OIDC, `ForceAuthn` for SAML). The provider's signed authentication time (`auth_time` or `AuthnInstant`) must be under 5 minutes old. For Entra ID, add the `auth_time` optional claim. |
+| SSO account without an authenticator | "Sign in again" at the identity provider, which is asked for a fresh authentication (`prompt=login` and `max_age=0` for OIDC, `ForceAuthn` for SAML). The provider's signed authentication time (`auth_time` or `AuthnInstant`) must be under 5 minutes old. For Entra ID, add the `auth_time` optional claim. Google Workspace does not ask again: turn on an authenticator for such accounts. |
 
 Self-approvals (an owner approving their own request) and the scan window override need no separate
 authenticator code. They use the same dialog and accept the proof in the table above.

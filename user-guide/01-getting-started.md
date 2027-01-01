@@ -48,8 +48,7 @@ Open the console and go to **Sign in** (`/login`).
 If you have turned on two-factor authentication, a second step asks for the
 **Authentication code** (six digits from your authenticator app); click
 **Verify**. If you do not have your phone, choose **Use a backup code instead**
-and enter one of your backup codes (each code works once; v0.35.x calls them
-recovery codes).
+and enter one of your backup codes (each code works once).
 
 If your organization **requires** two-factor authentication and you have not set
 it up yet, the second step is **Set up two-factor authentication**: scan the QR
@@ -68,7 +67,7 @@ from your authenticator app (or your password, if you do not use two-factor
 authentication) and click **Link**. Your other sessions are signed out and you
 get an email about it. From then on Google signs you in; if you use two-factor
 authentication, the second step still asks for your code. You can also link it
-later from **Account > Security > Connected sign-in methods**.
+later from **Account settings > Security > Connected sign-in methods**.
 
 ### Where you land after signing in
 
@@ -151,7 +150,7 @@ with its own assets, findings, members and settings.
 
 - **Several organizations:** you land on **Select an organization**. Click the
   organization to work in. A search box appears when you belong to more than six.
-  From v0.32.0 the organization opened last in this browser is listed first,
+  The organization opened last in this browser is listed first,
   marked "opened last" and focused, so Enter opens it (only its id is kept, in
   the browser). An organization a platform administrator suspended is listed
   last, marked **Suspended**, and cannot be chosen; the organization switcher
@@ -169,10 +168,9 @@ with its own assets, findings, members and settings.
     **Organization URL** is filled in for you; it may contain lowercase letters,
     numbers and hyphens), an optional **Description** and optionally **Products**
     (leave it empty to get every module), then **Create organization**. The data region is shown and fixed once
-    the organization exists. From v0.32.0 the starting set you pick is applied to
-    the new organization (before, it got every module), and when the organization
+    the organization exists. When the organization
     requires two-step verification from its owner you set it up in place and the
-    organization opens, instead of being signed out.
+    organization opens.
   - On installations where only the platform administrator creates
     organizations (the default) and nothing else applies, you see **You are not a
     member of any organization yet**: ask your administrator to add you, or open
@@ -182,7 +180,7 @@ When you may create another organization, **Create a new organization** is also 
 on **Select an organization** and **Create organization** in the organization switcher.
 
 To leave an organization yourself, use **Leave organization** on
-**Organization settings > You > Membership**: every member can,
+**Settings > You > Membership**: every member can,
 whatever their role. The only owner cannot leave and the button says why;
 transfer ownership first (see
 [Team and access](02-team-and-access.md#transfer-ownership)).
@@ -223,11 +221,12 @@ Nobody becomes an owner without accepting. The invitation lasts seven days.
 
 - The top group holds **Dashboard**, **My work**, **Findings**,
   **Vulnerabilities**, **Approvals** (the false-positive and accepted-risk
-  requests waiting for decisions), **Ready to close** and **Campaigns** (test
-  and fix campaigns).
+  requests waiting for decisions), **Ready to close**, **AI work** (what the AI
+  was asked and what it answered) and **Campaigns** (test and fix campaigns).
 - Below it are the CTEM stage groups (**Scoping**, **Discovery**,
   **Prioritization**, **Validation**, **Mobilization**) and **Insights**.
-- The footer holds **Organization settings** and **Help** (**Documentation**, **Keyboard
+- The bottom holds **Settings** (your organization's settings, see
+  [Settings and integrations](10-settings-and-integrations.md)) and **Help** (**Documentation**, **Keyboard
   shortcuts**, **Report a bug**, **Send feedback or request a feature**,
   **Report a security vulnerability** and **About**; a vulnerability report
   never opens a public issue). **About** shows the release and, under
@@ -263,9 +262,11 @@ link). Then, from left to right:
   read** and **View all notifications**.
 - The **theme** switch: Light, Dark or System.
 - Your **avatar menu**: **Account settings** (your profile, security,
-  preferences and organizations), **Organization settings**, **Language**
-  (English or Vietnamese), **Theme** and **Sign out**. On a phone the menu opens
-  as a sheet from the bottom of the screen.
+  preferences and organizations), the settings of your organization, **Language**
+  (English or Vietnamese) and **Sign out**. On a phone the menu opens
+  as a sheet from the bottom of the screen and also holds **Theme**.
+
+The round button in the corner of the page opens [Ask](ask.md), when your organization uses the assistant.
 
 ![The CTEM dashboard in the dark theme]({{ site.baseurl }}/assets/images/overview/dashboard-dark.png)
 *Figure: The dark theme, chosen with the theme switch in the header.*
@@ -282,7 +283,7 @@ this guide, you most likely do not have the permission, or the module is off.
 |---|---|
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> | Search pages and settings |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>B</kbd> | Show or hide the sidebar |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>J</kbd> | Open or close [Ask](ask.md) (from v0.37.0) |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>J</kbd> | Open or close [Ask](ask.md) |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | Switch to organization 1 to 9 |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> | In a finding drawer: open the full finding page |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>C</kbd> | In a finding drawer: add a comment (when no text is selected) |
@@ -324,6 +325,9 @@ Every list follows the same pattern:
 - **Empty and error states** say why the list is empty (nothing yet, nothing
   matches the filters, no permission, or the list could not be loaded) and offer
   one next step, such as **Clear filters** or **Retry**.
+
+![The findings list on a phone: one toolbar row and a card for each finding with its priority, asset, due date, severity and status]({{ site.baseurl }}/assets/images/user-guide/phone-findings.png){: width="390" }
+*Figure: Findings on a phone.*
 
 ## The dashboard
 
@@ -381,7 +385,7 @@ widget says "Nothing stands out".
 **Key figures** puts five figures in one strip, each counted exactly as its own
 widget: **P0–P1 open**, **Known exploited**, **Within SLA**, **Time to fix,
 median** and **Discovery coverage**. A figure that cannot be measured says **Not
-measured**, never 0. From v0.38.3 the card leads with the open P0 and P1 findings and their split; the findings past
+measured**, never 0. The card leads with the open P0 and P1 findings and their split; the findings past
 their SLA come next, as a count shown in red only while something is overdue.
 
 **This week in brief** is up to three sentences built from the dashboard's
@@ -416,7 +420,7 @@ by default).
   receipts.
 - **Received, new or reopened, actionable** (top of the centre): what came in,
   what became new work, and the open findings with a priority class now.
-- **The rings** (v0.18.0 and later): three concentric rings read from the
+- **The rings**: three concentric rings read from the
   outside in: findings received by source, new or reopened by source, and
   actionable findings by priority class (P0 to P3), with the actionable total in
   the middle. Each segment is a link with its name, count and share of its ring;
@@ -478,10 +482,8 @@ each source sent and what OpenCTEM did with it:
 - the findings closed as false positive in the period;
 - the same figures per source as a table.
 
-From v0.18.0 a scan run or CI run that carries the reports of several tools
-books each tool's findings on that tool's own row, instead of on the first tool
-that reported (a discovery tool used to show the findings of the scanners after
-it); receipts written before the upgrade keep their counts on their first tool.
+A scan run or CI run that carries the reports of several tools
+books each tool's findings on that tool's own row.
 Findings the platform's own version matcher stores show as their own source
 (the platform, tool `version-match`).
 
@@ -707,14 +709,14 @@ facts and kept as a snapshot, so opening a dashboard does not recompute them:
 - A personal dashboard always shows your own data scope. When your access
   changes, the next open recomputes it for your new scope; figures computed for
   your earlier access are never shown.
-- An organization dashboard shows organization-wide figures to everyone allowed
-  to view it (`dashboards:org:view`, and its audience when one is set); lists of
-  findings on it still leave out pentest findings of campaigns you are not a
-  member of.
+- An organization dashboard shows the same totals to everyone allowed
+  to view it (`dashboards:org:view`, and its audience when one is set). Its lists
+  name only the findings, assets, fixes, campaigns and attack paths you may open.
+- When you see only part of the data, a named group (a team, an asset, a source)
+  of 1 to 4 items is counted in **Other**.
 
-From v0.37.0 the dashboards, Program health and the Executive summary give the same open counts. Held findings are not
-counted as open, and the net change also counts findings that were reopened, held or released, on the day it happened. A
-period that began before the upgrade says from which date its change is complete.
+The dashboards, Program health and the Executive summary give the same open counts. Held findings are not counted as
+open, and the net change also counts findings that were reopened, held or released, on the day it happened.
 
 The same data is available through the API for integrations:
 `GET /api/v1/me/dashboards/{id}/data`, `GET /api/v1/organization/dashboards/{id}/data`,
@@ -728,7 +730,7 @@ metric catalog at `GET /api/v1/me/dashboards/widget-catalog`. Details are in
 team, and your requests. Each tab is one queue with its count, and the count is
 always the total of the list it opens.
 
-![The My work page with the Assigned to me tab open]({{ site.baseurl }}/assets/images/user-guide/my-work.png)
+![The My work page on the Assigned to me tab: findings with their priority, severity, deadline and status]({{ site.baseurl }}/assets/images/user-guide/my-work.png)
 *Figure: My work.*
 
 - **Assigned to me**: open findings assigned to you or your groups, or on
@@ -788,7 +790,7 @@ open **Account settings** from the avatar menu. It has four pages, **Profile**,
 belong to, your invitations and new organizations), and **Back to your
 organization** at the top returns to the app. What concerns you inside one
 organization (your role, leaving it, your notifications, your activity and
-connected applications) is under **Organization settings › You**.
+connected applications) is under **Settings › You**.
 
 ### Profile
 
@@ -800,9 +802,6 @@ revokes your API keys and schedules the deletion in 14 days. Signing in again
 within 14 days cancels it; after that your account leaves every organization and
 your personal data is erased. It is refused while you are the only owner of an
 organization: transfer ownership or delete the organization first.
-
-(In v0.35.x the fields are a form with **Save changes**, and **Delete account**
-is on the Security page.)
 
 **Preferences** apply as soon as you change them. **Organizations** lists your
 invitations first, then your organizations, each with **Open** and **Leave**.
@@ -872,14 +871,14 @@ See also [Two-factor authentication](../identity/two-factor.md).
 - Click **Save changes** in the bar at the bottom to keep your changes, or
   **Discard**.
 
-The avatar menu also has **Language** and **Theme**, which change them at once.
-From v0.32.0 theme and language are one setting per person, kept on the account:
+You can also change the language in the avatar menu and the theme with the switch in the header.
+Theme and language are one setting per person, kept on the account:
 every switch saves it, and every browser you sign in to applies it (the sign-in
 sets the saved language before the first page).
 
 ### Notifications
 
-**Notifications** (**Organization settings › You › Notifications**,
+**Notifications** (**Settings › You › Notifications**,
 `/settings/me/notifications`) decides which notifications you
 receive:
 
@@ -907,15 +906,15 @@ up by an administrator under
 
 ### Activity
 
-**Activity** (**Organization settings › You › Activity**,
+**Activity** (**Settings › You › Activity**,
 `/settings/me/activity`) is a read-only log of your recent account
 actions, ten per page;
 your signed-in devices are listed under **Security**.
 
 ### My connected AI apps
 
-**My connected AI apps** (**Organization settings › You ›
-My connected AI apps**, `/settings/me/connected-apps`; **Connected applications** before v0.38.0) lists the AI
+**My connected AI apps** (**Settings › You ›
+My connected AI apps**, `/settings/me/connected-apps`) lists the AI
 applications you allowed to work with the organization's data as you. Disconnect one to end its access at
 once. You also choose here whether an application asks before each change. See
 [Connect an AI assistant](12-connect-an-ai-assistant.md).

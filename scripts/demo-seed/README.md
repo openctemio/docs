@@ -18,13 +18,14 @@ so the threat-intelligence enrichment has something to show.
 
 | Area | Data |
 |---|---|
-| Organizations | Example Corp, and Example Labs, which has no single sign-on yet (the console's SAML setup is shown on it) |
-| People | Alex Example (owner), Jordan Sample (administrator), Sam Sample and Casey Placeholder (members), Riley Demo (viewer), a pending invitation, the platform administrator `admin@example.com` |
+| Organizations | Example Corp, Example Labs, which has no single sign-on yet (the console's SAML setup is shown on it), and six more for the lists of the platform console |
+| People | Alex Example (owner), Jordan Sample (administrator), eleven more with different roles, five teams, a pending invitation, the platform administrator `admin@example.com` |
 | Scope | Domains, address ranges, the repositories and the cloud account, one exclusion, domain proof requests |
 | Inventory | Domains, subdomains, IP addresses, hosts, services, websites, an API, repositories, cloud resources, groups, relationships, owners, crown jewels |
-| Findings | Imported from synthetic Nessus, nuclei, SARIF and Trivy exports (`fixtures.ts`): every severity, request/response evidence, components; triage, assignment, comments, approvals, resolved findings |
-| Work | Fix and test campaigns of several types and stages, a pentest campaign with findings waiting for retest, two teams, a Jira connection with its issues, an SLA policy, priority rules |
-| Scanning | A scan zone, two paired sensors, three scan workflows, three scans and their run history, CI pipelines and runs |
+| Findings | About 380, imported from synthetic Nessus, nuclei, SARIF and Trivy exports (`fixtures.ts`, `estate.ts`), found and closed over half a year: every severity, request and response evidence, components, assignees, reviewers, comments, approvals |
+| Work | Fix and test campaigns of several types and stages, twelve remediation tasks, a pentest campaign with findings waiting for retest, a Jira connection with its issues, an SLA policy, priority rules |
+| Scanning | A scan zone, four paired sensors, three scan workflows, six scans and their run history, CI pipelines and runs |
+| AI | AI turned on, a finished AI check of open findings, one answer on a code finding and one question to the assistant (stored texts; no model is called) |
 | Settings | CI trust and gate policy, a Slack channel (placeholder webhook), dashboards from the console's templates, report schedules, API keys, Entra ID and Google Workspace SSO (one approved, one waiting for the owner) |
 
 Most of it goes through the API, as a user would create it. What has no API, or would
@@ -35,7 +36,10 @@ need a real sensor or CI provider, is in `sql/`:
 | `sql/10-sensors.sql` | The sensors are paired with the real sensor image's `pair` command, which exits once approved. This sets what a running sensor would report (tools, heartbeat). |
 | `sql/20-scan-runs.sql` | The seed triggers each scan through the API, which plans the run. No sensor runs, so nothing is scanned; `demo.finish_run()` writes the results a sensor would have sent. |
 | `sql/30-history.sql` | Spreads detection dates over the last weeks and writes 90 days of risk snapshots for the trend charts. |
+| `sql/31-estate.sql` | Half a year of work on the findings of `estate.ts`: when each was found, who has it, how far it is, when it was closed. |
 | `sql/32-threat-intel.sql` | The public CISA KEV and EPSS entries of the demo CVEs, for a stack that has not downloaded the catalogs (no internet access, or before the first sync). |
+| `sql/33-program.sql` | CTEM cycles, business units and services, controls and their tests, indicators, compliance and scan windows. |
+| `sql/34-tasks.sql` | Findings a remediation task already closed. |
 | `sql/35-easm.sql` | Certificate Transparency and the DNS checks read real public sources and stay off on a scratch stack. This writes what they would have found: watched domains, certificate assets and their exposures. |
 | `sql/36-ready-to-close.sql` | Closes a covered scan would propose (needs a sensor run). |
 | `sql/40-ci.sql` | CI runs need an OIDC token from the CI provider. |
@@ -47,8 +51,13 @@ need a real sensor or CI provider, is in `sql/`:
 | `sql/54-held-results.sql` | Reports a sensor sent without a job, waiting in **Held results**. |
 | `sql/55-web-pages.sql` | Watched web pages and their changes; nothing is fetched. |
 | `sql/56-coverage.sql` | Scan coverage, validation evidence and retests the demo runs would have left. |
-| `sql/57-console.sql` | Platform sensors, sign-up events and a request waiting for a second platform owner. |
+| `sql/57-console.sql` | Platform sensors, sign-up events, a request waiting for a second platform owner, more organizations. |
+| `sql/58-catalog.sql` | An imported content catalog, and when people and API keys were last used. |
+| `sql/59-new-names.sql` | Names found in the last week, names waiting for a decision, DNS records, scope requests of other people. |
+| `sql/60-ai.sql` | The AI answers (see above). |
+| `sql/80-settle.sql` | Dates that add up: deadlines by priority class, timelines, tasks, the daily figures, exposures. |
 | `sql/90-refresh.sql` | Run before capturing: sensors back online, the notification channel back to connected. |
+| `sql/95-console-mail.sql` | Run by the capture script for the platform console: a mail server and an alert webhook with their last results. |
 
 ## Run it
 
@@ -82,7 +91,7 @@ need a real sensor or CI provider, is in `sql/`:
      npx tsx demo-seed/seed.ts
    ```
 
-The seed takes about ten minutes, mostly waiting for rate limits and for a fresh
+The seed takes about twenty minutes, mostly waiting for rate limits and for a fresh
 authenticator code (every account has TOTP enrolled; the secrets are kept in
 `demo-seed/.state.json`, which is not committed). Run it on an empty database;
 a second run on the same database skips what exists (a repeated run reports
@@ -99,7 +108,7 @@ authenticator code (step-up), and the findings approvals use their closure reaso
 | `OPENCTEM_CONSOLE_URL` | `http://localhost:13981` | The platform console's own site (capture) |
 | `DEMO_PSQL` | `docker exec -i openctem-demo-pg psql -U openctem -d openctem` | psql command line of the scratch database |
 | `DEMO_PASSWORD` | `DemoPassw0rd!2026` | Password of every demo account |
-| `SENSOR_IMAGE` | `ghcr.io/openctemio/sensor:v0.44.0` | Image whose `pair` command pairs the demo sensors |
+| `SENSOR_IMAGE` | `ghcr.io/openctemio/sensor:v0.46.0` | Image whose `pair` command pairs the demo sensors |
 | `SENSOR_API_URL` | `http://127.0.0.1:18980` | API URL as the sensor container (host network) reaches it |
 | `PAIR_SENSORS` | | `0` skips pairing (no Docker) |
 | `SKIP_IMPORTS` | | `1` skips the tool imports |
@@ -116,6 +125,12 @@ TEXT_DIR=/tmp/shots-text npx tsx capture-screenshots.ts            # every image
 npx tsx capture-report-templates.ts                                # the Word template images (needs Docker)
 ```
 
+- Pictures show the content of a page, up to 1600 px wide and 860 page pixels
+  high, taken at twice the size. A shot says `page: true` for the whole window,
+  `crop`, `start`, `width` or `max` for something else.
+- `vietnamese.ts` holds the words people typed in both languages. A run with
+  `SHOT_LANG=vi` puts them in Vietnamese and puts the English ones back at the
+  end. Do not take English pictures at the same time.
 - Every image under `assets/images` has an entry in one of the two scripts. A new
   image gets an entry, and an image no page uses is deleted with its entry.
 - The website's images go to `assets/images/website/` (or `$SHOTS_DIR/website`):

@@ -45,7 +45,7 @@ A scan has:
   resolved targets per scan. Archived assets are skipped; stale ones are
   scanned (a scan is how they are seen again). A wildcard (`*.example.com`)
   and an address range are expanded when each run starts: see
-  [Your first scan](index.md#your-first-scan). From v0.36.1 a scan can also
+  [Your first scan](index.md#your-first-scan). A scan can also
   take its targets [by tag or filter](#choose-targets-by-tag-or-filter).
 - **What to run**: a single tool with its settings, or a scan workflow.
 - **Sensor**: **Auto** (your organization's sensors first, then shared sensors),
@@ -99,8 +99,6 @@ Other actions:
   scanned through an asset group, so its item is dimmed and says so. In the bulk
   bar, assets of other types are skipped and counted in the dialog. The server
   decides each time (organization, data scope, scope entries and exclusions).
-  The old **Scan** action on repositories, and `POST /api/v1/assets/{id}/scan`,
-  only recorded a time and never started a scan; both are removed.
 - **Managed scans**: the scans [automatic coverage](asset-coverage.md) and
   automatic enrichment run are listed read-only under **Managed by
   continuous coverage**. They cannot be edited, run, scheduled or deleted;
@@ -108,13 +106,11 @@ Other actions:
 - Pause, activate and disable; export and import
   (`GET /api/v1/scans/{id}/export`, `POST /api/v1/scans/import`); bulk
   activate, pause, disable and delete. An export masks every value of
-  `scanner_config` that looks like a credential (`********`) for every caller, so
-  an imported scan needs its secrets entered again (platform v0.31.0 and
-  later; scans cannot be saved with credentials, so only older scans are affected).
+  `scanner_config` that looks like a credential (`********`) for every caller.
 
 ## Choose targets by tag or filter
 
-From v0.36.1 a scan can hold a rule, for example every asset tagged `env:prod`
+A scan can hold a rule, for example every asset tagged `env:prod`
 except those tagged `decommissioned`. The scan stores the rule, not the assets
 that match today, so each run scans what matches then. You do not need an asset
 group. It needs `scans:write` and `assets:read`.
@@ -138,8 +134,8 @@ What to expect:
   less access sends fewer assets and learns only how many were left out. The
   run shows **Targets by rule** with these numbers.
 - Only the scan's owner, or a person who sees the whole organization, can edit
-  a scan with a rule. Anyone who may write scans can clone it; the copy runs
-  with their access. With [scan approvals](../how-it-works/scans/scan-approvals.md)
+  a scan with a rule. Anyone who may write scans can clone it, unless it names
+  assets outside their access; the copy runs with their access. With [scan approvals](../how-it-works/scans/scan-approvals.md)
   on, an approval covers the rule and its owner.
 - A tag that the rule of a scan reads is a governed tag: changing it needs
   `scans:write`. An API key or an agent token cannot change it; an automation
@@ -158,11 +154,6 @@ API: `asset_selection` on `POST` and `PUT /api/v1/scans`, and
 `POST /api/v1/assets/selection/preview` to count the matches. An export and a
 clone keep the rule.
 
-{: .note }
-Going back to a version before v0.36.1 removes the rules. A lost rule is
-written into the scan's description, and a scan that had only a rule is refused
-until you give it targets.
-
 ## Starting a run
 
 A run starts only from a scan (a quick scan creates an unsaved one), so every
@@ -178,7 +169,7 @@ Retests and validation of findings also create runs; the Runs list shows the
 kind of each run (**Scan**, **Quick scan**, **Retest**, **Validation** and
 others) and can filter by it.
 
-From v0.36.1, **Run now** and quick scan in the API take an `Idempotency-Key`
+**Run now** and quick scan in the API take an `Idempotency-Key`
 header. A retry with the same key and body returns the first answer
 (`Idempotent-Replayed: true`) and starts no second run. The same key with
 another body is refused with `422`, a key still in use answers `409`, and a
@@ -256,7 +247,7 @@ sequenceDiagram
   no sensor can pick it up later. A sensor that was offline or faulty while
   occurrences came round gets only the work of the runs still open when it
   comes back, never the same scan twice.
-- **Scan windows.** Policies under **Organization settings > Scanning > Scan windows**
+- **Scan windows.** Policies under **Settings > Scanning > Scan windows**
   say when targets may be scanned (allow windows) or never (blackouts). A
   scheduled run none of whose targets may run now is moved to the next
   opening; a manual run starts and its waiting targets wait for their window.
@@ -277,7 +268,7 @@ system runs are hidden, one line says how many runs continuous coverage
 started, with **Show system runs** and a link to the coverage settings. API:
 `GET /api/v1/scan-runs?origin=user|system`; each row carries `managed_by`.
 
-![The Runs tab with the run counts and a running scan]({{ site.baseurl }}/assets/images/scanning/scan-runs.png)
+![The Runs tab: the run counts, and the runs with their status, tasks, findings, duration and intensity]({{ site.baseurl }}/assets/images/scanning/scan-runs.png)
 *Figure: Scan runs.*
 
 | Status | Meaning | Final |
@@ -515,8 +506,10 @@ is no console action that stops a run and keeps its partial results.
 
 - Permanent failures (refused targets, `SCOPE_CHANGED`, invalid settings,
   missing tools) are never retried.
-- Lost work and timeouts are retried twice, with a backoff.
-- Other failures follow the scan's retry setting.
+- A task whose sensor went away is handed out again (at most 3 attempts in all).
+- A failed or timed-out run is started again only when the scan's **Max retries**
+  is above 0 (the default is 0), with a backoff; a timed-out run at most twice
+  ([Cancel, retry and deadlines](../how-it-works/scans/cancel-retry-deadlines.md)).
 
 **A task that fails for a reason that is not the target's moves to another
 sensor.** A sensor says why a task failed: the tool crashed or is missing,
@@ -554,7 +547,7 @@ refused with the sensor's name and the file to edit.
 **Late results never change the newer run.** Results are bound to the lease
 the task was claimed under. When a task was taken back and handed out again,
 the newer run's results are the record. The sensor that held the lost lease
-may still send its results late (from v0.35.0): they are added as
+may still send its results late: they are added as
 observations inside that task's targets and tool, audited as
 `sensor.late_results_applied`, and anything outside waits in
 [Held results](../sensors/operate.md#review-held-results). They never finish
@@ -567,7 +560,7 @@ or marking the sensor offline.
 
 ### Run log: what a run sent
 
-From v0.35.0 a run has a **Run log** tab. It lists each host the run sent
+A run has a **Run log** tab. It lists each host the run sent
 requests to (requests, first and last request, responses), each task (the
 sensor and the address its traffic **left from**) and the checks each task ran.
 
@@ -595,11 +588,11 @@ When the owner of a system asks whether some traffic came from your scans, open
 | **No, none of our scans match** | Every task in that time is fully recorded, and none matches. |
 | **Not recorded, so we cannot say no** | No task matches, but at least one has no full run log or no known source address. |
 
-Runs from before v0.35.0, and tasks on a sensor older than v0.44.0, have no run
-log, so a time span that holds one gives "Not recorded" and never "No".
+A time span that holds a task without a run log gives "Not recorded" and never
+"No".
 
 If you may not see tasks about findings, the page says that they are left out.
-From v0.37.0 a time span with more than 200,000 scan jobs is not checked in full: without a match the answer is then "Not
+A time span with more than 200,000 scan jobs is not checked in full: without a match the answer is then "Not
 recorded". When too many lookups run at once the page waits and asks again; the API answers `429` with `Retry-After`.
 API: `GET /api/v1/scan-runs/{id}/log` and
 `GET /api/v1/scan-runs/lookup?q=&from=&to=`.
@@ -630,7 +623,7 @@ allows: see [Closing findings](../user-guide/closing-findings.md).
 
 ## Scan profiles
 
-A **scan profile** (**Organization settings > Scanning > Scan profiles**,
+A **scan profile** (**Settings > Scanning > Scan profiles**,
 `/api/v1/scan-profiles`) is a reusable set of tool settings: which tools are
 enabled with which options, an intensity (`low`, `medium`, `high`), a timeout,
 and for template-based tools which templates to use (`default`, `custom` or

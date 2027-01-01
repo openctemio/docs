@@ -172,7 +172,7 @@ The platform console is read-only until you elevate: **Organizations** shows
 
 ### Replace an administrator
 
-From v0.36.1 `-force` replaces the administrator entry and keeps the account. The command says
+`-force` replaces the administrator entry and keeps the account. The command says
 what it replaces and keeps before it asks you to confirm.
 
 | The administrator's account | Replaced | Kept |
@@ -180,12 +180,9 @@ what it replaces and keeps before it asks you to confirm.
 | A person's own: belongs or belonged to an organization, or was promoted | The administrator entry and its console second factor | Password, two-step sign-in, sessions, memberships and records |
 | Used only for the console | The entry, the password (a temporary one is shown), second factors, linked identities, sessions and a waiting reset link | The account and every record that names it |
 
-{: .warning }
-> **Up to v0.35.2, do not use `-force` for an administrator who is also a member of an
-> organization** (somebody who accepted the role with their own account). It deletes that account
-> with its memberships and the comments it wrote. If they lost their console second factor,
-> another super admin resets it in the console. If they lost their password, they use
-> **Forgot password**.
+Usually you do not need it: another super admin resets a lost console second factor in the
+console, and a lost password is reset with **Forgot password**.
+
 
 Six subcommands share the binary: `bootstrap-admin sensor-token -from-env
 SENSOR_INSTANCE_ENROLLMENT_TOKEN` (the bundled sensor's enrollment job),
@@ -219,7 +216,7 @@ It prints the link once and writes a critical audit entry. Without `-role` the n
 administrator is an `ops_admin`. Every administrator
 is told by e-mail when a new administrator signs in for the first time.
 
-From v0.35.0 an account that already exists can become a platform administrator
+An account that already exists can become a platform administrator
 ([Promote an existing account](../console/security.md)). The console sends the link by
 e-mail; without platform e-mail, run it from the host:
 
@@ -246,7 +243,7 @@ API from starting while it is set. See
 [Sign-up and invitations](../identity/sign-up-and-invitations.md#creating-organizations)
 for both layers, the limits and the CAPTCHA rules.
 
-![The Organizations list of the platform console]({{ site.baseurl }}/assets/images/user-guide/admin-organizations.png)
+![The Organizations list of the platform console]({{ site.baseurl }}/assets/images/console/organizations.png)
 *Figure: Platform console, Organizations: every organization of the installation.*
 
 Users never sign up on their own by default: accounts come from an organization

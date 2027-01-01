@@ -93,8 +93,7 @@ Every rule carries a reason code from the closure reason list of its type.
 | False positive | `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code` |
 | Accepted risk, Won't fix | `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` |
 
-Before v0.32.0 the form did not ask for a reason code, so every create from it
-was refused; from v0.32.0 it asks for one. With the API:
+The form asks for one. With the API:
 
 ```bash
 curl -X POST https://openctem.example.com/api/v1/suppressions \
@@ -115,7 +114,7 @@ like one made in the console.
 
 ## Approve or reject a rule
 
-From v0.33.1 a rule follows **Organization settings > Organization > Approval rules** like a decision on
+A rule follows **Settings > Organization > Approval rules** like a decision on
 one finding: the **False positives** level for a false-positive rule, the **Accepted
 risks** level for an accepted-risk or won't-fix rule, judged on the worst open
 finding the rule matches. Where the level lets you decide alone (you may approve
@@ -150,7 +149,7 @@ the table row.
 
 Some rules need more than one approver. How many depends on the worst open
 finding the rule matches and on your organization's approval policy
-(**Organization settings › Organization › Approval rules**): a rule that matches high or critical
+(**Settings › Organization › Approval rules**): a rule that matches high or critical
 findings goes to the security approvers, and those approvers confirm their
 identity again before approving. The rule stays **Pending** until the last
 required approval; the earlier ones are recorded.
@@ -161,7 +160,7 @@ You cannot approve:
 - a rule that matches findings on an asset you own;
 - a rule that changed after you opened it. Reload the page and review the
   current version.
-- from v0.36.4, a rule whose rule id, tool or path you changed while it waited.
+- a rule whose rule id, tool or path you changed while it waited.
   Like its requester, you need somebody else. The only active owner can still
   approve with a reason and a fresh code.
 
@@ -170,9 +169,8 @@ You cannot approve:
 When the owner is the only person who can approve, the owner may approve
 their own rule. Clicking **Approve** on your own rule opens **Approve your own
 request**: enter why the rule may take effect without a second person, then click
-**Approve** and confirm it is you with any way you sign in: a passkey or
-security key, an authenticator code, or your password (from v0.33.2 an
-authenticator code is no longer the only one). It is not allowed within 7 days
+**Approve** and confirm it is you with any way you sign in: an authenticator code, your
+password or your identity provider. It is not allowed within 7 days
 of a member being suspended or removed, and is recorded in the audit log as a
 critical event.
 
@@ -206,7 +204,7 @@ While the rule is active:
 
 ### When the approval level is raised
 
-From v0.36.4 a rule closes a new finding only when as many people approved it as
+A rule closes a new finding only when as many people approved it as
 your approval levels ask **now** for a finding this serious. This matters when the
 level for false positives or accepted risks is "serious only" or "always". With both
 levels off nothing changes.
@@ -248,11 +246,11 @@ its end).
    **Exception deleted**.
 
 The rule stops matching at once, and the findings it closed come back exactly
-as when a rule expires. From v0.29.0 the platform does not erase the rule: it keeps it,
+as when a rule expires. The platform does not erase the rule: it keeps it,
 marked deleted, with who deleted it and when, every criterion, and the list of
 findings it closed. Deleted rules are hidden from **Exceptions**; read them
 with `GET /api/v1/suppressions?status=deleted` or by id. A deleted rule cannot
-be edited, approved or deleted again (`409`). Before v0.29.0 the rule was removed.
+be edited, approved or deleted again (`409`).
 
 ## Rules that come from repositories
 
@@ -269,7 +267,7 @@ other rule. See
 
 | What you see | Why | What to do |
 |---|---|---|
-| `validation error: reason_code is required: one of [...]` (API) | The request has no reason code | Send a `reason_code` (see [Reason codes](#reason-codes)); the console form asks for it from v0.32.0 |
+| `validation error: reason_code is required: one of [...]` (API) | The request has no reason code | Send a `reason_code` (see [Reason codes](#reason-codes)); the console form asks for it |
 | `validation error: description is required: say why the rule is safe` | The **Description** is empty | Write why the findings are safe to suppress |
 | `validation error: this rule needs a description of at least 20 characters (security tier)` | The rule matches high or critical findings | Write a longer description |
 | **Provide a rule ID or a path pattern so the exception can match findings.** | Neither criterion is set | Fill in **Rule ID**, **Path pattern** or both |
@@ -279,10 +277,10 @@ other rule. See
 | `you own the asset of this finding; another person must approve` (`APPROVER_NOT_ELIGIBLE`) | The rule matches findings on an asset you own | Another approver must approve it |
 | `you already approved this request; another person must approve it too` | The rule needs more than one approver | Wait for the next approver |
 | `this request needs an approver from the security pool` | The rule matches high or critical findings | A member of the security approvers must approve |
-| `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Organization settings › Organization › Approval rules** or give the approve permission to another person |
+| `NO_ELIGIBLE_APPROVER` (409) | Not enough people may approve under the approval policy | Change the policy under **Settings › Organization › Approval rules** or give the approve permission to another person |
 | **Confirm your identity to continue** (`STEP_UP_REQUIRED`) | Security-tier approvals need a recent sign-in check | Confirm your identity and approve again |
 | `conflict: the rule changed since you reviewed it; review it again` | The rule was edited after you opened it | Reload the page and review it again |
-| `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs a way to confirm your identity again, and none is set up on your account | Set up two-factor authentication or a passkey on your account |
+| `forbidden: approving your own rule needs an authenticator app; set one up first` | Sole-owner approval needs a way to confirm your identity again, and none is set up on your account | Set up two-factor authentication on your account |
 | `forbidden: a member of the organization was suspended or removed in the last 7 days` | Sole-owner approval is paused after a removal | Wait 7 days, or have another person approve |
 | `Suppression rule not found` | The rule is in another organization or bound to an asset outside your data scope | Check the organization you are in and your data scope |
 | `conflict: the suppression rule was deleted` (409) | The rule was already deleted; deleted rules are kept read only | Ask for a new rule if you still need one |
@@ -293,8 +291,8 @@ other rule. See
   permission may decide a rule. When your organization asks for a second person,
   the requester never approves their own rule while anyone else can. An asset
   owner never approves a rule that closes findings on their asset. The sole-owner
-  path needs a reason and a re-verification (any way the person signs in: a
-  passkey, an authenticator code or the password), and is audited as critical.
+  path needs a reason and a re-verification (any way the person signs in: an
+  authenticator code, the password or the identity provider), and is audited as critical.
 - **The approver sees exactly what they approve.** The approval names the
   version reviewed; an edit afterwards voids it.
 - **Broad rules are bounded.** A rule such as rule id `*` closes at most
@@ -303,7 +301,7 @@ other rule. See
   expiring a rule reopens what it closed. The rule keeps its own history, and
   the audit log records each request, sign-off, approval, rejection, review
   and deletion.
-  From v0.36.4 it also records an edit, the end date being reached and an approval
+  It also records an edit, the end date being reached and an approval
   at creation. A rule in force without another person is recorded at high severity
   (`decided_alone`).
 - **Data scope applies.** The count in the approval dialog is organization

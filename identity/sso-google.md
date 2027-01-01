@@ -74,18 +74,15 @@ providers: click **Google Workspace** to open it. **Set up at the identity provi
 | **Client ID**, **Client secret** | From step 1. The secret is stored encrypted; on a later edit leave it empty to keep it. |
 | **Allowed email domains** | Optional. If set, only these Workspace domains may sign in (see [Domain restriction](#domain-restriction)); the first one is also sent to Google as the `hd` hint. |
 | **Auto-provision users** | On to create memberships at the first sign-in (just in time) |
-| **Default role** | **Viewer** (default), **Member** or (from v0.36.1) **Remediator**. SSO never provisions admins or owners. |
+| **Default role** | **Viewer** (default), **Member** or **Remediator**. SSO never provisions admins or owners. |
 
 Click **Configure**.
 
-**Scopes.** A provider created in the console asks Google for `openid email profile`. An older
-platform also asked for Microsoft's `User.Read`, and Google answered `invalid_scope`. Upgrading the
-platform fixes a provider saved before: the platform no longer sends `User.Read` to Google, and you
-change nothing.
+**Scopes.** A provider asks Google for `openid email profile`.
 
 If the organization already has an owner, the change is **pending** ("Submitted for approval: an
 owner of the organization must approve this change before it takes effect.") until an owner approves
-it in the organization under **Organization settings > Security > Sign-in**, tab **Joining**, **SSO
+it in the organization under **Settings > Security > Sign-in**, tab **Joining**, **SSO
 changes** (with step-up re-authentication). Pending changes expire after 7 days. An organization with
 no owner yet gets the change applied directly.
 
@@ -110,20 +107,15 @@ email domain is in the organization's allowed email domains, when it has any.
 
 ## Who is admitted, and just-in-time provisioning
 
-- An **existing member** signs in when the Google account's verified email matches their account, or the
-  account is already bound to this Google user.
+- An **existing member** signs in when their account is already bound to this Google user, or when their
+  account has no password yet, the verified email matches it and the domain is verified for the
+  organization.
 - A **new person** is provisioned just in time only when auto-provision is on, the domain is DNS-verified
   for the organization, and the allowed-domain rules above hold. They get the provider's default role.
   Otherwise they must be [invited](sign-up-and-invitations.md). The platform administrator can also set,
   per verified domain, whether new people are admitted and in which role.
 - An owner can turn on **Approve new SSO members**: first-time people wait with no access until an
-  administrator approves them under **Organization settings > People > Members**.
-
-## Linking an account that has a password
-
-From v0.37.0 a person with a password can link their organization's Google sign-in under **Account > Security**, also when
-Google does not say when they signed in. Their Google address must then be the address of the account. The audit log says
-which rule applied.
+  administrator approves them under **Settings > People > Members**.
 
 ## Enforcing SSO and break-glass
 
@@ -150,14 +142,15 @@ Plan the way back in before you enforce:
 ## Existing password accounts
 
 An SSO sign-in never takes over an account that has a password, even when the email matches: it is
-refused with "an account with this email already exists". What to do:
+refused with "You cannot sign in this way yet." What to do:
 
 - **People who have never signed in** (invited, or created by an admin and no password set yet) are
   claimed by their first SSO sign-in when the email domain is DNS-verified for the organization.
 - **People with a password account** sign in with their password and link the organization's sign-in
-  under **Account > Security > Organization sign-in** (confirmed with their authenticator code, or
+  under **Account settings > Security > Organization sign-in** (confirmed with their authenticator code, or
   their password when two-factor authentication is off); see
   [Link your organization's sign-in](sign-in-methods.md#link-your-organizations-sign-in-to-a-password-account).
+  When Google does not say when they signed in, their Google address must be the address of the account.
   Until they do, they keep using the password until SSO enforcement applies; the owner can grant a
   time-limited exception while you plan the move.
 
@@ -168,7 +161,7 @@ refused with "an account with this email already exists". What to do:
 | `redirect_uri_mismatch` from Google | The authorized redirect URI does not exactly match `https://<app>/auth/sso/callback/google_workspace`. |
 | `404 SSO provider not configured` | Wrong or missing `?org=` slug, no active provider, or a pending change not yet approved by the owner. |
 | `invalid redirect URI` | The callback is not in `SSO_ALLOWED_REDIRECT_URIS`. |
-| `invalid_scope` from Google | The platform is older than the fix described under **Scopes** (step 3) and asks for Microsoft's `User.Read`. Upgrade the platform, or connect Google Workspace with [SAML](sso-saml.md#google-workspace). |
+| `invalid_scope` from Google | The platform is an old release that asks for Microsoft's `User.Read`. Upgrade it. |
 | Sign-in refused with "domain not allowed" | The account is not a Workspace account (`hd` missing), or its domain is not in the allowed domains. |
-| "You cannot sign in this way yet. ..." | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". An account with a password: sign in with it and link Google under **Account > Security**. No account or not a member: verify the domain, turn on auto-provision, or invite the user. An account of another sign-in method or another Google user: the account-takeover guard. |
-| "waiting for an administrator's approval" | **Approve new SSO members** is on. An administrator approves the person under **Organization settings > People > Members**. |
+| "You cannot sign in this way yet. ..." | One answer for several reasons; the API log names the reason in the line "organization sign-in refused". An account with a password: sign in with it and link Google under **Account settings > Security**. No account or not a member: verify the domain, turn on auto-provision, or invite the user. An account of another sign-in method or another Google user: the account-takeover guard. |
+| "waiting for an administrator's approval" | **Approve new SSO members** is on. An administrator approves the person under **Settings > People > Members**. |

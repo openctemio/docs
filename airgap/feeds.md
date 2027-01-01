@@ -15,11 +15,8 @@ feed needs, how to feed it without internet access today, how often it runs and
 what stops working without it.
 
 **The vulnerability feed (CVE catalog, CISA KEV and EPSS)** has four ways in: outbound
-access, a mirror, a bundle directory or a relay sensor. If the console's **Threat
-intelligence** page says "Cannot reach *host*. Allow outbound access to the source, set a
-mirror, or provide a bundle directory.", follow
-[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md): it walks through
-each option step by step.
+access, a mirror, a bundle directory or a relay sensor. To choose and set up one, see
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 1. TOC
 {:toc}
@@ -35,14 +32,14 @@ Nexus raw proxy, therefore needs its range in that setting.
 
 Where the only way out is a corporate proxy, set it in the platform console under
 [Outbound connections](../console/settings.md#outbound-connections), or on the
-server with `OPENCTEM_EGRESS_PROXY` (from v0.35.0 the standard `HTTPS_PROXY` is
+server with `OPENCTEM_EGRESS_PROXY` (the standard `HTTPS_PROXY` is
 read too when that is unset). `OPENCTEM_EGRESS_NO_PROXY` lists hosts reached
 directly, such as an internal mirror. The Ansible kit's `openctem_feed_proxy`
 still sends only the platform's own feeds through a proxy.
 
 For a platform with no outbound access at all, a platform sensor with internet
 access can relay the signed vulnerability feed and the release feed: see
-[Feed relay](../operations/feeds.md#feed-relay-no-outbound-access-from-the-platform).
+[Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
 ## Feeds at a glance
 

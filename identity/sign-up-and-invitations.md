@@ -49,7 +49,7 @@ password.
 - Every self-registered account (sign-up mode `domain` or `open`) must verify its email address before it can
   sign in. A verified address belongs to the **account**, not to one organization, so no organization
   can skip verification for the others.
-- An organization's **email verification** setting (`auto` or `always`; under **Organization settings > Security >
+- An organization's **email verification** setting (`auto` or `always`; under **Settings > Security >
   Sign-in**) decides who may **enter that organization**: with `always`, a member must have a
   verified address, and entering is refused until it is verified (the account's other organizations
   are not affected); with `auto` (the default), verification is required when the installation can
@@ -66,7 +66,7 @@ password.
   it at the same moment. **Send a new verification link** (`POST /api/v1/auth/resend-verification`)
   sends the link again: the answer is always 202, and an address gets at most one email every two
   minutes. The verification failure page and a sign-in refused with `EMAIL_NOT_VERIFIED` offer it.
-- From v0.24.2, an account that an organization's single sign-on signed in and that has no
+- An account that an organization's single sign-on signed in and that has no
   password cannot get one by email: forgot-password gives the same answer as for any address
   and sends nothing, and a set-password link that still reaches it says it is invalid or
   expired. The identity provider stays the only way in. Break-glass: an active owner of that
@@ -74,7 +74,7 @@ password.
   password are unaffected.
 - After `AUTH_MAX_LOGIN_ATTEMPTS` (5) wrong passwords or codes, the account is locked for
   `AUTH_LOCKOUT_DURATION` (15 minutes). Each further run of 5 failures doubles the lock, up to
-  24 hours. The counter resets only after a complete sign-in.
+  24 hours. Older failures are [forgotten with time](../how-it-works/identity/sign-in.md#the-flow).
 
 ### A server that cannot send email
 
@@ -83,7 +83,7 @@ e-mail does not work:
 
 - the forgot-password page says "This server cannot send email. Ask your administrator for a reset
   link." instead of promising an email;
-- **Organization settings > People > Members** shows **This server cannot send email**, and each invitation offers
+- **Settings > People > Members** shows **This server cannot send email**, and each invitation offers
   **Copy new link** (a new token, the old link stops working, nothing is mailed;
   `POST /api/v1/tenants/{tenant}/invitations/{id}/link`) and, for an expired invitation, **Renew**
   (`.../renew`);
@@ -106,7 +106,7 @@ No API or console session can open sign-up beyond it:
 `domain` and `open` need the platform e-mail (**Settings > Notifications > Email** in the platform console, or
 `BOOTSTRAP_SMTP_*` for `bootstrap-admin`) and local accounts, or the server refuses to start, and
 public sign-up closes while the platform e-mail does not work. Open sign-up also stays closed until a
-CAPTCHA is set up: the Cloudflare Turnstile keys in the console (**Settings > Sign-in and sign-up > CAPTCHA**) or on the
+CAPTCHA is set up: the Cloudflare Turnstile keys in the platform console (**Settings > Sign-in and sign-up > CAPTCHA**) or on the
 server (`CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`), unless the server sets
 `SIGNUP_CAPTCHA=off-i-understand` (the API logs a warning while it is closed for this reason). Self-service organizations start with the limits in
 `SELF_SERVICE_START_LIMITS` until a **Platform owner** saves limits under **Settings > Organizations > Limits** in the platform console. The old
@@ -150,11 +150,11 @@ address, and not an account created by an administrator. An invited person goes 
 organization that invited them, with no extra empty organization.
 
 The organization is named "*Display name*'s organization" (the same
-wording in the person's console language) and gets a random address; rename it under **Organization settings › Organization**. It starts
+wording in the person's console language) and gets a random address; rename it under **Settings > Organization > General**. It starts
 with the [limits](../console/settings.md#limits) of a self-service organization. It is made at most
 once per account, and at most 5 an hour from one network and 50 an hour per e-mail domain; when a
 bound is reached the person keeps the normal "create your organization" step. Each one appears in
-**Customers › Sign-ups** as "Created at sign-up" and in the new organization's audit log.
+**Customers > Sign-ups** in the platform console as "Created at sign-up" and in the new organization's audit log.
 
 `SIGNUP_PERSONAL_ORGANIZATION=true` turns the switch on in the policy stored at the first start
 (only with `SIGNUP_MODE=open`); after that, change it in the console.
@@ -178,21 +178,21 @@ after 90 days.
 ### Joining by domain
 
 An organization owner decides, per domain the organization has verified for SSO, who may join with
-it (**Organization settings > Security > Sign-in > Joining > Verified domains**; owners change, admins read; saving asks for step-up):
+it (**Settings > Security > Sign-in > Joining > Verified domains**; owners change, admins read; saving asks for step-up):
 
 | Setting | Meaning |
 |---|---|
-| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer or Member (from v0.36.1 also Remediator) |
+| **Who can join with an example.com address?** | **Only people we invite** (default), **Anyone, after an administrator approves**, or **Anyone, automatically**; the person **Joins as** Viewer, Remediator or Member |
 | **Show the organization to colleagues who sign up** | People with a verified address on the domain see the organization's name on the onboarding page |
 | **Require single sign-on for every account on the domain** | Password and social sign-up for these addresses are refused (403 `SSO_REQUIRED`); the person is sent to their organization's sign-in |
 | **Block new organizations for accounts on the domain** | People on the domain cannot create their own organizations |
 | **Include subdomains** | The settings also cover subdomains |
 
-![The Joining tab of the Sign-in settings at Verified domains: who can join with an example.com address, the domain options, and the trusted organizations]({{ site.baseurl }}/assets/images/identity/settings-domains.png)
-*Figure: Organization settings, Sign-in, Joining tab, Verified domains.*
+![The Verified domains section of the Sign-in settings: who can join with an example.com address, and the domain options]({{ site.baseurl }}/assets/images/identity/settings-domains.png)
+*Figure: Settings, Sign-in, Joining tab, Verified domains.*
 
 Everything is off until an owner turns it on, and stops at once when the domain claim lapses. Join
-requests wait under **Requests to join** on **Organization settings > People > Members**: an administrator approves them as
+requests wait under **Requests to join** on **Settings > People > Members**: an administrator approves them as
 viewer, Remediator or member, or rejects them. One request per person and organization is pending, a person may
 ask 5 times a day, and requests expire after 30 days. Nobody becomes an administrator by request.
 
@@ -217,7 +217,7 @@ and the action is audited at critical severity in the organization.
 
 ## Inviting people
 
-Owners and admins invite from **Organization settings > People > Members** (`POST /api/v1/tenants/{tenant}/invitations`):
+Owners and admins invite from **Settings > People > Members** (`POST /api/v1/tenants/{tenant}/invitations`):
 
 - An invitation names one or more roles. **Owner** is never offered; only an owner can invite an
   **admin**.
@@ -229,7 +229,7 @@ Owners and admins invite from **Organization settings > People > Members** (`POS
   person sends at most 50 invitations an hour. Seats are checked when the invitation is created.
   Cancelled or declined invitations are kept as revoked (so the daily invitation limit counts them)
   and purged after 30 days.
-- From v0.36.1 an organization can have at most 500 invitations waiting for an answer. The next one
+- An organization can have at most 500 invitations waiting for an answer. The next one
   is refused (409 `INVITATIONS_TOO_MANY_OPEN`) with how many are open; cancel some on the **Pending
   invitations** tab. Accepted, expired and cancelled ones do not count. A platform administrator can
   set another limit for an organization.
@@ -237,7 +237,7 @@ Owners and admins invite from **Organization settings > People > Members** (`POS
   been demoted grants nothing.
 - The invitation email links to `https://<your OpenCTEM address>/invitations#token=...`. The token is in the URL
   fragment, so it is never sent to a server or recorded in access logs or `Referer` headers.
-- From v0.36.1 the sign-in page opened from an invitation says which address it is for, a person in
+- The sign-in page opened from an invitation says which address it is for, a person in
   several organizations comes back to the invitation after signing in (also with SAML), and after
   creating an account it says that an account that already existed for the address keeps its
   password. If the accounts do not match, ask for an invitation to the address you use.
@@ -249,7 +249,7 @@ Owners and admins invite from **Organization settings > People > Members** (`POS
 ### People outside the organization
 
 Anyone may be invited, to any role except owner, unless the organization restricts invitations
-(**Organization settings > Security > Sign-in**, **Who can be invited**: **Anyone** (default), **Verified domains
+(**Settings > Security > Sign-in**, **Who can be invited**: **Anyone** (default), **Verified domains
 only**, or **Verified and allowed domains**; an organization with allowed email domains reads as the
 last). A person whose email domain the organization does not hold is **outside** the organization:
 
@@ -259,7 +259,7 @@ last). A person whose email domain the organization does not hold is **outside**
 - They are marked as outside (an **External** badge) wherever members are listed, and for external
   members owners and admins see the name of their home organization. They can never be owner, and
   never get full data access through a team. A trust with their home organization caps their role.
-- Inviting an outside address with a role above member, or accepting such an invitation, needs the
+- Inviting an outside address with a privileged role, or accepting such an invitation, needs the
   inviter's recent re-authentication (step-up), and the person must prove a second factor every time
   they open the organization (**Two-factor required** in the invitation list).
 - An end of access is optional. With **Require an end of access for people outside** on, it is
@@ -286,7 +286,7 @@ The organization's **personal accounts** policy (owner; security settings API
 
 ## Organization access policies
 
-Owners set these under **Organization settings > Security > Sign-in**
+Owners set these under **Settings > Security > Sign-in**
 (`PATCH /api/v1/tenants/{tenant}/settings/security`, step-up required):
 
 - **Allowed email domains.** When set, only these exact domains (`example.com` does not admit
@@ -317,7 +317,8 @@ the organization's identity provider admit people from that domain:
 - Public suffixes, free email providers and disposable-email domains cannot be added.
 - Just-in-time provisioning happens at the first SSO sign-in only when the provider has
   auto-provision on, the email domain is DNS-verified for SSO, and it is inside the provider's and the
-  organization's allowed domains. New members get the provider's default role, `viewer` or `member` (from v0.36.1 also `fixer`).
+  organization's allowed domains. New members get the provider's default role, `viewer`, `fixer`
+  (Remediator) or `member`.
 
 A domain an organization verifies for attack surface scanning is proof for scanning only; it never
 admits anyone (see [Scope](../scanning/scope.md)).
@@ -330,4 +331,6 @@ admits anyone (see [Scope](../scanning/scope.md)).
 | **Remove** | Access removed: keys revoked, connected AI applications ended, teams, grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. | owner or admin, step-up |
 | **Erase** | Anonymises the account (see [Data handling](../security/data-handling.md#deleting-people-and-organizations)). Only once the person is removed from every organization. | owner, step-up |
 
-Removing someone in one organization does not affect their other organizations.
+Removing someone in one organization does not affect their other organizations. A removed person does not
+come back by signing in through the organization's SSO: invite or add them, or let the directory do it
+with [SCIM](scim.md).

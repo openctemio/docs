@@ -46,8 +46,13 @@ A zone's ranges are addresses, CIDRs or inclusive ranges `a-b`. Rules:
 - at most 256 prefixes per zone and 500 zones per organization.
 
 Private addresses (RFC 1918, ULA) can be scan targets only when a zone covers
-them. The sensors of that zone must also allow private targets
-(`SENSOR_ALLOW_PRIVATE_TARGETS=1`).
+them. The hosts of that zone's sensors must also allow them
+([Private addresses](network.md#what-targets-need)).
+
+Adding a private address or range to the [scope](../scanning/scope.md) asks
+**Which sensor reaches it?** in the same dialog, and an entry without one offers
+**Choose sensor**. The answer goes to the scan zones. It needs the right to
+manage scan zones.
 
 ## How a target is routed
 
@@ -82,7 +87,7 @@ how to run a workflow scan on targets that would otherwise need splitting.
 
 ## Preview and coverage
 
-![The Scan zones tab with one zone, its ranges, sensors and the coverage summary]({{ site.baseurl }}/assets/images/sensors/scan-zones.png)
+![The Scan zones tab: an internal and a perimeter zone, their ranges and sensors, and the coverage summary]({{ site.baseurl }}/assets/images/sensors/scan-zones.png)
 *Figure: Scan zones and coverage.*
 
 - **Routing preview** (`POST /api/v1/scan-zones/preview`) runs the trigger's
@@ -95,7 +100,7 @@ how to run a workflow scan on targets that would otherwise need splitting.
 ## Scan windows
 
 Times when scans may or may not touch targets are set organization-wide in
-**Organization settings > Scanning > Scan windows**, not on the zone: an **Allow** policy
+**Settings > Scanning > Scan windows**, not on the zone: an **Allow** policy
 lets its targets be scanned only inside its windows, a **Blackout** policy
 never inside them. A policy can select its targets by zone (and by tags,
 groups, asset types, criticality, business units, scope entries or bug-bounty
@@ -106,8 +111,8 @@ count against the run's deadline; the run's **Why waiting?** says
 
 ## Assign sensors
 
-Assign a sensor to a zone from the zone, or choose the zones when you
-[approve a pairing](pairing.md). A sensor can be in several zones. Its
+Assign a sensor to a zone from the zone, or choose **Assign networks** in the
+sensor's [readiness checklist](pairing.md#ready-to-scan). A sensor can be in several zones. Its
 [grant](pairing.md#grants-and-trust) can narrow the zones further. Shared
 sensors cannot be assigned to an organization's zones. An instance
 administrator can let shared sensors scan private ranges for an organization

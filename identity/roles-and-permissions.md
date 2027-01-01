@@ -26,7 +26,7 @@ The design rules are in
 
 ## Built-in roles
 
-Every organization has four system roles (six from v0.36.1). They cannot be edited or deleted.
+Every organization has six system roles. They cannot be edited or deleted.
 
 ![The Roles settings page with Create role, search and the roles list]({{ site.baseurl }}/assets/images/identity/roles.png)
 *Figure: The built-in roles.*
@@ -35,8 +35,8 @@ Every organization has four system roles (six from v0.36.1). They cannot be edit
 |---|---|---|---|
 | Owner (`owner`) | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
 | Administrator (`admin`) | 80 | yes | Everything an owner can do except the owner-only actions. |
-| Remediation lead (`fix_lead`, from v0.36.1) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
-| Remediator (`fixer`, from v0.36.1) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
+| Remediation lead (`fix_lead`) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
+| Remediator (`fixer`) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
 | Member (`member`) | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
 | Viewer (`viewer`) | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
 
@@ -45,9 +45,7 @@ display and sort order.
 
 The API, SCIM and the sign-in settings use the key.
 
-Before v0.38.2 the Remediator was called Fixer and the Remediation lead was called Fix lead. Only the names changed: the
-keys, the permissions and the people who hold the roles are the same. Audit log entries written before the upgrade keep
-the old names. A role your organization made keeps its own name.
+The Remediator used to be called Fixer and the Remediation lead Fix lead. Older audit log entries keep the old names.
 
 Beyond the built-in roles, the
 [role templates](authorization/roles-matrix.md) are starting points for custom roles.
@@ -55,15 +53,15 @@ Beyond the built-in roles, the
 - Owners and admins pass every permission check. Actions reserved for owners are checked
   separately (for example deleting a group, deleting an assignment rule, deleting the organization,
   changing the 2FA requirement).
-- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Organization settings > People > Members**,
+- A system role (admin, member, viewer, Remediator or Remediation lead) is changed only on the member (**Settings > People > Members**,
   change the role in the organization; `PATCH /api/v1/tenants/{tenant}/members/{id}`), never through
   the Roles API. Nobody is made owner by a role change: the owner hands the organization over with
   **Transfer ownership** on the Members page (to an active member with two-factor on, who accepts
-  within 72 hours with their own step-up). Invitations can offer admin, member, viewer and, from v0.36.1, Remediator or Remediation lead; never owner.
+  within 72 hours with their own step-up). Invitations can offer admin, member, viewer, Remediator or Remediation lead; never owner.
 - Making someone an admin needs an owner and a recent re-authentication
   ([step-up](two-factor.md#step-up-re-authentication)). Only an owner can change the role of
   another admin. An organization always keeps exactly one owner.
-- Granting a privileged role always needs step-up. From v0.31.2, creating, editing or deleting a
+- Granting a privileged role always needs step-up. Creating, editing or deleting a
   role, applying a template update and the other ways of granting a role (directly, through a team
   binding, team access or preset, an invitation, a new user or a member's team role) need step-up
   only when the organization asks for re-verification on sensitive actions, which is off by default.
@@ -74,29 +72,27 @@ Beyond the built-in roles, the
 
 ## Attack paths
 
-From v0.24.2, reading attack paths needs its own permission, `attack_surface:paths:read`, and
-`assets:read` is no longer enough. It covers attack-path scores and detail, exposure chains,
+Reading attack paths needs its own permission, `attack_surface:paths:read`. It covers attack-path scores and detail, exposure chains,
 threat models (generating one also needs `assets:write`), the "attack paths to crown jewels"
 dashboard widget and the MCP exposure-chain tool. Asset lists and relationships still need
-only `assets:read`. The upgrade gives the permission to the owner, admin and member roles and
-to every custom role that holds `assets:read`; the viewer role does not get it. An API key that
-should read attack paths needs the new scope, and an MCP application asks for `mcp:paths.read`.
+only `assets:read`. The owner, admin and member roles have the permission; the viewer role does
+not. An API key that should read attack paths needs its scope, and an MCP application asks for `mcp:paths.read`.
 
 ## Leaked accounts
 
-From v0.37.0 only owners and administrators see leaked accounts by default: the built-in Member and Viewer roles no longer
+Only owners and administrators see leaked accounts by default: the built-in Member and Viewer roles do not
 hold `findings:credentials:read`. A custom role can hold **See leaked accounts**, **Handle leaked accounts** or **Show
 leaked passwords**. See [Credential leaks](../user-guide/04-discovery.md#credential-leaks).
 
 ## AI answers
 
-From v0.37.0 whoever may open a finding reads what the AI wrote about it. `ai_triage:read` opens what was sent to the model
+Whoever may open a finding reads what the AI wrote about it. `ai_triage:read` opens what was sent to the model
 and what it cost. A client of a pentest campaign gets no AI answers.
 
 ## Custom roles
 
 Owners and admins (or anyone with `team:roles:write`) create custom roles under
-**Organization settings > People > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
+**Settings > People > Roles** (`/api/v1/roles`). **Create role**, with the field **Start from a template (optional)**, begins from one of the
 [role templates](#role-templates). A template grants nothing until a role is created
 from it. The role records the template and its version; when the template changes later the role
 shows **Template update available** with what it adds and removes, and your own edits are kept when
@@ -104,9 +100,7 @@ you apply it. Every role shows a risk tier and what it views or changes.
 
 In the role editor, **All read** selects only view-only permissions: reads that are not secret reads
 (the API marks each permission `view_only` on `GET /api/v1/permissions`; one without the mark counts
-as a change). Before v0.32.0 it also selected some permissions that change things. Roles saved then
-keep them: review custom roles that were widened with **All read** (the Roles list shows each role's
-risk and areas).
+as a change). The Roles list shows each role's risk and areas.
 
 A role that members still hold offers no delete: the dialog says how many hold it now (also through a
 team), says to remove them first and opens the role's member list. Delete, with the role's name typed,
@@ -114,7 +108,7 @@ is offered once nobody holds it.
 
 ### Role templates
 
-From v0.38.2 you choose between ten templates, for a role and for a team:
+You choose between ten templates, for a role and for a team:
 
 | Template | For |
 |---|---|
@@ -165,7 +159,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   upload credentials). The database refuses them too. CI gate policies and expected scans
   (`scans:ci:policy`) and break-glass (`scans:ci:override`, with step-up when the organization asks for it on sensitive actions, and an alert to every
   administrator) can be delegated: the **Application security engineer** [role template](authorization/roles-matrix.md) carries both, with
-  `scans:ci:read`. From v0.36.4 **View CI Runs Only** (`scans:ci:runs:read`) shows just the CI runs of the
+  `scans:ci:read`. **View CI Runs Only** (`scans:ci:runs:read`) shows just the CI runs of the
   repositories a person has access to, and why each one failed; the **Security analyst** and
   **Security lead** templates carry it, and roles made from them earlier get it only when you turn it on. Reading sensors, zones and commands (`sensors:read`, `sensors:zones:read`,
   `sensors:commands:read`) and queuing commands (`sensors:commands:write`) can be delegated
@@ -181,7 +175,7 @@ A custom role has a name, a slug, a description, a level below 80, a list of per
   administration is bound to a team, and the team's members changed, by the owner only, with a recent
   sign-in.
 
-Assign custom roles under **Organization settings > People > Members** (**Change roles**, which also has the role in the
+Assign custom roles under **Settings > People > Members** (**Change roles**, which also has the role in the
 organization), or with `PUT /api/v1/users/{userId}/roles` (replaces the custom roles, keeps the
 system role, accepts an empty list) and `POST /api/v1/roles/{roleId}/members/bulk`, which need
 `team:roles:assign`. A custom role can also be bound to a team (below).
@@ -189,15 +183,16 @@ system role, accepts an empty list) and `POST /api/v1/roles/{roleId}/members/bul
 ## Permissions
 
 Permissions are named `module[:resource]:action`, for example `findings:triage` or
-`attack_surface:scope:approve`. There are 185 (186 from v0.36.1, with `findings:request`: ask for a false positive or a risk acceptance without the right to edit findings; `findings:write` includes it). The groups:
+`attack_surface:scope:approve`. There are 192. `findings:request` lets a person ask for a false positive or a risk
+acceptance without the right to edit findings; `findings:write` includes it. The groups:
 
 | Group | Resources and actions |
 |---|---|
 | Core | `dashboard:read`, `dashboards:org:view`, `dashboards:org:manage`, `audit:read`, `settings:read`, `settings:write` |
-| Assets | `assets:read/write/delete/import/export`; `assets:groups:*`; `assets:components:*` |
-| Findings | `findings:read/write/delete/assign/comment/triage/severity/status/export/bulk_update/approve/fix_apply/verify`; `findings:lifecycles:write`; `findings:sources:retire`; `findings:views:share`; `findings:retest_checks:write`; `findings:exposures:*` and `findings:exposures:triage`; `findings:suppressions:read/write/delete/approve`; `findings:vulnerabilities:read`; `findings:credentials:read/write/reveal`; `findings:evidence:reveal`; `findings:remediation:read/write` |
+| Assets | `assets:read/write/delete/import/export`; `assets:groups:*`; `assets:components:read/write` |
+| Findings | `findings:read/write/delete/assign/comment/triage/severity/status/export/bulk_update/approve/fix_apply/verify/request`; `findings:lifecycles:write`; `findings:sources:retire`; `findings:views:share`; `findings:retest_checks:write`; `findings:exposures:*` and `findings:exposures:triage`; `findings:suppressions:read/write/delete/approve`; `findings:vulnerabilities:read`; `findings:credentials:read/write/reveal`; `findings:evidence:reveal`; `findings:remediation:read/write` |
 | Automations | `automations:read`, `automations:write` (drafts, preview, validate, manual runs), `automations:publish` (go live, approve another person's version, roll back, pause, delete) |
-| Scans | `scans:read/write/delete/execute/approve`; `scans:profiles:*`, `scans:sources:*` and `scans:sources:approve`, `scans:tools:*`, `scans:templates:*`, `scans:secret_store:*`, `scans:workflows:*`; `scans:content:read/write`; `scans:tenant_tools:read/write`; `scans:windows:manage/override`; `scans:ci:read/write/policy/override` |
+| Scans | `scans:read/write/delete/execute/approve`; `scans:profiles:*`, `scans:sources:*` and `scans:sources:approve`, `scans:tools:*`, `scans:templates:*`, `scans:secret_store:*`, `scans:workflows:*`; `scans:content:read/write`; `scans:tenant_tools:read/write`; `scans:windows:manage/override`; `scans:ci:read/write/policy/override`; `scans:ci:runs:read` |
 | Content catalog | `content:read`, `content:install`, `content:publish` |
 | Sensors | `sensors:read/write/delete`; `sensors:commands:read/write`; `sensors:zones:*`; `sensors:egress:read/write/delete`; `sensors:pair`, `sensors:approve`, `sensors:revoke`; `sensors:grant:narrow`, `sensors:grant:widen` |
 | Team | `team:read/update/delete`; `team:members:read/invite/write`; `service_accounts:manage`; `team:groups:read/write/delete/members/assets`; `team:roles:read/write/delete/assign`; `team:assignment_rules:*` |
@@ -209,17 +204,18 @@ Permissions are named `module[:resource]:action`, for example `findings:triage` 
 | Reports, threat intel | `reports:read/write/manage`; `threat_intel:read/write` |
 | CTEM | `ctem:cycles`, `ctem:attacker_profiles`, `ctem:business_services`, `ctem:compensating_controls`, `ctem:priority_rules`, `ctem:verification_checklists` (each read and write) |
 | AI triage | `ai_triage:read`, `ai_triage:trigger` |
+| AI work | `ai_work:take` (let an AI agent the person connected take work) |
 | AI knowledge | `ai_knowledge:read`, `ai_knowledge:manage` |
-| AI care (from v0.38.3) | `ai_settings:read`, `ai_settings:limit`, `ai_access:manage`, `ai_connections:manage` |
+| AI care | `ai_settings:read`, `ai_settings:limit`, `ai_access:manage`, `ai_connections:manage` |
 
 `*` stands for the read, write and delete actions of that resource. Outside AI apps (MCP) have their own
-access settings (**Organization settings > AI > Outside AI apps (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
+access settings (**Settings > AI > Outside AI apps (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
 `server/pkg/domain/permission/permission.go`; `GET /api/v1/permissions` returns it, and
 `GET /api/v1/me/permissions` returns what you hold.
 
 ## Groups and data scope
 
-Groups (shown as **Teams** under **Organization settings > People > Teams**) decide which assets their members can see. A
+Groups (shown as **Teams** under **Settings > People > Teams**) decide which assets their members can see. A
 team grants no permissions by itself, unless a custom role is bound to it (see below). A group has a
 type (`security_team`, `team`, `department`, `project`, `external`) and its own member roles (`owner`,
 `lead`, `member`). An inactive team grants nothing; switching a team on re-grants its bound roles, so
@@ -258,7 +254,7 @@ Notes:
 - Dashboards and their summaries (finding counts, the executive summary, MTTR, threat-intel EPSS and
   KEV counts, validation and scan coverage, attack-path summaries) count the reader's own scope. A
   restricted reader whose role holds `dashboards:org:view` gets the organization's totals instead,
-  with breakdown buckets under 5 left out; lists of findings (top risks, recent activity) stay in
+  with groups of 1 to 4 counted in "Other"; lists of findings (top risks, recent activity) stay in
   their own scope either way. Organization-wide history (risk trend, program metrics, CTEM cycle
   trends and a cycle's charter evaluation) needs `dashboards:org:view` or full data access. See
   [Whose data the dashboard shows](../user-guide/01-getting-started.md#scope-and-freshness).
@@ -269,7 +265,7 @@ Notes:
 
 ### Teams that carry roles
 
-A custom role can be bound to a team (**Organization settings > People > Teams**, team roles; `POST
+A custom role can be bound to a team (**Settings > People > Teams**, team roles; `POST
 /api/v1/groups/{groupId}/roles`): every active member of the team holds it. Binding a role, and
 changing who is in a team that carries roles, are grants: the person acting must be able to grant each
 role and hold the team's assets, and nobody but the owner adds themselves. Only custom roles of the
@@ -292,7 +288,7 @@ team that holds every asset.
 
 ## Modules
 
-Owners and admins can turn optional modules on or off per organization under **Organization settings > Organization > Modules**
+Owners and admins can turn optional modules on or off per organization under **Settings > Organization > Modules**
 (`/api/v1/tenants/{tenant}/settings/modules`). Routes of a disabled module answer
 `403 MODULE_NOT_ENABLED` for everyone, owners included. The core modules (dashboard, assets,
 findings, scans, team, roles, audit, settings) cannot be disabled.
@@ -303,7 +299,7 @@ request is allowed through and the permission and data-scope checks still apply.
 ## API keys
 
 Organization API keys (`oct_...`) act as the user who created them, with a chosen subset of that
-user's permissions, and are read-only on the REST API. The one exception, from v0.35.0, is an
+user's permissions, and are read-only on the REST API. The one exception is an
 [import-only key](../scanning/ci-import-key.md) of a service account: it can only send scan reports
 and read their result. A key never gets the owner/admin bypass or full data access. See [API authentication](../api/authentication.md).
 
@@ -319,7 +315,7 @@ organization role. See [Roles and elevation](../console/index.md#roles-and-eleva
 
 ## Permissions for managing AI
 
-From v0.38.3 an organization can hand on the care of AI without making somebody an administrator. The built-in Owner and
+An organization can hand on the care of AI without making somebody an administrator. The built-in Owner and
 Administrator roles have these four at once; no custom role changes, also not one copied from the Administrator. An AI
 application, an AI agent, an API key and a service account never have one.
 
@@ -333,6 +329,6 @@ application, an AI agent, an API key and a service account never have one.
 Turning AI on, providers, masking and allowing data stay with owners and administrators. A save of the automatic triage,
 use cases or assistant settings over somebody else's change answers `409`: reload and save again.
 
-The built-in Member role can, from v0.38.3, read approved [AI knowledge](../user-guide/ai-knowledge-sources.md) that is in
+The built-in Member role can read approved [AI knowledge](../user-guide/ai-knowledge-sources.md) that is in
 use and open to them.
 

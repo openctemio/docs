@@ -137,9 +137,9 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 | Delete an organization now | [Organizations](organizations-and-users.md#delete-an-organization) |
 | With `MANAGED_SERVICE=true` only: let an organization scan a government or military name, or turn that block off | [Platform scanning](scanning.md#platform-scanning) |
 
-From v0.36.1, an installation with several platform owners can ask for a second approval for two
+An installation with several platform owners can ask for a second approval for two
 more changes: opening a private network range to every organization's connections, and giving an
-administrator a platform role. Turn on **Networks and roles too** on **Security > Approvals**. It
+administrator a platform role. Turn on **Networks and roles too** on **Security and audit > Approvals**. It
 is off after an install and after an upgrade. Turning it on needs another platform owner who can
 approve, and turning it off needs their approval too. A range inside the ranges open now, a role
 that allows strictly less than the administrator has, closing a range and taking a role away never
@@ -152,7 +152,7 @@ How it works:
    `428 SECOND_APPROVAL_REQUIRED`, naming the action and its exact target, and the
    console offers **Ask for approval**: give a reason and confirm. The other super
    admins are emailed.
-2. Another super admin opens **Security › Approvals**, checks the request with the
+2. Another super admin opens **Security and audit › Approvals**, checks the request with the
    person who asked, and clicks **Approve** (with a fresh code) or **Reject**.
 3. The requester repeats the action within **24 hours**. The approval is bound to
    the requester, the action and the exact target, works once and then shows as
@@ -228,8 +228,7 @@ each change are under **All events**. No row leaves the log.
 The log is append-only (the database refuses `UPDATE` and `TRUNCATE`, also of the chain evidence tables) and a
 hash chain whose state the console shows. Request bodies are stored with secrets,
 passwords, keys, tokens and codes redacted, and address fields (`url`, `*url`,
-`*webhook*`) keep only their scheme and host. Rows written before v0.16.0 may still
-hold a full webhook address: rotate the alert webhook after upgrading. The network
+`*webhook*`) keep only their scheme and host. The network
 address, user agent and request body of an entry are shown only to administrators
 whose roles read the administrators or the Users directory (platform owner,
 platform admin, support, security auditor); a read-only administrator sees the

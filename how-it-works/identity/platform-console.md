@@ -78,13 +78,13 @@ flowchart TD
   administrators.
 - Other platform administrators may also be members of organizations on the
   main site. Only break-glass accounts are limited to the console.
-- From v0.35.0 a platform owner can also promote an existing account; its
+- A platform owner can also promote an existing account; its
   owner must accept from the main site. See
   [Administrators](../../console/security.md#administrators).
-- From v0.36.1 an installation with several platform owners can ask a second owner to approve two
+- An installation with several platform owners can ask a second owner to approve two
   more changes: opening a private network range to the connections of every organization, and
   giving an administrator a platform role. The switch is **Networks and roles too** under
-  **Security > Approvals**. It is off by default.
+  **Security and audit > Approvals**. It is off by default.
 
 ## When something fails
 

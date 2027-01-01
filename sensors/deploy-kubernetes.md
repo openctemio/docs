@@ -56,8 +56,8 @@ kubectl -n openctem logs deploy/openctem-openctem-sensor   # the code and finger
   shared sensor needs one.
 
 To use an API key instead (an organization that turned off **Require key-bound
-sensor identity** in **Organization settings > Scanning > Sensor job safety**; new organizations
-have it on), create the sensor with **Discovery > Sensors > Install a sensor**,
+sensor identity** in **Settings > Scanning > Sensor job safety**; new organizations
+have it on), create the sensor with **Discovery > Sensors > Add sensor > Install with an API key (old way)**,
 copy its key (shown once) and:
 
 ```bash
@@ -70,7 +70,7 @@ helm upgrade openctem openctem/openctem -n openctem --reuse-values \
 | Value | Default | Meaning |
 |---|---|---|
 | `sensor.enabled` | `false` | Run the bundled sensor |
-| `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want (the pin of chart {{ site.data.versions.chart }} is in its `values.yaml`). A sensor from v0.41.1 needs platform v0.22.0 or later; see [Upgrade, back up and remove](operate.md#before-you-upgrade) |
+| `sensor.image.repository` / `.tag` | `ghcr.io/openctemio/sensor` / a pinned release | The sensor is versioned separately from the platform, and the release a chart pins can trail the newest one: set `sensor.image.tag` to the release you want (the pin of chart {{ site.data.versions.chart }} is in its `values.yaml`). See [Upgrade, back up and remove](operate.md#before-you-upgrade) |
 | `sensor.sandbox.seccompProfile` | `openctem` | The sensor's own seccomp profile, installed on the nodes by a DaemonSet (`sensor.sandbox.installProfile`), so scans are network-confined. `runtime-default` where a DaemonSet with a host path cannot run; scans then run only with `sensor.sandbox.network` and `sensor.sandbox.mode` set to `auto`, unconfined |
 | `sensor.sandbox.mode` | `required` | `SENSOR_SANDBOX`: `required` never runs a tool that contacts its targets without every control of the tool sandbox (the sensor stays online, refuses those tools and reports why; `SENSOR_SANDBOX_REQUIRED_EXIT=1` makes it refuse to start instead); `auto` enforces what the node supports and logs the rest; `off` runs plain child processes |
 | `sensor.sandbox.network` | `required` | `SENSOR_SANDBOX_NETWORK`: `required` refuses every tool that contacts its targets while the node cannot confine it, and says so in the log and the setup checklist. Set `sensor.sandbox.mode` and `sensor.sandbox.network` to `auto` only for nodes where the profile cannot be installed, and accept that tasks there may run unconfined |
@@ -82,7 +82,7 @@ helm upgrade openctem openctem/openctem -n openctem --reuse-values \
 | `sensor.allowInsecureHTTP` | `false` | The default `sensor.apiUrl` is the in-cluster service over http, which the sensor refuses unless this is `true` (the traffic is signed but not encrypted: evaluation only) or you set an https `sensor.apiUrl` |
 | `sensor.persistence.keepOnUninstall` | `true` | Keep the identity volume when the release is uninstalled, so the sensor does not pair again after a reinstall |
 | `sensor.apiUrl` | the in-cluster API service | Override `SENSOR_API_URL` |
-| `sensor.tools` | empty | Deprecated (`-tools`): from sensor v0.21.0 the sensor detects its tools and this only narrows them. Leave it empty and narrow with `tools.allow` in `sensor.localPolicy` |
+| `sensor.tools` | empty | Deprecated (`-tools`): the sensor detects its tools and this only narrows them. Leave it empty and narrow with `tools.allow` in `sensor.localPolicy` |
 | `sensor.allowPrivateTargets` | empty | `"1"` sets `SENSOR_ALLOW_PRIVATE_TARGETS=1`; any other value fails the render |
 | `sensor.data.persistence.enabled` | `true` | One PVC (8Gi) at `/var/lib/openctem`: the sensor's identity (`state/`), undelivered results (`outbox/`) and the scanner content cache (`content/`). Required while the sensor pairs; needs `replicaCount: 1` |
 | `sensor.storageLayout` | empty | `data` (one volume) or `split` (a volume per directory: `sensor.state`, `sensor.outbox`, `sensor.content`, the layout before chart 0.19.0). Empty keeps `split` for a release that already has those PVCs. Under GitOps set it explicitly: see the chart README, "Upgrading to 0.19.0" |
@@ -221,6 +221,22 @@ line.
 The per-tool images (`-opengrep`, `-semgrep`, `-trivy`, `-betterleaks`, `-nuclei`) run as
 uid and gid 1001: set `runAsUser`, `runAsGroup` and `fsGroup` to `1001` for
 them.
+
+### Liveness probe
+
+Use only `health --live`. It fails for a sensor that stopped reporting and for
+nothing else, so an outage of the platform or a revoked key does not restart the
+pod and its running jobs:
+
+```yaml
+# in the sensor container
+livenessProbe:
+  exec: {command: [/usr/local/bin/openctemio-sensor, health, --live]}
+  initialDelaySeconds: 60
+  periodSeconds: 60
+  timeoutSeconds: 10
+  failureThreshold: 3
+```
 
 ### Identity files and fsGroup
 

@@ -15,7 +15,7 @@ finding, it calls the model and turns each part of the answer into an action
 under its own name: a comment, a change its preset allows, or an approval
 request that a person decides. Today an analysis starts through the API
 (`POST /api/v1/findings/{id}/ai/analyze`). The console manages AI agents in
-**Organization settings > AI > AI settings** and shows each run on the finding
+**Settings > AI > AI settings** and shows each run on the finding
 under **AI review**.
 
 1. TOC
@@ -33,13 +33,13 @@ sequenceDiagram
     participant M as AI provider
   end
   U->>P: analyze this finding (triage, remediation or summary)
-  P->>P: Trigger AI Triage permission, finding in your data scope
+  P->>P: permissions, on the list of who can use AI,<br/>finding in your data scope
   P->>A: pick the AI agent: active, owners active, attested,<br/>may read this finding
   A->>A: permissions now = preset, only what its owners hold,<br/>never approve, delete, export or settings
   A->>A: run limits: 60 runs an hour, token budget, one run per finding
   A->>A: AI on? use case on? data class ceiling, AI data policy
   A->>A: masked bundle: hosts, addresses, names become placeholders,<br/>the mapping stays on the platform
-  A->>M: one call (90 s)
+  A->>M: one call (150 s, or the connection's own time for an answer)
   M-->>A: suggestions with evidence
   A->>A: real values put back, evidence checked, unknown placeholders flagged
   loop each suggestion
@@ -50,16 +50,16 @@ sequenceDiagram
 
 1. Asking for an analysis needs the **Trigger AI Triage** permission, the
    permission to comment on findings (`findings:comment`, because the result is
-   written on the finding) and a finding you can see. The AI agent must also be
-   able to see it.
+   written on the finding), a place on the list **Settings > AI > Who can use
+   AI** and a finding you can see. The AI agent must also be able to see it.
 2. An AI agent works only while it has an active accountable owner and its
    attestation is current (90 days). Otherwise it pauses itself and the run is
    refused.
 3. Its permissions are worked out at every run: its preset (**Suggest** or
    **Triage**), cut down to what the person who asked holds (for a run nobody
    asked for, what its accountable people hold), minus a fixed deny list. You
-   are checked again before the answer is applied. An AI agent can never approve, delete, export, reveal, verify a
-   fix or change settings.
+   are checked again before the answer is applied. An AI agent can never
+   approve, delete, export, reveal, verify a fix or change settings.
 4. The data sent is masked: host names, addresses, e-mail addresses, people
    and ticket ids become placeholders, and secrets are removed for good. The
    platform keeps the mapping and puts real values back in the answer. An
@@ -94,19 +94,23 @@ flowchart TD
    administrator can change the limits or pause such changes at once; a held
    change becomes a comment.
 
-An AI agent never connects to a target. To retest a finding it asks the platform, like a person
-pressing **Retest**: the platform checks scope and sends a signed job to a sensor. The agent never
-picks the target.
+An AI agent never connects to a target and never starts a scan.
+
+An AI application that a person connected over MCP is something else: it works
+with that person's rights and makes changes at once unless your organization or
+the person chose otherwise. See
+[Connect an AI assistant](../../user-guide/12-connect-an-ai-assistant.md).
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
-| No active AI agent may read the finding | 409: no active AI agent | Create one in Organization settings > AI > AI settings, or widen its owners' scope |
+| No active AI agent may read the finding | 409: no active AI agent | Create one in Settings > AI > AI settings, or widen its owners' scope |
 | The agent's owners left or its attestation expired | The agent shows Paused | An accountable owner attests, or an administrator resumes it |
 | The agent already ran 60 times this hour | Refused: the AI agent reached its limit | Wait an hour |
 | An analysis of the finding is running | 409 | Wait for it to finish |
-| AI is off, the use case is off, or the data policy keeps the finding back | The run is refused with its code | Organization settings > AI > AI settings, or the campaign's TLP |
+| An AI agent that somebody connected is on the finding | 409 `AI_AGENT_ON_IT` | Wait, or its giver stops it |
+| AI is off, the use case is off, or the data policy keeps the finding back | The run is refused with its code | Settings > AI > AI settings, or the campaign's TLP |
 | The provider fails | The run failed: provider error | Try again later |
 | The answer has no valid shape | The run failed: invalid output | Try again; nothing was changed |
 
@@ -126,9 +130,9 @@ picks the target.
 
 ## Related
 
-- [Organization settings > AI > AI settings: AI agents](../../user-guide/ai-agents.md)
+- [Settings > AI > AI settings: AI agents](../../user-guide/ai-agents.md)
 - [AI suggestions and approval](../../user-guide/ai-suggestions-and-approval.md)
-- [Organization settings > AI > AI settings: use cases](../../user-guide/ai-use-cases.md)
-- [Organization settings > AI > AI settings: data masking](../../user-guide/ai-data-masking.md)
+- [Settings > AI > AI settings: use cases](../../user-guide/ai-use-cases.md)
+- [Settings > AI > AI settings: data masking](../../user-guide/ai-data-masking.md)
 - [AI analyze contract](../../api/ai-analyze-contract.md)
 - [AI triage of findings](ai-triage.md)

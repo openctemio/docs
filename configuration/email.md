@@ -93,9 +93,9 @@ relay). **Send a test email** names the cause of a failure. No mail provider
 online? See [Send mail without an online provider](mail-without-online-smtp.md).
 
 {: .warning }
-The `SMTP_*` environment variables of earlier releases (`SMTP_ENABLED`,
+There are no `SMTP_*` environment variables for the relay (`SMTP_ENABLED`,
 `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`,
-`SMTP_FROM_NAME`, `SMTP_TLS`, `SMTP_SKIP_VERIFY`, `SMTP_TIMEOUT`) are gone. The
+`SMTP_FROM_NAME`, `SMTP_TLS`, `SMTP_SKIP_VERIFY`, `SMTP_TIMEOUT`). The
 API refuses to start while one of them is set, and says so: remove them from
 `.env`, `docker-compose.override.yml`, the all-in-one env file or the Helm
 values, and enter the relay in the console instead.
@@ -124,10 +124,10 @@ console is served at a different origin.
 
 ## Which mail servers work
 
-From v0.36.1 OpenCTEM signs in with a user name and a password by **AUTH PLAIN**
+OpenCTEM signs in with a user name and a password by **AUTH PLAIN**
 or **AUTH LOGIN**, so a Microsoft 365 mailbox (`smtp.office365.com`, port 587) and
 Exchange servers that offer only LOGIN work while password sign-in is on for them.
-Up to v0.35.2 only PLAIN works. The user name and password are sent only over TLS,
+The user name and password are sent only over TLS,
 and a server that does not list its sign-in methods gets neither. Microsoft also turns password sign-in for SMTP off by default
 for existing tenants at the
 [end of December 2026](https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835).
@@ -139,8 +139,7 @@ for existing tenants at the
 | Microsoft 365 through an [inbound connector](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365) for your fixed public address | The server name of your domain's MX record, **port 25**, STARTTLS on, user and password empty |
 
 To see what a server offers, run this, type `EHLO example.com` and look for the
-line that starts with `250-AUTH` or `250 AUTH`. It must contain `PLAIN` or `LOGIN`
-(before v0.36.1, `PLAIN`):
+line that starts with `250-AUTH` or `250 AUTH`. It must contain `PLAIN` or `LOGIN`:
 
 ```bash
 openssl s_client -starttls smtp -crlf -quiet -connect mail.example.com:587

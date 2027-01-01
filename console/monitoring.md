@@ -20,9 +20,7 @@ backup, restore and upgrade run from the deployment kit on the host
 
 ## Health
 
-**Health** (`/health`) shows the state of the installation as the API sees it, in
-one page. It replaces the separate Health and System pages of v0.10 (their
-addresses `/operations` and `/system` no longer exist).
+**Health** (`/health`) shows the state of the installation as the API sees it, in one page.
 
 ![The Health page: the Summary, Queues and sensors and Background jobs tabs, with the Services, Storage, Backup and Certificates, schema and version sections]({{ site.baseurl }}/assets/images/console/health.png)
 *Figure: Monitoring, Health.*
@@ -37,7 +35,7 @@ addresses `/operations` and `/system` no longer exist).
 | Queues and sensors | **Sensor fleet** | Platform and organization sensors online, how sensors connect (gRPC or HTTPS, with the reason code when they fall back to HTTPS) and the SDK versions in the field |
 | Background jobs | **Background jobs** | The jobs that stopped or failed since the start, most errors first; the others are one click away behind **Show all** |
 
-From v0.36.3 the watcher also tells the administrators when Redis, the web app or the
+The watcher also tells the administrators when Redis, the web app or the
 gateway does not answer for 2 minutes, when every sensor is offline, when a backup run
 failed, and when a check that gave a value before gives none. A message that neither
 e-mail nor the webhook accepted is sent again at the next check. A change or removal in
@@ -95,6 +93,4 @@ nothing is downloaded or installed automatically.
 
 {: .note }
 The release feed is signed keyless (Sigstore) and verified offline with the trusted root
-built into the release, so there is no key to configure. An instance older than v0.19.0
-cannot read the current feed format and keeps the versions built into its release until
-you upgrade.
+built into the release, so there is no key to configure. 

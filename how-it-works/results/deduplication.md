@@ -67,7 +67,7 @@ either finding's page; they are not linked again.
 ## When a decision stays with its finding
 
 A false positive, an accepted risk or a duplicate is a decision about one
-problem. From v0.36.2 it does not move to another one:
+problem. It does not move to another one:
 
 - a code finding keeps the decision for its own code only; a problem later
   reported on the same line without its code is a new, open finding;
@@ -79,12 +79,11 @@ problem. From v0.36.2 it does not move to another one:
   address with several parameters does not cover a result that names one of them.
 
 The decided finding keeps its decision and history, and the timelines of the two
-name each other. After the upgrade a false positive may come back once for this
-reason: if it is the same problem, decide the new finding the same way.
+name each other. If the new finding is the same problem, decide it the same way.
 
 ## Long values
 
-From v0.36.2 a finding is not left out because a value is too long. A web address
+A finding is not left out because a value is too long. A web address
 up to 16 KB is stored complete; a longer one is stored with its first 16 KB and a
 hash of the complete address. A rule id, tool name, branch, correlation id or
 resource name that is too long is stored shortened with a hash, and a link that is

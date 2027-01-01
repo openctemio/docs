@@ -20,10 +20,8 @@ For the tested supply paths, the scripts and templates of the release's image
 kit, and a decision guide, see the section
 [Air-gapped and private registry](/airgap/).
 
-For the current
-feed behaviour (relay, bundle directory, feed proxy) the pages of the
-[Air-gapped and private registry](/airgap/) section and
-[Vulnerability and program feeds](../operations/feeds.md) are the reference.
+For the feeds (relay, bundle directory, proxy) see
+[Vulnerability and program feeds](../operations/feeds.md).
 
 1. TOC
 {:toc}
@@ -79,10 +77,7 @@ the same commit, for `linux/amd64` and `linux/arm64`, to `ghcr.io/openctemio`
 | `openctem` | The all-in-one image only |
 | `seed` | Never in production (demo data) |
 
-The server image is named `openctem-api` up to v0.22.x and `openctem-server` from v0.23.0. Mirror a
-release with its own `mirror-images.sh`, which copies the name that release uses, and update registry
-allow-lists, replication rules and admission policies that name the old image
-([Upgrading to v0.23.0](../operations/upgrade.md#from-v022-to-v023)).
+
 
 Before an image is published, the release workflow builds it on each
 architecture, runs it, and fails the release on a size budget, a root user, a
@@ -105,8 +100,8 @@ the release workflow, and that identity is what you pin:
 | OIDC issuer | `https://token.actions.githubusercontent.com` |
 
 Pin the **exact** identity with the tag you approve (`--certificate-identity`),
-not a regular expression. A signature from the release workflow at `v0.11.0`
-then proves that this digest is what `v0.11.0` published, whatever the mutable
+not a regular expression. A signature from the release workflow at `vX.Y.Z`
+then proves that this digest is what `vX.Y.Z` published, whatever the mutable
 tag points to today. It also refuses `-staging` builds, which are signed by the
 same workflow under another tag.
 
@@ -148,8 +143,7 @@ installation anywhere, and the web images are built with
 `NEXT_TELEMETRY_DISABLED=1`. The outbound requests below are all feature
 downloads. Where the only way out is a proxy, set it under
 [Outbound connections](../console/settings.md#outbound-connections) in the
-platform console, or with `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY` on the API
-(from v0.35.0).
+platform console, or with `OPENCTEM_EGRESS_PROXY` or `HTTPS_PROXY`  on the API.
 Otherwise allow the hosts below at the firewall, or let a platform sensor relay
 the feeds ([Feed relay](../operations/feeds.md#feed-relay-no-outbound-access-from-the-platform)).
 
@@ -158,7 +152,7 @@ the feeds ([Feed relay](../operations/feeds.md#feed-relay-no-outbound-access-fro
 | `github.com`, `release-assets.githubusercontent.com` | The signed release feed (version check) | On | `VERSION_CHECK_ENABLED=false`; import the file by hand ([Release information](#release-information)) |
 | `crt.sh`, `api.certspotter.com` (from a platform sensor, not the API) | Certificate Transparency discovery, answered by a platform sensor (`lookup.ct@1`) | On when such a sensor is connected | `CERT_MONITOR_ENABLED=false`, or `SENSOR_CT_LOOKUP=0` on the sensor |
 | `stat.ripe.net` | Lookups of network seeds an organization adds for attack-surface discovery | Only when an organization adds network seeds | Turn network lookups off in the organization's attack-surface settings, or add no network seeds |
-| `github.com` (`openctemio/vulnfeed-bundles`, `openctemio/programfeed`), `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Vulnerability feed (with CISA KEV and EPSS inside it; the platform never calls CISA or FIRST from v0.24.0) and program feed | Vulnerability feed on with the official root key; program feed off until you pin a root key | A directory, a mirror or a relay ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)) |
+| `github.com` (`openctemio/vulnfeed-bundles`, `openctemio/programfeed`), `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Vulnerability feed (with CISA KEV and EPSS inside it; the platform never calls CISA or FIRST) and program feed | Vulnerability feed on with the official root key; program feed off until you pin a root key | A directory, a mirror or a relay ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)) |
 | `acme-v02.api.letsencrypt.org` | Certificates in TLS mode `acme` | Only in mode `acme` | Use TLS mode `internal` or `files` ([TLS](tls-and-gateway.md)) |
 | Integrations, SSO, SMTP, AI providers | Only what you configure | Off | Point them at internal services |
 
@@ -297,7 +291,7 @@ wc -l < "intake/$RELEASE/commit.txt"   # must be 1: every image from the same co
 ```
 
 With internet access, `gh attestation verify oci://$SRC/{{ site.data.versions.server_image }}@$digest --owner openctemio`
-is an independent second check of the provenance. It finds nothing for v0.35.0 and earlier.
+is an independent second check of the provenance. 
 
 ### Scan with your own data
 
@@ -489,9 +483,7 @@ sha256sum "intake/$RELEASE/deploy-$RELEASE.tar.gz" > "intake/$RELEASE/deploy-$RE
 git -C src diff --stat "<previous release commit>" "$COMMIT" -- {{ site.data.versions.backend_dir }}/deploy   # what changed, for the review
 ```
 
-For v0.35.0 and earlier the provenance names a commit of the former repository, which the new one
-does not have ([Releases before v0.35.1](../operations/upgrade.md#releases-before-v0351)). Use the release tag
-there (`COMMIT=$RELEASE`) and review the files yourself: the signature does not cover them.
+
 
 Release tags are not signed with a key; the commit recorded in the signed
 provenance is the trustworthy link between the images and these files.
@@ -1051,7 +1043,7 @@ process. See [Versioning](../operations/versioning.md#the-release-feed).
 ### Threat intelligence: EPSS and KEV
 
 Each signed vulnerability release carries the CISA KEV catalog and the EPSS
-scores as signed side files, and from v0.24.0 that is their only source: the
+scores as signed side files, and that is their only source: the
 platform never calls CISA or FIRST. Load the vulnerability feed from
 `VULNFEED_BUNDLE_DIR`, a mirror or a relay sensor and KEV and EPSS arrive with
 it; nothing else to set. See
@@ -1069,15 +1061,15 @@ and point `VULNFEED_BUNDLE_DIR` (or `PROGRAMFEED_DIR`) at it, or have a platform
 sensor with internet access relay the files. The platform verifies the same
 signatures and hashes as online, refuses older sequences and bundles older than
 7 days, and keeps the previous data when a check fails. Data older than 12 hours
-(EPSS 36 hours; KEV 6 hours before v0.24.2) shows as out of date with a banner for every user, so
+(EPSS 36 hours) shows as out of date with a banner for every user, so
 refresh the directory every few hours if you can, and at least weekly. Step by step:
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md#offline-no-network-path).
 
 ### Content packs and the content catalog
 
 - **Content packs** are uploaded by your own administrators (organization packs
-  through the API, platform packs in the platform console under **Scanning >
-  Content packs**) and signed by the installation's own content key. Uploading
+  through the API, platform packs in the platform console under **Sensors and
+  scanning > Content packs**) and signed by the installation's own content key. Uploading
   needs no internet access. Current sensor releases do not run content packs yet
   ([Content delivery](../sensors/content-delivery.md)).
 - **Content catalog** bundles are imported as a file by a super administrator,
@@ -1107,7 +1099,7 @@ released separately from the platform:
 
    ```bash
    cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json --trusted-root trusted_root.json \
-     --certificate-identity https://github.com/openctemio/sensor/.github/workflows/release.yml@refs/tags/v0.23.2 \
+     --certificate-identity https://github.com/openctemio/sensor/.github/workflows/release.yml@refs/tags/vX.Y.Z \
      --certificate-oidc-issuer https://token.actions.githubusercontent.com
    sha256sum -c --ignore-missing checksums.txt
    ```
@@ -1133,10 +1125,10 @@ the cadence and monitor it:
 
 | Data | Suggested cadence | Where staleness shows |
 |---|---|---|
-| trivy database (sensors and your intake scanner) | Daily | Sensor **Setup & health**; content maximum ages under **Organization settings > Tools and sensors > Scanner content** |
+| trivy database (sensors and your intake scanner) | Daily | Sensor **Setup & health**; content maximum ages under **Settings > Tools and sensors > Content freshness** |
 | nuclei templates | Weekly | Same |
 | SAST rules pack | Per release | Same |
-| Vulnerability feed with KEV and EPSS | Every few hours for no banner (out of date after 12 hours; KEV 6 hours before v0.24.2); at least weekly (bundles expire after 7 days) | Platform console, **Sensors and scanning > Threat intelligence**, and the banner every user sees |
+| Vulnerability feed with KEV and EPSS | Every few hours for no banner (out of date after 12 hours); at least weekly (bundles expire after 7 days) | Platform console, **Sensors and scanning > Threat intelligence**, and the banner every user sees |
 | Release information | With each intake (the feed expires after 45 days) | **Monitoring > Software updates** |
 
 Set maximum content ages in the scanner content policy, so a sensor whose

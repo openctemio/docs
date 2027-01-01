@@ -126,7 +126,7 @@ If the organization has an owner, the change now waits for approval. Until then 
 
 1. Open OpenCTEM itself, `https://app.example.com`, not the console. Sign in as an owner of the
    organization.
-2. Open **Organization settings > Security > Sign-in**, tab **Joining**.
+2. Open **Settings > Security > Sign-in**, tab **Joining**.
 3. Under **SSO changes**, open **Proposed configuration** and compare the client ID and the directory ID
    with step 1.
 4. Click **Approve** and confirm with your authenticator code.
@@ -163,7 +163,7 @@ addresses are the same. Otherwise someone else's Microsoft account could take ov
 does this once:
 
 1. Sign in with email and password.
-2. Open **Account > Security** and find **Organization sign-in**.
+2. Open **Account settings > Security** and find **Organization sign-in**.
 3. Click **Link** next to the organization.
 4. Confirm with the code from your authenticator app, or with your password if two-factor
    authentication is off.

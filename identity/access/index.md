@@ -19,7 +19,7 @@ what to do about each one.
   the person sees, and how to recover.
 - [Why was I refused?](refusals.md): the messages the console shows when a change to roles or teams
   is refused, with the cause and the fix.
-- [AI assistants and data access](ai-assistants-and-data.md): why a connected assistant may see
-  less than you do in the console.
+- [AI assistants and data access](ai-assistants-and-data.md): what a connected assistant can
+  read, and why it may find nothing.
 
 For the full permission model see [Roles, groups and permissions](../roles-and-permissions.md).

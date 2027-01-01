@@ -29,6 +29,12 @@ BEGIN
       ('shop.example.org',    'shop.example.org',   'E6',                'Let''s Encrypt', 9,   false),
       ('status.example.org',  'status.example.org', 'E5',                'Let''s Encrypt', 62,  false),
       ('legacy.example.net',  'legacy.example.net', 'legacy.example.net','',               -12, false),
+      ('partner.example.com', 'partner.example.com','R11',               'Let''s Encrypt', 34,  false),
+      ('support.example.com', 'support.example.com','R10',               'Let''s Encrypt', 57,  false),
+      ('careers.example.com', 'careers.example.com','E6',                'Let''s Encrypt', 81,  false),
+      ('pay.example.org',     'pay.example.org',    'Example TLS RSA CA','Example Trust',  222, false),
+      ('blog.example.org',    'blog.example.org',   'E5',                'Let''s Encrypt', 5,   false),
+      ('cdn.example.com',     '*.cdn.example.com',  'Example TLS RSA CA','Example Trust',  148, true),
       ('vpn.example.net',     'vpn.example.net',    'Example TLS RSA CA','Example Trust',  301, false)
     ) AS c(host, cn, issuer_cn, issuer_org, days, wildcard)
   LOOP
@@ -36,7 +42,7 @@ BEGIN
     SELECT t_id, a.host || ':443', 'certificate', 'medium', 'active', 'external', 'public',
       jsonb_build_object(
         'subject_cn', a.cn, 'issuer_cn', a.issuer_cn, 'issuer_org', a.issuer_org,
-        'not_before', to_char((now() + make_interval(days => a.days) - interval '90 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        'not_before', to_char((now() + make_interval(days => a.days) - make_interval(days => CASE WHEN a.issuer_org LIKE 'Let%' THEN 90 ELSE 365 END)) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
         'not_after',  to_char((now() + make_interval(days => a.days)) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
         'fingerprint_sha256', encode(sha256(convert_to('demo-cert-' || a.host, 'UTF8')), 'hex'),
         'signature_algorithm', CASE WHEN a.issuer_cn LIKE 'E%' THEN 'ECDSA-SHA384' ELSE 'SHA256-RSA' END,

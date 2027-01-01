@@ -2,13 +2,13 @@
 title: AI check of many findings
 parent: User guide
 nav_order: 10.55
-description: From v0.36.3, give many findings to AI, judge a trial of 50, and decide the rest in groups.
+description: Give many findings to AI, judge a trial of 50, and decide the rest in groups.
 ---
 
 # AI check of many findings
 {: .no_toc }
 
-From v0.36.3 you can let AI look at many findings and prepare the decisions. AI closes nothing:
+You can let AI look at many findings and prepare the decisions. AI closes nothing:
 people decide. It is for a large import, where asking one finding at a time takes too long.
 
 1. TOC
@@ -25,7 +25,7 @@ people decide. It is for a large import, where asking one finding at a time take
 | Export the answers | the read permissions and `findings:export` |
 
 AI triage must be turned on and have a connection
-([Organization settings > AI > AI settings](10-settings-and-integrations.md#ai)). Without it,
+([Settings > AI > AI settings](10-settings-and-integrations.md#ai)). Without it,
 **Give to AI** is not shown.
 
 ## Start a check
@@ -33,12 +33,13 @@ AI triage must be turned on and have a connection
 1. Filter the findings list, or select findings, and choose **Give to AI** (up to 20,000).
 2. Read the estimate before anything is sent: how many findings and questions, what is left out and
    why, the tokens and time, whether the month's budget is enough, and what the connection gets.
-3. Start the trial: 50 findings, spread over tools and severities. You judge each one before you see
+3. Choose when it works, **Day and night** or **Only at night**, and start the trial: 50 findings, spread over tools and severities. You judge each one before you see
    the AI's answer.
 4. After the trial, compare your answers with the AI's, kind by kind. The rest starts only when you
    say so.
 
-Checks are listed on the **AI work** page. One check of an organization runs at a time.
+Checks are listed on the [AI work](ai-suggestions-and-approval.md#the-ai-work-page) page, tab
+**Large checks**. One check of an organization runs at a time.
 
 ## Answers
 
@@ -66,8 +67,8 @@ or connection) it goes on by itself. Otherwise a person continues it, or an admi
 over. If personal e-mail is on, the person gets an e-mail with counts and a link.
 
 The monthly tokens of an organization are set by the
-[platform administrator](../console/organizations-and-users.md#organizations). From v0.38.4 that number does not apply to an
-organization on its own AI key, which can set its own monthly stop under **Settings > AI > Limits**.
+[platform administrator](../console/organizations-and-users.md#organizations). That number does not apply to an
+organization on its own AI key, which can set its own monthly stop under **Settings > AI > AI settings**, tab **Limits and data**.
 
 ## Related
 

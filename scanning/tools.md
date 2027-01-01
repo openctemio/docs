@@ -79,7 +79,7 @@ version refreshes them. Nothing in the platform has to change.
 
 ## Availability
 
-**Organization settings > Tools and sensors > Tools** lists each tool with its status on your
+**Settings > Tools and sensors > Tools** lists each tool with its status on your
 sensors:
 
 | Status | Meaning |
@@ -109,7 +109,7 @@ workflow only that step is skipped and the run ends `partial`
 The same data is available as `GET /api/v1/tools?include=availability`
 (optionally `&zone_id=<scan zone>`).
 
-## Organization settings per tool
+## Settings per tool
 
 - **Enabled**: switch a tool off for the whole organization
   (`PATCH /api/v1/tools/{id}/settings` or `PATCH /api/v1/tools/settings`).
@@ -124,7 +124,7 @@ The same data is available as `GET /api/v1/tools?include=availability`
   only on a sensor that reports it. Tools your sensors declare are added
   without this step ([above](#tools-your-sensors-declare)).
 
-**Organization settings > Tools and sensors > Tool capabilities** lists the capabilities and which of
+**Settings > Tools and sensors > Tool capabilities** lists the capabilities and which of
 your tools and sensors provide each.
 
 ## Tool options
@@ -132,7 +132,7 @@ your tools and sensors provide each.
 Rate, concurrency, timeouts, retries and tool-specific options are set in two
 layers, and a scan may only lower them:
 
-1. **Organization defaults**: **Organization settings > Tools and sensors > Tool defaults**
+1. **Organization defaults**: **Settings > Tools and sensors > Tool defaults**
    (`GET /api/v1/sensors/tool-defaults`, `PUT` and `DELETE /api/v1/sensors/tool-defaults/{tool}`)
    holds the options every sensor of your organization runs each tool with.
    Anyone with `sensors:read` sees them; owners and administrators
@@ -167,9 +167,9 @@ local policy can always narrow further. See
   report no weakness: their result is the e-mail
   addresses, phone numbers, registrant details or card numbers of the target.
 - Out-of-band callbacks (interactsh) are off unless the organization allows
-  them (**Organization settings > Scanning > Sensor job safety**, **Out-of-band callbacks**), the sensor's local policy allows them, and
+  them (**Settings > Scanning > Sensor job safety**, **Out-of-band callbacks**), the sensor's local policy allows them, and
   the scan asks for them. A sensor policy without `allow_interactsh` allows
-  them from sensor v0.38.4 (before, it did not); only `allow_interactsh: false`
+  them (sensor v0.38.4 and later); `allow_interactsh: false`
   turns them off, and a job whose callbacks are turned off runs without them.
   The callbacks use only the interaction server the sensor's operator
   configured, through the task's forwarder: a job never names a server and no
@@ -177,7 +177,7 @@ local policy can always narrow further. See
 
 ## Custom templates
 
-**Organization settings > Tools and sensors > Scanner templates** (`/api/v1/scanner-templates`)
+**Settings > Tools and sensors > Scanner templates** (`/api/v1/scanner-templates`)
 holds your own detection rules:
 
 | Type | Format | Max size | Max rules |
@@ -200,7 +200,7 @@ snapshot, are sensitive actions
 
 Custom nuclei templates reach a sensor only when all of these hold:
 
-1. The organization allows them: **Organization settings > Scanning > Sensor job safety**,
+1. The organization allows them: **Settings > Scanning > Sensor job safety**,
    "Custom templates". On by default; turn it off there to refuse custom
    templates.
 2. The template passed upload checks: the `code`, `javascript`, `headless` and
@@ -229,7 +229,7 @@ and javascript types excluded.
 
 The sensor keeps each tool's content (nuclei templates, and on per-tool
 images the trivy database and the SAST rules) current itself and reports the
-versions. **Organization settings > Tools and sensors > Scanner content** sets the organization's
+versions. **Settings > Tools and sensors > Content freshness** sets the organization's
 policy: refresh interval, maximum age per content, a pinned version, and the
 semgrep rule sets. The policy never chooses where content comes from; that is
 the sensor host's setting ([Network](../sensors/network.md#scanner-content-without-internet-access)).

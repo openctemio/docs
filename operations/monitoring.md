@@ -125,7 +125,7 @@ Alerts reach the active platform administrators by e-mail (which needs the platf
 - Only a platform owner changes it, with a fresh confirmation and a reason. The change is a critical
   entry in the administrators' audit log and notifies every administrator.
 - Without e-mail and without a webhook, the WARN log lines (`alert=system_storage`,
-  `system_backup`, `system_cert`, `signup_burst`, and from v0.36.3 `system_service`, `system_backup_run`,
+  `system_backup`, `system_cert`, `signup_burst`, `system_service`, `system_backup_run`,
   `system_unreadable`, `audit_chain_break`) and the metrics are the alert. While the database is down the
   platform can tell nobody: watch `/ready` from outside. A delivery that
   failed logs `alert=alert_not_delivered`.
@@ -190,8 +190,8 @@ reads `openctem_feed_last_success_timestamp_seconds{source}`, which moves only o
 import (a run that found nothing newer counts), and `openctem_feed_failing{source}` is 1 while the
 last run failed. The API also logs "vulnerability corpus is stale" once there has been no successful
 import for six hours, or the newest bundle is over three days old, and counts the failure in
-`ControllerErrors`. In the platform console, **Threat intelligence > Sync status** shows **Last
-successful import** next to a failed feed. If you keep your own rules file, copy the `FeedStale` rule
+`ControllerErrors`. In the platform console, each card on **Sensors and scanning > Threat intelligence** shows its
+**Last success** and, for a failed feed, the reason. If you keep your own rules file, copy the `FeedStale` rule
 from `deploy/observability/prometheus/rules/openctem.yml` in the release. The runbook is in the
 [full guide](https://github.com/openctemio/openctem/blob/develop/server/docs/operations/monitoring.md).
 
@@ -208,10 +208,8 @@ On Kubernetes the chart ships the same rules for the API (see above).
 
 ## The server clock ran ahead
 
-From v0.36.2 background jobs (sensor health, coverage, dashboards, vulnerability
-matching, ticket sync, threat alerts and others) go on at once after the server
-clock ran ahead and was set back; before, they waited until the clock reached the
-stored time again. The API log then says `background job lease lay in the future
+Background jobs (sensor health, coverage, dashboards, vulnerability matching, ticket sync, threat
+alerts and others) go on at once after the server clock ran ahead and was set back. The API log then says `background job lease lay in the future
 and was taken over`, with the job and how far ahead the time was. Check the time
 service of the database host. Work queued while the clock was ahead, such as an
 import or a notification, can still wait until its stored time. Sign-in lockouts

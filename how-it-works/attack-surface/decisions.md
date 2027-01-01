@@ -190,9 +190,10 @@ and sends nothing to the address.
 - **Organization isolation.** Every read and write is limited to your
   organization and your data scope. A name you cannot see answers as not
   found.
-- **Confirming is not authorizing.** Only a scope entry authorizes active
-  scans. A confirmed name outside every entry stays passive until an entry
-  covers it.
+- **Confirming is not authorizing.** Only a scope entry authorizes the full
+  scan everywhere. A confirmed name outside every entry gets what **Scan
+  unclassified assets** allows
+  ([Unclassified assets](../../scanning/scope.md#unclassified-assets)).
 - **Re-authentication.** Adding scope entries needs a fresh sign-in when
   the organization asks for re-verification on sensitive actions (off by
   default), and every entry and decision is audited.

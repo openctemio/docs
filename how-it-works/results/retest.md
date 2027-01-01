@@ -64,7 +64,7 @@ sequenceDiagram
    turned off (under **Automatic retests**), it always stays open for a person.
    **Inconclusive** moves nothing.
 6. Continuous retest is off until an owner or administrator turns it on
-   (**Organization settings > Findings and assets > Finding lifecycle**,
+   (**Settings > Findings and assets > Finding lifecycle**,
    **Automatic retests**). It then picks findings every 24 hours by default
    (6 to 168), up to 200 a day by default (1 to 2,000).
 
@@ -77,6 +77,8 @@ sequenceDiagram
 | A CDN, a WAF or a sign-in page answers in place of the service | Inconclusive, with the reason | Allow the scanner addresses there, or check by hand |
 | The template changed since the finding | Inconclusive: template changed | Wait for the next scan to re-baseline |
 | A scan saw the finding after the check | Inconclusive | Nothing; the newer sighting wins |
+| The sensor cannot send this check | Inconclusive, and the reason says so | Use a sensor that can, or check by hand |
+| An automatic retest reached an internal address over another network path (with or without a proxy pool) than the scan that last saw the finding | Inconclusive | Retest by hand, or scan over the same path |
 
 ## Security
 

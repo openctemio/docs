@@ -12,7 +12,7 @@ nav_order: 29
 The organization, its settings (security, SSO, evidence, retests, asset sources), its limits, support access grants and the audit log.
 
 - **Modules:** `priority_rules` (the routes answer `403 MODULE_NOT_ENABLED` when the module is off)
-- **Permissions:** `attack_surface:scope:read`, `audit:read`, `ctem:priority_rules:read`, `findings:suppressions:read`, `integrations:read`, `scans:ci:read`, `scans:content:read`, `scans:read`, `settings:read`, `settings:sla:read`, `settings:write`, `team:assignment_rules:read`, `team:delete`, `team:groups:read`, `team:members:invite`, `team:members:read`, `team:members:write`, `team:read`, `team:update`
+- **Permissions:** `ai_settings:limit`, `ai_settings:read`, `attack_surface:scope:read`, `audit:read`, `ctem:priority_rules:read`, `findings:suppressions:read`, `integrations:read`, `scans:ci:read`, `scans:content:read`, `scans:read`, `settings:read`, `settings:sla:read`, `settings:write`, `team:assignment_rules:read`, `team:delete`, `team:groups:read`, `team:members:invite`, `team:members:read`, `team:members:write`, `team:read`, `team:update`
 
 ## Who can do it
 
@@ -20,6 +20,8 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 
 | Permission | Roles |
 |---|---|
+| `ai_settings:limit` | Owner, Administrator |
+| `ai_settings:read` | Owner, Administrator |
 | `attack_surface:scope:read` | Owner, Administrator, Member, Viewer, Security analyst, Security lead, External tester, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Validation lead, Sensor operator |
 | `audit:read` | Owner, Administrator, Auditor |
 | `ctem:priority_rules:read` | Owner, Administrator, Security lead, Program owner, Auditor |
@@ -63,26 +65,26 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | GET | `/api/v1/module-presets` | no permission: auth-only catalog read (public preset list) | system: module preset catalog |  | see Requires |
 | GET | `/api/v1/organization/limits` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/security-overview` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai` | `ai_settings:read` | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/ai` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai/assistant` | `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
-| PUT | `/api/v1/organization/settings/ai/assistant` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai/auto-triage` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
-| PUT | `/api/v1/organization/settings/ai/auto-triage` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai/autonomy` | `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
-| PUT | `/api/v1/organization/settings/ai/autonomy` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai/masking` | `settings:read` + team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai/assistant` | one of `ai_settings:limit`, `ai_settings:read`, `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
+| PUT | `/api/v1/organization/settings/ai/assistant` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai/auto-triage` | one of `ai_settings:limit`, `ai_settings:read` | config: organization settings |  | Owner, Administrator |
+| PUT | `/api/v1/organization/settings/ai/auto-triage` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai/autonomy` | one of `ai_settings:limit`, `ai_settings:read`, `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
+| PUT | `/api/v1/organization/settings/ai/autonomy` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai/masking` | `ai_settings:read` | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/ai/masking` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| DELETE | `/api/v1/organization/settings/ai/masking/evidence` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| DELETE | `/api/v1/organization/settings/ai/masking/evidence` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/evidence` | `settings:write` + team role admin | config: organization settings | yes | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/preview` | `settings:read` + team role admin | scoped: reads one finding under the caller's data scope and pentest campaign rules (GetFindingWithScope) and returns it masked; owner or administrator only |  | Owner, Administrator |
-| DELETE | `/api/v1/organization/settings/ai/masking/real-data` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| DELETE | `/api/v1/organization/settings/ai/masking/real-data` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/real-data` | `settings:write` + team role admin | config: organization settings | yes | Owner, Administrator |
-| DELETE | `/api/v1/organization/settings/ai/masking/real-data/secrets` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| DELETE | `/api/v1/organization/settings/ai/masking/real-data/secrets` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/masking/real-data/secrets` | `settings:write` + team role admin | config: organization settings | yes | Owner, Administrator |
 | POST | `/api/v1/organization/settings/ai/test` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
-| GET | `/api/v1/organization/settings/ai/use-cases` | `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
-| PUT | `/api/v1/organization/settings/ai/use-cases/{use_case}` | `settings:write` + team role admin | config: organization settings |  | Owner, Administrator |
+| GET | `/api/v1/organization/settings/ai/use-cases` | one of `ai_settings:limit`, `ai_settings:read`, `settings:read` | config: organization settings |  | Owner, Administrator, Member, Viewer, Security analyst, Security lead, Risk approver, Application security engineer, Tester, Program owner, Auditor, Scan operator, Bug-bounty triager, Threat intelligence analyst, Detection engineer, Validation lead, Remediation owner, Remediation lead |
+| PUT | `/api/v1/organization/settings/ai/use-cases/{use_case}` | `ai_settings:limit` | config: organization settings |  | Owner, Administrator |
 | GET | `/api/v1/organization/settings/asset-reconciliation` | team role admin | config: organization settings |  | Owner, Administrator |
 | PUT | `/api/v1/organization/settings/asset-reconciliation` | team role admin | config: organization settings |  | Owner, Administrator |
 | POST | `/api/v1/organization/settings/asset-reconciliation/preview` | team role admin | config: organization settings |  | Owner, Administrator |

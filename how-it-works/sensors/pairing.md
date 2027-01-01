@@ -31,20 +31,21 @@ sequenceDiagram
     participant C as Console
     participant P as Platform API
     end
-    A->>C: Add sensor, pick how it runs
-    C->>P: create a pairing code for this organization
-    P-->>C: single-use code, valid 10 minutes, and the install command
+    A->>C: Add sensor
+    P-->>C: install command with the join value (organization, platform fingerprints)
     A->>S: run the command on the host
     S->>S: create its own key, kept on the host
-    S->>P: start pairing, signed with the new key, with the code
-    P-->>S: request accepted, signed with the platform's pairing key
+    S->>P: start pairing, signed with the new key, naming the organization
+    P-->>S: single-use code, valid 10 minutes, signed with the platform's pairing key
     S->>P: reveal its random value
     P->>P: compute the fingerprint from both keys and random values
     S-->>A: the host prints the code, the link and the fingerprint
-    C->>P: waiting step checks every 3 seconds, the sensor has arrived
+    A->>C: type the code the host shows
+    C->>P: look the code up
+    P-->>C: three fingerprints, host facts, source address
     A->>C: pick the fingerprint the host shows, approve, re-authenticate
     P->>P: check organization, re-authentication, fingerprint
-    P->>P: register the sensor, key pending, grant from What it may do
+    P->>P: register the sensor, key pending, trust level New, default grant
     S->>P: poll, then confirm with a signed statement
     P->>P: key active, request completed, administrators notified
 ```
@@ -67,8 +68,10 @@ sequenceDiagram
    pick, out of three, the fingerprint the host shows, check the host facts
    and the address the request came from, and approve with your
    authenticator code or password.
-6. The platform registers the sensor with trust level **New** and the grant
-   you chose under **What it may do**. The key stays pending.
+6. The platform registers the sensor at trust level **New** with the grant for
+   an internal scanner. The key stays pending. A collector, a connector and a
+   code made first ask for more at approval
+   ([Pairing](../../sensors/pairing.md#add-a-sensor-one-command-one-approval)).
 7. The sensor reads its identity, signs a confirmation, and its key becomes
    active. From then on every request it sends is signed with that key.
 
@@ -77,7 +80,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     START["Sensor starts with no identity"] --> Q{"What did it get?"}
-    Q -- "a code from Add sensor" --> CODE["Attach to that code's request"]
+    Q -- "a code made first" --> CODE["Attach to that code's request"]
     Q -- "no code" --> OWN["Open a request with its own code, print it"]
     Q -- "an enrollment token" --> TOK{"Token valid, one use left?"}
     Q -- "a re-pair code" --> REP["Request that replaces the key of one named sensor"]
@@ -98,8 +101,8 @@ flowchart TD
   lasts 10 minutes and the console finds the sensor by itself.
 - **Enrollment token** (**Sensors > Enrollment tokens**). Creating a token
   needs the approve permission, and a fresh re-authentication when the
-  organization asks for re-verification on sensitive actions. Each start
-  spends one use. A token can approve by itself, with its profile and labels,
+  organization asks for re-verification on sensitive actions. Each new sensor
+  key spends one use; the same key asking again spends none. A token can approve by itself, with its profile and labels,
   or leave the request for an administrator.
 - **Re-pair.** Only a code made by **Re-pair...** on a sensor replaces that
   sensor's key. The sensor keeps its name, zones, grant and history, returns
@@ -109,10 +112,10 @@ flowchart TD
 
 | What happens | What you see | What to do |
 |---|---|---|
-| The host clock is more than 2 minutes off | The waiting step says the sensor's clock is ahead or behind | Sync the host with NTP. The sensor retries by itself. |
+| The host clock is more than 2 minutes off | The sensor's log, or the console for a code made first, says the clock is ahead or behind | Sync the host with NTP. The sensor retries by itself. |
 | You pick the wrong fingerprint | The request closes, every administrator is notified, the host shows a new code | Check the host again and approve the new request. |
 | You switched organization after the review | The approval is refused as another organization | Enter the code again in the right organization. |
-| The sensor's key is already registered | The waiting step says the key belongs to a sensor | Use **Re-pair...** on that sensor, or remove the old identity and run the command again. |
+| The sensor's key is already registered | The sensor's log, or the console for a code made first, says the key is already registered | Use **Re-pair...** on that sensor, or remove the old identity and run the command again. |
 | Nobody approves within 10 minutes | The request expires, the code is never used again | The sensor shows a new code. Approve that one. |
 | The sensor stops after approval and does not confirm within 10 minutes | The pending key is revoked and the unconfirmed sensor removed, with an audit entry | Run the command again. |
 | Too many open requests on the platform | The sensor waits and retries | Nothing. It retries with growing waits up to 5 minutes. |

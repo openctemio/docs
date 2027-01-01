@@ -99,7 +99,7 @@ The same Jira space works on its own, and it works with OpenCTEM connected.
 | Decision | With OpenCTEM connected | Jira only |
 |---|---|---|
 | Is it real, how severe | Security, in OpenCTEM | Security, in Jira |
-| Start the fix, ask a question, say it is fixed, ask to accept the risk | The fixer, in Jira | The fixer, in Jira |
+| Start the fix, ask a question, say it is fixed, ask to accept the risk | The assignee, in Jira | The assignee, in Jira |
 | Is it really fixed, is it a false positive, is the risk accepted | Security, in OpenCTEM; OpenCTEM then moves the Jira issue | Security, in Jira |
 | Priority and due date | OpenCTEM sets them when it creates the issue | Jira Automation |
 

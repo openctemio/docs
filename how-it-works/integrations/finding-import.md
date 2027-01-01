@@ -101,7 +101,7 @@ flowchart TD
 ### Import mappings
 
 1. A person with the **Manage Integrations** permission
-   (`integrations:manage`) builds a mapping in **Organization settings > Integrations >
+   (`integrations:manage`) builds a mapping in **Settings > Integrations >
    Import mappings**, previewing a sample of up to 5 MiB. A preview stores
    nothing; up to 20 previews a minute per organization.
 2. Saving stores a new numbered version. A version that changes how findings
@@ -167,8 +167,9 @@ secret, last seen by a sensor of the platform, or reported by a person
 (pentest, bug bounty), when the organization's closing mode asks a person to
 confirm (it then waits in **Ready to close**), or when any file or row of the
 upload failed. A compliance check is never closed because it is missing: a
-**PASSED** result of the same check on the same host resolves the **FAILED**
-finding, while **WARNING** and **ERROR** do not.
+**PASSED** result of the same check, in the same benchmark, on the same host
+resolves the **FAILED** finding, while **WARNING** and **ERROR** do not. A result
+whose file names no benchmark resolves nothing.
 
 Files can be uploaded in any order. A finding's last seen time is the scan's
 time from the file and only moves forward; a file reopens a closed finding

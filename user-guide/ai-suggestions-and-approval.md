@@ -17,7 +17,7 @@ Anything that would lower risk always needs a person.
 
 **AI triage** (button on the finding, with **Re-analyze** once a result exists) asks the AI for
 an assessment of the finding. It needs the `ai_triage:trigger` permission and a turned-on AI
-([Organization settings > AI > AI settings](10-settings-and-integrations.md#ai)). The tooltip says it: a suggestion only,
+([Settings > AI > AI settings](10-settings-and-integrations.md#ai)). The tooltip says it: a suggestion only,
 nothing on the finding changes.
 
 The result appears on the **Overview** tab as **AI triage analysis**, with the **AI** badge, the
@@ -31,20 +31,29 @@ provider and model, and:
 - a **Priority** and the business impact;
 - recommended remediation steps, each with an effort (Low, Medium or High).
 
-From v0.36.3 the result also says **Real**, **Likely false positive** or **Cannot tell**, with the
+The result also says **Real**, **Likely false positive** or **Cannot tell**, with the
 quotes it rests on, and names what was too long to send whole. For a web, network or cloud finding a
-person files the false-positive request. A failed analysis no longer hides the last answer: the page
-keeps it and offers **Try again**. To ask about many findings at once, use the
+person files the false-positive request. When an analysis fails, the page keeps the last answer and offers **Try again**. To ask about many findings at once, use the
 [AI check](ai-check.md).
 
 While it runs the button reads **Queued...** and then **Analyzing...**; you are told when it is
-ready. If it fails, the card says why in plain words: AI turned off, the monthly allowance used
-up (before v0.36.1; from v0.36.1 the request waits), the organization's data policy keeping the finding away from AI, the provider refusing or
-timing out. An earlier result stays available in the finding's triage history. Only one analysis
-runs per finding at a time; from v0.36.1 a second person who asks joins the one that waits or runs.
+ready. If it fails, the card says why in plain words: AI turned off, the organization's data policy keeping the finding away from AI, the provider refusing or
+timing out. When the monthly allowance is used up, the request waits. An earlier result stays available in the finding's triage history. Only one analysis
+runs per finding at a time; a second person who asks joins the one that waits or runs.
 
 The AI badge means the content was written by a model. Read it as advice and check the finding
 before you act. Text from the model is always shown as plain text.
+
+## The AI work page
+
+**AI work** (`/ai-work`, in the top group of the sidebar) shows the questions you gave the AI and
+their answers:
+
+- **Waiting and working**: questions without an answer yet, and what they wait for.
+- **Needs your look**: answers that differ from the finding. Decide the finding on its page, or choose
+  **Keep it as it is**: that notes that you looked and changes nothing.
+- **Done**: answered, with nothing left for you.
+- **Large checks**: the [AI checks of many findings](ai-check.md).
 
 ## What an AI agent can do
 
@@ -59,7 +68,7 @@ An [AI agent](ai-agents.md) runs the same analysis as its own identity. Its resu
 
 Severity and priority never change without a person, in either direction. These rules are fixed;
 no setting loosens them. Which results apply by themselves is set per use case in
-[Organization settings > AI > AI settings: use cases](ai-use-cases.md).
+[Settings > AI > AI settings: use cases](ai-use-cases.md).
 
 ## Why risk-lowering always needs approval
 
@@ -78,7 +87,7 @@ it; it is never approved automatically, never made for critical or high findings
 repeated while a request is pending or after a person rejected one. Nothing is proposed when the
 model's output needed correcting or the finding text looks like an attempt to steer the AI.
 
-From v0.36.3 a request is filed only when the AI also quotes the evidence that shows the false
+A request is filed only when the AI also quotes the evidence that shows the false
 positive; without a quote the result stays a suggestion. A web, network or cloud finding can be a
 likely false positive only when the connection may read
 [what the scanner recorded](ai-data-masking.md#what-the-scanner-recorded). Automatic triage covers
@@ -97,7 +106,7 @@ request form, and you send it.
 ## What is sent
 
 For an AI agent's analysis and for AI triage, what the AI sees is masked first: hosts, addresses, people and secrets
-are replaced (see [Organization settings > AI > AI settings: data masking](ai-data-masking.md)). In both, fields above the use case's data ceiling
+are replaced (see [Settings > AI > AI settings: data masking](ai-data-masking.md)). In both, fields above the use case's data ceiling
 are withheld ([use cases](ai-use-cases.md#settings-per-use-case)). Every run keeps its
 provenance (provider, model, prompt template, what was sent and withheld, tokens), which the API
 returns for a run; see [AI triage](../api/ai-triage.md#ai-agents-and-analysis).

@@ -11,8 +11,7 @@ permalink: /install/
 See how it works: [Install paths](../how-it-works/operations/install.md).
 
 OpenCTEM is self-hosted. Pick a deployment, check the requirements below, then
-follow the guide. These pages describe OpenCTEM {{ site.data.versions.platform }}; notes say where an
-older release differs. [Versioning](../operations/versioning.md) lists how the
+follow the guide. These pages describe OpenCTEM {{ site.data.versions.platform }}. [Versioning](../operations/versioning.md) lists how the
 platform, sensor and chart versions fit together.
 
 For a production installation, follow the [go-live runbook](production-go-live.md):
@@ -176,7 +175,7 @@ flowchart TB
   that they scan for organizations, is not available yet (see [Shared sensors](../sensors/shared-sensors.md) and
   [Sensors](../sensors/how-it-works.md#organization-sensors-and-platform-sensors)).
 - Whether platform sensors need a verified domain before they scan a target
-  is a platform console setting (**Scanning > Platform scanning**), off by
+  is a platform console setting (**Settings > Scanning > Platform scanning**), off by
   default on a self-managed install and on by default when the API runs with
   `MANAGED_SERVICE=true`, a hosted service (see [Scope](../scanning/scope.md#platform-guardrails)).
 
@@ -198,12 +197,8 @@ with a signed SBOM and a signed build provenance attached to each image digest
 | `ghcr.io/openctemio/migrations` | Database migration runner. |
 | `ghcr.io/openctemio/seed` | Demo and test data. Not for production. |
 
-The `openctem-web` and `openctem` names start with
-v0.9.0. The server image is `openctem-api` up to v0.22.x and `openctem-server` from
-v0.23.0 (see [Upgrading to v0.23.0](../operations/upgrade.md#from-v022-to-v023)). From v0.16.0 there is no separate `admin-cli` image: `bootstrap-admin`
-runs from the `{{ site.data.versions.server_image }}` image (`/app/bootstrap-admin`). Releases up to v0.8.0 exist as `ghcr.io/openctemio/api` and
-`ghcr.io/openctemio/ui`, which keep receiving identical copies for a transition
-period. Pin an exact tag in production, never `latest`.
+`bootstrap-admin` runs from the `{{ site.data.versions.server_image }}` image
+(`/app/bootstrap-admin`). Pin an exact tag in production, never `latest`.
 
 The sensor image (`ghcr.io/openctemio/sensor`) is versioned separately.
 
@@ -267,14 +262,14 @@ mutual-TLS listener on 9443 when the sensor passthrough is on; see
 |---|---|---|
 | `acme-v02.api.letsencrypt.org` | Certificates in TLS mode `acme`. | Mode `acme` only. |
 | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` (releases of `openctemio/vulnfeed-bundles`) | The signed vulnerability feed, which also carries CISA KEV and EPSS. | Recommended. |
-| Your SMTP server | Invitations, verification and password-reset email (set in the platform console, Settings, E-mail). | Recommended. |
-| `github.com` (the signed release feed) | Once a day the API downloads the feed of releases to show newer and security releases. Nothing about the instance is sent; GitHub sees the server's address. | Optional (`VERSION_CHECK_ENABLED=false` turns it off; import the file in the console, Monitoring, Software updates). |
+| Your SMTP server | Invitations, verification and password-reset email (set in the platform console, **Settings > Email**). | Recommended. |
+| `github.com` (the signed release feed) | Once a day the API downloads the feed of releases to show newer and security releases. Nothing about the instance is sent; GitHub sees the server's address. | Optional (`VERSION_CHECK_ENABLED=false` turns it off; import the file in the platform console, **Monitoring > Software updates**). |
 | `stat.ripe.net` | Lookups of the networks an organization adds for attack-surface discovery. | Optional. |
 | Integration endpoints | Jira, GitHub or GitLab, Slack, Teams, Telegram, webhook channels, identity providers, AI providers. | Per integration. |
 
 When a proxy is the only way out, set it in the platform console under
 [Outbound connections](../console/settings.md#outbound-connections) or with
-`OPENCTEM_EGRESS_PROXY`; from v0.35.0 it carries every request above except
+`OPENCTEM_EGRESS_PROXY`; it carries every request above except
 e-mail (SMTP). Without internet access, turn these off or replace them one by one: see
 [What the platform contacts](air-gapped.md#what-the-platform-contacts).
 

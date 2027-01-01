@@ -45,9 +45,8 @@ the platform's commands and enables every tool in the image that works.
 ### What you need
 
 - A Linux host with Docker, inside the network you want to scan, that can
-  reach the platform on TCP 443, and `sudo` on it (the command writes to
-  `/etc/openctem`; on a host without `sudo` or with a read-only `/etc`, use the
-  Docker Compose form instead).
+  reach the platform on TCP 443, and an account on it that may use Docker.
+  Podman and rootless Docker need the written-out form (**Show every step**).
 - An account with the **Pair sensors** and **Approve sensors** permissions
   (owners and administrators have both), and the **Widen sensor grants**
   permission to promote the sensor afterwards.
@@ -63,9 +62,9 @@ the host needs.
 2. The host prints a code and a fingerprint. Type the code into the dialog and
    approve the sensor ([Pairing](pairing.md#add-a-sensor-one-command-one-approval)).
 
-**Show every step** in the same dialog shows the command written out, and
-**Other ways to install** offers Docker Compose, Kubernetes and a Linux
-service.
+**Show every step** in the same dialog shows the command written out (it needs
+`sudo`: it writes the seccomp profile to `/etc/openctem`), and **Other ways to
+install** offers Docker Compose, Kubernetes and a Linux service.
 
 For an internet-facing sensor on a platform with a publicly trusted
 certificate, the release's command is the following; your console fills in your
@@ -79,9 +78,11 @@ the API:
 
 What can differ (each variant is on [Run the sensor](run-the-sensor.md)):
 
-- `SENSOR_ALLOW_PRIVATE_TARGETS=1` is the host owner's consent to scan private
-  addresses (RFC 1918, IPv6 ULA). The console's command does not set it: add
-  it on a host that scans internal networks.
+- The console's command does not let the sensor scan private addresses
+  (RFC 1918, IPv6 ULA). On a host that scans internal networks its owner runs
+  `sudo touch /etc/openctem/allow-private`, or sets
+  `SENSOR_ALLOW_PRIVATE_TARGETS=1`
+  ([Private addresses](network.md#what-targets-need)).
 - `SENSOR_ALLOWED_RANGES` makes the sensor refuse every target outside the
   networks you list. Without it the sensor follows your organization's signed
   scope; a [policy file](network.md#sensor-local-policy) can narrow it
@@ -109,8 +110,8 @@ holds the sensor's private key, its only credential. Back it up like a
 password and never mount it into a second sensor
 ([Back up and restore](operate.md#back-up-and-restore)).
 
-**Starting on the host first.** Without a code from the console, the sensor
-prints one. The release's command for that case:
+**Without a code made first**, as in the console's command, the sensor prints
+its own code. The release's command for that case:
 
 ```bash
 {% include generated/snippets/sensor/host/internet/docker.sh %}
@@ -136,18 +137,18 @@ A code is valid for 10 minutes; the sensor starts a new one when it expires.
 
 ### 3. Approve it in the console
 
-1. The **Add sensor** dialog shows **Waiting for the sensor** and moves to the
-   approval by itself. Or open the link the sensor printed (it opens
-   **Approve a sensor**); with only the code, enter it on that page.
+1. Type the code under **Enter the code the host shows** in the **Add sensor**
+   dialog and choose **Find sensor**. Or open the link the sensor printed (it
+   opens **Approve a sensor**).
 2. Check the organization the sensor joins and the address the request came
    from. If anything is not what you expect, reject the request.
 3. Pick the fingerprint the sensor's log shows among the three offered. A
    wrong pick closes the request and notifies the administrators.
-4. Under **More options** pick the scan zones and **What it may do** (the
-   default, *Internal network scanner*, fits most sensors),
-   re-authenticate and approve.
+4. Check the name, re-authenticate and choose **Approve into** your
+   organization. The dialog ends on **Ready to scan?**, the list of what still
+   stops the sensor from scanning, each with its fix.
 
-![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name and setup of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
+![The Approve a sensor page: the three fingerprints to choose from, the organization the sensor joins, its host name and where the request came from, and the name of the new sensor]({{ site.baseurl }}/assets/images/sensors/pair-dialog.png)
 *Figure: Approving a sensor.*
 
 Details are in [Pairing](pairing.md).
@@ -193,15 +194,18 @@ on Monitoring > Health ([What the platform offers](transport.md#what-the-platfor
 
 A new sensor is at trust level **New**: it receives passive work only
 (subdomain discovery, DNS resolution, code and image analysis), no port
-scans, HTTP probes or templates. Open the sensor, review its **Grant**, and
-choose **Promote to Trusted**. See [Grants and trust](pairing.md#grants-and-trust).
+scans, HTTP probes or templates. Choose **Allow active scanning** under
+**Ready to scan?** in the dialog or on the sensor's page. For internal networks,
+also **Assign networks** and **Add to scope** there. See
+[Ready to scan?](pairing.md#ready-to-scan) and
+[Grants and trust](pairing.md#grants-and-trust).
 
 ### 6. Run a first scan
 
 1. Put a target in scope: **Scoping > Scope**, add the domain or range (for
-   example `app.example.com`). A scope entry allows a full scan; an asset no
-   entry covers gets at most low-impact checks. See
-   [Scope](../scanning/scope.md).
+   example `app.example.com`). A scope entry allows a full scan; what an
+   asset no entry covers gets is under
+   [Unclassified assets](../scanning/scope.md#unclassified-assets).
 2. **Discovery > Scans > New scan**, target `app.example.com`, workflow
    **Subdomains**, keep **Run immediately** and choose **Start scan**.
 3. The run's **Tasks** tab shows the task on your sensor; the sensor's log

@@ -58,17 +58,16 @@ sequenceDiagram
    answer: "Invalid email or password."
 3. After 5 failures in a row the account is locked for 15 minutes. Each
    further run of 5 failures doubles the lock, up to 24 hours. Wrong
-   authenticator codes and wrong step-up attempts count too. The counter
-   resets only after a complete sign-in. The password step still answers a
+   authenticator codes and wrong step-up attempts count too. A
+   complete sign-in, a new password or an unlock clears the failures, and each
+   24 hours without a failure or a lock takes away one run of 5. A try during a
+   lock is refused but does not make the lock longer. The password step still answers a
    locked account like a wrong password; after three refused passwords the
    sign-in page explains, for every account, that repeated failures lock an
    account for a few minutes. Where the person has already proved the password
    (the second-factor step, step-up, changing the password), `403 ACCOUNT_LOCKED`
    carries the end of the lock (`details.params.until`) and the
    console says when to try again.
-   From v0.36.4 each 24 hours without a failure or a lock take away one run
-   of 5 failures, and a try during a lock is refused but does not make the lock
-   longer. A new password or an unlock clears the failures.
 4. A person may have at most 10 sessions. A new one ends the oldest.
 5. The organization token is issued only when the person is a member, the
    organization is not suspended, and its rules are met: single sign-on,
@@ -79,8 +78,6 @@ sequenceDiagram
 
 ### Passwords and browsers
 
-From v0.36.4:
-
 - Password links and the change password form name the account, so a password
   manager stores the new password under the right one. The address follows the token
   in the link, after `&`: a script that reads the token stops there.
@@ -89,14 +86,13 @@ From v0.36.4:
   is on.
 - After days away the sign-in page says "Your session expired. Sign in again."
 - A tab left open during an upgrade reloads once when nothing was typed. With
-  unsaved input it stays as it is and offers **Reload**. This works from the next
-  upgrade on.
+  unsaved input it stays as it is and offers **Reload**.
 
 ### Signing out
 
 Signing out ends the session, revokes its refresh tokens and blocks its
 access tokens at once. Resetting the password ends every session.
-From v0.36.4, when the sign-out cannot reach the server, the page says "You are
+When the sign-out cannot reach the server, the page says "You are
 still signed in" and offers **Try again**. The API answers `503` when the session
 could not be ended.
 

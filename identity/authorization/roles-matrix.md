@@ -57,8 +57,12 @@ Columns: built-in roles, then templates. Owner and administrator pass every chec
 
 | Permission | Description | owner | admin | member | viewer | fixer | fix_lead | security-analyst | vulnerability-manager | risk-approver | external-tester | appsec-engineer | validation-engineer | researcher | executive | program-lead | auditor | scan-operator | bounty-triager | threat-intel-analyst | detection-engineer | validation-lead | ci-integrator | sensor-operator | remediation-owner | remediation-lead |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `ai_access:manage` | Choose who can use AI: Put people and groups on the list of who can use AI, or take them off. Gives at most the level the person has on that list | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai_connections:manage` | See and end people's AI connections: See the AI applications that members connected, end a connection or let it do less | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ai_knowledge:manage` | Manage AI Knowledge: Add, approve, reject, disable and delete knowledge sources and documents for AI agents | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_knowledge:read` | View AI Knowledge: View the knowledge sources AI agents may retrieve and preview what an AI agent would retrieve | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai_knowledge:read` | View AI Knowledge: View the knowledge sources AI agents may retrieve and preview what an AI agent would retrieve | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai_settings:limit` | Pause AI and lower its limits: Pause AI, turn parts of it off and lower its limits. Turning on and raising stay with owners and administrators | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai_settings:read` | See AI settings: See how AI is set up: provider, limits, queue and the rules for outside AI applications. Never the key of the provider | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ai_triage:read` | View AI Triage: View AI triage results | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ai_triage:trigger` | Trigger AI Triage: Run AI triage on findings | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ai_work:take` | Give work to own AI agents: Let an AI agent the person connected themselves take the work they give it | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |

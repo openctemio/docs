@@ -61,18 +61,20 @@ Retention is automatic only where the table says so. Everything else stays until
 | Priority classification history | 180 days | no |
 | AI context masking maps | Purged after `AI_MASK_MAP_TTL` (default 168 hours) | yes |
 | Pentest request/responses | As long as the finding (the evidence retention does not delete them); their secret values expire with the organization's evidence secret retention | no |
+| Questions and answers of the AI assistant | 30 days | per organization, 1 to 365 days |
 | In-app notifications | 90 days | no |
 | Notification delivery queue | Delivered 7 days, failed 30 days, event history 90 days | no |
-| Soft-deleted assets | Permanently deleted after 30 days, unless findings still reference them. From v0.36.4 their links (relationships, groups, owners, access) are kept until then, so that a delete can be undone; erasing a person also removes them from these | no |
+| Soft-deleted assets | Permanently deleted after 30 days, unless findings still reference them. Their links (relationships, groups, owners, access) are kept until then, so that a delete can be undone; erasing a person also removes them from these | no |
 | Scanner output stored on findings | Cleared 365 days after the finding was closed (the finding stays) | no |
 | Evidence files of deleted findings or campaigns, and uploads never linked to one | 7 days after the deletion (`STORAGE_ORPHAN_GRACE_DAYS`); unlinked uploads 24 hours (`STORAGE_UNLINKED_RETENTION_HOURS`); `0` keeps them | yes |
-| Report data a sensor abandoned, or that expired or failed | Payloads emptied when abandoned or expired; the rows deleted after 7 days | no |
+| Scan reports that could not be saved | The encrypted report 30 days from its first failure, so that it can run again. Reports a sensor abandoned or that expired are emptied at once and their rows deleted after 30 days | no |
 | Secret values captured as evidence | 30 days | per organization, 1 to 365 days |
 | Evidence records | 365 days | no |
 | Per-task sensor logs | 14 days | no |
 | Scan run timelines | 30 days | no |
-| Scan run logs (which hosts a scan task contacted and when, and the address the traffic left from; from v0.35.0) | 400 days, then moved to history tables, not deleted | no |
+| Scan run logs (which hosts a scan task contacted and when, and the address the traffic left from) | 400 days, then moved to history tables, not deleted | no |
 | Screenshots of web assets | 30 days; the captured page text 365 days | no |
+| Page changes found by the page watch | 180 days | no |
 | Asset change timeline | `ASSET_CHANGE_RETENTION_DAYS`, 400 days by default, at least 30 | yes |
 | Automation runs | 180 days; simulated runs 30 days | no |
 | Sensor activity events | 90 days | no |
@@ -94,7 +96,7 @@ A person can delete their own account under **Account settings > Security > Dele
 at once. Signing in again within 14 days cancels the deletion; after that the account leaves every
 organization and its personal data is erased. It is refused while the person is the only owner of an
 organization. A person can also leave one organization (**Leave this organization**,
-`POST /api/v1/organization/leave`), which runs the same offboarding an administrator would.
+`POST /api/v1/organization/leave`), which ends the access as if an administrator had removed the person.
 
 An organization removes a person with these actions:
 
@@ -102,7 +104,7 @@ An organization removes a person with these actions:
 |---|---|
 | Suspend | Access stops at once; nothing is deleted. Reversible. |
 | Remove (`POST /api/v1/organization/members/{id}/offboard`, admin, step-up) | Access removed: API keys revoked, teams, direct grants and roles removed. Work assigned to the person must be reassigned first. The membership remains as a record. |
-| Erase (`POST /api/v1/organization/members/{id}/erase`, owner, step-up) | Anonymises the account. Allowed only once the person is removed from every organization and is not a platform administrator. |
+| Erase (`POST /api/v1/organization/members/{id}/erase`, owner, step-up) | Anonymises the account. Allowed only after removing the person, when no other organization has, had or invited the account (`409 MEMBER_ERASE_NOT_ALLOWED` otherwise) and it is not a platform administrator. |
 
 Erasure keeps the account row so that references from findings, comments and history stay valid, and:
 
@@ -117,12 +119,12 @@ critical severity. The database refuses `UPDATE` of audit rows, so removing pers
 entries is an operation by the database owner outside the application: plan it with your auditors
 (see [Audit log](audit-log.md#hash-chain) for what the chain covers).
 
-People provisioned by SCIM are offboarded when the identity provider deletes them; erasure is still a
+People provisioned by SCIM are removed when the identity provider deletes them; erasure is still a
 separate owner action.
 
 ### Organizations
 
-An owner deletes an organization under **Organization settings > Organization > General** (`DELETE /api/v1/tenants/{tenant}`,
+An owner deletes an organization under **Settings > Organization > General** (`DELETE /api/v1/tenants/{tenant}`,
 step-up required). The deletion has a **14-day grace period**:
 
 - The request answers `202` with `deletion_due_at`. From that moment the organization is closed to
@@ -175,18 +177,18 @@ it:
 | Destination | Data | Configured by |
 |---|---|---|
 | Version check | One anonymous download a day of the signed release feed (no instance id, version or counts); the host of the file (GitHub by default) sees the source address | on by default; `VERSION_CHECK_ENABLED=false` stops it |
-| Vulnerability feed (CVE data, EPSS, CISA KEV) | Nothing about you: the signed release is downloaded from the project's GitHub releases or your mirror. The platform never calls CISA or FIRST | on by default; a platform administrator can set mirrors, let a relay sensor download it, or load it offline (see [Feeds](../operations/feeds.md)) |
+| Vulnerability feed (CVE data, EPSS, CISA KEV) | Nothing about you: the signed release is downloaded from the project's GitHub releases or your mirror. The platform never calls CISA or FIRST | on by default; a platform administrator can set mirrors, let a relay sensor download it, or load it offline ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)) |
 | Email (SMTP) | Invitations, password and set-password links, security notices, notifications | operator / organization |
 | Notification channels (Slack, Microsoft Teams, Telegram, email, webhooks, Splunk HEC) | Depends on the channel's detail level: headline, severity and a link (minimal); plus asset, finding facts and next step (standard, the default for new channels); plus the description (full). Never secrets, evidence or internal IDs | organization admins |
-| AI assistants (MCP) | What a connected application asks for through the MCP server, limited to what the person who connected it can see and to the organization's settings under **Organization settings > AI > Outside AI apps (MCP)** | each person connects an application; organization owners and administrators can turn this off. A person must first be allowed to use AI, and details of findings go only when the organization and the person allow it |
-| CAPTCHA (Cloudflare Turnstile) on registration, request access and sign-in after repeated failures | The visitor's browser contacts Cloudflare when the keys are set | platform administrator (Console > Settings > CAPTCHA) or the environment |
-| Administrator alert webhook | Alert text about the platform itself (low disk, stale backups, expiring certificates, setting changes, sign-up bursts): counts and names of checks, no organization data | platform administrator (Console > Settings > Alerts) |
+| AI assistants (MCP) | What a connected application asks for through the MCP server, limited to what the person who connected it can see and to the organization's settings under **Settings > AI > Outside AI apps (MCP)** | each person connects an application; organization owners and administrators can turn this off. A person must first be allowed to use AI, and details of findings go only when the organization and the person allow it |
+| CAPTCHA (Cloudflare Turnstile) on registration, request access and sign-in after repeated failures | The visitor's browser contacts Cloudflare when the keys are set | platform administrator (platform console, Settings > Sign-in and sign-up > CAPTCHA) or the environment |
+| Administrator alert webhook | Alert text about the platform itself (low disk, stale backups, expiring certificates, setting changes, sign-up bursts): counts and names of checks, no organization data | platform administrator (platform console, Settings > Notifications > Alerts) |
 | Ticketing (Jira) and source control (GitHub, GitLab) | Finding details for tickets; repository metadata | organization admins |
-| AI triage providers (Anthropic Claude, OpenAI, Google Gemini) | Finding details sent for analysis | available when a platform administrator sets a provider and key (Console > Settings > AI provider, or `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` in the environment) or an organization stores its own key; each organization chooses platform AI, its own API key, or off |
+| AI providers (Anthropic Claude, OpenAI, Google Gemini, or a server you run) | Finding details for AI triage, the assistant and the AI agents, [masked](../user-guide/ai-data-masking.md) by default. Code snippets ("Restricted") only after an administrator allows it, and only for the organization's own provider or a platform AI marked as internal | available when a platform administrator sets a provider and key (platform console, Settings > AI > AI provider, or `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` in the environment) or an organization stores its own key; each organization chooses platform AI, its own API key, or off |
 | Identity providers | Sign-in requests; SCIM is inbound | platform administrator |
 | Error reporting (Sentry) | Errors from the web console server, with request context | off unless the operator sets `NEXT_PUBLIC_SENTRY_DSN` |
 
-From v0.35.0 these requests can go through your own proxy, except e-mail: see
+These requests can go through your own proxy, except e-mail: see
 [Outbound connections](../console/settings.md#outbound-connections).
 
 Data sent to a third-party service is subject to that service's terms. Review them before you enable

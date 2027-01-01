@@ -136,7 +136,7 @@ diagram, including regression reopen, is in
 A decision such as false positive or accepted risk stays with the finding
 when it is reported again, also by another scanner engine. On a finding
 one person decides by default; an organization can ask for a second person per
-level under **Organization settings > Organization > Approval rules**. The same levels cover high and
+level under **Settings > Organization > Approval rules**. The same levels cover high and
 critical exposure events. Repository ignore comments become requests for the
 security team. See
 [Known false positives](../user-guide/known-false-positives.md). A SAST
@@ -167,7 +167,7 @@ A **sensor** is software you run where the targets are. It connects out to the
 platform with its own key, sends heartbeats, claims tasks it has the tools for,
 runs the scanners, and reports results. A sensor's **role** says what it does:
 **scanner** (assesses other hosts it can reach), **collector** (pushes data from
-systems inside your network) or, planned, **AI worker** (runs AI agents) and
+systems inside your network), **AI worker** (runs AI analysis jobs and nothing else) or, planned,
 **endpoint** (reports about the host it runs on).
 
 ```mermaid
@@ -251,5 +251,5 @@ the platform, which can fail the pipeline on a policy gate.
   [import-only key](../api/authentication.md#import-only-keys) of a service account
   sends scan reports and does nothing else. **AI assistants** (MCP clients) normally connect
   with a sign-in flow instead, as the person who approves them, within an
-  organization policy (**Organization settings > AI > Outside AI apps (MCP)**). See
+  organization policy (**Settings > AI > Outside AI apps (MCP)**). See
   [API](../api/index.md) and [Connect an AI assistant](../user-guide/12-connect-an-ai-assistant.md).

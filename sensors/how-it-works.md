@@ -199,8 +199,7 @@ A **command** is the sensor-side name of a [scan run's task](../scanning/scans-a
 | v2 | HTTPS (JSON), signed with the sensor's key or a legacy API key | `/api/v2/sensor/*` on the platform URL |
 
 Every v3 call is served by the same code as its v2 counterpart, with the same
-checks and limits. Protocol v3 needs a paired (key-bound) sensor and sensor
-v0.12.0 or later. Which transport a sensor uses, and why, is explained in
+checks and limits. Protocol v3 needs a paired (key-bound) sensor. Which transport a sensor uses, and why, is explained in
 [Transport](transport.md).
 
 ## What runs inside

@@ -65,7 +65,7 @@ flowchart LR
   what blocked it. **Details** opens the run in the console. A developer sees
   the runs, pipelines and coverage of the repositories in their data scope.
   The usual way to give a team its runs: assign the repository asset to the
-  team, which makes the team an owner of it (**Organization settings › People ›
+  team, which makes the team an owner of it (**Settings › People ›
   Teams**, open the team, **Assets**, see [data scope](../identity/roles-and-permissions.md#groups-and-data-scope)).
   Leaving the team takes the runs away. Anyone else sees "This run is not available to you", and an
   administrator can grant access to the repository.
@@ -82,12 +82,12 @@ flowchart LR
 | Permission | Allows |
 |---|---|
 | `scans:ci:read` | Pipelines, runs, coverage, trust configurations and gate policies (read) |
-| `scans:ci:runs:read` (**View CI Runs Only**, from v0.36.4) | The CI runs of the repositories in your data scope, and why each one failed. No connections, trust rules, pipelines, gate policies or break-glass. Findings in a run still need the permission to view findings. It is in the role templates **Security analyst** and **Remediation owner**; roles made from them earlier do not get it by themselves |
+| `scans:ci:runs:read` (**View CI Runs Only**) | The CI runs of the repositories in your data scope, and why each one failed. No connections, trust rules, pipelines, gate policies or break-glass. Findings in a run still need the permission to view findings. It is in the role templates **Security analyst** and **Remediation owner**; roles made from them earlier do not get it by themselves |
 | `scans:ci:policy` | Create, change and delete gate policies and coverage expectations (expected scans) |
 | `scans:ci:override` | Create and revoke break-glass overrides |
 | `scans:ci:write` | Create and change trust configurations, the CI settings and code host connections; see refused pipelines. Owners and administrators only: it can never be part of a custom role |
 
-Owners and administrators hold all four. `scans:ci:policy` and
+Owners and administrators hold all of them. `scans:ci:policy` and
 `scans:ci:override` can be put on a custom role.
 
 Creating or changing a trust configuration, changing the CI settings,
@@ -144,9 +144,9 @@ sequenceDiagram
 - When the platform cannot be reached, the local `fail-on` threshold decides.
   Without one the job passes with a loud warning that the results were not
   uploaded; set `OPENCTEM_ON_UPLOAD_ERROR: fail` on a branch that must never
-  pass unjudged. A failed scan still fails the job. From v0.36.1 the gate
-  policy can also [fail the job on an outage](ci-policies.md#when-the-platform-cannot-be-reached)
-  (this needs a CI runner newer than v0.7.1, not released yet).
+  pass unjudged. A failed scan still fails the job. The gate policy has a
+  [setting for this](ci-policies.md#when-the-platform-cannot-be-reached) too, but
+  no released CI runner knows it yet.
 
 ## The gate baseline
 
@@ -218,12 +218,9 @@ created since starts with it on. Move your pipelines to OIDC (add trust, set
 - **Audience.** Every trust audience except Azure Pipelines' fixed one must
   contain the organization id. The default is `openctem:tenant:<id>`. A token
   made for one organization is then refused by every other.
-- **Older GitHub and GitLab trusts.** An upgrade from before v0.9.6 moves GitHub
-  and GitLab trust configurations whose audience did not name the organization
-  to the default audience. For 90 days a pipeline that already existed may
-  still ask for the old audience, until it uses the new one once; after that
-  it is refused with `legacy_audience`. The trust card shows the old audience
-  and the date it stops working. Update each pipeline to the current snippet.
+- **Older GitHub and GitLab trusts.** A pipeline that still asks for an audience
+  without the organization id is refused with `legacy_audience`. Update it to the
+  current snippet.
 - **GitHub issuers.** A GitHub Actions trust accepts github.com
   (`https://token.actions.githubusercontent.com`, the default), an
   enterprise's own issuer
@@ -266,7 +263,7 @@ entry is split at `/` into parts:
   branch, even when its source branch is named like it (a fork's `main`):
   such a run is recorded under `merge-requests/source/<branch>`, and its
   results never become default-branch exposure, close findings or set the
-  first baseline (platform v0.31.0 and later). When one of your GitLab
+  first baseline. When one of your GitLab
   connections holds the project, the platform reads the pipeline the token
   signs from GitLab, so the merge request gets its note and its target
   branch is the baseline.
@@ -458,11 +455,11 @@ token carries no group id, so a renamed group's name can be taken over.
 Decisions are audited. Turning the mode off keeps
 the approved projects and groups as the connection's list.
 
-From v0.36.4 a block follows the project or group when it is renamed or moved, and
+A block follows the project or group when it is renamed or moved, and
 the list shows its current path. Another project that later uses a blocked path is
 refused too, until you unblock it.
 
-From v0.36.1, a connection accepts by itself up to 500 new projects of one
+A connection accepts by itself up to 500 new projects of one
 group and 2000 in all. Past that a new project waits under **New repositories**
 with the reason **Waits for you: as many projects as allowed were accepted
 automatically**, until you approve it or its group. Projects that were accepted
@@ -500,7 +497,7 @@ image to update to. Every state and reason,
 and what to do about each, is in
 [Troubleshooting](ci-troubleshooting.md#a-degraded-pipeline).
 
-From v0.36.4 the lists also say what happened on other branches:
+The lists also say what happened on other branches:
 
 - **Coverage:** a repository whose default branch was not scanned, but another
   branch was, says where ("Scanned on master 3 days ago, default branch not
@@ -532,7 +529,7 @@ a false positive, a duplicate, an accepted risk that has not ended, or an
 approved suppression rule. `openctem-ci` leaves them out of its log summary,
 its SARIF and its GitLab report, and logs how many it left out and why. The
 platform still records them, and the CTIS file keeps every result. A job
-learns nothing about findings it did not report. From v0.35.1, a job of a
+learns nothing about findings it did not report. A job of a
 public repository is told only that a result is decided, not how or by which
 rule. See
 [Known false positives](../user-guide/known-false-positives.md).
@@ -546,10 +543,6 @@ different secrets that look the same once masked are two findings, and a
 change in masking does not create a new finding. A finding keyed on its masked
 value moves to the new key the next time it is seen, and keeps its triage.
 
-From v0.36.4 the platform can show the lines around a leaked secret, with the value
-hidden. They arrive once the CI runner is updated to a release that reads them: see
-[Code shown with findings](ci-reference.md#code-shown-with-findings).
-
 ## Branch findings
 
 A finding seen only on a feature or merge request branch is **branch-only**.
@@ -559,11 +552,11 @@ organization's exposure when the code reaches a branch that counts: the
 default branch or a protected branch (a name such as `release/x` alone does
 not count). While a
 repository's default branch is not known yet, its own branches all count; pull and merge
-requests, forks and tags never do (from v0.35.1).
+requests, forks and tags never do.
 
 A secret is different. Unless it is known to be invalid or comes from a
 generic rule, it becomes an organization finding at once, with a task to
-rotate it. A fork never does this. From v0.35.1, a pull or merge request does
+rotate it. A fork never does this. A pull or merge request does
 it only when the GitHub App or a GitLab connection confirms that the changes
 come from the repository itself.
 
@@ -574,14 +567,13 @@ on the connection's single value) and records it on the repository. A default
 branch an administrator set is never replaced. Nothing a job sends sets it.
 Branch-only findings that no branch reports any longer expire.
 
-The repository's **package list** follows the same rule (from v0.35.0): only
+The repository's **package list** follows the same rule: only
 runs of the default branch write it. Runs of pull requests, tags, forks and
 other branches keep their packages on the run, and the upload's result lists
 them (`packages_kept_on_run`, `kept_packages`). While nobody has
-named the default branch, runs and scans of the repository's branches add packages and remove none
-(from v0.35.1).
+named the default branch, runs and scans of the repository's branches add packages and remove none.
 
-From v0.36.3 a repository has one default branch, used by the gate, its baseline, reopening, the
+A repository has one default branch, used by the gate, its baseline, reopening, the
 package list and code scanning: the one a person named first, then the code host's, then the one a
 scan or CI run reported. A default branch renamed at GitLab or GitHub is followed (GitHub needs the
 `repository` webhook event besides `push`). While none is known, a finding that is reported again is
@@ -590,7 +582,7 @@ signs as protected in a job token counts as protected. The results of an older c
 but close and reopen nothing. If a repository's default branch is not `main`, make sure OpenCTEM knows it: import the repository from
 its code host, or set **Default branch** in its connection.
 
-From v0.36.4:
+On the repository page:
 
 - A repository added from a code host has its default branch from the start. When
   that branch is renamed at the code host, the next sync follows it. A default

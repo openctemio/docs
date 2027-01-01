@@ -70,8 +70,7 @@ object, with the protections above. A record whose intake and ref another
 finding already holds is refused for that row and listed on the receipt. The
 reward and disclosure are kept only when the person who uploads can triage
 findings (`findings:triage`). Reports from a sensor, a connector or CI never
-become bug bounty findings. Findings imported before v0.35.0 keep the source
-**External**.
+become bug bounty findings.
 
 ### A program your team tests on
 
@@ -107,7 +106,11 @@ sequenceDiagram
    reserved range, or is a name that exists only inside a network (`localhost`,
    `*.local`, `*.internal`). A followed program's feed change never creates such an
    entry. Out-of-scope items are kept as the program's exclusions. Add internal
-   networks to the organization's own scope instead (v0.28.0 and later).
+   networks to the organization's own scope instead.
+   When a member who sees only part of the assets imports, re-imports, accepts or
+   reactivates a program, an entry that overlaps your organization's own scope
+   waits for approval by somebody with access to all assets. The preview shows
+   which ones wait.
 3. Program targets become assets, seen by the program's members and the
    organization's owners. A scan of a target only a program covers runs on
    your own sensors, never on platform sensors, and carries the program's
@@ -124,7 +127,7 @@ sequenceDiagram
 | The report link is not https or has odd characters | 400 naming the field | Fix the link |
 | AI triage from an automation on a report | 403 `AI_POLICY_RESTRICTED` | A person asks for triage |
 | A program import with a stale terms hash | Refused | Preview again and accept the current terms |
-| A scope sync cannot read the program's scope file or researcher API | The sync fails in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error); the detail is in the server log | Check the address and the token. From v0.32.1 both are read from public addresses only: a range opened under the console's **Private networks** does not apply, so a scope file on a private address, or on a name that resolves to one, fails with "could not connect" |
+| A scope sync cannot read the program's scope file or researcher API | The sync fails in one fixed sentence (could not connect, timed out, certificate not trusted, credentials refused, not found, rate limited or server error); the detail is in the server log | Check the address and the token. Both are read from public addresses only: a range opened under the console's **Private networks** does not apply, so a scope file on a private address, or on a name that resolves to one, fails with "could not connect" |
 | Two programs set different headers for one target | `PROGRAM_RULES_CONFLICT` | Narrow the scan to one program's targets |
 
 ## Security

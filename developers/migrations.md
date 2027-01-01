@@ -8,7 +8,7 @@ nav_order: 5
 
 The schema is applied by `openctem-migrate` (`server/cmd/openctem-migrate`), which records every
 applied migration in `schema_migrations_applied` and applies every shipped migration a database
-lacks, lowest version first. It replaced golang-migrate in v0.16.0. This page is for people
+lacks, lowest version first. This page is for people
 writing migrations. How operators apply them during an upgrade is in
 [Upgrading](../operations/upgrade.md).
 
@@ -126,7 +126,7 @@ scripts/check-migrations.sh                              # against the base bran
 scripts/check-migrations.sh migrations/2026*_add_owner_email.up.sql   # specific files
 ```
 
-From v0.32.0 the same step also fails a new migration on statements that lock a populated table
+The same step also fails a new migration on statements that lock a populated table
 for long: an index built without `CONCURRENTLY`, a foreign key or check added without `NOT VALID`
 or validated in the same file, `SET NOT NULL` without a validated check, a column type change, and
 a top-level `UPDATE` or `DELETE`. A reviewed statement opts out with a line before it:
@@ -176,7 +176,7 @@ make migrate-up && make migrate-down && make migrate-up
 
 ### Waiting for a lock
 
-From v0.32.0 `openctem-migrate` runs every migration file with a PostgreSQL `lock_timeout`
+`openctem-migrate` runs every migration file with a PostgreSQL `lock_timeout`
 (flag `-statement-lock-timeout`, default `10s`; `0` waits forever), so a migration that cannot get
 a table lock fails fast instead of making every query on that table wait behind it. A file that runs
 as one transaction is tried 3 times; after that nothing of it is applied and the database is left

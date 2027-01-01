@@ -1,14 +1,14 @@
 ---
 title: Migrating to CTIS 2.0
 parent: Operations
-nav_order: 1.5
+nav_order: 9
 ---
 
 # Migrating to CTIS 2.0
 {: .no_toc }
 
-CTIS, the CTEM Interchange Schema, moves from version 1.x to 2.0 in one step. This page is for
-operators who run OpenCTEM and for integrators who send results to it. The format itself is
+CTIS, the CTEM Interchange Schema, moved from version 1.x to 2.0 in platform v0.19.0. You need this page only
+when you upgrade from an older platform, or maintain a program that still sends 1.x results. The format itself is
 specified in [openctemio/ctis](https://github.com/openctemio/ctis); the receiver rules of OpenCTEM
 are in its [receiver profile](https://github.com/openctemio/ctis/blob/main/docs/profiles/openctem.md).
 

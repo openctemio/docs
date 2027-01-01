@@ -54,7 +54,7 @@ job signer's key and the certificate authorities, the restored platform cannot
 read its stored credentials and every sensor must be paired again. The recovery
 kit keeps those in **one file**, encrypted with [age](https://age-encryption.org)
 (a passphrase, scrypt), so it can be stored off the server next to nothing else.
-This section is about the Docker Compose install, from v0.35.2. The Ansible kit writes
+This section is about the Docker Compose install. The Ansible kit writes
 one too ([Install with Ansible](../install/ansible.md#recovery-kit)). Kubernetes (Helm) and the
 all-in-one image do not write a kit yet: back up their secret and volumes as
 their guides say.
@@ -76,8 +76,8 @@ the server and the passphrase apart from it: whoever has both can read every
 stored credential.
 
 **Make one.** The [one-command install](../install/docker-compose.md#one-command-install)
-writes it. An installation made before v0.35.2 makes its first kit after the
-upgrade (the published images of v0.32.0 to v0.35.1 did not have the command), and every installation makes a new one after any key change (encryption
+writes it. An installation that has none makes one with the command below, and every
+installation makes a new one after any key change (encryption
 key rotation, a new signer key, a changed password, a new `cipher_pass`), in the
 deployment directory:
 
@@ -132,7 +132,7 @@ the host: copy the backup directory elsewhere.
 
 ### Encrypt the backups
 
-**With a passphrase (from v0.36.4).** Encryption is an option and off at first. The
+**With a passphrase.** Encryption is an option and off at first. The
 installer asks once ("Encrypt backups with this passphrase?"); unattended, pass
 `--encrypt-backups` with `--recovery-passphrase-file`. Or turn it on later, in the
 deployment directory:
@@ -193,7 +193,7 @@ differences, which is expected), and checks that the volume archives are
 readable. For a backup encrypted to your own key it needs `BACKUP_AGE_IDENTITY`; for one
 encrypted with a passphrase it asks for it. Run it at least monthly.
 
-From v0.36.4 every failed run is recorded as failed, also one that ends on an unreadable
+Every failed run is recorded as failed, also one that ends on an unreadable
 database dump, a backup directory that cannot be made, an old backup that cannot be
 removed, or a stop from outside. The console's Health page and the alert show it.
 
@@ -216,12 +216,12 @@ differs from the running `OPENCTEM_VERSION`.
 ```
 
 For a backup encrypted with a passphrase the script asks for it, or takes
-`--passphrase-file FILE` (from v0.36.4).
+`--passphrase-file FILE`.
 
 Without `--yes` it refuses. It stops `gateway`, `web`, `console`, `api` and, when it runs, the job `signer` (so nobody signs in to the platform
 console or the organization site while the database is replaced), restores the
 database (into a new database that is swapped in once the restore has
-succeeded, so a broken dump leaves the running database unchanged). From v0.38.3 it first runs `db-check` on the restored copy and refuses a backup of a newer release, with the running database unchanged. It then re-runs the `db-roles` job so the
+succeeded, so a broken dump leaves the running database unchanged). It first runs `db-check` on the restored copy and refuses a backup of a newer release, with the running database unchanged. It then re-runs the `db-roles` job so the
 least-privilege roles get their grants on the restored schema, replaces the
 contents of the `api-data`, `gateway-data`, `signer-keys` and `signer-state` volumes
 (those present in the backup), and starts the stack
@@ -371,12 +371,7 @@ and keeps the old key in `APP_ENCRYPTION_KEY_PREVIOUS` during the change. Follow
 and take a backup (with the old key) first. Afterwards make and verify a new
 [recovery kit](#recovery-kit): the old one holds the old key.
 
-Before v0.36.4 the tool refused to rotate, and wrote nothing, while the database held
-a rule source credential, a scan proxy sign-in, a bug bounty program token, an SSO
-change waiting for approval or an invitation e-mail not sent yet. From v0.36.4 it
-re-encrypts these too.
-
-From v0.32.0, `rekey -apply` refuses (exit 4, nothing written) while a sensor
+`rekey -apply` refuses (exit 4, nothing written) while a sensor
 that is not revoked holds a content or template signing key derived from
 `APP_ENCRYPTION_KEY` and `APP_CONTENT_SIGNING_KEY` or `APP_TEMPLATE_SIGNING_KEY`
 is unset: those keys would change with the rotation, and paired sensors would

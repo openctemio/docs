@@ -38,7 +38,7 @@ The tabs split the list by stage:
 Each row shows the name, the stage, the lead, the dates and the progress, with
 the type in its own column (**Kind** can be turned on under **Display**). A late
 campaign says so next to its end date. A window across two years shows both
-years; an end before the start reads "(check dates)". From v0.36.1 a fix
+years; an end before the start reads "(check dates)". A fix
 campaign's due date cannot be before its start date.
 
 Narrow the list with the search box (name), **Kind** and **Type**. The tab,
@@ -58,7 +58,7 @@ not change who can see the campaign or which checklists it runs.
 | Test | Pentest, Red team, Vulnerability assessment, Cloud review |
 | Fix | Fix campaign, Emergency response |
 
-From v0.36.1 the dialog offers these. The other types (Automated testing, Bug
+The dialog offers these. The other types (Automated testing, Bug
 bounty window, Third-party review, Due diligence) stay on existing campaigns, in
 the list filter and in the API. A campaign's page shows its type, and
 **Duplicate** keeps it.
@@ -75,8 +75,7 @@ checklists of those targets, and none when you pick nothing. A **Starts with**
 line names them and the sharing level (TLP:AMBER). Everything else (scope,
 people, rules) is changed on the campaign page, which opens after **Create**.
 
-In v0.35.x the dialog does not ask what is tested, so no checklist is added:
-add one on the campaign's **Checklist** tab,
+Add more on the campaign's **Checklist** tab: see
 [Checklists in a campaign](../pentest/checklists.md#checklists-in-a-campaign).
 
 You see only the kinds you may create: test campaigns need the campaign write

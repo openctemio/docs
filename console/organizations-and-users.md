@@ -37,8 +37,7 @@ sign-in to another organization counts.
 Operations admin or above, with a confirmation:
 
 1. Click **New organization**.
-2. Enter the **Name**, the **Short name** (used in URLs; from v0.24.2 the SAML sign-in
-   addresses no longer contain it), the **Owner email** and, optionally, the owner name and a
+2. Enter the **Name**, the **Short name** (used in URLs), the **Owner email** and, optionally, the owner name and a
    description.
 3. Click **Create organization**.
    - **A new person** (no account yet): an account is created and becomes the
@@ -87,7 +86,7 @@ Each step needs a confirmation and is written to the admin activity log and to
 the organization's audit log. Once someone has accepted, or anyone is in the
 organization, the console can no longer invite an existing account into it.
 
-**The owner's address was typed wrong** (from v0.35.0). While the owner has never
+**The owner's address was typed wrong**. While the owner has never
 set a password or signed in, use **Change email** on the owner's row in the
 **Members** tab. The new address must not have an account. Every earlier link and
 invitation stops working, and a new one-time link is sent, or shown once when the
@@ -148,14 +147,13 @@ Open an organization for its tabs:
   the console, another platform owner must approve this, one who already was a
   platform owner before the block. Unblocking the owner is quicker. Other members are added by the organization's owners and
   administrators, not from the console.
-- **Limits**: caps for this organization, such as (from v0.36.3) monthly AI tokens, seats, assets, findings,
+- **Limits**: caps for this organization, such as monthly AI tokens, seats, assets, findings,
   sensors, API keys, platform scans a day and storage (`storage_mb`, which
   overrides the default storage quota). No limit applies unless one is set, except
-  **Open invitations** (from v0.36.1): an organization can have at most 500
+  **Open invitations**: an organization can have at most 500
   invitations waiting for an answer, unless you set another number here. A
   lower limit never removes anything: additions over it are refused. Changing a
-  limit needs an operations admin or the Billing role and a confirmation, and is audited. From
-  v0.21.0 the number of SSO connections (SAML plus OIDC) is the limit
+  limit needs an operations admin or the Billing role and a confirmation, and is audited. The number of SSO connections (SAML plus OIDC) is the limit
   `sso_connections`: at the limit only adding another connection is refused;
   changing or deleting one, signing in and requiring SSO keep working. Signing in
   through SSO and requiring it are security controls and are never denied.
@@ -188,7 +186,7 @@ Open an organization for its tabs:
   revokes the existing user API keys and AI connections unless you keep them; an owner can still
   sign in with a password and their second factor, audited. SAML and identity provider changes to
   an organization that has an owner apply only after that owner approves them in the organization's
-  app under **Organization settings > Security > Sign-in**, tab **Joining**, **SSO changes**; the tab
+  app under **Settings > Security > Sign-in**, tab **Joining**, **SSO changes**; the tab
   shows **Waiting for an owner's approval** meanwhile. Step-by-step:
   [Microsoft Entra ID](../identity/sso-entra-id.md), [SAML 2.0](../identity/sso-saml.md),
   [Okta](../identity/sso-oidc.md#organization-sso-with-okta),
@@ -205,12 +203,11 @@ Open an organization for its tabs:
 
 ### Limits with an end date
 
-A limit can have an end date. From v0.38.2, when it ends, the limit it replaced applies again. Before, no limit set here
-applied afterwards. Removing such a limit early also brings the earlier one back.
+A limit can have an end date. When it ends, the limit it replaced applies again. Removing such a limit early also brings the earlier one back.
 
 - **To choose what applies afterwards**, send `limit_after` with
   `PUT /api/v1/admin/tenants/{tenantId}/limits/{key}` (-1 means no limit).
-- **Set before the upgrade to v0.38.2?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
+- **Set before an upgrade from v0.38.1 or older?** The limit it replaced is not known. `GET /api/v1/admin/limits/without-previous` lists
   these limits with their organization and end date (the first 500, and the total). For each, set a limit without an end date,
   or set it again with `limit_after`.
 
@@ -226,7 +223,7 @@ reports, retests, syncs, sweeps, sensor commands) is skipped. Nothing is deleted
 
 **Lift suspension** makes every credential work again; schedules that came due run
 on their next tick. Both actions ask for a new code each time; one entered for an
-earlier action does not count (from v0.35.1). Both write a critical row in the admin activity log.
+earlier action does not count. Both write a critical row in the admin activity log.
 Use suspension for abuse, an unpaid invoice or a security incident; use deletion
 when the data must go.
 
@@ -238,10 +235,10 @@ are kept (people may belong to other organizations). The rows of its audit log
 are kept without a link to the organization.
 
 - **The owner deletes it, with a 14-day grace period.** In the organization app,
-  an owner uses **Organization settings › Organization › General**, **Delete organization**.
+  an owner uses **Settings › Organization › General**, **Delete organization**.
   The organization is closed to everyone at once (the same gate as a suspension)
   and the console shows **Deletion scheduled** with the date. Until that date any
-  active owner can open the sign-in page, sign in (from v0.36.3 with any sign-in method) and choose **Cancel deletion**;
+  active owner can open the sign-in page, sign in with any sign-in method and choose **Cancel deletion**;
   everything works again as before. When the 14 days end, the
   `organization-delete` background job deletes it.
 - **A super admin deletes it now.** **Delete now** in the **Danger zone** of the organization's Overview tab (any
@@ -271,7 +268,7 @@ admin activity log. Reads are limited to 120 a minute per administrator. Account
 linked to a platform administrator are listed (and readable) only for a platform
 owner; for other roles they are left out of the rows and the counts.
 
-![The Users page: search, the State filter and every account with its state, sign-in method, organizations and last sign-in]({{ site.baseurl }}/assets/images/console/users.png)
+![The Users page: search, the State filter and every account with its state, two-factor, sign-in method, organizations and last sign-in]({{ site.baseurl }}/assets/images/console/users.png)
 *Figure: Platform console, Users.*
 
 Open an account for its organizations, linked identities, active sessions and the
@@ -319,7 +316,7 @@ Each action asks for a reason, which goes to the admin activity log. **Sign out 
 |---|---|
 | **Send password reset** | Emails the person a reset link, as "Forgot password" does. You never see the link. |
 | **Resend verification** | Emails a new verification link; the previous one stops working. |
-| **Unlock** | Clears the lockout after failed sign-ins. From v0.36.4 the page shows the failures that still count, and when and why the last counted one happened. |
+| **Unlock** | Clears the lockout after failed sign-ins. The page shows the failures that still count, and when and why the last counted one happened. |
 | **Sign out everywhere** | Ends every session of the account, in every organization and on every device. |
 | **Block account** / **Unblock account** | Blocks the account platform-wide: it cannot sign in, its sessions end now, and its API keys and MCP tokens stop working. Nothing it made is removed. Needs a fresh confirmation; a profile save cannot lift a block. Unblocking lets the person sign in again; old sessions stay ended. |
 | **Copy reset link** (platform owner, only while the server cannot send email) | Creates a one-hour password reset link and shows it once, for you to hand over on a channel you trust. Any earlier link stops working. Refused for 7 days after email was turned off. It is stored only as a hash and never logged or written to the audit row. The person still needs their second factor. |
@@ -371,7 +368,7 @@ need Redis; without it events are still recorded.
 
 **Support access** (roles that hold `platform.support.access`: platform owner,
 platform admin, support) lists the organizations whose owner granted you read-only
-access to help them (an owner grants it under **Organization settings > Security > Support
+access to help them (an owner grants it under **Settings > Security > Support
 access**, naming any active platform administrator, for a case and a limited time;
 only an administrator whose roles hold support access can use it). **Open support session** reads that organization's assets and
 findings read-only: the owners are emailed, every member sees a banner and every

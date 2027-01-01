@@ -16,8 +16,7 @@ are views: you look, filter and export; you change data elsewhere.
 Most dashboards need the dashboard read permission. Some are modules: if a
 module is off you see "Module not enabled", and if you lack the permission you see
 a "You don't have access" message rather than the numbers. Every figure follows
-your data scope and leaves out unpublished pentest findings. From v0.36.1
-dashboards, the executive summary and program metrics also leave out assets that
+your data scope and leaves out unpublished pentest findings. Dashboards, the executive summary and program metrics also leave out assets that
 are not yours, retired or archived, and the findings on them; one line says how
 many, for example "Out of scope: 28 open findings (3 critical)". A finding that
 went away without a fix is not counted as fixed. What the numbers
@@ -32,11 +31,8 @@ KEV catalog on internet-facing assets, by asset type"), use the
 scorecard**: is risk being retired (urgent things fixed in time, inventory owned,
 exposure falling), rather than how much activity there is.
 
-From v0.18.0 the page answers one question first and points at what to act on:
-
 ![Program health: highest priority (P0) fixed within target, Where to act, and a strip of headline figures]({{ site.baseurl }}/assets/images/user-guide/program-health.png)
 *Figure: Insights, Program health.*
-
 
 - Choose the **Period**: Last 30 days, Last 90 days or Last year.
 - **Highest priority (P0) fixed within target**: one sentence, for example "4 of 5 P0 findings were fixed in the last
@@ -55,12 +51,11 @@ From v0.18.0 the page answers one question first and points at what to act on:
 - **Activity (context, not goals)**: total open findings, new this period and resolved this period.
   Useful for context, but not what the program is judged on.
 
-The page reads the same scoped figures as before (P1 completion and time to remediate, asset owner
+The figures follow your data scope (P1 completion and time to remediate, asset owner
 coverage, re-open rate and P1s rediscovered in scope, SLA compliance, exposure-count trend,
-validation downgrade %); the 19 per-metric cards with **On track** pills of earlier releases are
-gone.
+validation downgrade %).
 
-From v0.36.1 trends and daily snapshots count in UTC days, weeks and months.
+Trends and daily snapshots count in UTC days, weeks and months.
 Opening a dashboard does not recompute it: its figures are kept as a snapshot
 (see [The dashboard](01-getting-started.md#stored-dashboard-figures-and-refresh-now)). The
 program metrics and the exposure trend are computed for the whole
@@ -181,11 +176,11 @@ controls it satisfies.
 1. The counts: **Frameworks** and **Controls** (with the number implemented on the
    Controls tab).
 2. The **Frameworks** tab shows one card per framework with its score and the
-   number of controls **Implemented**, **Partial**, **Missing** and **N/A**.
-   Click a card to see its controls.
+   number of controls **Implemented**, **Partial**, **Missing**  and **N/A**,
+   or **Not assessed yet** while no control has been assessed. Click a card to see its controls.
 3. The **Controls** tab lists controls with their framework, status, priority and
-   evidence. Search, and filter by framework and status (Implemented, Partial,
-   Not implemented, N/A).
+   evidence. Search, and filter by framework and status  (Implemented, Partial,
+   Not implemented, Not assessed, N/A).
 4. Click a control for its description, evidence, open findings, owner, due
    date, last assessment and notes.
 5. **Update status** sets the **Status**, **Priority**, **Owner**, **Due date**

@@ -18,7 +18,7 @@ software they run and the exposures on them. It is driven by **scans**, run by
 See how it works: [Scan approvals](../how-it-works/scans/scan-approvals.md) and [Asset identity and relationships](../how-it-works/results/asset-identity.md).
 
 The pages are under **Discovery** in the sidebar: **Scans** (with **Runs** and
-**Workflows**), **Sensors**, **CI/CD**, **Attack surface**, **Assets**,
+**Workflows**), **Sensors**, **CI/CD**, **[Exploration](exploration.md)**, **Attack surface**, **Assets**,
 **Exposures**, **Credential leaks** and **Components**. Exposures and findings
 have their own chapter: [Exposures and findings](05-exposures-and-findings.md).
 
@@ -34,7 +34,7 @@ is: **set your scope → run a scan → review the assets and findings it found.
 |---|---|
 | [Scans](#scans) | Quick scan, new scan, runs, approvals, workflows |
 | [Sensors](#sensors) and [CI/CD](#cicd) | Who runs the scans, and scans from pipelines |
-| [Attack surface](#attack-surface) | The five views: overview and posture, technologies and certificates, exposure items, changes, discovery stages and decisions |
+| [Attack surface](#attack-surface) | The views: overview and posture, technologies and certificates, exposure items, changes, discovery stages and decisions |
 | [The asset inventory](#the-asset-inventory) | The list, an asset's page, groups, needs attention, lifecycle |
 | [Credential leaks](#credential-leaks) and [Software components](#software-components-sbom) | Leaked credentials, SBOMs and VEX |
 
@@ -73,7 +73,7 @@ needs the scan write and execute permissions.
 ### New scan
 
 **New scan** opens a five-step wizard: **What → Targets → Options →
-Schedule → Review**. From v0.20.0 you can open any step at any time, also
+Schedule → Review**. You can open any step at any time, also
 before the earlier ones are complete. Each step shows whether it is complete or
 how many problems it has; **Create** (or **Save**) stays disabled until every
 step is valid and names the first problem as a link to its step. Ctrl/Cmd+Enter
@@ -148,8 +148,8 @@ passive tools and workflows.
    you can trigger it later from **View scan**.
 
 {: .note }
-From v0.20.0, a scan runs as far as your tools and sensors support. Creating or
-saving a scan or a workflow is no longer refused because a step's tool is not
+A scan runs as far as your tools and sensors support. Creating or
+saving a scan or a workflow is not refused because a step's tool is not
 installed, is turned off, has no sensor, or because no tool provides the step's
 capability. When the scan runs, that step is skipped with its reason
 (`NO_MATCHING_TOOL`, `TOOL_NOT_INSTALLED`, `TOOL_DISABLED` or
@@ -183,12 +183,12 @@ scanner), schedule and next run, last run and run count.
   scan type, schedule and tags; search by name. **Show one-off scans** includes
   quick scans saved as scans.
 - A row's menu: **View details**, **Edit**, **Clone**, **Pause** / **Resume**
-  (from v0.32.0 only on a scan that has a schedule) and **Delete**. **Edit** and
+  (only on a scan that has a schedule) and **Delete**. **Edit** and
   **Clone** are also on the scan's page. A
   clone keeps every setting and starts paused; editing a scan's targets
   under scan approvals needs a new approval.
 - The headline counts above the list count the same scans as the list
-  (archived scans and unsaved quick scans are left out, from v0.32.0).
+  (archived scans and unsaved quick scans are left out).
 - A scheduled scan whose saved step settings this release cannot read is taken
   out of its schedule and shows a missed run with the reason "its saved step
   settings could not be read". It still lists and opens, but it cannot be run or
@@ -260,7 +260,7 @@ See [Scan profiles, windows and approvals](scan-profiles-windows-approvals.md) f
 
 How much human approval a scan needs is the organization's **scan approval**
 mode (**Off** by default, **On**, or **Strict**; an administrator of the platform
-can force a mode), set with its approval rules under **Organization settings › Scanning ›
+can force a mode), set with its approval rules under **Settings › Scanning ›
 Scan approval**. When a rule catches a scan, its page shows **Needs approval
 before it runs**, with who can approve it and **Submit for approval**; when the
 scan changes after an approval, it says **Changed since the last approval** and
@@ -343,7 +343,7 @@ run it unblocks. **Connect a CI provider** sits in the page header on every tab
 ([Scoping](03-scoping.md#scope)). See
 [CI integration](../scanning/ci-integration.md).
 
-![The CI/CD integration page with its Pipelines, Runs, Coverage, Connections, Gate and Pull request feedback tabs]({{ site.baseurl }}/assets/images/scanning/ci-pipelines.png)
+![The CI/CD integration page with its Pipelines, Runs, Coverage, Connections, Gate and Pull request feedback tabs]({{ site.baseurl }}/assets/images/scanning/ci/ci-pipelines.png)
 *Figure: Discovery, CI/CD.*
 
 ## Attack surface
@@ -379,7 +379,7 @@ fix first and whether discovery keeps up.
   certificates first seen; opens **Changes**), **Open exposures** and **Waiting
   for a decision** (opens **Review**).
 - **Fix first**: the most severe open external exposures, each with its
-  severity, type and asset (the asset opens in its drawer). From v0.26.0 the same
+  severity, type and asset (the asset opens in its drawer). The same
   issue on many assets is one row with the latest asset and a **+N more** link to the
   exposures narrowed to that issue. **All exposures** opens the exposures list.
 - **Discovery**: **Found, not yet decided** (with how long the oldest has
@@ -394,8 +394,7 @@ fix first and whether discovery keeps up.
     minutes).
   - The same card switches **Automatic enrichment** (every new asset in your
     scope gets DNS records, domain registration and the network owner of its
-    addresses, from public lookups only), **Certificate checks of lookalike
-    domains** (not from v0.36.1), **Network lookups**, **Screenshots of web assets** (off by
+    addresses, from public lookups only), **Network lookups**, **Screenshots of web assets** (off by
     default; kept for 30 days) and the **Weekly digest** (see
     [Changes](#changes)).
 - **Posture**: a card with the grade of your external attack surface from A to
@@ -411,7 +410,7 @@ asset**; the overview opens the inventory instead.
 **Continuous Certificate Transparency monitoring.** Besides scans, the platform
 watches public Certificate Transparency logs (crt.sh, with Cert Spotter as a
 fallback) for your domains: domain assets, verified domains and domain scope
-entries. From v0.21.0 the lookups run on a platform (shared) sensor of the
+entries. The lookups run on a platform (shared) sensor of the
 installation, never on the platform itself; without such a sensor the monitoring
 is off and the settings say why. It reads public data only, uses no credentials and
 is protected against requests to internal addresses. Each run it raises exposure events for new
@@ -446,7 +445,7 @@ needs `assets:read` and the **Attack surface** module.
   counts double), multiplied by the asset's criticality (critical or crown jewel
   2, high 1.5, medium 1, low 0.5). A large estate is not graded F for its size.
 - **Fix plan** lists the most effective fixes first, until the grade reaches the
-  next one, with the score after each step. From v0.26.0 the score and grade show
+  next one, with the score after each step. The score and grade show
   only on the step that changes them, and a long plan shows its first 8 steps with
   **Show more**.
 - **Risk reduction by asset criticality** shows the share of all points on
@@ -594,9 +593,7 @@ registered lookalikes and weekly for the rest.
   **Taken down**; the states are **To review**, **Ours or benign**, **Not a
   threat** and **Taken down**. An open lookalike is an exposure
   ([Exposures](05-exposures-and-findings.md#exposures)).
-- Lookalikes are checked through DNS only today: their certificates are not looked
-  up. Before v0.36.1 the Monitoring settings showed a **Certificate checks of
-  lookalike domains** switch that had no effect.
+- Lookalikes are checked through DNS only: their certificates are not looked up.
 
 ### Changes
 
@@ -647,8 +644,8 @@ See [Automatic coverage](../scanning/asset-coverage.md).
 **Attack surface › Review** (`/attack-surface/review`) collects the decisions that
 still need a person, in the same work list as Assets › Needs attention: the
 decisions on the left, the selected one's rows beside it. Confirming a name or
-address as yours adds its exact scope entry; addresses are never added because
-a name points at them. Decisions with nothing to do are named in one **All
+address as yours adds its exact scope entry; an address is never added only
+because a name points at it. Decisions with nothing to do are named in one **All
 clear** line.
 
 - **Addresses behind your names**: the addresses your in-scope names resolve
@@ -688,12 +685,12 @@ clear** line.
   decision opens on its own with a back arrow.
 
 {: .note }
-From v0.20.0, an address joins scope only when a person adds it from its
-network group, or automatically after you answer **Yes, it is ours** for its
-network and the evidence is strong (through your approval rules). Addresses of
+An address joins scope when a person adds it from its network group, or by
+itself when a network you declared as yours holds it and more evidence agrees
+([scope policy](03-scoping.md#scope-policy), **Addresses your names resolve to**).
+Addresses of
 third parties are left out of **Add selected** and **Add all** unless you tick
-them. The built-in list of published edge
-ranges now covers more CDN, WAF and front-end providers, so their addresses
+them. Addresses in the built-in list of published CDN, WAF and front-end ranges
 are listed under **No decision needed**: a scope entry on a CDN edge would scan every
 customer of that edge, and names served by those edges get only the web ports.
 
@@ -722,7 +719,7 @@ review and are never scanned; findings on them stay visible with the tag
 
 **Inventory** (`/assets`) opens on the full, filterable list of assets.
 
-![The asset inventory: the Inventory, Needs attention, Groups and Activity tabs, the health line beside the total, the Asset views filter, and each asset with its risk, scope, monitoring, criticality and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
+![The asset inventory: the Inventory, Needs attention, Groups and Activity tabs, the health line beside the total, the Asset views filter, and each asset with its risk, scope, service facts and open findings]({{ site.baseurl }}/assets/images/user-guide/assets-inventory.png)
 *Figure: The asset inventory.*
 
 - The first token of the toolbar is the open **lens** with its count. Its menu
@@ -731,9 +728,9 @@ review and are never scanned; findings on them stay visible with the tag
   **Code**, **Identities**, **Data** and **Network**, each with its count
   (`/assets?lens=external_surface`). Lenses with no asset are hidden, and
   **Other** collects assets whose type belongs to no lens. Counts cover only
-  the assets you can see. Before v0.35.0 the lenses were in the sidebar.
+  the assets you can see.
 - Archived assets are not in the list until you filter by the status
-  **Archived** (from v0.35.0). Their findings are kept.
+  **Archived**. Their findings are kept.
 - On **All assets** with no filter, the first line also shows the
   inventory's health from 768 px wide: how many assets miss details, how
   many miss a link, how many possible duplicates wait for review and how
@@ -762,27 +759,25 @@ review and are never scanned; findings on them stay visible with the tag
   addresses a domain, subdomain or service resolves to or listens on do not count; use the **Domain**
   filter for everything that belongs to a name. The findings address filter and the `in_cidr` rule of a
   [group that updates itself](groups-that-update-themselves.md) use the same condition, so a group
-  holds what the list shows. After an upgrade to v0.23.0 the addresses of existing assets are copied in
-  the background ([upgrade note](../operations/upgrade.md#from-v022-to-v023)). From v0.26.0 a range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
+  holds what the list shows. A range is at most a /8 of IPv4 or a /32 of IPv6 (wider ranges
   such as `0.0.0.0/0` are refused with `400`), and one filter holds at most 50 addresses or ranges.
 - The list includes what discovery found. Names awaiting a decision and
   names marked not yours are hidden; the chip **Confirmed assets only** says so, and
   its **Show** lists every name (the chip then reads **Every name, including
   awaiting review and not ours**).
-- From v0.36.1 assets that are not yours, retired or archived are hidden too.
+- Assets that are not yours, retired or archived are hidden too.
   The page says how many and why, and **Show** brings them back. An asset that
   is only **Do not scan** stays, with that label. See
   [What leaves the lists](../scanning/scope.md#what-leaves-the-lists).
-  From v0.36.4 an archived or retired asset that is
+  An archived or retired asset that is
   [seen again](../scanning/scope.md#archived-or-retired-but-seen-again) is back in
   the list with a label, and you choose **Keep hidden** or **Bring back**.
 - The scope chip of a row reads **In scope** only when a scope entry covers the
-  asset (from v0.32.0, the same rule as the asset's page and the scan dispatcher;
+  asset (the same rule as the asset's page and the scan dispatcher;
   `triage.scope_status` on `GET /assets?with_triage=true`). Otherwise it reads
   **Not in scope** (its tooltip says whether scans still reach the asset under
   your setting for assets outside scope), **Excluded** or **Internal**.
-- **Add asset** and **Edit** check a typed name against the type (from
-  v0.32.0): a host name for a domain or subdomain, an address for an IP address,
+- **Add asset** and **Edit** check a typed name against the type: a host name for a domain or subdomain, an address for an IP address,
   a web address for a website, an HTTP service or a discovered URL, `host:port`
   for an open port, and a real range for a network written as one. What is wrong
   shows under the field and nothing is stored (`POST /assets` and
@@ -799,9 +794,9 @@ review and are never scanned; findings on them stay visible with the tag
   owner, risk, findings, last seen, labels (off by default; turn it on under
   **View**), **Monitoring** (see below) and **Scope** (**In scope** when a
   scope entry covers the asset). The scope labels say "passive only" for
-  assets no entry covers; such an asset gets what **Scan unclassified
-  assets** allows, low-impact checks by default
-  ([Unclassified assets](../scanning/scope.md#unclassified-assets)).
+  assets no entry covers, but such an asset is scanned unless **Scan
+  unclassified assets** is off
+  ([Assets nobody has classified yet](03-scoping.md#assets-nobody-has-classified-yet)).
 - Select rows for bulk actions (they need `assets:write`): **Assign owner**
   (a user or group, with an ownership role), **Set criticality**, **Add tag**,
   **Add to unit**, **Add to service**, **Mark out of scope** (why: **Not ours**,
@@ -826,7 +821,7 @@ IT: the network zone, not the scan scope), **Exposure** (Public, Restricted, Pri
 how reachable it is from the internet) and a **Risk score** (0 to 100, from
 criticality, exposure and findings; see
 [Risk scoring](06-prioritization.md#risk-scoring)). A scan, a CI run, an uploaded file or a feed can
-raise an asset's exposure but not lower it (from v0.35.1): only a person, an integration or a trusted
+raise an asset's exposure but not lower it: only a person, an integration or a trusted
 collector can.
 
 #### Decide monitoring on the assets list
@@ -867,13 +862,13 @@ page:
   IPs**, **Copy name**), **Edit** and **Delete**. An asset with findings is not
   deleted: the message offers **Archive** instead, which keeps the finding
   history and can be undone with **Undo**.
-- From v0.36.4 deleting an asset can be undone too: the message after it offers
+- Deleting an asset can be undone too: the message after it offers
   **Undo**, and `POST /api/v1/assets/bulk/reactivate` (`assets:delete`, at most 100
   assets) works until the asset is purged after 30 days. The asset returns with its
   relationships, groups, owners, access, services and components. Links whose other
   end is gone are left out and counted, and people who left or are suspended do not
   get access back. A member with a limited data scope can restore only what they
-  deleted themselves. Assets deleted before the upgrade cannot be restored.
+  deleted themselves.
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see
@@ -887,7 +882,7 @@ crown-jewel flag drops the priority class of the findings on the asset, so when
 that would move an open P0 or P1 finding to a lower class the edit dialog shows
 the impact (how many open findings move, and how many from P0 or P1), asks for a
 **reason** and then follows the organization's approval policy and level, the same
-one as a false positive (**Organization settings › Organization › Approval rules**):
+one as a false positive (**Settings › Organization › Approval rules**):
 
 - A person the policy lets decide alone is applied at once and audited at high
   severity.
@@ -907,7 +902,7 @@ Clicking an asset in a list opens its detail panel (a drawer; the expand icon in
 its header, or **Open full page** in the row menu, opens the same details as the
 full page `/assets/{id}`):
 
-![The detail drawer of the subdomain www.example.com: state and scope badges, Key facts, risk, scope and scanning, ownership and exposure]({{ site.baseurl }}/assets/images/user-guide/asset-drawer.png)
+![The detail drawer of the subdomain www.example.com: state and scope badges, DNS records, technologies, risk, and scope and scanning]({{ site.baseurl }}/assets/images/user-guide/asset-drawer.png)
 *Figure: The asset drawer.*
 
 - The header shows the asset's state with the scan-scope answer next to it
@@ -969,8 +964,7 @@ full page `/assets/{id}`):
   - **All properties** is folded until opened, with a search. Record lists
     (DNS records, open ports) read as tables, and dates as local dates.
   - **Related assets** lists one line per kind of relationship, with its
-    count and the first related assets; **View all** opens **Relations**
-   .
+    count and the first related assets; **View all** opens **Relations**.
 - **Owners**: **Add owner** with a role (Primary, Secondary, Stakeholder,
   Informed, Regulatory), and the direct access grants.
 - **Timeline**: what changed on the asset, and when (a value or the source that
@@ -987,14 +981,11 @@ full page `/assets/{id}`):
   scan last reported it ("not seen for N days" once it is stale). Related
   assets you cannot access are never shown, only counted ("2 related assets
   you can't access").
-  **Graph** draws the asset and up to 30 of its relationships. The list is
-  the complete view of every link. Related assets you cannot access are
-  counted, never drawn.
+  The list is the complete view of every link.
 
-  {: .note }
-  From v0.20.0 the graph draws the **neighborhood** of the asset instead:
+  **Graph** draws the **neighborhood** of the asset:
   the assets up to **Hops** 1, 2 or 3 away (2 by default), in both
-  directions, and the 30-relationship limit is gone. Where the asset comes
+  directions. Where the asset comes
   from is always drawn and named above the graph (**Where this asset comes
   from**): an address shows the name that resolves to it and the domain that
   contains that name. The root is at the top, the asset in the middle, and
@@ -1020,7 +1011,7 @@ full page `/assets/{id}`):
   with the severity counts of each version. A name that matches no product the
   vulnerability feed knows is marked **No CPE match: CVEs not checked**. An
   operating system build that its vendor patches in place (a Linux distribution
-  kernel, for example) is marked **Vendor build** (from v0.35.0): its version
+  kernel, for example) is marked **Vendor build**: its version
   number does not tell which fixes it has, so its CVEs come from the scanner's own
   checks and the vendor's advisories.
 - **Services** (on the asset's page): its ports and services. People who may
@@ -1036,10 +1027,10 @@ full page `/assets/{id}`):
   [Automatic coverage](../scanning/asset-coverage.md#the-coverage-section-of-an-asset)), timeline, technical details and **Identity history** (the merges that
   formed this asset).
 
-![The page of an asset: its type, criticality and exposure chips, the tabs, its risk by severity, the next steps, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
+![The page of an asset: its type, criticality and exposure chips, the tabs, its DNS records, its risk by severity, and its score, status and tags on the right]({{ site.baseurl }}/assets/images/user-guide/asset-detail.png)
 *Figure: Asset details.*
 
-**A repository's page** (from v0.36.4):
+**A repository's page**:
 
 - **Overview** counts the open findings of the whole repository, and each figure opens
   the list it counts. "No critical or high severity findings" is said only when the
@@ -1049,8 +1040,7 @@ full page `/assets/{id}`):
 - **Components** shows the packages in use and how many have an open finding.
 - **Activity** shows the recorded changes of the repository, who or what made them and
   when.
-- **Settings** no longer shows branch protections and a fixed list of scanners, because
-  nothing reads these values. A repository can be archived there.
+- **Settings** is where a repository can be archived.
 - The [default branch](../scanning/ci-integration.md#branch-findings) is shown only when
   it is known, and can be set on this page.
 
@@ -1078,7 +1068,7 @@ findings, with its properties and identity.
 environment and criticality, to track risk and findings per group and to use as
 scan targets and team scopes.
 
-![The Asset groups page with New group and a group with its environment, criticality, assets and risk score]({{ site.baseurl }}/assets/images/user-guide/asset-groups.png)
+![The Groups tab with New group, and the groups with their environment, criticality, assets, findings and risk score]({{ site.baseurl }}/assets/images/user-guide/asset-groups.png)
 *Figure: Asset groups.*
 
 1. The cards: **Groups**, **Critical groups**, **Assets in groups** and
@@ -1166,7 +1156,7 @@ The **Needs attention** tab shows how many reasons have work (not a number
 of assets: one asset can miss an owner and a scan at once). The page says the
 same over its list, for example "3 reasons need work".
 
-![The Needs attention page: the reasons on the left, such as No owner, Missing details, Missing link and Owner not confirmed, and the assets of the selected reason beside them]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
+![The Needs attention tab: the reasons, such as Not scanned in 30 days, No owner, Missing details and Owner not confirmed, each with its number of assets]({{ site.baseurl }}/assets/images/user-guide/assets-needs-attention.png)
 *Figure: Assets > Needs attention.*
 
 #### Relationships
@@ -1230,16 +1220,15 @@ separate from **Exposures › Secrets** (secrets committed to your own code).
 
 The leaked secret is masked. Showing it needs the permission **Show leaked
 passwords** and a recent sign-in, and every time is recorded in the
-audit log. From v0.37.0 one value is shown at a time. It hides after 30 seconds and
+audit log. One value is shown at a time. It hides after 30 seconds and
 when you leave the window or tab, and one person can show 20 in 10 minutes. The same fingerprint means the same secret leaked again. When your
-organization keeps only the masked form and the fingerprint (**Organization
-settings › Findings and assets › Leaked credentials**), the value cannot be
+organization keeps only the masked form and the fingerprint (**Settings › Findings and assets › Leaked credentials**), the value cannot be
 revealed.
 
 Credential leaks arrive through imports and integrations; the console does not
 add, edit or delete them by hand.
 
-From v0.37.0 these permissions decide who sees leaked accounts:
+These permissions decide who sees leaked accounts:
 
 | Permission | Opens | Built-in roles |
 |---|---|---|
@@ -1247,13 +1236,13 @@ From v0.37.0 these permissions decide who sees leaked accounts:
 | **Handle leaked accounts** (`findings:credentials:write`) | Import them, close them, reopen them | Owner, Administrator |
 | **Show leaked passwords** (`findings:credentials:reveal`) | One stored password at a time | Owner, Administrator |
 
-The Member and Viewer roles saw leaked accounts before. To give the access back, make a
+To let others see leaked accounts, make a
 [custom role](../identity/roles-and-permissions.md#custom-roles). [Exposures](05-exposures-and-findings.md#exposures)
 follows the same permissions: without **See leaked accounts** it leaves out leaked accounts, keys and passwords that rules
 found on your own web pages, and secrets found in code. A missing row does not mean that it was fixed. Secrets found in
 code are still listed as findings.
 
-From v0.37.0 an import reopens a resolved leak only on new evidence: a leak dated after it was closed, or a password not
+An import reopens a resolved leak only on new evidence: a leak dated after it was closed, or a password not
 reported before. A CSV row that cannot be read is reported with its row number and the column to correct.
 
 ## Software components (SBOM)
@@ -1265,7 +1254,7 @@ security. Packages come from sensors that run an SCA tool, from CI jobs that
 upload a report and from SBOM imports; there is no manual add or delete. See also
 [Exposures and findings](05-exposures-and-findings.md).
 
-![The Components page with Import SBOM, the totals and a package with its versions, assets, vulnerabilities and license]({{ site.baseurl }}/assets/images/user-guide/components.png)
+![The Components page with Import SBOM, the totals, and the packages with their versions, assets, vulnerabilities, risk and license]({{ site.baseurl }}/assets/images/user-guide/components.png)
 *Figure: Software components.*
 
 - The header has **Export SBOM**, **Import VEX** (needs the approve permission
@@ -1294,7 +1283,7 @@ upload a report and from SBOM imports; there is no manual add or delete. See als
   **VEX**.
 - With no packages yet the page says **No components yet** and offers **Import
   SBOM** or **Set up a sensor**.
-- License verdicts follow the organization's license policy under **Organization settings ›
+- License verdicts follow the organization's license policy under **Settings ›
   Findings and assets › License policy**.
 
 ### VEX statements

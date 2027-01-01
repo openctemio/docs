@@ -35,7 +35,7 @@ never shares a process with the keys.
    code first (needed on an installation with several organizations), call
    `POST /api/v1/sensor-pairings/expectations` and set `SENSOR_PAIRING_CODE`
    ([Pairing](pairing.md#start-from-a-code-made-first-automation)). The
-   connector settings dialog under **Organization settings > Integrations >
+   connector settings dialog under **Settings > Integrations >
    Vulnerability scanners > Connect Tenable.sc** also shows a run command,
    under **No connector yet? Run it next to Tenable.sc**.
 2. Create a least-privilege Tenable.sc user for OpenCTEM (view on the
@@ -74,7 +74,7 @@ never shares a process with the keys.
    `docker logs connector-tenable`) and choose the **Scanner connector**
    profile under **What it may do** (tool `tenable_sc`). A new sensor is at trust level **New**:
    it receives syncs only. Trust it before you launch scans.
-6. **Organization settings > Integrations > Vulnerability scanners > Connect Tenable.sc**:
+6. **Settings > Integrations > Vulnerability scanners > Connect Tenable.sc**:
    pick the connector's sensor and type the instance name (`sc-prod`).
 
 The image is distroless and runs as a non-root user under the default seccomp
@@ -83,7 +83,7 @@ no port. Keep `/var/lib/openctem` on a volume: it holds the identity and the
 outbox of results not yet delivered.
 
 {: #scope-confirmation }
-**Members who see only part of the assets** (from v0.36.3). When such a member creates a
+**Members who see only part of the assets.** When such a member creates a
 Tenable.sc connector, or changes its address, credentials or filters, the names and addresses it
 syncs are not added to the scope until someone with access to all assets confirms the connector once,
 on its card. Syncs, assets and findings go on as before, and what was synced meanwhile is added after
@@ -92,9 +92,9 @@ the confirmation. Connectors that existed before the upgrade go on as before.
 ## Where the connector runs
 
 {: .note }
-> "This platform" is available from OpenCTEM v0.33.2. It exists only on installations with a single organization: an installation with several organizations connects Tenable.sc through a sensor (a connector of its own). The installer runs the platform's connector as its own container, and the Ansible kit and the Helm chart do the same.
+> "This platform" exists only on installations with a single organization: an installation with several organizations connects Tenable.sc through a sensor (a connector of its own). The installer runs the platform's connector as its own container, and the Ansible kit and the Helm chart do the same.
 
-When you connect Tenable.sc (**Organization settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
+When you connect Tenable.sc (**Settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
 
 - **My own connector.** A sensor you run next to Tenable.sc. The steps under [Install](#install).
 - **This platform.** No connector to install: the platform runs the connector for you, next to itself. You type the Tenable.sc address and the API keys in the dialog and nothing else is installed.
@@ -153,7 +153,7 @@ If the organization is created after the install, run the installer, the playboo
 | Scans | targets (after the scope gate), policy, repository, zone, maximum duration | whether scans are allowed, which policies, repositories and zones, the most targets and the longest scan |
 | Licence rotation | batch size and timing | whether the rotation repository may be recycled (`recycle`, off by default) |
 
-From v0.36.1 a sync also reads the scan definitions, asset lists, repositories
+A sync also reads the scan definitions, asset lists, repositories
 and scan zones that the connector may see, when the connector supports it.
 `GET /api/v1/integrations/{id}/scope-objects` lists them (`integrations:read`).
 It authorizes no scan and changes no scope entry. What the API key cannot read
@@ -174,22 +174,10 @@ cosign verify ghcr.io/openctemio/connector-tenable:{{ site.data.versions.connect
 
 ## Upgrading
 
-Upgrade the platform first, then the connector. Every current platform needs
-connector v0.2.0 or later: an older one shows "version unsupported" in the
-console and its results are refused.
-
-**With platform v0.35.0, update the connector to v0.4.0 or later.** From that
-platform release a Tenable.sc finding closes only on a **host check**: proof that the
+Upgrade the platform first, then the connector. **Run connector v0.4.0 or
+later.** A Tenable.sc finding closes only on a **host check**: proof that the
 same machine was scanned, the login worked and the vulnerability was not found
 ([Connectors](../how-it-works/integrations/connectors.md#security)). Connector v0.4.0 is
 the first to report host checks. With an older one, syncs and scans keep working, but
-no Tenable.sc finding closes by itself. No configuration changes.
-
-## Moving from the sensor
-
-Sensor releases up to v0.23.0 carried the connector. Sensor v0.23.1 and later no
-longer run it: a sensor still started with `-tenable-sc-config`,
-`SENSOR_TENABLE_SC_CONFIG`, a `TENABLE_SC_*` variable or
-`/etc/openctem/connectors/tenable-sc.yaml` starts without it and prints a
-notice. Run the connector image with the same config file and key files, pair
-it, and point the Tenable.sc integration at its sensor.
+no Tenable.sc finding closes by itself; one before v0.2.0 shows "version
+unsupported" in the console and its results are refused.

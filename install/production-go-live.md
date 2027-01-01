@@ -63,7 +63,7 @@ Read the release notes and the upgrade notes of the release.
 - Time synchronised (NTP): tokens, signatures and certificates depend on it.
 - Outbound HTTPS for the threat-intelligence feeds and, in TLS mode `acme`, Let's Encrypt. If the
   platform may not reach the internet, choose another feed mode instead: through a relay sensor,
-  through an HTTPS proxy, or from a bundle directory ([Feeds](../operations/feeds.md)).
+  through an HTTPS proxy, or from a bundle directory ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)).
 
 ## 4. Configure
 
@@ -172,7 +172,7 @@ export BACKUP_AGE_IDENTITY=/path/to/age-identity.txt   # the private key, on thi
 ./backup.sh verify     # restores into a throwaway PostgreSQL and compares row counts
 ```
 
-From v0.36.4 you can use a passphrase in place of an age key: `./openctem backup-encryption on`
+You can use a passphrase in place of an age key: `./openctem backup-encryption on`
 ([Encrypt the backups](../operations/backup-restore.md#encrypt-the-backups)).
 
 A database backup does not hold the keys. Make the recovery kit (on a Compose

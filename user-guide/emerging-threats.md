@@ -42,7 +42,7 @@ and, among them, the fixed ones.
 ![The Emerging threats page on its Affects you tab, beside the Can't tell and Closed tabs: the summary cards, and the open alerts with their priority, exploit facts, hosts and state]({{ site.baseurl }}/assets/images/user-guide/emerging-threats.png)
 *Figure: Prioritization, Emerging threats.*
 
-- From v0.36.1 the page has three tabs, each with a count: **Affects you** (at
+- The page has three tabs, each with a count: **Affects you** (at
   least one host is confirmed or likely affected), **Can't tell** (hosts run the
   product, but no version is known) and **Closed** (resolved or not affected,
   with the reason and the date). An alert is in exactly one tab. Each threat
@@ -151,9 +151,6 @@ Changing the state needs `findings:triage`:
 
 ### Start response
 
-{: .note }
-> From v0.35.0. Earlier versions offer a single remediation task instead.
-
 **Start response** (needs `findings:remediation:write`) turns the alert's open
 findings into remediation work. It shows a preview first:
 
@@ -180,7 +177,7 @@ State changes are audited.
 
 ## Settings
 
-**Organization settings > Findings and assets > Risk and threats > Emerging threats**
+**Settings > Findings and assets > Risk and threats > Emerging threats**
 (`/settings/emerging-threats`) is for owners and administrators.
 
 | Setting | Meaning | Default and range |

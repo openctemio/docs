@@ -1,10 +1,10 @@
 ---
-title: "Organization settings > AI > AI settings: AI agents"
+title: "Settings > AI > AI settings: AI agents"
 parent: User guide
 nav_order: 10.4
 ---
 
-# Organization settings > AI > AI settings: AI agents
+# Settings > AI > AI settings: AI agents
 
 ![A marker moves down lines of text and keeps one]({{ site.baseurl }}/assets/images/scenes/reading.svg)
 
@@ -19,7 +19,7 @@ another role is set through the API. The role grants nothing;
 permissions come from the preset and from what its owners hold. See
 [AI in OpenCTEM](../overview/ai.md) for the whole picture.
 
-**Organization settings > AI > AI settings** (`/settings/ai`), tab **Features**, has an **AI agents** section. Everyone who
+**Settings > AI > AI settings** (`/settings/ai`), tab **Features**, has an **AI agents** section. Everyone who
 can use AI may read the list; creating and changing AI agents needs
 `service_accounts:manage` (owners and administrators by default).
 
@@ -92,29 +92,30 @@ grant and no role of its own, never holds full data access and does not use a se
   what the AI agent did and why something was not applied.
 - Read-only AI assistance, such as an assistant answering a question, runs under the viewer's
   own permissions and writes nothing.
-- From v0.36.1 each quote a built-in AI agent gives as evidence is looked for in the field it
+- Each quote a built-in AI agent gives as evidence is looked for in the field it
   names. A verdict or severity backed by a quote that is not there becomes a comment ("A quote is
   not in the finding"), and a person decides.
 - Output without real evidence, with a placeholder the platform did not issue, from a context
   with injection markers, or under 0.5 confidence is written as a comment only. A change always
   re-reads the finding first: a concurrent change by someone else is never overwritten.
 
-Everything the AI agent is shown is masked first; see [Organization settings > AI > AI settings: data masking](ai-data-masking.md).
+Everything the AI agent is shown is masked first; see [Settings > AI > AI settings: data masking](ai-data-masking.md).
 The same rules for suggestions apply: [AI suggestions and approval](ai-suggestions-and-approval.md).
 
 ### What AI agents and API keys did
 
-From v0.36.1 every change made by a connected AI application, a built-in AI agent or an API key
+Every change made by a connected AI application, a built-in AI agent or an API key
 carries a label: which one, and for whom. It comes from the credential, cannot be changed or
 removed, and is in the audit log. To find what they did:
 
-- in the findings list, **Query** mode, filter by the `via` field (`any` for any AI agent);
+- on the finding, the history names both with a mark ("Le Ha, via Claude");
+- in the findings list, use the filter **AI took part** (**Add filter**, **Work**), or `via` in **Query** mode
+  (`any` for any of them);
 - in a findings export, the **AI agents** column names the agents that worked on each finding;
 - through the API, the same `via` filter on findings, approvals, scan runs, remediation tasks and
   the audit log.
 
-The console has no badge and no filter list for these labels: use the three ways above. A pentest
-campaign's client sees none of them. Changes made before the upgrade have none.
+A pentest campaign's client sees none of these labels. Old changes, made before labels existed, have none.
 
 The console shows these sections only when the server offers their routes. For the API, see
 [AI triage](../api/ai-triage.md#ai-agents-and-analysis).
