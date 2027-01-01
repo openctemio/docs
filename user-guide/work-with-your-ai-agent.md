@@ -80,7 +80,7 @@ sequenceDiagram
    The description, the code and the recorded requests come only when an administrator and
    you [allowed details](what-your-ai-app-can-do.md#details-and-evidence-of-findings). Otherwise tell the
    agent what else it needs to know.
-   For a finding in code, or a leaked secret,
+   For a finding in code it uses the Git connector it already has, or you
    [let it read the source code](let-your-ai-app-read-code.md).
 3. **Check the scope.** The agent asks with `check_scope` before it sends anything. It finds
    this tool with `find_tools`. The answer

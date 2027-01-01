@@ -22,7 +22,7 @@ This page is for:
 The endpoint, the tool list and the API-key method are in the [MCP server reference](../api/mcp.md).
 How an agent checks a finding step by step, with and without Jira, is on
 [Work with your own AI agent](work-with-your-ai-agent.md).
-To judge code and secret findings, the application also needs the repository:
+To judge code findings, the application often needs the repository too:
 [Let your AI application read the source code](let-your-ai-app-read-code.md).
 
 ## Before the first connection: who can use AI
@@ -394,6 +394,9 @@ how to work with it.
 | `openctem-write-findings` | Writes up a vulnerability a person found and files it once as a pentest draft |
 | `openctem-weekly-report` | Writes a short report on the security work of a week or a month |
 | `openctem-setup` | Gets the connection working and explains why something cannot be seen or done |
+
+In Claude Code the names are shorter: type `/openctem:verify-findings`, `/openctem:fix-findings` and so on. Other
+applications use the names in the table. Claude Code still shows `/openctem:openctem-verify-findings`: update the skills.
 
 You add the skills **by name** from
 [github.com/openctemio/skills](https://github.com/openctemio/skills). The **Connect** tab shows the commands for each
