@@ -95,6 +95,8 @@ jobs:
         run: python3 scripts/snippets.py --verify .
       - name: Release change pages
         run: python3 scripts/release_pages.py --count 2 .
+      - name: Width and height of every picture (self-test, then the pages)
+        run: python3 scripts/image_sizes.py --self-test && python3 scripts/image_sizes.py .
       - name: Build with Jekyll (same action as the Pages deploy)
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:

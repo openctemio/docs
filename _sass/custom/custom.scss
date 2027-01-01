@@ -1,0 +1,7 @@
+// A code block in a language the highlighter does not know (csv, env,
+// caddyfile), or a drawing not rendered yet, is a bare <pre>: it scrolls by
+// itself, like the highlighted ones, instead of making a phone page wide.
+.main-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
