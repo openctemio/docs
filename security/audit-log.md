@@ -13,7 +13,7 @@ OpenCTEM keeps two audit trails:
 | Trail | What it records | Who reads it |
 |---|---|---|
 | Organization audit log (`audit_logs`) | Actions inside an organization, and sign-in events | Organization owners and admins (`audit:read`) whose data access is full, because entries name assets and findings; every user sees their own actions under **Settings > You > Activity** |
-| Administrators' audit log, also called the platform audit log (`admin_audit_logs`) | Actions taken in the platform console, and sign-in events of the console | Platform administrators (any console role), in the platform console under **Security and audit > Admin activity**. The network address, user agent and request body are returned only to roles that read the administrators or the Users directory (platform owner, platform admin, support, security auditor) |
+| Administrators' audit log, also called the platform audit log (`admin_audit_logs`) | Actions taken in the platform console, and sign-in events of the console | Platform administrators (any console role), in the platform console under **System > Activity**. The network address, user agent and request body are returned only to roles that read the administrators or the Users directory (platform owner, platform admin, support, security auditor) |
 
 The two are separate on purpose. The organization log belongs to the organization and is read by its
 owners and administrators. The administrators' log records what the people who run the platform did;
@@ -30,7 +30,7 @@ The main groups of actions are:
 
 | Area | Examples |
 |---|---|
-| Authentication | sign-in success and failure, 2FA enabled, disabled, reset or failed, backup code used, password changed, session revoked, step-up success and failure |
+| Authentication | sign-in success and failure, a person entering the organization (once for each session: who, how they signed in, the address and the browser), a member refused by one of the organization's own sign-in rules, 2FA enabled, disabled, reset or failed, backup code used, password changed, session revoked, step-up success and failure |
 | Members and access | invitations, member created, suspended, re-enabled, removed or erased, role changes, custom role changes, group membership, SCIM token and group-mapping changes, API key create, revoke and delete |
 | Organization settings | security settings (2FA requirement, IP allowlist, allowed domains, SSO enforcement), SSO configuration and SSO change approvals, module changes |
 | Sensors | pairing approved, denied and completed, key revoked, grant narrowed or widened, refused claims and pushes, identity policy changes, refusals by a sensor's local policy |
@@ -110,8 +110,8 @@ with the columns `message`, `metadata` and `actor_name`. A row with no actor rea
 audit log: a key never has full data access (see
 [API authentication](../api/authentication.md)).
 
-Platform administrators read the administrators' audit log in the platform console (**Security and audit >
-Admin activity**) or with `GET /api/v1/admin/audit-logs`. `GET /api/v1/admin/audit-logs/chain`
+Platform administrators read the administrators' audit log in the platform console (**System >
+Activity**) or with `GET /api/v1/admin/audit-logs`. `GET /api/v1/admin/audit-logs/chain`
 reports the chain state.
 
 ## Hash chain
@@ -174,7 +174,7 @@ The design reference is
 
 The administrators' log is append-only: database triggers refuse updates, deletes and truncation
 of `admin_audit_logs`, the application role has no grant to change it, and every row is linked
-into a SHA-256 hash chain computed by the database. **Security and audit > Admin activity** shows whether
+into a SHA-256 hash chain computed by the database. **System > Activity** shows whether
 every entry verifies. The chain report (`GET /api/v1/admin/audit-logs/chain`, and
 `bootstrap-admin verify-audit [-json]`, which exits 1 on a break) also carries the chain head: the
 position and hash of the newest row, or of the newest anchor when no row is online. A copy of the log
@@ -194,7 +194,7 @@ keep evidence where the database administrator cannot write:
   scheduled job and store its output (the chain state and the head's position and hash) in
   another system. A chain that is re-signed later cannot match a head you already recorded.
   The command exits 1 on a break: alert on that.
-- **Export the entries.** **Export** on **Security and audit > Admin activity** downloads the filtered
+- **Export the entries.** **Export** on **System > Activity** downloads the filtered
   list; keep the file with the recorded head.
 
 This build has no continuous stream of the log to an external destination. The

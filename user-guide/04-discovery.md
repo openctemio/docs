@@ -434,6 +434,9 @@ needs `assets:read` and the **Attack surface** module.
 - The grade is a score from 0 to 100: A is 90 and above, B 80, C 70, D 60 and F
   below 60. With no surface asset in your view there is no grade; the page says
   so and never shows an A by default.
+- **An open critical exposure holds the grade at C** at most, an open high one at
+  B. The page says so and links to them; the fix plan lists those assets first.
+  Accepting or resolving the last one lifts the limit at once.
 - **What takes points away** lists six categories, each with a maximum share
   of the 100 points: vulnerabilities (35), hijackable subdomains (15), exposed
   services (15), misconfiguration (15), cloud storage (10) and suspicious
@@ -869,6 +872,10 @@ page:
   end is gone are left out and counted, and people who left or are suspended do not
   get access back. A member with a limited data scope can restore only what they
   deleted themselves.
+- `POST /api/v1/assets/bulk/status` and `POST /api/v1/assets/{id}/activate`, `/deactivate` and
+  `/archive` (`assets:write`) take an optional `reason` of at most 500 characters. The history of each
+  changed asset keeps it, with who made the change.
+- To add many assets from a file, use the API: [Import assets from CSV](../api/ingest.md#import-assets-from-csv).
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see
@@ -1072,7 +1079,8 @@ scan targets and team scopes.
 *Figure: Asset groups.*
 
 1. The cards: **Groups**, **Critical groups**, **Assets in groups** and
-   **Average risk score**.
+   **Average risk score**. The risk score of a group is its highest asset risk
+   score.
 2. **New group** (needs the asset-groups write permission) opens a wizard:
    **Basic info** (name, description, **Environment**: Production, Staging,
    Development or Testing; **Criticality**; optional business unit, which needs

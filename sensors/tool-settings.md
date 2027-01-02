@@ -33,7 +33,7 @@ to remove its defaults. Shared sensors never use these defaults. Changing an opt
 impact (it raises the load or reach of each scan) is a
 [sensitive action](../identity/two-factor.md#re-verification-policy).
 
-**Per sensor:** **Discovery > Sensors**, open a sensor, tab **Tool settings**. The tab is shown
+**Per sensor:** **Discovery > Sensors**, open a sensor, tab **Technical**. The tool settings are shown
 to people who can manage sensors (`sensors:write`; owners and administrators
 by default).
 
@@ -68,7 +68,7 @@ An option's value is resolved in layers, in this order:
 |---|---|---|
 | Tool default | The tool's manifest | The starting value |
 | Organization | **Settings > Tools and sensors > Tool defaults** | Raise or lower |
-| Sensor | **Tool settings** on the sensor | Raise or lower, within the allowed range |
+| Sensor | The tool settings under **Technical** on the sensor | Raise or lower, within the allowed range |
 | Scan or workflow step | The scan's options | Only lower |
 | Job decision | The platform, per job (for example the per-target time budget) | Only lower |
 | Sensor-local policy | The network owner, on the sensor host | Only lower (for example `rate.max_rps`) |

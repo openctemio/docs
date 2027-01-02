@@ -78,7 +78,7 @@ erDiagram
     }
 ```
 
-- **System roles** (owner, admin, member, viewer, fix_lead, fixer) are shared rows with no
+- **System roles** (owner, admin, member, viewer, remediation lead, remediator) are shared rows with no
   `tenant_id`; custom roles belong to one organization.
 - **Groups** decide which assets a member sees: through `group_asset_scope_rules`
   and the per-asset `asset_access_grants`, resolved into
@@ -116,7 +116,7 @@ erDiagram
         uuid source_asset_id FK
         uuid target_asset_id FK
         string relationship_type
-        string discovery_method "automatic, imported, manual, inferred"
+        string discovery_method "set by the platform"
         string confidence
         timestamp last_verified
     }

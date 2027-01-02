@@ -104,7 +104,10 @@ sudo install -m 0644 /opt/openctem/server/systemd/*.service /opt/openctem/gatewa
 
 Users (`openctem.sysusers`): `openctem` (API), `openctem-signer` (signer, primary
 group `openctem` for the socket only), `openctem-web` (web and console) and
-`openctem-gateway`. None has a shell or a home directory.
+`openctem-gateway`. None has a shell or a home directory. New accounts get the fixed ids
+971 to 974. An account that exists keeps its id: run
+`getent passwd openctem openctem-signer openctem-web openctem-gateway` and check that none has id
+999, which the sensor container uses.
 
 ## 3. Configure
 

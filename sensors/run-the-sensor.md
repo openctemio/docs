@@ -372,7 +372,7 @@ hard-wires a local policy file.
 
 ### Re-pair one sensor of the kit
 
-In the console open **Sensors > the sensor > Re-pair...**, create the code,
+In the console open **Sensors > the sensor > Pair again…**, create the code,
 then:
 
 ```bash
@@ -386,8 +386,8 @@ data volume (the outbox and caches stay, so queued results are delivered
 under the new key), writes the code and pairs it again: approve it in the
 console as in [Re-pair a sensor](pairing.md#re-pair-a-sensor).
 
-Removing a sensor does not stop its key from working: also revoke or delete
-it in the console (**Revoke access** or **Delete**). Without `--purge` the
+Removing a sensor does not stop its key from working: also remove
+it in the console (**Remove**). Without `--purge` the
 volume stays, so adding the same name again finds its key; with `--purge` the
 key and any results the platform has not accepted yet are lost.
 
@@ -414,13 +414,13 @@ The pod runs as uid/gid 999 and needs `fsGroup: 999` on the persistent volume
 
 Uninstall:
 
-1. In the console open the sensor and choose **Revoke access**.
+1. In the console open the sensor and choose **Remove**.
 2. `docker rm -f openctem-sensor && docker volume rm openctem-sensor-data`
    (a bind mount: delete the host directory).
 3. Delete backups of the volume; they hold a revoked key.
 
 Re-pair (lost or corrupted identity, or a moved host): open the sensor in the
-console, choose **Re-pair...**, create the re-pair code, remove the old
+console, choose **Pair again…**, create the re-pair code, remove the old
 volume (or run `pair -repair`, see `openctemio-sensor -help`), and start the
 sensor with the new `SENSOR_PAIRING_CODE`. See
 [Re-pair a sensor](pairing.md#re-pair-a-sensor).

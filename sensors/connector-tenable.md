@@ -92,7 +92,7 @@ the confirmation. Connectors that existed before the upgrade go on as before.
 ## Where the connector runs
 
 {: .note }
-> "This platform" exists only on installations with a single organization: an installation with several organizations connects Tenable.sc through a sensor (a connector of its own). The installer runs the platform's connector as its own container, and the Ansible kit and the Helm chart do the same.
+> "This platform" serves one organization. On an installation with several, a platform owner [names it](#name-the-organization); the others use a connector of their own. The installer runs the platform's connector as its own container, and the Ansible kit and the Helm chart do the same.
 
 When you connect Tenable.sc (**Settings > Integrations > Vulnerability scanners > Connect Tenable.sc**), the dialog asks where the connector runs. There are two choices.
 
@@ -101,13 +101,13 @@ When you connect Tenable.sc (**Settings > Integrations > Vulnerability scanners 
 
 | | This platform | My own connector |
 |---|---|---|
-| Installations | One organization only | Any |
+| Organizations | One for each installation | Any |
 | What to install | Nothing (the installer did) | The connector image next to Tenable.sc, paired as a sensor |
 | Where the API keys live | In the platform, encrypted and write-only; sent sealed to the connector for each job | In the connector's own config file, never in the platform |
 | Network path to Tenable.sc | From the platform's host | From wherever you run the connector (any network segment) |
 | Key rotation (recycle, purge) | Refused, because it needs an administrator key | Allowed with the keys the connector holds |
 
-Pick **This platform** when your installation has one organization and the platform's host can reach Tenable.sc: it is the shortest path. Pick **My own connector** when Tenable.sc sits in a network the platform cannot reach, when the keys must never leave your network, when you need key rotation, or when the installation has more than one organization.
+Pick **This platform** when the platform's connector serves your organization and the platform's host can reach Tenable.sc: it is the shortest path. Pick **My own connector** when Tenable.sc sits in a network the platform cannot reach, when the keys must never leave your network, when you need key rotation, or when the platform's connector serves another organization.
 
 ### Using "This platform"
 
@@ -123,11 +123,22 @@ The option can be shown disabled. The dialog gives the reason:
 - **Not installed**: this installation does not run the platform's connector.
 - **Not connected yet**: the connector has not connected. An administrator runs the installer again.
 - **Offline**: the connector is not answering. Check that its container is running.
-- **More than one organization**: see below.
+- **Not offered to your organization**: see below.
 
-### Installations with more than one organization
+### Name the organization
 
-These installations use a connector of their own for each organization. A connector run by the installation would hold the keys of one organization next to the jobs of another, and one organization's Tenable.sc address could aim the installation's network at another's systems. A connector the organization runs avoids both. The console does not offer "This platform" there, and the API refuses it.
+The platform's connector serves one organization, because it holds that organization's keys while a job runs and reaches
+what the platform's host can reach. With one organization on the installation nothing has to be done. With several, "This
+platform" stays off until a platform owner names one:
+
+1. In the platform console open **Scanning > Platform sensors** and choose the organization for the Tenable.sc connector.
+   Choose only one you trust: the people who manage its integrations can reach other machines on the platform's network.
+2. On the server, in the folder of the Compose files, run `./tenable-connector.sh`. It takes a new single-use token, removes
+   the connector's old identity and starts it again. With the [installer kit](../install/ansible.md) follow the kit's guide
+   for the connector.
+
+When you name another organization or none, the connector of the previous one is revoked. Every other organization uses a
+connector of its own. Before v0.38.7 the connector stopped working as soon as a second organization was created.
 
 ### What the platform's connector can reach
 
@@ -139,7 +150,7 @@ It cannot reach the database, the cache, the API, the job signer or the console 
 
 | Installer | Default | Notes |
 |---|---|---|
-| [Docker Compose](../install/docker-compose.md) | On when the platform has a host name; its own container, `docker-compose.tenable-connector.yml` | `./install.sh --no-tenable-connector` leaves it out. The single-use enrollment token is `TENABLE_CONNECTOR_ENROLLMENT_TOKEN` in `.env`. `TENABLE_CONNECTOR_DENY_EXTRA` adds address ranges it must refuse, for example the host's own. |
+| [Docker Compose](../install/docker-compose.md) | On when the platform has a host name; its own container, `docker-compose.tenable-connector.yml` | `./install.sh --no-tenable-connector` leaves it out. The single-use enrollment token is `TENABLE_CONNECTOR_ENROLLMENT_TOKEN` in `.env`. `TENABLE_CONNECTOR_DENY_EXTRA` adds address ranges it must refuse. A new install lists the host's own addresses and local Docker networks there; on an older one `./install.sh` warns when it is empty and prints the line to add. If your Tenable.sc answers on one of these addresses, remove that entry. |
 | [Ansible](../install/ansible.md) | On | `openctem_tenable_connector_enabled: false` leaves it out. It goes out through the platform's public URL, like the kit's relay sensor. |
 | [Helm](../install/kubernetes.md) | Off | Set `tenableConnector.enabled=true`. |
 

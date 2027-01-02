@@ -90,7 +90,7 @@ A shared sensor enrolls with a **single-use instance enrollment token** instead
 of an approval in an organization. This token is not for a feed relay sensor: see
 [Set up the vulnerability feed](../operations/vulnerability-feed-setup.md).
 
-1. In the platform console open **Sensors and scanning > Platform sensors** (needs the
+1. In the platform console open **Scanning > Platform sensors** (needs the
    `platform.sensors.read` permission), use the enrollment card, give
    the sensor a name (optional) and a lifetime (5 to 60 minutes) and choose
    **Issue token**. Confirm with a reason and your authenticator code.
@@ -128,7 +128,7 @@ the sensor repository (public targets only by default) and see
 
 ## Platform sensors for the platform's own work
 
-The **Platform sensors** page (**Sensors and scanning > Platform sensors** in the platform
+The **Platform sensors** page (**Scanning > Platform sensors** in the platform
 console) holds the enrollment card, the list of platform sensors with **Pause**
 and **Retire**, and the instance scan zones. It does not depend on the shared
 scanning switch, so an administrator can enroll a platform sensor for work the
@@ -243,7 +243,8 @@ instead of at its 5-minute safety poll.
   the view is audited and rate-limited. Results and findings are never shown.
 
 API: `GET /api/v1/admin/shared-sensors` (fleet), `/queue`, `/jobs`,
-`POST /api/v1/admin/shared-sensors/{sensor_id}/disable`, `/enable`, `/revoke`
+`POST /api/v1/admin/shared-sensors/{sensor_id}/disable` (pause), `/enable`
+(resume), `/revoke`, `/position`
 and `POST /api/v1/admin/shared-sensors/enrollment-tokens`.
 
 ## Instance scan zones

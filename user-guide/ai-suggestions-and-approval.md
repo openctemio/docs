@@ -16,7 +16,7 @@ Anything that would lower risk always needs a person.
 ## AI triage on a finding
 
 **AI triage** (button on the finding, with **Re-analyze** once a result exists) asks the AI for
-an assessment of the finding. It needs the `ai_triage:trigger` permission and a turned-on AI
+an assessment of the finding. It needs the `ai:work:assign` permission and a turned-on AI
 ([Settings > AI > AI settings](10-settings-and-integrations.md#ai)). The tooltip says it: a suggestion only,
 nothing on the finding changes.
 

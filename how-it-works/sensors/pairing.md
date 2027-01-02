@@ -97,14 +97,14 @@ flowchart TD
 
 - **The link.** The sensor prints a code and a link to **/activate**. An
   administrator opens it, or enters the code there, and approves as above.
-- **A code made first** (through the API, or by **Re-pair...**). The code
+- **A code made first** (through the API, or by **Pair again…**). The code
   lasts 10 minutes and the console finds the sensor by itself.
 - **Enrollment token** (**Sensors > Enrollment tokens**). Creating a token
   needs the approve permission, and a fresh re-authentication when the
   organization asks for re-verification on sensitive actions. Each new sensor
   key spends one use; the same key asking again spends none. A token can approve by itself, with its profile and labels,
   or leave the request for an administrator.
-- **Re-pair.** Only a code made by **Re-pair...** on a sensor replaces that
+- **Re-pair.** Only a code made by **Pair again…** on a sensor replaces that
   sensor's key. The sensor keeps its name, zones, grant and history, returns
   to trust level **New**, and its earlier keys are revoked.
 
@@ -115,7 +115,7 @@ flowchart TD
 | The host clock is more than 2 minutes off | The sensor's log, or the console for a code made first, says the clock is ahead or behind | Sync the host with NTP. The sensor retries by itself. |
 | You pick the wrong fingerprint | The request closes, every administrator is notified, the host shows a new code | Check the host again and approve the new request. |
 | You switched organization after the review | The approval is refused as another organization | Enter the code again in the right organization. |
-| The sensor's key is already registered | The sensor's log, or the console for a code made first, says the key is already registered | Use **Re-pair...** on that sensor, or remove the old identity and run the command again. |
+| The sensor's key is already registered | The sensor's log, or the console for a code made first, says the key is already registered | Use **Pair again…** on that sensor, or remove the old identity and run the command again. |
 | Nobody approves within 10 minutes | The request expires, the code is never used again | The sensor shows a new code. Approve that one. |
 | The sensor stops after approval and does not confirm within 10 minutes | The pending key is revoked and the unconfirmed sensor removed, with an audit entry | Run the command again. |
 | Too many open requests on the platform | The sensor waits and retries | Nothing. It retries with growing waits up to 5 minutes. |

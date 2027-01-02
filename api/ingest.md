@@ -250,9 +250,51 @@ Other upload endpoints:
 | Endpoint | Takes |
 |---|---|
 | `POST /api/v1/components/import` | an SBOM for the components inventory (`assets:components:write`) |
-| `POST /api/v1/assets/import/csv` | assets from CSV (`assets:write` and `assets:import`) |
+| `POST /api/v1/assets/import/csv` | assets from CSV (`assets:write` and `assets:import`); see [Import assets from CSV](#import-assets-from-csv) |
 | `POST /api/v1/pentest/campaigns/{id}/findings/import` | findings into a pentest campaign |
 | `POST /api/v1/ci/runs/{id}/results` | a CI run's results: the CTIS document itself (the `{"report": ...}` envelope of 1.x is refused with `400`), or a tool's output file in any importer format (or a ZIP), filed on the run's repository; used by `openctem-ci` with the run token. Answers `202` (see below) |
+
+### Import assets from CSV
+
+`POST /api/v1/assets/import/csv` takes the CSV file itself as the body (`Content-Type: text/csv`). It
+needs a signed-in session with `assets:write` and `assets:import`; API keys cannot call it. One file
+holds at most 25,000 rows and 50 MB. Split a longer one.
+
+```csv
+name,type,tags,criticality,owner,properties
+app.example.com,domain,web;prod,high,owner@example.com,"{""team"": ""payments""}"
+192.0.2.10,ip_address,prod,medium,,
+```
+
+| Column | Value |
+|---|---|
+| `name`, `type` | required |
+| `sub_type`, `description` | text |
+| `tags` | separated by `;`, or by `,` in a cell without `;` |
+| `properties` | a JSON object |
+| `criticality` | `critical`, `high`, `medium`, `low` or `none` |
+| `owner` | the owner reference; the email address of a member also makes that member an owner, which gives no access |
+
+Any other column is ignored and named in `columns_ignored`.
+
+- **A new name** creates the asset, with the discovery source `import`. An asset that an exclusion covers
+  is not created.
+- **A name you already have** completes the asset: an empty description, missing properties and an empty
+  owner are filled, and missing tags are added. A value that differs is never written over; it is listed
+  in `conflicts` with its row and field. Only assets in your data scope are changed.
+
+Every row is reported. `rows_read` is the sum of `assets_created`, `assets_updated`, `assets_skipped`
+(nothing to add) and `rows_failed`. `errors` and `conflicts` list the first 100 each, and
+`conflicts_total` counts them all. An unreadable `properties` cell, criticality or owner is listed in
+`errors`, and the asset is imported without it.
+
+| Answer | Meaning |
+|---|---|
+| `400` | The file has too many rows, or cannot be read. Nothing was imported. |
+| `413` | The body is over 50 MB. Nothing was imported. |
+| `503` `IMPORT_UNFINISHED` | The request ran out of time. `details` holds the counts so far. Send the same file again to continue. |
+
+The whole file is read before the first row is written, so an upload that breaks off imports nothing.
 
 ### CI results are applied in the background
 

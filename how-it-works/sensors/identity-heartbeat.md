@@ -111,4 +111,4 @@ that the whole fleet does not drop at once.
 - [How sensors work](../../sensors/how-it-works.md)
 - [Troubleshooting](../../sensors/troubleshooting.md)
 - [Sensor pairing](pairing.md)
-- [Disable, revoke and delete a sensor](revoke.md)
+- [Pause, remove and delete a sensor](revoke.md)

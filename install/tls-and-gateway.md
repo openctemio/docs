@@ -131,7 +131,8 @@ is private, clients must trust it as described for `internal`.
 The API gives each new sensor the root certificate in `./ca/openctem-root-ca.crt`.
 In v0.38.4 to v0.38.6 that file stays the built-in root when you move from
 `internal` to `files` or `acme`. New sensors then receive the wrong root and
-cannot connect. Correct it once, in the folder of the Compose files, after the
+cannot connect. From v0.38.7 the platform leaves the built-in root out by itself: after the
+upgrade and a restart of the gateway and the API there is nothing to do. On an older release correct it once, in the folder of the Compose files, after the
 gateway serves the new certificate.
 
 **Your certificate comes from a private CA.** Put the root certificate of that

@@ -53,7 +53,7 @@ separate allow-list for social login: if the web app is served from a different 
 | | Platform console | Environment variables |
 |---|---|---|
 | For | Most installations | Automated installs and infrastructure-as-code |
-| Where | **Settings > Sign-in and sign-up > Social login** in the platform console: client ID, write-only client secret, scopes, **Offer on the sign-in page**, the redirect URI to register, **Test configuration**. Applied live on every replica. | `OAUTH_*` variables of the API, applied on restart |
+| Where | **Settings > Social login** in the platform console: client ID, write-only client secret, scopes, **Offer on the sign-in page**, the redirect URI to register, **Test configuration**. Applied live on every replica. | `OAUTH_*` variables of the API, applied on restart |
 | Precedence | While `OAUTH_<PROVIDER>_CLIENT_SECRET` is set, that provider is pinned to the environment and read-only in the console. Remove the variables to manage it in the console. `OAUTH_ENABLED=false` still switches every provider off. | |
 
 Each provider guide shows both.

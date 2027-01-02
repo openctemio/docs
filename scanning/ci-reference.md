@@ -366,8 +366,29 @@ failed ([Upload existing reports](ci-upload.md)).
 | `POST /api/v1/ci/runs/{id}/results` | run token | Upload one report: CTIS, SARIF 2.1.0, or a format the platform's importers read ([Ingesting results](../api/ingest.md)). Answers `202` with an `upload_id`; the platform applies the report in the background. `429 INGEST_QUEUE_FULL` and `Retry-After` when the organization's queue is full |
 | `GET /api/v1/ci/runs/{id}/results/{report_id}?wait=10` | run token | The upload's outcome: `queued`, `processing`, `applied` (counts and the results already decided, `known`) or `failed` (a fixed `error_code`). `wait` is at most 10 seconds |
 | `POST /api/v1/ci/runs/{id}/baseline-diff` | run token | Split a list of fingerprints into new and already open on the repository's default branch (for inline notes on new findings) |
-| `POST /api/v1/ci/runs/{id}/evaluate` | run token | Ask for the verdict (the first verdict is final). Waits up to 10 seconds for the run's uploads, then answers `503 INGEST_PENDING` with `Retry-After` while one is still being applied; an upload that could not be applied fails the run (`upload_not_applied`) |
+| `POST /api/v1/ci/runs/{id}/evaluate` | run token | Ask for the verdict (the first verdict is final). Waits up to 10 seconds for the run's uploads, then answers `503 INGEST_PENDING` with `Retry-After` while one is still being applied; an upload that could not be applied fails the run (`upload_not_applied`). `markdown` holds the verdict as text for a pull request comment or a job summary |
 | `/api/v1/ci/trust-configs`, `/gate-policies`, `/gate-overrides`, `/coverage`, `/pipelines`, `/runs`, `/settings` | console session, `scans:ci:*` | What the console's CI/CD page does |
+
+### Why a run closed no finding
+
+`close_refusal` in `GET /api/v1/ci/runs` and `GET /api/v1/ci/runs/{id}` says why a judged run closed
+no finding. The run and the repository's CI/CD card show the same reason with what to do next.
+
+| Code | The run closes nothing because |
+|---|---|
+| `not_verified` | it did not exchange a token that a trust configuration admits |
+| `not_a_push` | it is a pull or merge request or a fork, or it names no branch |
+| `no_pipeline` | it belongs to no pipeline |
+| `branch_not_counting` | its branch is neither the default branch nor protected |
+| `no_one_default_branch` | the repository has no default branch, or several |
+| `scan_failures` | a scanner failed |
+| `uploads_not_applied` | an accepted upload was not applied |
+| `no_reports` | it has no applied report, or names no tool |
+| `coverage_gap` | a report was not explicitly full, or dropped an item |
+| `findings_over_cap` | it reported more findings than a run records |
+| `lookup_failed` | the platform could not read what it needs to decide |
+
+Runs judged before v0.38.7 show no reason.
 
 ### Waiting for uploads
 

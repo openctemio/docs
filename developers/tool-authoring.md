@@ -206,7 +206,7 @@ Annotations:
 
 | Annotation | Meaning |
 |---|---|
-| `x-octm-scope` | `sensor` (default): only the sensor's **Tool settings** may set the key. `scan`: a scan or a workflow step may also set it, only lower for a common option. Give every key a standard param maps to `scan`. |
+| `x-octm-scope` | `sensor` (default): only the sensor's tool settings may set the key. `scan`: a scan or a workflow step may also set it, only lower for a common option. Give every key a standard param maps to `scan`. |
 | `x-octm-common` | The key is one of the common tool options below. Its type must match and its bounds may only narrow the common ones. Top-level keys only. |
 | `x-octm-tier` | The safety class of a non-default value: `T0` safe, `T1` more load or reach on the target, `T2` dangerous. A dangerous option keeps its default until the organization allows dangerous options. |
 | `x-octm-flag` | The tool's native flag (`-rate-limit`), shown next to the value. The argv is still built from typed values. |
@@ -423,7 +423,7 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools
 - The directory and its files must be owned by root or the sensor user, not writable by others,
   and not symbolic links. The descriptor needs a `run` section.
 - A descriptor that fails a check is skipped and never runs; the sensor reports it on its
-  **Setup & health** checklist (`adapter_refused`).
+  setup checklist (`adapter_refused`).
 - A tool whose name a tool of the sensor already has is not loaded.
 - The sensor-local policy still applies: its `tools.allow` list, target ranges and rate cap.
 - The program must be able to run on the sensor host. The published container image has no
@@ -451,7 +451,7 @@ flowchart LR
    class, tier, network class, consumed and produced types, implemented capabilities, and the
    whole descriptor in canonical JSON (up to 64 KiB). The platform keeps a descriptor only when it
    hashes to the digest, is a tool contract v1 object and holds no control characters.
-2. **The sensor shows it.** Open the sensor (**Discovery > Sensors**), tab **Manifest**: each tool
+2. **The sensor shows it.** Open the sensor (**Discovery > Sensors**), tab **Technical**: each tool
    with its version, capabilities, a **Tool contract** line (class, tier, network class) with the
    descriptor digest to copy, and its options, with the common ones tagged and the risky ones
    marked. Anything the platform ignored is listed with the reason, for example "not a valid tool
@@ -474,7 +474,7 @@ flowchart LR
    capability, so the sensor checks the output against it. The tool's availability follows the
    sensors that report it, like any catalog tool ([Tools and capabilities](../scanning/tools.md)).
 5. **Settings are delivered in the signed job.** Administrators set the tool's options per sensor
-   on the sensor's **Tool settings** tab, a form built from the settings schema. The platform
+   on the sensor's **Technical** tab, a form built from the settings schema. The platform
    validates the values when they are saved. When the sensor claims a job, the platform puts the
    values into the job's payload (`settings_layers.sensor`) before it signs the job, so the
    signature covers them. The sensor checks the signature, then resolves the values layer by
@@ -494,7 +494,7 @@ Nothing is needed to add the tool to the catalog. To run scans with it:
   sensor must be **Trusted** and its grant's highest tier must be T2: **Widen sensor grants**
   (`sensors:grant:widen`) on the sensor ([Grants and trust](../sensors/pairing.md#grants-and-trust)).
 - **Scope.** Targets need scope that allows T2 probes ([Scope](../scanning/scope.md)).
-- **Settings.** Review the tool's options on the sensor's **Tool settings** tab.
+- **Settings.** Review the tool's options on the sensor's **Technical** tab.
 - **Switch off.** To stop using the tool, switch it off under **Settings > Tools and sensors > Tools**.
 
 ## What the runtime guarantees

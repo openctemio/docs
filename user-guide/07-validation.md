@@ -99,7 +99,7 @@ Re-runs use only safe templates: templates tagged `dos`, `fuzz`, `intrusive` or
 loopback, cloud-metadata or other blocked internal addresses unless the operator
 allows it. Sensors that have nuclei and accept commands offer this re-run.
 
-To confirm a fix, use **Retest now** on the finding (nuclei findings; needs the
+To confirm a fix, use **Retest** on the finding (nuclei findings; needs the
 verify permission). A retest proves reachability with its own probe and then
 settles the finding: fixed, still vulnerable, regression (reopened) or
 inconclusive. A confirmed fix marks the finding **Not reproducible**. The
@@ -175,15 +175,15 @@ person must resolve it, and their status menu offers **Resolved**.
 
 In the status menu a move you cannot make shows a lock and the reason under it
 (for example "Needs proof: a passing retest, or the checklist completed by another
-person"). The **Check reachability** button (needs the verify permission) appears
-only where a reachability check can run.
+person"). **Check reachability** in the three-dot menu of the finding (needs the verify permission)
+appears only where a reachability check can run.
 
 ### Retest checks: retest findings that have no template
 
 A finding that no scanner template can re-run (a manual or bug-bounty finding,
 a web issue from a pentest report, a DAST finding) can get a **retest check**:
 someone on the security team reads the finding and attaches the check that
-reproduces it. **Retest now** and the automatic proof of fix then run that check.
+reproduces it. **Retest** and the automatic proof of fix then run that check.
 
 Open the finding, then **Add check** on the **Retest** row of **Proof of fix**
 (an attached check is edited from **Details**, **Edit check**):
@@ -229,7 +229,7 @@ to be approved for sensors, the check also waits for that approval.
 
 A retest with a check needs an organization sensor whose version runs delivered
 checks (it reports the capability `retest-templates:nuclei`); shared sensors
-never run organization checks. Without one, **Retest now** is not offered and
+never run organization checks. Without one, **Retest** is not offered and
 the reason is shown.
 
 Permission: attaching, changing and removing a check needs

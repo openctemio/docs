@@ -192,7 +192,11 @@ The same server can be written into a project's `.mcp.json` file:
 
 ### One Claude Code, several organizations
 
-A connection belongs to one organization. To work in two, add OpenCTEM twice, each time under its own name:
+A connection belongs to one organization. To work in two, add OpenCTEM twice. Each organization has an address of its own:
+**Connect an app** lets you choose the organization and shows its address and commands. With an organization's own address
+there is nothing to choose on the sign-in page.
+
+The shared address works too. Add it once for each organization, each time under its own name:
 
 ```bash
 claude mcp add-json --scope user openctem-first '{"type":"http","url":"https://openctem.example.com/api/v1/mcp","oauth":{"scopes":"mcp:read mcp:write"}}'
@@ -662,7 +666,7 @@ On the **Policy** tab, **Save changes** saves the whole form. It applies to exis
 |---|---|---|---|
 | **Access** | **AI assistants** | Off: no application or API key can use the MCP server, and existing connections stop working. | On |
 | **What assistants may do** | **Read** | The kinds of access a member can let an assistant have: findings, assets, attack paths, compliance, pentest, the scope check, remediation tasks and **Read what you may read yourself**. While that last one is ticked, the narrower ones are ticked and locked; to allow single parts only, untick it. Unticking one removes it from new consent screens (shown as **(not allowed by your organization)**) and from existing connections. At least one must stay ticked. | All read access |
-| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (unless the policy was saved with fewer) |
+| **What assistants may do** | **Change** | The kinds of change a member can let an assistant make: comments, proposals, pentest drafts, **Comment, report fixes, send requests**, **Work on findings for you** and **Make changes you may make yourself**. A wide kind also allows the narrower ones inside it: to stop everyday work, untick **Make changes you may make yourself** too. A policy that was saved with fewer does not get a new kind by itself: tick it. Each member allows it when connecting, and it never exceeds that member's own rights. Untick all of them to allow reading only. | On (unless the policy was saved with fewer) |
 | **Limits** | **Connections last (days)** | How long until a person must approve the application again, 1 to 90. | 90 |
 | **Limits** | **Highest TLP sent to AI applications** | Pentest campaigns above this TLP level are never sent: the tools and prompts refuse them and campaign lists leave them out. A campaign lead can also exclude one campaign with **Keep this campaign away from AI assistants** on its Engagement card. | TLP:AMBER |
 | **Limits** | **Require proof of possession (DPoP)** | Applications must sign every request with their own key, so a copied token is useless. Applications without DPoP support can no longer connect, and existing connections without it stop working. API keys are not covered: the page says so and offers to turn them off. | Off |
@@ -689,6 +693,9 @@ through an AI. A change needs an administrator and holds from the next call. A c
 upgrade keeps its meaning.
 
 The default also applies to connections made before the upgrade, unless the organization or the person asks to be asked.
+
+**Change limits** on the same page sets how many findings one application may change for one person: changes to findings an
+hour (default no limit), fix reports and re-checks an hour (default 1,000) and all changes in a day (default 50,000).
 
 
 ### Details and evidence of findings
@@ -827,7 +834,8 @@ persuaded, so use the assistant in a way that limits the damage.
 | `429 Rate limit exceeded for this connection` | A connection is limited to 3600 requests per hour and 60 at once. One person also has 3600 per hour over all their connections. | Wait; reduce automated polling. |
 | `403 AI_ACCESS_REQUIRED` | The person behind the connection or key is not on the list of who can use AI. | An owner or administrator adds them under **Settings > AI > Who can use AI**. No new sign-in is needed. |
 | `ai_act_off` | Your organization does not let AI do this. | Do it in OpenCTEM, or ask an administrator about **When AI has to ask**. |
-| `rate_limited` on a change | The application made 100 changes in an hour or 500 in a day for you. | Wait for the time the answer names. |
+| `rate_limited` on a change | The application reached a [change limit](#when-ai-has-to-ask) of your organization. | Wait for the time the answer names, or ask an administrator about the limit. |
+| `evidence_first` on a false positive | The application did not read the evidence of the finding. | Nothing: it reads the evidence and asks again. |
 | "The user has this right; only this connection does not carry it" | You may do it, the application may not. | Do it in OpenCTEM, or [connect the application again](#connected-with-v0381-or-older) and [allow more](#how-much-it-may-do). |
 | "The user does not have this right" | Your role does not allow it. | Ask an administrator for the right. Connecting again changes nothing. |
 | "Their organization does not let AI applications use it" | The policy leaves this access out. | Do it in OpenCTEM, or ask an administrator to tick it under Policy > **What assistants may do**. |
@@ -875,14 +883,13 @@ For security reviewers.
   once (replay cache), and a stolen token alone is useless. **Require proof of possession (DPoP)**
   makes this mandatory for the organization; bearer-only clients are then refused at token issue and
   at refresh, and existing bearer grants stop working.
-- **Writes.** Six tools change something, each behind an access the policy allows or not. An
+- **Writes.** The [tools that change something](../api/mcp.md) each sit behind an access the policy allows or not. An
   organization that never narrowed the policy allows every access, and an application gets one only when it
-  asks and the person allows it. `add_finding_comment` adds a comment; `report_fix` marks findings as fix applied and
-  `update_findings` confirms one finding or starts work on it; `propose_finding_status` and `withdraw_request` file and take back a request that another person
-  decides; `draft_pentest_finding` saves a draft that another campaign member confirms. None of them closes a finding or
-  changes its severity. A change is made at once unless the person or the organization asked to be asked. A
-  confirmation is bound to the connection, the tool and the exact arguments and is used once; it waits 15 minutes for the
-  person's answer, and the application then has 5 minutes to carry it out. API keys change nothing.
+  asks and the person allows it. Every change follows the person's own rights, their data scope and the organization's
+  approval rules, as in the web app. A change is made at once unless the person or the organization asked to be asked;
+  marking duplicates always asks, because it cannot be undone. A confirmation is bound to the connection, the tool and the
+  exact arguments, is used once and waits 15 minutes for the person's answer. Changes made at once can be taken back within
+  30 days. API keys change nothing.
 - **Network and abuse controls.** The browser-origin guard, the organization's IP allowlist and a
   per-address rate limit run before authentication; each connection is limited to 3600 requests per
   hour, and so is each person over all their connections. List tools return at most 100 rows per page and say whether there are more (`has_more`,

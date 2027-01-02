@@ -7,7 +7,7 @@ nav_order: 7.7
 # Upgrade, back up and remove a sensor
 {: .no_toc }
 
-See how it works: [Sensor upgrade](../how-it-works/sensors/upgrade.md), [Disable, revoke and delete a sensor](../how-it-works/sensors/revoke.md).
+See how it works: [Sensor upgrade](../how-it-works/sensors/upgrade.md), [Pause, remove and delete a sensor](../how-it-works/sensors/revoke.md).
 
 Everything a sensor keeps is on one volume at `/var/lib/openctem`: its
 identity (`state/`), the results the platform has not accepted yet
@@ -252,7 +252,7 @@ docker logs openctem-sensor 2>&1 | grep -E 'Identity:|Tool network:|Transport:|P
 - A sensor that bound its own key and upgraded to v0.41.1 or later logs
   `Job signer pinned on first use` once.
 
-The sensor page's **Manifest** tab shows what the sensor registered (build,
+The sensor's **Technical** tab shows what the sensor registered (build,
 resources, concurrency, its tools with what they consume and produce) and the
 history of earlier manifests. Items the platform did not accept are listed under
 **The platform ignored N items**, each with its reason: not in the tool catalog,
@@ -360,8 +360,8 @@ decisions are in the audit log.
 
 ## Remove a sensor
 
-1. In the console, open the sensor and choose **Revoke access** in its **⋯** menu. Its key stops working
-   at its next request.
+1. In the console, open the sensor and choose **Remove** in its **⋯** menu. Its key stops working
+   at its next request. Its findings and history stay.
 2. On the host, remove the container (or the Deployment, or the service) and
    the volume:
 
@@ -378,8 +378,8 @@ decisions are in the audit log.
    still a credential.
 
 To take a sensor out of service for a while without losing it, use
-**Disable** (in the sensor's **⋯** menu; **Enable** undoes it): it keeps heartbeating, logs `paused by platform` and takes no
-jobs until it is enabled again.
+**Pause** (in the sensor's **⋯** menu; **Resume** undoes it). The jobs it holds finish and their results are accepted, and
+it takes no new job. An end time resumes it by itself.
 
 ## Is this sensor healthy?
 

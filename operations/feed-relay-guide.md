@@ -19,7 +19,8 @@ heartbeat. If its token expired more than 24 hours before that, tick it under **
 
 {: .note }
 **Docker Compose, v0.38.6 only:** `./openctem relay-command` ends with "Address already in use" while OpenCTEM is running.
-Use [this command](#compose-relay-command) in its place in every recipe below.
+[v0.38.7](upgrade.md#from-v0386-to-v0387) fixes it. On v0.38.6 use [this command](#compose-relay-command) in its place in
+every recipe below.
 
 | Your situation | Recipe |
 |---|---|
@@ -101,7 +102,7 @@ open port.
    #   Feed relay: on, origins https://github.com/...
    ```
 
-5. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+5. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -113,7 +114,7 @@ open port.
 
 **Undo.** In **Feed delivery** select **Switch to direct now**. On the relay host run
 `cd ~/openctem-relay && docker compose -p openctem-relay down -v`, then delete that folder. In
-**Sensors and scanning > Platform sensors** choose **Retire** for the relay.
+**Scanning > Platform sensors** choose **Retire** for the relay.
 
 ## 2. Another machine, Docker Compose
 {: #another-machine-compose }
@@ -178,7 +179,7 @@ open port.
    #   Feed relay: on, origins https://github.com/...
    ```
 
-5. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+5. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -190,7 +191,7 @@ open port.
 
 **Undo.** In **Feed delivery** select **Switch to direct now**. On the relay host run
 `cd ~/openctem-relay && docker compose -p openctem-relay down -v`, then delete that folder. In
-**Sensors and scanning > Platform sensors** choose **Retire** for the relay.
+**Scanning > Platform sensors** choose **Retire** for the relay.
 
 ## 3. On the platform server
 {: #same-server }
@@ -260,7 +261,7 @@ The relay container opens HTTPS 443 to `github.com`, `release-assets.githubuserc
 
 **Then, for both:**
 
-1. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+1. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -331,7 +332,7 @@ The relay pod opens HTTPS 443 to `github.com`, `release-assets.githubusercontent
    #   Feed relay: on, origins https://github.com/...
    ```
 
-5. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+5. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -342,7 +343,7 @@ The relay pod opens HTTPS 443 to `github.com`, `release-assets.githubusercontent
    import** shows a time and the **Vulnerability bundles** card says **Up to date**.
 
 **Undo.** In **Feed delivery** select **Switch to direct now**, set `sensor.enabled: false`, run the
-upgrade again, and choose **Retire** for the relay in **Sensors and scanning > Platform sensors**.
+upgrade again, and choose **Retire** for the relay in **Scanning > Platform sensors**.
 The chart keeps the sensor's volume; delete it when you no longer need that identity.
 
 ## 5. Relay behind a proxy
@@ -410,7 +411,7 @@ flowchart TD
    #   Feed relay: on, origins https://github.com/...
    ```
 
-7. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+7. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -424,7 +425,7 @@ flowchart TD
 
 **Undo.** In **Feed delivery** select **Switch to direct now**. On the relay host run
 `cd ~/openctem-relay && docker compose -p openctem-relay down -v`, then delete that folder. In
-**Sensors and scanning > Platform sensors** choose **Retire** for the relay.
+**Scanning > Platform sensors** choose **Retire** for the relay.
 
 ## 6. Private certificate
 {: #private-certificate }
@@ -492,7 +493,7 @@ that one. Follow [recipe 2](#another-machine-compose). The relay's log also says
    `cd ~/openctem-relay && docker compose -p openctem-relay up -d --force-recreate`. The token is
    not used up by this error.
 
-6. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+6. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -504,7 +505,7 @@ that one. Follow [recipe 2](#another-machine-compose). The relay's log also says
 
 **Undo.** In **Feed delivery** select **Switch to direct now**. On the relay host run
 `cd ~/openctem-relay && docker compose -p openctem-relay down -v`, then delete that folder. In
-**Sensors and scanning > Platform sensors** choose **Retire** for the relay.
+**Scanning > Platform sensors** choose **Retire** for the relay.
 
 ## 7. Use a sensor you have
 {: #existing-sensor }
@@ -518,13 +519,13 @@ reaches GitHub, for example the bundled sensor of the Docker Compose install.
 
 1. Allow the sensor's machine to open HTTPS 443 to `github.com`,
    `release-assets.githubusercontent.com` and `objects.githubusercontent.com`.
-2. In the platform console, open **Sensors and scanning > Threat intelligence > Feed delivery** and choose **Relay: platform sensors bring the feeds**.
+2. In the platform console, open **Scanning > Vulnerability data > Feed delivery** and choose **Relay: platform sensors bring the feeds**.
 3. Look for the sensor in the list:
 
    | What you see | What to do |
    |---|---|
    | It is under **Relay sensors (one to three)** | Tick it. |
-   | "not active. Enable it on the Sensors page." | **Resume** it in **Sensors and scanning > Platform sensors**. A retired sensor cannot come back. |
+   | "not active. Enable it on the Sensors page." | **Resume** it in **Scanning > Platform sensors**. A retired sensor cannot come back. |
    | "its release is too old. Upgrade it to ... or later." | Update the sensor. |
    | "it has no pinned job-signing key. ..." | Set `SENSOR_JOB_SIGNING_ROOT` or `SENSOR_JOB_SIGNING_KEYS` on its host, or add a relay with recipe 1 or 2: the printed block carries the key. |
    | "the feed relay is turned off on its host (SENSOR_FEED_RELAY=0). ..." | Remove that setting and restart the sensor. |
@@ -571,7 +572,7 @@ Each relay host needs the same connections as in [recipe 1](#another-machine-kit
    docker compose -p openctem-relay logs relay-sensor
    ```
 
-4. In the platform console, open **Sensors and scanning > Threat intelligence > Feed delivery**. Within a few minutes both relays are listed as
+4. In the platform console, open **Scanning > Vulnerability data > Feed delivery**. Within a few minutes both relays are listed as
    **Online**. The second one is ticked by itself.
 
 There is no order to set. Either relay takes the next round. If one stops in the middle of a round,
@@ -610,7 +611,7 @@ block again does not help.
    docker compose -p openctem-relay logs --since 5m relay-sensor
    ```
 
-4. **In the platform console,** open **Sensors and scanning > Threat intelligence > Feed delivery**.
+4. **In the platform console,** open **Scanning > Vulnerability data > Feed delivery**.
    - It shows **Relay** and your relay as **Online**: go to the next step.
    - It shows **Direct** and "A relay sensor is ready": choose **Relay: platform sensors bring the
      feeds**. Your relay is already ticked. Select **Save**, confirm **Receive feeds through the
@@ -643,7 +644,7 @@ as in step 2 of that recipe, and run `./install.sh` again.
    cd ~ && rm -r ~/openctem-relay
    ```
 
-4. In **Sensors and scanning > Platform sensors** choose **Retire** for the old relay. This cannot be
+4. In **Scanning > Platform sensors** choose **Retire** for the old relay. This cannot be
    undone.
 
 Keep this order. A retired relay is no longer in the list, so you cannot untick it. If that has
@@ -670,7 +671,7 @@ arrives.
 
 ## Check it at any time
 
-**In the platform console,** **Sensors and scanning > Threat intelligence > Feed delivery**:
+**In the platform console,** **Scanning > Vulnerability data > Feed delivery**:
 
 | Field | Healthy |
 |---|---|

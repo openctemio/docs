@@ -35,8 +35,8 @@ Every organization has six system roles. They cannot be edited or deleted.
 |---|---|---|---|
 | Owner (`owner`) | 100 | yes | Everything, including deleting the organization, approving SSO changes, minting SCIM tokens, changing administrators and transferring ownership. |
 | Administrator (`admin`) | 80 | yes | Everything an owner can do except the owner-only actions. |
-| Remediation lead (`fix_lead`) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
-| Remediator (`fixer`) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
+| Remediation lead (`remediation_lead`) | team role | no | A Remediator who also assigns findings and plans remediation tasks. |
+| Remediator (`remediator`) | team role | no | Reads findings, assets, components, vulnerabilities, tasks and SLA in their data scope; comments; starts and claims their own fix; asks for a false positive or a risk acceptance. Never closes, verifies, dismisses, re-scores, assigns or deletes; no scans, sensors, integrations, members or settings. |
 | Member (`member`) | 50 | no (data scope applies) | Day-to-day work: read and write assets, findings, scans and scope; no deletes, no member or role management, no sensor, secret store or content management, no audit log. |
 | Viewer (`viewer`) | 20 | no (data scope applies) | Read-only, without the audit log, the secret store or assignment rules. Every new member (invitation, SSO or SCIM) starts here. |
 
@@ -45,7 +45,9 @@ display and sort order.
 
 The API, SCIM and the sign-in settings use the key.
 
-The Remediator used to be called Fixer and the Remediation lead Fix lead. Older audit log entries keep the old names.
+The Remediator used to be called Fixer and the Remediation lead Fix lead, with the keys `fixer` and `fix_lead`. Requests
+may still send the old keys. Audit log entries written before v0.38.7 keep them, so a search needs both. A new custom role
+cannot take the name or key of a built-in role.
 
 Beyond the built-in roles, the
 [role templates](authorization/roles-matrix.md) are starting points for custom roles.
@@ -86,7 +88,7 @@ leaked passwords**. See [Credential leaks](../user-guide/04-discovery.md#credent
 
 ## AI answers
 
-Whoever may open a finding reads what the AI wrote about it. `ai_triage:read` opens what was sent to the model
+Whoever may open a finding reads what the AI wrote about it. `ai:runs:read` opens what was sent to the model
 and what it cost. A client of a pentest campaign gets no AI answers.
 
 ## Custom roles
@@ -203,10 +205,10 @@ acceptance without the right to edit findings; `findings:write` includes it. The
 | Compliance | `compliance:frameworks:read`; `compliance:assessments:read/write`; `compliance:mappings:read/write` |
 | Reports, threat intel | `reports:read/write/manage`; `threat_intel:read/write` |
 | CTEM | `ctem:cycles`, `ctem:attacker_profiles`, `ctem:business_services`, `ctem:compensating_controls`, `ctem:priority_rules`, `ctem:verification_checklists` (each read and write) |
-| AI triage | `ai_triage:read`, `ai_triage:trigger` |
-| AI work | `ai_work:take` (let an AI agent the person connected take work) |
-| AI knowledge | `ai_knowledge:read`, `ai_knowledge:manage` |
-| AI care | `ai_settings:read`, `ai_settings:limit`, `ai_access:manage`, `ai_connections:manage` |
+| AI triage | `ai:runs:read`, `ai:work:assign` |
+| AI work | `ai:work:assign_own` (let an AI agent the person connected take work) |
+| AI knowledge | `ai:knowledge:read`, `ai:knowledge:manage` |
+| AI care | `ai:settings:read`, `ai:settings:limit`, `ai:access:manage`, `ai:connections:manage` |
 
 `*` stands for the read, write and delete actions of that resource. Outside AI apps (MCP) have their own
 access settings (**Settings > AI > Outside AI apps (MCP)**); see [MCP](../api/mcp.md). The authoritative list is
@@ -321,10 +323,27 @@ application, an AI agent, an API key and a service account never have one.
 
 | Permission | Lets a person |
 |---|---|
-| `ai_settings:read` | See how AI is set up, its limits and queue, and the rules for outside AI applications. Never the provider's key. |
-| `ai_settings:limit` | Pause AI in one press, turn parts off, lower limits and take back what was allowed. Turning on or raising stays with owners and administrators; others get `403 AI_LOOSENING_ADMIN`. |
-| `ai_access:manage` | Choose [who can use AI](../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai), at most at their own level, and not their own entry or that of an owner or administrator. |
-| `ai_connections:manage` | See, narrow and end people's AI connections, and stop details for them. |
+| `ai:settings:read` | See how AI is set up, its limits and queue, and the rules for outside AI applications. Never the provider's key. |
+| `ai:settings:limit` | Pause AI in one press, turn parts off, lower limits and take back what was allowed. Turning on or raising stays with owners and administrators; others get `403 AI_LOOSENING_ADMIN`. |
+| `ai:access:manage` | Choose [who can use AI](../user-guide/12-connect-an-ai-assistant.md#before-the-first-connection-who-can-use-ai), at most at their own level, and not their own entry or that of an owner or administrator. |
+| `ai:connections:manage` | See, narrow and end people's AI connections, and stop details for them. |
+
+### AI permission names
+
+v0.38.7 gave the AI permissions names that start with `ai:`. The old names are still accepted everywhere, and nobody gains
+or loses a right. A script that compares names in an answer needs the new ones.
+
+| Old name | New name |
+|---|---|
+| `ai_triage:trigger` | `ai:work:assign` |
+| `ai_work:take` | `ai:work:assign_own` |
+| `ai_triage:read` | `ai:runs:read` |
+| `ai_knowledge:read` | `ai:knowledge:read` |
+| `ai_knowledge:manage` | `ai:knowledge:manage` |
+| `ai_settings:read` | `ai:settings:read` |
+| `ai_settings:limit` | `ai:settings:limit` |
+| `ai_access:manage` | `ai:access:manage` |
+| `ai_connections:manage` | `ai:connections:manage` |
 
 Turning AI on, providers, masking and allowing data stay with owners and administrators. A save of the automatic triage,
 use cases or assistant settings over somebody else's change answers `409`: reload and save again.

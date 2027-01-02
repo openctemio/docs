@@ -1,18 +1,19 @@
 ---
-title: Disable, revoke and delete a sensor
+title: Pause, remove and delete a sensor
 parent: Sensor flows
 grand_parent: How it works
 nav_order: 7
-description: What happens to a sensor's work and keys when an administrator disables, revokes or deletes it, and what the sensor does next.
+description: What happens to a sensor's work and keys when an administrator pauses, removes or deletes it, and what the sensor does next.
 ---
 
-# Disable, revoke and delete a sensor
+# Pause, remove and delete a sensor
 {: .no_toc }
 
 An administrator stops a sensor from the menu of its sheet under
-**Discovery > Sensors**. **Disable** pauses it and can be undone. **Revoke
-access** is final: the sensor can no longer authenticate. **Delete** removes
-the sensor's record. Use revoke when a host or key may be compromised.
+**Discovery > Sensors**. **Pause** keeps its running work and can be undone.
+**Remove** is final: its key is cancelled at once, its findings and history stay.
+**Delete for good** removes the record of a removed sensor. Use **Remove** when a
+host or key may be compromised. In the API, remove is called revoke.
 
 1. TOC
 {:toc}
@@ -30,7 +31,7 @@ sequenceDiagram
     box Your network
     participant S as Sensor
     end
-    A->>P: Revoke access (sensor write or revoke permission)
+    A->>P: Remove (sensor write or revoke permission)
     P->>P: status revoked, every signing key revoked
     P->>Q: jobs the sensor held: routed work back to the queue, the rest failed
     P-->>S: an open gRPC control stream is closed
@@ -39,8 +40,9 @@ sequenceDiagram
     S->>S: stop claiming, log "pair again", retry slower up to every 10 minutes
 ```
 
-1. Revoke marks the sensor revoked and revokes all its signing keys. Revoked
-   is final: the sensor cannot be enabled again.
+1. Remove marks the sensor revoked and revokes all its signing keys. Revoked
+   is final: the sensor cannot be resumed. It leaves the list, every total and
+   every limit; the status filter **Removed** shows it, with when and by whom.
 2. Jobs the sensor held are taken back. Work that may run on another sensor
    returns to the queue; the rest fails with the reason.
 3. The sensor's next request is refused with the same answer an unknown key
@@ -51,29 +53,30 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    Active --> Disabled: Disable
-    Disabled --> Active: Enable
-    Active --> Revoked: Revoke access
-    Disabled --> Revoked: Revoke access
-    Active --> Deleted: Delete, re-authenticate
-    Disabled --> Deleted: Delete, re-authenticate
-    Revoked --> Deleted: Delete, re-authenticate
+    Active --> Paused: Pause
+    Paused --> Active: Resume, or the end time
+    Active --> Removed: Remove
+    Paused --> Removed: Remove
+    Removed --> Deleted: Delete for good, re-authenticate
     Deleted --> [*]
 ```
 
 | Action | Its jobs | Its keys | The sensor |
 |---|---|---|---|
-| Disable | Released: routed work re-queued, the rest failed | Kept | Heartbeat answered with pause, no work |
-| Revoke access | Released the same way | All revoked | Refused on every request, final |
-| Delete | Not released at once: they wait for their lease to end | Removed with the record | Refused on every request |
+| Pause | Running jobs finish and their results are accepted; no new job | Kept | Heartbeat goes on, no new work |
+| Remove | Released: routed work re-queued, the rest failed | All revoked | Refused on every request, final |
+| Delete for good | Released the same way | Removed with the record | Refused on every request |
+| Disable (API only) | Released the same way | Kept | Heartbeat answered with pause, no work |
 | Revoke one key | Not released at once | That key only | Refused when it signs with that key |
+
+A pause may have an end time, when the sensor resumes by itself, and a reason.
+While the only sensor of a scan is paused, the scan says so.
 
 ## When something fails
 
 | What happens | What you see | What to do |
 |---|---|---|
-| You deleted a sensor that still held jobs | The jobs stay running until their lease ends, then go back to the queue | Nothing, or revoke before you delete to release them at once. |
-| You need the sensor back after a revoke | **Enable** is refused | Pair it again as a new sensor. |
+| You need the sensor back after you removed it | It cannot be resumed | Pair it again as a new sensor. |
 | The sensor still runs on the host | Its log repeats that the key was revoked | Stop it and remove its data volume. |
 
 ## Security

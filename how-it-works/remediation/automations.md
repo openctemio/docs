@@ -116,7 +116,7 @@ flowchart TD
   (for a manual run, the person who starts it) is a member of the campaign or an
   administrator. A notification step never sends a pentest finding to a channel, as
   ticket steps already do not: the step shows as refused, in the preview too.
-- **Run AI triage** needs the owner of the automation to hold `ai_triage:trigger`
+- **Run AI triage** needs the owner of the automation to hold `ai:work:assign`
   and `findings:write`, to stand on the list **Who can use AI**, and to have the
   finding in their data scope.
   Automations together ask the AI about one finding at most 3 times a day; a person

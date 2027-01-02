@@ -52,7 +52,7 @@ sequenceDiagram
 ```
 
 1. The sign-up policy decides who may register. It is set by a platform
-   administrator under **Settings > Sign-in and sign-up > Sign-up** and
+   administrator under **Settings > Sign-up** and
    cannot go above the installation's own limit. An address whose domain
    must sign in with its organization's single sign-on is refused.
 2. The answer is the same whether the email is new or already has an

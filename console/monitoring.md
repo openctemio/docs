@@ -7,7 +7,7 @@ nav_order: 5
 # Console monitoring
 {: .no_toc }
 
-The **Monitoring** group of the [platform console](index.md): is the installation
+Two pages of the **System** group of the [platform console](index.md): is the installation
 healthy, and is it current. Both pages are read-only for every console role;
 backup, restore and upgrade run from the deployment kit on the host
 ([Backup and restore](../operations/backup-restore.md),
@@ -18,9 +18,10 @@ backup, restore and upgrade run from the deployment kit on the host
 
 ---
 
-## Health
+## System health
+{: #health }
 
-**Health** (`/health`) shows the state of the installation as the API sees it, in one page.
+**System health** (`/health`) shows the state of the installation as the API sees it, in one page.
 
 ![The Health page: the Summary, Queues and sensors and Background jobs tabs, with the Services, Storage, Backup and Certificates, schema and version sections]({{ site.baseurl }}/assets/images/console/health.png)
 *Figure: Monitoring, Health.*

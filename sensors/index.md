@@ -171,7 +171,7 @@ Check three things:
 | Look for | Good | If not |
 |---|---|---|
 | `Tool network:` | `confined` | `Warning: tool network not confined`: the seccomp profile is missing or the host blocks user namespaces. See [Tool confinement](security.md#tool-confinement). |
-| `Preflight:` | `0 failed` | Open the sensor's **Setup & health** in the console; each problem has its fix ([Setup check reference](troubleshooting.md#setup-check-reference)). |
+| `Preflight:` | `0 failed` | Open the sensor's **Overview** in the console; each problem has its fix ([Setup check reference](troubleshooting.md#setup-check-reference)). |
 | `Transport:` | `grpc`, `https` or `v2` | An error after `Transport:`: see [Troubleshooting](troubleshooting.md#transport). |
 
 In the console, **Discovery > Sensors** lists it as `online`. Its detail
@@ -188,7 +188,7 @@ sheet shows **Transport:** and, when it is not gRPC, the reason in plain words
 
 All three transports run every scan; gRPC only delivers jobs faster. Platform
 admins see which transport the platform offers, and why gRPC is not offered,
-on Monitoring > Health ([What the platform offers](transport.md#what-the-platform-offers)).
+on System > System health ([What the platform offers](transport.md#what-the-platform-offers)).
 
 ### 5. Let it run active scans
 

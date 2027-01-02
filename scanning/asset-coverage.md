@@ -38,6 +38,8 @@ The platform operator can turn the loop off for the whole installation
 | Domain | Active subdomain enumeration (`enumerate.subdomains`) | every 7 days | a scope entry covers it |
 | Domain | DNS resolution, e-mail security posture | daily | |
 | Domain | Registration lookup (RDAP) | every 7 days | |
+| Root domain | Port scan (top 1,000 ports) | every 7 days | it resolves |
+| Root domain | HTTP probe | every 3 days | as for a subdomain |
 | Subdomain | DNS resolution, dangling DNS check | daily | |
 | Subdomain | Port scan (top 1,000 ports) | every 7 days | it resolves |
 | Subdomain | HTTP probe | every 3 days | it resolves, and an address it resolves to may carry a web service, a web origin of it was seen, or its ports are not known yet |

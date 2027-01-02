@@ -18,8 +18,8 @@ people decide. It is for a large import, where asking one finding at a time take
 
 | Task | Permissions |
 |---|---|
-| Read a check | `findings:read` and `ai_triage:read` |
-| Start, judge, pause, continue, stop | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
+| Read a check | `findings:read` and `ai:runs:read` |
+| Start, judge, pause, continue, stop | `findings:write`, `findings:bulk_update` and `ai:work:assign` |
 | Decide a group | the two read permissions and `findings:bulk_update`; dismissing also needs `findings:write`, confirming `findings:status` |
 | Take over a check | an administrator with the permissions to start one |
 | Export the answers | the read permissions and `findings:export` |

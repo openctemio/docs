@@ -36,9 +36,10 @@ Common rules:
 
 ---
 
-## Configuration
+## All settings
+{: #configuration }
 
-**Configuration** lists every operator setting of the installation in groups
+**All settings** lists every operator setting of the installation in groups
 (Instance, Sign-up and sign-in, E-mail, Scanning, Storage, AI, Platform console,
 Audit, Alerts, Software updates). For each one it shows:
 
@@ -60,9 +61,10 @@ organization exists**, and never changes afterwards; set it before you create th
 first organization if you run in more than one region. `DEPLOYMENT_REGION` on the
 server locks it.
 
-## Keys and trust
+## Keys and certificates
+{: #keys-and-trust }
 
-**Keys and trust** (in the **General** group) lists the installation's keys,
+**Keys and certificates** lists the installation's keys,
 certificates and signature roots in one place, read-only: the job signer's keys and root, the
 sensor CA, the platform CA, the pairing, content and template signing keys, the organizations'
 SAML certificates, the encryption and fingerprint keys and the keys derived from the encryption
@@ -216,6 +218,14 @@ Opening sign-up needs a second super admin's approval
 not changed. Organizations created by self-service sign-up start with the
 [Limits](#limits) below.
 
+## Sign-in of organizations
+{: #organization-sign-in }
+
+**Settings > Sign-in** decides whether organization owners may
+[set up their own Microsoft or Google Workspace sign-in](../identity/organization-prepares-its-sign-in.md). After an
+upgrade the page asks the question once and nothing changes until you answer. While it is off, owners see their settings
+but cannot change them, and a sign-in that is on stays on.
+
 ## Social login
 
 **Social login** configures the Google, GitHub and Microsoft buttons
@@ -321,9 +331,10 @@ security mail always uses this deployment's server. See
 There are no `SMTP_*` environment variables (except `SMTP_BASE_URL`); a headless install stores the first setting with `bootstrap-admin` and
 `BOOTSTRAP_SMTP_*`.
 
-## Legal
+## Legal and contact
+{: #legal }
 
-**Legal** sets what visitors see before they sign in: the terms and privacy links
+**Legal and contact** sets what visitors see before they sign in: the terms and privacy links
 of the sign-in and sign-up pages, whether the built-in legal pages are served and
 their values (organization, service, contact, address, jurisdiction, effective
 date), and the `/.well-known/security.txt` contact and policy. Empty fields use the
@@ -346,22 +357,23 @@ Only a platform owner changes it (permission `platform.settings.mfa`), with a fr
 code and a reason (`GET`/`PUT /api/v1/admin/settings/auth-mfa`). Lowering the floor
 asks for confirmation, because organizations that do not require two-factor
 themselves stop asking for it at once. Every change applies at once, is audited as
-critical and is sent to every administrator. The **Configuration** overview links
+critical and is sent to every administrator. The **All settings** overview links
 both this and the organization mail setting to their pages. See
 [The platform two-factor floor](../identity/two-factor.md#the-platform-two-factor-floor).
 
 ## Leaked credentials
 
-**Leaked credentials** (**Organizations** section of the rail) is the platform default for whether the
+**Leaked credentials** is the platform default for whether the
 values of leaked secrets are kept; each organization can choose for itself in its
 own Settings. Changing it needs a super admin with a fresh confirmation and a
 reason. While it is unset, values are kept on a self-managed install and not kept
 on a managed service (`MANAGED_SERVICE`). Turning it off keeps only the masked
 form, the type and the fingerprint of new imports; values already kept stay.
 
-## Announcements
+## Maintenance notices
+{: #announcements }
 
-**Announcements** (in the **Customers** group of the sidebar) publishes a one-line notice (**Information**, **Maintenance** or
+**Maintenance notices** (in the **Customers** group of the sidebar) publishes a one-line notice (**Information**, **Maintenance** or
 **Warning**, with an optional start and end) that every signed-in user sees as a
 banner while it is active. Publishing or ending one needs an operations admin, a
 confirmation and a reason.
@@ -442,7 +454,7 @@ every administrator is told.
 
 ## AI applications
 
-**AI applications** (in the **Security and audit** group of the sidebar) lists every MCP client known to the platform (published
+**AI applications** lists every MCP client known to the platform (published
 metadata, registered by an organization, or self-registered and unverified) with
 its active connections and the number of organizations using it, counts only. An
 application that publishes its own metadata appears only after someone approves

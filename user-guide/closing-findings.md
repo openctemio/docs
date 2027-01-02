@@ -251,6 +251,14 @@ finding's host:
   100, and more than half of the tool's open findings on those assets), nothing
   closes: every candidate is proposed in **Ready to close** instead.
 
+- **Every tool that reported it.** When several tools report the same problem, it is one finding. It closes only when
+  every tool that reported it no longer does, in whichever order they stop. The finding page shows for each source
+  whether it still sees the finding. When the tools that still run no longer see it and the others have not run on
+  the asset for 30 days, it goes to **Ready to close**; it never closes by itself.
+- **Seen again after closing.** When an automatic close was undone in the last 30 days, a scan that does not report the
+  finding no longer closes it, unless the scan says that the check ran and got an answer.
+- **Held findings** (**Held for a check**) never close by an automatic rule.
+
 - **Repository scans ran the same rules**. When a tool's rules or
   version changed since a code finding was last reported, a CI run or sensor scan
   that no longer reports it leaves it open, marks it **Not seen recently** and
@@ -288,6 +296,9 @@ Retests also need evidence that survives a second look:
 
 - A CDN or WAF challenge or block at the finding's endpoint is
   `edge_blocked`, not a fix.
+- A retest answered with a refusal (a 4xx status) can be a block and not a fix. It waits in
+  **Ready to close** for a person, also in auto mode. An exposed page that now answers 404 or 410
+  closes as before.
 - A retest of a finding that a scan sighted again after the check ran is
   recorded inconclusive (`seen_after_check`), and the finding stays open.
 - A retest answered by a redirect to another page (a login) is inconclusive
@@ -365,6 +376,9 @@ the findings. A **Do not scan** exclusion leaves findings open. See
   that caused it.
 
 ## On a finding
+
+When scans no longer find a finding, its page says so at the top: how many scans, for how long, and how often it came
+back. A person who may verify findings closes it or keeps it open there.
 
 The **Proof of fix** block of a finding has a **Covered scan** row. It says why a
 scan will or will not close this finding, for example:

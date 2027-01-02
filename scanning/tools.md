@@ -74,7 +74,7 @@ version refreshes them. Nothing in the platform has to change.
 - It grants nothing. Such a tool is **unverified** and runs as T2
   (intrusive): only on a Trusted sensor whose grant allows T2, and only on
   targets whose scope allows T2.
-- Each sensor's **Manifest** tab shows the tool's contract and options, and
+- Each sensor's **Technical** tab shows the tool's contract and options, and
   lists anything the platform ignored with the reason.
 
 ## Availability
@@ -139,7 +139,7 @@ layers, and a scan may only lower them:
    (`sensors:write`) change them. The page lists the sensors whose tool
    version refuses a default, because their scan jobs of that tool fail.
    Shared platform sensors never use these defaults.
-2. **Per sensor**: **Discovery > Sensors**, the sensor's **Tool settings**
+2. **Per sensor**: **Discovery > Sensors**, the sensor's **Technical**
    tab overrides any option for that sensor.
 
 The order is the tool's own default, then the organization defaults, then the
