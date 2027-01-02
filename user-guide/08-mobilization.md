@@ -170,6 +170,29 @@ the permission to mark findings fixed. Members who see only part of the
 organization see a task through their own findings and cannot change a task
 that has findings outside their access.
 
+### Tasks over the API
+
+`GET /api/v1/remediation/tasks` takes:
+
+- `view`: `decide` (open, nobody assigned; needs `findings:remediation:write`), `doing` (open, assigned)
+  or `done`;
+- `sort=urgency`, the default with `view`: priority, then exploited, then the deadline. `why_urgent` on a
+  row says why it stands above the next one (needs `findings:read`);
+- `unassigned=true`, `overdue=true` and `source` (finding sources, comma-separated; needs
+  `findings:read`);
+- `search`, which also finds a task by file path, CVE id and asset name when you may read findings.
+
+`POST /api/v1/remediation/tasks/bulk` (`findings:remediation:write`) changes 1 to 200 tasks:
+
+```json
+{"tasks": [{"id": "<task id>", "version": 3}], "assignee_user_id": "<user id>", "deadline": "2027-02-01T00:00:00Z"}
+```
+
+It can set `assignee_user_id`, `assignee_group_id`, `deadline`, `hold` and `note`. Each task is changed on
+its own and has its own result, so some can change while others answer, for example, `version_conflict`.
+A new owner gets one notice for the whole change. When the new owner cannot see some of the findings, the
+answer is `422` and nothing changes, unless you send `confirm_owner_access` and hold `findings:assign`.
+
 ### People on a task
 
 A task's detail page has the same **People** section as a finding: its owner, its

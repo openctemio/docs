@@ -62,12 +62,11 @@ key you confirm once. `$INV` is your inventory.
    `-e SENSOR_EDGE_MAILBOXES=/etc/openctem/edge/mailboxes.json -v /etc/openctem/edge:/etc/openctem/edge:ro`
    (or set `edge_relay_sensor_container` and `edge_relay_restart_sensor: true`).
 
-4. **Create the link** with mailbox name `edge`
+4. **Create the link** with mailbox name `edge` and transport `tunnel`
    ([Create the link](index.md#create-the-link)). Copy the `pairing_code`.
 5. **Edge host** once more with `-e edge_pair_code=XXXX-XXXX-XXXX-XXXX`. It
    pairs, prints the 12-digit check, and starts the edge.
-6. Compare the check with the link's `check`, and approve the link only when
-   they match.
+6. Approve the link with the check the edge host printed.
 
 Keep the copied values in each host's inventory variables so later runs need
 no `-e`.

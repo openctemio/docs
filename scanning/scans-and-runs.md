@@ -597,6 +597,21 @@ recorded". When too many lookups run at once the page waits and asks again; the 
 API: `GET /api/v1/scan-runs/{id}/log` and
 `GET /api/v1/scan-runs/lookup?q=&from=&to=`.
 
+### Why this was allowed
+
+Each run records the decision on its targets when it is created. **Why this was
+allowed** on the run page shows the totals first: in scope by an entry or a
+letter of authorization, not decided, excluded or refused. The rules, the names
+and who approved each rule open on demand. Names of assets outside your data
+scope are left out and counted.
+
+Checks made later, when each job is sent, and targets found during the run are
+not in this record. An older run shows what its scope snapshot holds.
+
+API: `GET /api/v1/scan-runs/{id}/scope-decisions` (`scans:read`, and
+`scope:read` or `programs:read`). `status` is `recorded`, `partial` (an older
+run), `missing` (the record could not be stored) or `none`.
+
 ### Cancel a run
 
 **Cancel run** on the run page or in the run's panel in the Runs list, or
@@ -614,7 +629,7 @@ Sensors send results as CTIS 2.0 reports bound to their task. The platform
 accepts a report only from the sensor that holds the task's current lease,
 for that task's tool and targets, and only with the asset types the tool is
 declared to produce. Out-of-contract assets are, by default, held in the
-sensor results quarantine for review instead of applied. A quarantined report is marked accepted only once it has been applied; an accept or discard while it applies answers `409`. Findings and assets then appear under **Findings**, **Assets** and
+sensor results quarantine for review instead of applied. A quarantined report is marked accepted only once it has been applied; an accept or discard while it applies answers `409`. An accept that answers `409 HELD_RESULT_STORED_NOT_CLOSED` did store the report: accept it again to close the item, and nothing is stored twice. In `GET /api/v1/sensors/quarantined-results`, `applied` (`no`, `possibly` or `yes`) says whether the content is stored. Findings and assets then appear under **Findings**, **Assets** and
 **Attack surface**, with the scan run as their source.
 
 A finding that a later scan no longer sees can close only when that scan

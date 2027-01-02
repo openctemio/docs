@@ -14,6 +14,8 @@ description: Run attack-surface scanning on a host outside your network and brin
 > sensor) and OpenCTEM v0.31.0 or later. The kit's edge plays refuse to run
 > with an older sensor. The sensor bundled with OpenCTEM v0.32.0 and later is
 > new enough.
+> The relay sensor needs v0.47.1 or later: an older one does not report the
+> `edge_sync` tool, so the platform does not accept it as the relay.
 > The web console has no page for external scanning yet: you create and
 > approve the link through the API ([Create the link](#create-the-link)).
 
@@ -95,26 +97,46 @@ to confirm your identity again when your organization requires it.
 
    ```http
    POST /api/v1/integrations/edge-links
-   {"name": "public-edge", "mailbox": "edge", "relay_sensor_id": "<relay sensor id>"}
+   {"name": "public-edge", "mailbox": "edge", "relay_sensor_id": "<relay sensor id>", "transport": "bucket"}
    ```
 
-   `mailbox` is the mailbox name in the relay sensor's mailbox file (`edge` by
-   default). The answer holds `install_command` and `pairing_code`. They are
-   shown once; the code works once and expires at `expires_at` (30 minutes).
-2. Run the command on the edge host (each mailbox page has the kit command
-   and the one-line `docker run`). The edge host prints a **12-digit check**.
-3. Read the link with `GET /api/v1/integrations/edge-links/{id}`. When
-   `status` is `awaiting_approval`, `check` holds the check of the edge that
-   answered. Compare the two digit by digit.
-4. Only when they match, approve:
+   - `mailbox` is the mailbox name in the relay sensor's mailbox file (`edge`
+     by default).
+   - `relay_sensor_id` is a sensor of your organization that can carry the
+     results. `GET /api/v1/integrations/edge-links/relays` lists your sensors:
+     `usable` says whether each can, and `missing` what it lacks (`not_active`,
+     `no_grant`: its access does not allow `collector:edge_sync`, `no_tool`: it
+     does not report the `edge_sync` tool).
+   - `transport` is `bucket` (the default), `tunnel`, `public` or `folder`.
+     `public` also needs `allowed_addresses`: the 1 to 16 addresses or ranges
+     the relay connects from.
+
+   The answer holds `pairing_code`, `install_command` (it starts the edge) and
+   `commands`: every step for this mailbox, each with its `host` (the relay's or
+   the edge's), a `title` and the `text` to run or add to a file. They are shown
+   once; the code works once and expires at `expires_at` (30 minutes).
+2. Run the commands on the two hosts, or use the kit (see the page of your
+   mailbox). The edge host prints a **12-digit check**
+   (`docker logs openctem-edge`).
+3. Wait until `GET /api/v1/integrations/edge-links/{id}` shows the `status`
+   `awaiting_approval`. The API does not return the check: read it on the edge
+   host itself.
+4. Within 24 hours, approve with the digits the edge host printed:
 
    ```http
    POST /api/v1/integrations/edge-links/{id}/approve
    {"check": "<the 12 digits>"}
    ```
 
-   A different check is refused. The first scope document goes out and the
-   edge starts.
+   When they match, the first scope document goes out and the edge starts.
+   A wrong check is refused (`400 EDGE_CHECK_MISMATCH`), counted and audited.
+   The fifth wrong one ends the pairing and deletes its keys
+   (`409 EDGE_PAIRING_ENDED`): create the link again.
+
+{: .note }
+> **Changed in v0.38.7:** the link no longer has a `check` field. A script that
+> read it and sent it back to `approve` stops working: take the digits from the
+> edge host's log.
 
 `GET /api/v1/integrations/edge-links` lists your links with their `status`
 (`pairing`, `awaiting_approval`, `active`, `revoking`, `revoked` or
@@ -155,16 +177,17 @@ holds ciphertext only. It can delay or drop objects; the platform notices a
 gap and the link's `behind` shows the delay.
 
 **Pairing.** Each side makes its own keys. There is no shared secret and no
-bearer token. The 12-digit check you compare protects against someone
-answering the code in place of your edge.
+bearer token. The 12-digit check you type from the edge host protects against
+someone answering the code in place of your edge.
 
 ## Troubleshooting
 
 | What you see | What to do |
 |---|---|
 | The edge prints `no pairing offer for this code in the mailbox yet` | The relay sensor puts the offer in the mailbox within a few minutes of creating the link. Check that the relay sensor runs with its mailbox file and the same mailbox name, bucket and prefix as the edge. If 30 minutes passed, create the link again for a new code. |
-| The edge waits with `waiting for the first scope document` | Approve the link after comparing the check ([Create the link](#create-the-link)). |
-| The two checks differ | Do not approve. Revoke the pending link, and check who else could have run the code. |
+| The edge waits with `waiting for the first scope document` | Approve the link with the check the edge printed ([Create the link](#create-the-link)). |
+| `EDGE_CHECK_MISMATCH` although you typed the digits of the edge host | Another host may have answered the code. Revoke the pending link, and check who else could have run the code. |
+| `EDGE_RELAY_UNUSABLE` | The sensor cannot be the relay: `GET /api/v1/integrations/edge-links/relays` says what it lacks. |
 | The link stays `pairing` for long | The edge has not written its first answer: see its log (`docker logs openctem-edge`) and the relay sensor's log. |
 | The link's `behind` grows | Results are late: the mailbox, the tunnel or the edge host is down, or the relay sensor is offline. |
 | The link's `last_error` says the signature is not valid | Something in the mailbox was not signed by the paired edge. Revoke the link, check the edge host, and pair again. |

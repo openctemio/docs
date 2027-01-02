@@ -100,6 +100,13 @@ curl -H "Authorization: Bearer $OPENCTEM_API_KEY" \
   "https://openctem.example.com/api/v1/findings?asset_type=repository"
 ```
 
+`seen_from_outside=true` keeps the findings a sensor on the internet reported. `false` is everything else,
+also what is not known ([Say where a sensor stands](../sensors/pairing.md#say-where-a-sensor-stands)).
+
+`last_change` on a finding says when a person, an AI agent or the platform last changed it, who did, and
+the status or severity before and after. `updated_at` changes with every rescan, so it does not say that.
+A finding whose timeline records no change has no `last_change`, and neither has a campaign finding.
+
 With `count=capped`, `GET /api/v1/findings` and `POST /api/v1/findings/search` stop counting at 10,000 and answer
 faster: `total` is then at most 10,000, and `total_capped` says that more findings match.
 
@@ -193,13 +200,13 @@ is something to add.
 
 | Status | When | Common codes |
 |---|---|---|
-| `400` | malformed input | `BAD_REQUEST`, `INVALID_FILTER`, `INVALID_INCLUDE`, `TOO_MANY_IDS` |
+| `400` | malformed input, or a custom role named like a built-in one | `BAD_REQUEST`, `ROLE_NAME_RESERVED`, `INVALID_FILTER`, `INVALID_INCLUDE`, `TOO_MANY_IDS` |
 | `401` | not authenticated, or the credential is invalid, expired or revoked | `UNAUTHORIZED` |
 | `403` | authenticated but not allowed; module turned off for the organization; an API key on a route it may not use | `FORBIDDEN`, `MODULE_NOT_ENABLED`, `APPROVAL_REQUIRED`, `STEP_UP_REQUIRED`, `IP_NOT_ALLOWED` |
 | `404` | does not exist, **or** outside your organization or data scope | `NOT_FOUND` |
-| `409` | state conflict, or a value that must be unique is taken | `CONFLICT`, `ORGANIZATION_URL_NOT_AVAILABLE` |
+| `409` | state conflict, a value that must be unique is taken, or a finding would become the duplicate of a less severe one (`POST /api/v1/findings/{id}/duplicates`) | `CONFLICT`, `ORGANIZATION_URL_NOT_AVAILABLE` |
 | `422` | semantically invalid | `VALIDATION_FAILED`, `UNPROCESSABLE_ENTITY` |
-| `429` | rate limited (see `Retry-After`) | `RATE_LIMIT_EXCEEDED` |
+| `429` | rate limited (see `Retry-After`), or a finding was re-checked in the last 10 minutes or 3 checks of its asset are running (`POST /api/v1/findings/{id}/validate`) | `RATE_LIMIT_EXCEEDED` |
 | `500` | server error (details are logged, never returned) | `INTERNAL_ERROR` |
 | `502`, `503` | an upstream service failed, or the API is not ready | `UPSTREAM_ERROR`, `SERVICE_UNAVAILABLE` |
 

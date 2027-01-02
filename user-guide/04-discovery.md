@@ -872,6 +872,10 @@ page:
   end is gone are left out and counted, and people who left or are suspended do not
   get access back. A member with a limited data scope can restore only what they
   deleted themselves.
+- `POST /api/v1/assets/bulk/status` and `POST /api/v1/assets/{id}/activate`, `/deactivate` and
+  `/archive` (`assets:write`) take an optional `reason` of at most 500 characters. The history of each
+  changed asset keeps it, with who made the change.
+- To add many assets from a file, use the API: [Import assets from CSV](../api/ingest.md#import-assets-from-csv).
 
 The add and edit form sets the type's fields, the **Criticality**, **Zone**,
 **Exposure**, the **Business impact (CIA)** ratings (see

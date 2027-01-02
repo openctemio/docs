@@ -243,7 +243,8 @@ instead of at its 5-minute safety poll.
   the view is audited and rate-limited. Results and findings are never shown.
 
 API: `GET /api/v1/admin/shared-sensors` (fleet), `/queue`, `/jobs`,
-`POST /api/v1/admin/shared-sensors/{sensor_id}/disable`, `/enable`, `/revoke`
+`POST /api/v1/admin/shared-sensors/{sensor_id}/disable` (pause), `/enable`
+(resume), `/revoke`, `/position`
 and `POST /api/v1/admin/shared-sensors/enrollment-tokens`.
 
 ## Instance scan zones

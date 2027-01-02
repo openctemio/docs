@@ -357,7 +357,8 @@ delete the old one.
 When you approve a sensor you say where it stands: **inside the network** (chosen already) or **on the internet**. Each
 source of a finding then shows from where it scanned, and the findings list can be filtered by what was seen from the
 internet. For a sensor you already have, open it and choose **Set where it stands**; until then it is not known, which never
-counts as seen from the internet. API: `PUT /api/v1/sensors/{id}/position`.
+counts as seen from the internet. API: `PUT /api/v1/sensors/{id}/position` with
+`{"position": "inside"}` or `"outside"`.
 
 ## Revoke a sensor or a key
 
@@ -475,6 +476,17 @@ the Helm chart pairs by default and can use a key; see
 | `GET` / `PUT /api/v1/sensors/{id}/grant`, `GET /api/v1/sensors/grant-profiles` | `sensors:read` / narrow or widen |
 | `GET` / `PUT /api/v1/sensors/identity-policy` | `sensors:read` / narrow or widen |
 | `GET /api/v1/sensors/{id}/keys`, `POST /api/v1/sensors/{id}/keys/{key_id}/revoke` | `sensors:read` / `sensors:write` or `sensors:revoke` |
+| `GET /api/v1/sensors` (leaves removed sensors out unless you send `status=revoked`) | `sensors:read` |
+| `POST /api/v1/sensors/{id}/pause` (body, both optional: `until`, the time it resumes by itself, and `reason`, at most 200 characters), `POST /api/v1/sensors/{id}/resume` | `sensors:write` |
+| `PUT /api/v1/sensors/{id}/position` (body `position`: `inside` or `outside`) | `sensors:write` |
+
+In the sensor list, `display_state` is what the console shows (`working`, `needs_attention`, `offline`,
+`paused`, `connecting` or `removed`), `top_reason` is the one reason beside it, and `can_scan` says
+whether the sensor takes and runs a scan now.
+
+`POST /api/v1/sensors/{id}/disable` stays in the API and stops a sensor at once: its jobs are taken back.
+To let running jobs finish, use `pause`. With `DELETE /api/v1/sensors/{id}?require_removed=true` only a
+sensor that was removed (revoked) before is deleted for good.
 
 {: .note }
 **Upgrade note for API clients that approve pairings.** Send `fingerprint`

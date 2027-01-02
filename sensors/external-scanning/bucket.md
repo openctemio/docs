@@ -137,8 +137,8 @@ The relay refuses to start when the file or a key file can be read by others.
 
 ## 3. Create the link
 
-Create the link with mailbox name `edge` ([Create the link](index.md#create-the-link)) and copy
-the `install_command` and `pairing_code` it returns.
+Create the link with mailbox name `edge` and transport `bucket`
+([Create the link](index.md#create-the-link)), and copy the `commands` and the `pairing_code` it returns.
 
 ## 4. The edge host
 
@@ -166,10 +166,10 @@ docker run -d --name openctem-edge --restart unless-stopped --read-only --tmpfs 
 `latest` in production. Block every inbound port on the edge host except SSH
 from your administrators.
 
-## 5. Compare and approve
+## 5. Approve
 
-Compare the 12-digit check printed on the edge host with the link's `check`.
-Only when they match, approve the link ([Create the link](index.md#create-the-link)).
+Approve the link with the 12-digit check the edge host printed
+([Create the link](index.md#create-the-link)).
 
 ## Troubleshooting
 

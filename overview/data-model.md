@@ -116,7 +116,7 @@ erDiagram
         uuid source_asset_id FK
         uuid target_asset_id FK
         string relationship_type
-        string discovery_method "automatic, imported, manual, inferred"
+        string discovery_method "set by the platform"
         string confidence
         timestamp last_verified
     }

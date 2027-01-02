@@ -472,6 +472,9 @@ assets** decides what it gets:
 | **Low-impact (default)** | On your own sensors, and on every sensor of a platform you host yourself: the same as **Full**. On the platform sensors of the hosted service, low-impact active checks: the tools naabu, httpx, nuclei, dnsx, tlsx, subfinder, rdap and asn; the ports 21, 22, 25, 53, 80, 110, 143, 443, 465, 587, 993, 995, 3306, 3389, 5432, 8080 and 8443; at most 10 requests per second and 2 at a time; HTTP requests to `/` and `/.well-known/` only; nuclei templates tagged `tech` or `exposure` at severity info. Never custom templates, callbacks (interactsh) or top-ports lists, and never an intrusive (T2) job. When a sensor claims a job beyond this profile, the platform fits the job to it or refuses it with `low_impact`. |
 | **Full** | The scan's own intensity. |
 
+`GET /api/v1/scope/settings` says what applies now in `not_decided_scans`: `own_sensors` (`off` or
+`full`) and, on the hosted service, `platform_sensors` (`off`, `low_impact` or `full`).
+
 **Platform guardrails** keep an unclassified asset passive in Low-impact and
 Full alike (refusal `guardrailed`); no organization setting turns them off:
 
@@ -644,7 +647,8 @@ whether it is allowed, why not, and what would fix it. Every refusal on any
 path carries the same codes.
 
 - A target no entry covers is shown as **Not decided**, with what it gets
-  under the organization's setting, not as refused.
+  under the organization's setting, not as refused. Its `via.kind` is
+  `undecided`.
 - A person who may read scope but not run scans gets the scope answer only:
   no name is resolved and no address is shown.
 - Checks are limited per person and per organization (30 and 120 a minute);

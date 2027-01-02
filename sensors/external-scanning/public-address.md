@@ -60,11 +60,11 @@ connects from (the play refuses to open the port without it, and refuses
      -e edge_relay_outbox_host=198.51.100.20 -e edge_relay_outbox_server_cert=<certificate>
    ```
 
-4. **Create the link** with mailbox name `edge`
+4. **Create the link** with mailbox name `edge`, transport `public` and your
+   relay's range in `allowed_addresses`
    ([Create the link](index.md#create-the-link)). Copy the `pairing_code`.
-5. **Edge host** once more with `-e edge_pair_code=XXXX-XXXX-XXXX-XXXX`;
-   compare the 12-digit check with the link's `check`, and approve the link
-   only when they match.
+5. **Edge host** once more with `-e edge_pair_code=XXXX-XXXX-XXXX-XXXX`, then
+   approve the link with the 12-digit check it printed.
 
 ## By hand
 
