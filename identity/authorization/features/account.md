@@ -70,6 +70,7 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/auth/step-up` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | POST | `/api/v1/auth/token` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
 | POST | `/api/v1/auth/verify-email` | no permission: public auth flow / self-scoped (login, register, oauth, sso, saml, logout) | system: authentication flows |  | see Requires |
+| POST | `/api/v1/me/2fa/email-code` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | POST | `/api/v1/me/2fa/replacement/complete` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | POST | `/api/v1/me/2fa/replacement/start` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets |  | see Requires |
 | DELETE | `/api/v1/me/account` | no permission: self-scoped: /me/* reads the caller's own perms/modules/roles | system: the caller's own permissions, groups and assets | yes | see Requires |
@@ -101,6 +102,17 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/notifications/read-all` | no permission: tenant+user-scoped in handler | scoped: per-recipient scope on finding and asset notices |  | see Requires |
 | GET | `/api/v1/notifications/unread-count` | no permission: tenant+user-scoped in handler | scoped: per-recipient scope on finding and asset notices |  | see Requires |
 | PATCH | `/api/v1/notifications/{id}/read` | no permission: tenant+user-scoped in handler | scoped: per-recipient scope on finding and asset notices |  | see Requires |
+| GET | `/api/v1/organization/settings/sso` | team role admin | config: organization settings |  | Owner, Administrator |
+| POST | `/api/v1/organization/settings/sso/connections/{id}/disconnect` | team role owner | config: organization settings |  | Owner |
+| GET | `/api/v1/organization/settings/sso/connections/{id}/removal` | team role owner | config: organization settings |  | Owner |
+| GET | `/api/v1/organization/settings/sso/draft-tests/{test_id}` | team role admin | config: organization settings |  | Owner, Administrator |
+| POST | `/api/v1/organization/settings/sso/drafts` | team role admin | config: organization settings | yes | Owner, Administrator |
+| DELETE | `/api/v1/organization/settings/sso/drafts/{draft_id}` | team role admin | config: organization settings | yes | Owner, Administrator |
+| PUT | `/api/v1/organization/settings/sso/drafts/{draft_id}` | team role admin | config: organization settings | yes | Owner, Administrator |
+| POST | `/api/v1/organization/settings/sso/drafts/{draft_id}/reject` | team role owner | config: organization settings | yes | Owner |
+| GET | `/api/v1/organization/settings/sso/drafts/{draft_id}/review` | team role owner | config: organization settings |  | Owner |
+| POST | `/api/v1/organization/settings/sso/drafts/{draft_id}/tests` | team role admin | config: organization settings | yes | Owner, Administrator |
+| POST | `/api/v1/organization/settings/sso/drafts/{draft_id}/turn-on` | team role owner | config: organization settings |  | Owner |
 | GET | `/api/v1/users/me` | no permission: self-scoped: acts only on the authenticated user | system: the caller's own account |  | see Requires |
 | PUT | `/api/v1/users/me` | no permission: self-scoped: acts only on the authenticated user | system: the caller's own account |  | see Requires |
 | GET | `/api/v1/users/me/2fa` | no permission: self-scoped: acts only on the authenticated user | system: the caller's own account |  | see Requires |

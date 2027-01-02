@@ -49,6 +49,8 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 | POST | `/api/v1/integrations/defectdojo/sync` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/edge-links` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, Application security engineer, CI integrator |
 | POST | `/api/v1/integrations/edge-links` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| POST | `/api/v1/integrations/edge-links/bucket-setup` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
+| GET | `/api/v1/integrations/edge-links/relays` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | GET | `/api/v1/integrations/edge-links/{id}` | `integrations:read` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator, Member, Viewer, Application security engineer, CI integrator |
 | POST | `/api/v1/integrations/edge-links/{id}/approve` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |
 | POST | `/api/v1/integrations/edge-links/{id}/revoke` | `integrations:manage` | config: integrations; delivery history is channel-manager only (L-03) |  | Owner, Administrator |

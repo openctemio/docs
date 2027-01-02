@@ -26,29 +26,29 @@ A refused permission answers 403 with `details.missing_permissions` (or `details
 
 | Feature | Modules | Routes |
 |---|---|---|
-| [Findings](features/findings.md) | `ai_triage` | 280 |
+| [Findings](features/findings.md) | `ai_triage` | 284 |
 | [Exposures and leaked credentials](features/exposures.md) | `attack_surface`, `credentials`, `exposures` | 33 |
-| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 162 |
+| [Assets and inventory](features/assets.md) | `attack_surface`, `branches`, `components`, `relationships` | 163 |
 | [Attack surface and EASM](features/attack-surface.md) | `attack_surface` | 56 |
 | [Scope](features/scope.md) | `scope_config` | 49 |
 | [Bug-bounty programs](features/programs.md) | `scope_config` | 20 |
 | [CTEM program](features/ctem-program.md) | `attacker_profiles`, `business_services`, `business_units`, `compensating_controls`, `ctem_cycles`, `threat_model` | 47 |
-| [Prioritization and SLAs](features/prioritization.md) | `priority_rules` | 14 |
-| [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 97 |
-| [Scans and workflows](features/scans.md) | `scan_workflows`, `scanner_templates`, `scans`, `template_sources` | 203 |
-| [Sensors and scan zones](features/sensors.md) |  | 120 |
+| [Prioritization and SLAs](features/prioritization.md) | `priority_rules` | 16 |
+| [Remediation and automation](features/remediation.md) | `remediation`, `workflows` | 105 |
+| [Scans and workflows](features/scans.md) | `scan_workflows`, `scanner_templates`, `scans`, `template_sources` | 204 |
+| [Sensors and scan zones](features/sensors.md) |  | 123 |
 | [CI pipelines](features/ci.md) | `scans` | 52 |
 | [Penetration testing](features/pentest.md) | `pentest` | 82 |
 | [Validation and simulation](features/validation.md) | `attack_simulation`, `control_testing` | 19 |
 | [Threat intelligence](features/threat-intel.md) | `iocs`, `threat_intel` | 25 |
 | [Compliance](features/compliance.md) | `compliance` | 12 |
 | [Dashboards and reports](features/dashboards-reports.md) | `reports` | 48 |
-| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 88 |
+| [Integrations and API keys](features/integrations.md) | `integrations`, `scans` | 90 |
 | [Members, roles and teams](features/access.md) |  | 101 |
-| [Organization settings and audit](features/organization.md) | `priority_rules` | 135 |
-| [MCP and AI clients](features/mcp.md) | `ai_triage` | 49 |
-| [Sign-in and own account](features/account.md) |  | 95 |
-| [Platform admin console](features/admin-console.md) |  | 272 |
+| [Organization settings and audit](features/organization.md) | `priority_rules` | 142 |
+| [MCP and AI clients](features/mcp.md) | `ai_triage` | 53 |
+| [Sign-in and own account](features/account.md) |  | 107 |
+| [Platform admin console](features/admin-console.md) |  | 283 |
 | [System endpoints](features/system.md) |  | 15 |
 
 ## Data scope classes

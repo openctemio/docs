@@ -31,15 +31,15 @@ Built-in roles and role templates whose permissions pass each route. Owner and a
 
 | Method | Path | Requires | Data scope | Step-up | Roles that pass |
 |---|---|---|---|---|---|
-| GET | `/api/v1/compliance/assessments` | `compliance:assessments:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
-| GET | `/api/v1/compliance/controls/{id}` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
-| POST | `/api/v1/compliance/controls/{id}/assess` | `compliance:assessments:write` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Risk approver |
+| GET | `/api/v1/compliance/assessments` | `compliance:assessments:read` | scoped: open mapped-finding counts filtered by the caller's data scope (ResolveStrict, fail closed), left out without findings:read and compliance:mappings:read |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
+| GET | `/api/v1/compliance/controls/{id}` | `compliance:frameworks:read` | scoped: open mapped-finding counts filtered by the caller's data scope (ResolveStrict, fail closed), left out without findings:read and compliance:mappings:read |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
+| POST | `/api/v1/compliance/controls/{id}/assess` | `compliance:assessments:write` | scoped: open mapped-finding counts filtered by the caller's data scope (ResolveStrict, fail closed), left out without findings:read and compliance:mappings:read |  | Owner, Administrator, Member, Risk approver |
 | GET | `/api/v1/compliance/findings/{findingId}/controls` | `compliance:mappings:read` | scoped: route guard on /compliance/findings/{id}/** |  | Owner, Administrator, Member, Viewer, Risk approver, Auditor |
 | POST | `/api/v1/compliance/findings/{findingId}/controls` | `compliance:mappings:write` | scoped: route guard on /compliance/findings/{id}/** |  | Owner, Administrator, Member, Risk approver |
 | POST | `/api/v1/compliance/findings/{findingId}/controls/auto-map` | `compliance:mappings:write` | scoped: route guard on /compliance/findings/{id}/** |  | Owner, Administrator, Member, Risk approver |
 | DELETE | `/api/v1/compliance/findings/{findingId}/controls/{mappingId}` | `compliance:mappings:write` | scoped: route guard on /compliance/findings/{id}/** |  | Owner, Administrator, Member, Risk approver |
 | GET | `/api/v1/compliance/frameworks` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
 | GET | `/api/v1/compliance/frameworks/{id}` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
-| GET | `/api/v1/compliance/frameworks/{id}/controls` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
+| GET | `/api/v1/compliance/frameworks/{id}/controls` | `compliance:frameworks:read` | scoped: open mapped-finding counts filtered by the caller's data scope (ResolveStrict, fail closed), left out without findings:read and compliance:mappings:read |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
 | GET | `/api/v1/compliance/frameworks/{id}/stats` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |
 | GET | `/api/v1/compliance/stats` | `compliance:frameworks:read` | config: framework and control catalog, assessments |  | Owner, Administrator, Member, Viewer, Risk approver, Program owner, Auditor |

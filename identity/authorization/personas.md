@@ -208,7 +208,7 @@ Schedules and runs scans and workflows on approved scope.
 - **Access:** Permanent.
 - **Must not:** change scope; manage sensors; change findings
 
-## Owners and fixers
+## Owners and remediators
 
 ### Asset or system owner
 

@@ -21,8 +21,8 @@ A person may hold several roles; their permissions are the union. Roles never de
 | **Administrator** (`admin`) | built-in | yes | Administrative access to every feature except deleting the organization; only the owner manages other administrators. Passes every permission check. |
 | **Member** (`member`) | built-in |  | Works with assets, findings, scans and remediation inside their data scope; no deletes, no administration, no change of the business unit of an asset group. |
 | **Viewer** (`viewer`) | built-in |  | Read-only access inside their data scope. New members start here unless another role is chosen. |
-| **Remediator** (`fixer`) | built-in |  | Fixes the findings of their team and those assigned to them: starts a fix, marks it applied, comments and asks security for a decision. Never closes, verifies or re-scores. |
-| **Remediation lead** (`fix_lead`) | built-in |  | A remediator who also assigns findings and plans remediation tasks inside their data scope. |
+| **Remediator** (`remediator`) | built-in |  | Fixes the findings of their team and those assigned to them: starts a fix, marks it applied, comments and asks security for a decision. Never closes, verifies or re-scores. |
+| **Remediation lead** (`remediation_lead`) | built-in |  | A remediator who also assigns findings and plans remediation tasks inside their data scope. |
 | **Security analyst** (`security-analyst`) | template |  | Triages findings and exposures, assigns them, plans remediation tasks and verifies fixes. Keeps threat intelligence and leaked credentials current. May ask for a risk to be accepted but never accepts one, and does not run scans. |
 | **Security lead** (`vulnerability-manager`) | template |  | Runs the daily work: everything a security analyst does, and assignment rules, scans, program cycles and SLA reports. Does not accept risk. |
 | **Risk approver** (`risk-approver`) | template |  | Accepts or refuses what others ask for: risk acceptance, false positives and suppression rules. Maintains compliance assessments. Cannot triage or fix a finding, so the person who asks is never the person who decides. |
@@ -55,17 +55,17 @@ A person may hold several roles; their permissions are the union. Roles never de
 
 Columns: built-in roles, then templates. Owner and administrator pass every check whatever their list says.
 
-| Permission | Description | owner | admin | member | viewer | fixer | fix_lead | security-analyst | vulnerability-manager | risk-approver | external-tester | appsec-engineer | validation-engineer | researcher | executive | program-lead | auditor | scan-operator | bounty-triager | threat-intel-analyst | detection-engineer | validation-lead | ci-integrator | sensor-operator | remediation-owner | remediation-lead |
+| Permission | Description | owner | admin | member | viewer | remediator | remediation_lead | security-analyst | vulnerability-manager | risk-approver | external-tester | appsec-engineer | validation-engineer | researcher | executive | program-lead | auditor | scan-operator | bounty-triager | threat-intel-analyst | detection-engineer | validation-lead | ci-integrator | sensor-operator | remediation-owner | remediation-lead |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `ai_access:manage` | Choose who can use AI: Put people and groups on the list of who can use AI, or take them off. Gives at most the level the person has on that list | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_connections:manage` | See and end people's AI connections: See the AI applications that members connected, end a connection or let it do less | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_knowledge:manage` | Manage AI Knowledge: Add, approve, reject, disable and delete knowledge sources and documents for AI agents | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_knowledge:read` | View AI Knowledge: View the knowledge sources AI agents may retrieve and preview what an AI agent would retrieve | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_settings:limit` | Pause AI and lower its limits: Pause AI, turn parts of it off and lower its limits. Turning on and raising stay with owners and administrators | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_settings:read` | See AI settings: See how AI is set up: provider, limits, queue and the rules for outside AI applications. Never the key of the provider | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_triage:read` | View AI Triage: View AI triage results | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_triage:trigger` | Trigger AI Triage: Run AI triage on findings | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `ai_work:take` | Give work to own AI agents: Let an AI agent the person connected themselves take the work they give it | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:access:manage` | ai:access:manage | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:connections:manage` | ai:connections:manage | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:knowledge:manage` | ai:knowledge:manage | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:knowledge:read` | ai:knowledge:read | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:runs:read` | ai:runs:read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:settings:limit` | ai:settings:limit | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:settings:read` | ai:settings:read | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:work:assign` | ai:work:assign | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ai:work:assign_own` | ai:work:assign_own | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `assets:components:read` | View Components: View software components | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | `assets:components:write` | Manage Components: Update component info | ✓ | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `assets:delete` | Delete Assets: Remove assets permanently | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
