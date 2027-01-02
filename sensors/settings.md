@@ -9,7 +9,7 @@ nav_order: 7.5
 Every environment variable the sensor reads, from the sensor's settings
 registry (the SDK settings in
 [sdk-go `docs/SETTINGS.md`](https://github.com/openctemio/sdk-go/blob/main/docs/SETTINGS.md)
-plus the sensor's own). The **Setup & health** section of a sensor shows, for
+plus the sensor's own). The **Overview** of a sensor shows, for
 each one, whether it is set and valid, never its value; a secret is only ever
 reported as present or absent. A `SENSOR_*` variable that is not listed here is
 reported as unknown (often a typo).
@@ -69,7 +69,7 @@ removed name is set, and its error names the replacement:
 | <span id="SENSOR_KEY_AUTORENEW"></span>`SENSOR_KEY_AUTORENEW` | bool |  | `auto` |  | API key auto-renewal: true, false, or unset (on when the state directory persists). |
 | <span id="SENSOR_PACING_LEVEL"></span>`SENSOR_PACING_LEVEL` | enum |  | `standard` |  | The sensor's pacing level, the most one target host gets from a job here: `gentle` (5 requests per second, 2 in flight), `standard` (20, 8) or `fast` (100, 25). A job's signed budget and the local policy's `rate.max_host_rps` and `rate.max_host_inflight` can only lower it; no job raises it. An unknown value is reported at start and the sensor runs at `gentle`. See [How hard a scan works one host](tool-settings.md#how-hard-a-scan-works-one-host). |
 | <span id="SENSOR_MAX_JOBS"></span>`SENSOR_MAX_JOBS` | int |  |  |  | Cap on concurrent jobs, 1-100. Unset: the slots follow CPU, memory and tool costs. |
-| <span id="SENSOR_JOB_ID"></span>`SENSOR_JOB_ID` | string |  |  |  | Run the one platform command with this id and exit (or `-job`; a Kubernetes Job, see [Kubernetes](deploy-kubernetes.md)). It is not in the settings registry, so **Setup & health** lists it as unknown (`config.env_unknown`); that warning is harmless here. |
+| <span id="SENSOR_JOB_ID"></span>`SENSOR_JOB_ID` | string |  |  |  | Run the one platform command with this id and exit (or `-job`; a Kubernetes Job, see [Kubernetes](deploy-kubernetes.md)). It is not in the settings registry, so the sensor's setup checks list it as unknown (`config.env_unknown`); that warning is harmless here. |
 | <span id="SENSOR_DRAIN_GRACE"></span>`SENSOR_DRAIN_GRACE` | duration |  | `30s` |  | How long running jobs may finish on shutdown. |
 | <span id="SENSOR_COMMAND_TYPES"></span>`SENSOR_COMMAND_TYPES` | list |  |  |  | The only command types the sensor accepts (comma-separated), for a worker that serves only its own command types. Every listed type needs a handler. Unset: scan, collect, health_check and every type the sensor handles. |
 | <span id="SENSOR_SCANNER_PRIORITY"></span>`SENSOR_SCANNER_PRIORITY` | enum |  | `low` |  | Priority of scanner processes. |

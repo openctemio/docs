@@ -46,23 +46,22 @@ risk score is tuned under **Settings › Findings and assets › Risk scoring**.
 |---|---|
 | **P0** Immediate | Actively exploited and reachable |
 | **P1** Urgent | High exploit probability and reachable |
-| **P2** Scheduled | Moderate risk, or compensating controls in place |
+| **P2** Scheduled | Moderate risk |
 | **P3** Track | Low risk; fix opportunistically |
 
 How the platform decides, in order (the first match wins):
 
 - **P0**: in KEV and reachable; or in KEV on a crown jewel.
-- **P1**, with no compensating control: EPSS 0.5 or more and reachable; or EPSS
+- **P1**: EPSS 0.5 or more and reachable; or EPSS
   0.1 or more, reachable, on a critical or high asset; or critical or high
   severity and reachable.
-- **P2**: compensating controls in place and a notable risk (EPSS 0.01 or more,
-  or critical or high severity); or critical or high severity but unreachable; or
+- **P2**: critical or high severity but unreachable; or
   EPSS 0.1 or more and reachable; or medium severity and reachable.
 - **P3**: everything else.
 
 CISA SSVC exploitation counts next to KEV and EPSS: `active` gets the KEV
 treatment (P0 when reachable or on a crown jewel, P1 when reachability is
-unknown, at least P1 after controls and rules), `poc` raises a P3 or P2 finding
+unknown, at least P1 after rules), `poc` raises a P3 or P2 finding
 one level, never into P0, and `none` changes nothing. The value is stored on the
 finding with its source and the publisher's date (`exploit_feed`,
 `exploit_feed_source`, `exploit_feed_at`), apart from the scanner's own
@@ -253,15 +252,15 @@ business, designate crown jewels and map assets to business units in
 
 ## Compensating controls
 
-**Compensating controls** (`/controls`) records controls that hold down the
-priority of findings on the assets they protect when a fix is not possible yet
+**Compensating controls** (`/controls`) records controls that lower the risk
+score of the assets they protect when a fix is not possible yet
 (for example a WAF rate limit in front of a vulnerable service).
 
 1. Click **New control**. Enter the **Name** (for example "WAF Rate Limiting"),
    a description, the **Control type** (Segmentation, Identity, Runtime,
    Detection or Other) and the **Risk reduction (%)** (1 to 100).
 2. **Link assets**: a control only affects the assets linked to it. Linking or
-   changing a control re-classifies the findings on those assets.
+   changing a control computes the risk score of those assets again.
    **Link findings** in the row menu names the open findings the control already
    covers.
 3. **Test** records a test result (pass, fail or partial) and updates **Last
@@ -272,11 +271,11 @@ The table shows each control's type, status, reduction, last test and result.
 Creating, testing and deleting needs the compensating-controls write permission.
 
 {: .note }
-The reduction percentage does not scale the priority class. The classifier only
-asks whether an asset has an effective control: a reachable critical finding
-moves from P1 to P2 whether the control reduces risk by 5% or 90%. The
-percentage is shown in the reason ("Compensating controls present (reduction:
-30%)") and used by the transparent score.
+**Changed in v0.38.7.** A control no longer lowers the priority of a finding or gives it more time; the finding's page
+says that a control exists. An organization that had an effective control at the upgrade keeps the old rule for 30 days:
+a finding on such an asset ranks one level lower, except a leaked secret. Owners and administrators get a notice with
+the number of findings that will move up and a reminder 7 days before the date. **Apply now** on this page ends the
+30 days early. A finding that moves up may get an earlier deadline, but none becomes overdue at once.
 
 ## Priority rules
 

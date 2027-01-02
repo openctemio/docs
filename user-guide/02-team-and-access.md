@@ -124,7 +124,7 @@ Protections:
 
 Two built-in roles are for people who fix findings, such as
 developers and system owners. Choose them like any role: for a member, in an
-invitation or in a directory group mapping. The API names them `fixer` and `fix_lead`.
+invitation or in a directory group mapping. The API names them `remediator` and `remediation_lead`.
 
 - **Remediator** sees the findings assigned to them and those on assets they or
   their team own. They comment, start a fix, mark it applied with a note, and

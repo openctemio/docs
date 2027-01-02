@@ -29,6 +29,9 @@ flowchart TD
 A directory is the system that holds your company's accounts, such as Microsoft Entra ID (used by
 Microsoft 365), Google Workspace or Okta.
 
+Your platform administrator can let organizations connect Microsoft or Google themselves:
+[Set up your organization's own sign-in](organization-prepares-its-sign-in.md).
+
 ## Choose by what you have
 
 | You have | Use | Setup |

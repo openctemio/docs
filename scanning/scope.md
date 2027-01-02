@@ -551,7 +551,7 @@ The platform operator sets these; no organization can change them.
 | Setting | Effect |
 |---|---|
 | Require a verified domain before platform sensors scan a target | Platform console, **Scanning > Platform scanning**. Off by default. On: platform sensors scan only targets at or under a verified domain of the organization, and intrusive (T2) probes need one on any sensor. Changing it needs a super administrator, a fresh authenticator code and a reason; it is audited and the other platform administrators are emailed. The environment variable `SCOPE_ACTIVE_PROOF` is retired: the API refuses to start while it is set. |
-| Scan approval policy | Platform console, **Scanning > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
+| Scan approval policy | Platform console, **Settings > Scan approval**: the platform default or a per-organization override (`tenant_controlled`, `off`, `on`, `strict`). |
 | Public suffixes | No entry may be, or wildcard, a public suffix (`*.com`, `*.co.uk`, `*.azurewebsites.net`) |
 | Government and military names | Refused. An organization that has verified such a domain (**Settings > Security > Sign-in**, section **Verified domains**, DNS proof) may add that domain and its subdomains to its own scope without a platform exception; other organizations are not affected, a lapsed proof stops lifting the rule within seconds, and the entry is audited as `government_rule_lifted_by_verified_domain` |
 | Shared provider apexes | Refused as wildcard roots (`*.amazonaws.com`); exact names under them stay allowed |

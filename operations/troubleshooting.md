@@ -132,7 +132,7 @@ every migration; elsewhere run `least-privilege-roles.sql` again with `admin_use
 | Signed out of the console after a few minutes | Console sessions end after 15 minutes without use and 8 hours at most; an administrator holds at most 3 sessions, and opening a fourth ends the oldest. | Sign in again. Page refreshes in an idle tab do not count as activity. |
 | A console change fails with `401` right after an upgrade or restart | The session-bound CSRF token no longer matches (a different `AUTH_JWT_SECRET`, or a console tab open across an upgrade). | Reload the page, or sign in again. With several API replicas every one must hold the same `AUTH_JWT_SECRET` ([Scaling](scaling.md#the-consoles-csrf-key-must-be-shared)). |
 | A console change fails with `503 AUDIT_UNAVAILABLE` | A platform administrator's write is recorded before it runs; the audit log could not be written, so nothing changed. | Check the database and the API log, then repeat the change. |
-| A console change fails with `428 SECOND_APPROVAL_REQUIRED` | The action needs a second platform owner ([four-eyes approvals](../security/hardening.md#four-eyes-approvals)). | Ask for approval in the dialog; the other platform owner approves under **Security and audit > Approvals**; then repeat the action within 24 hours. |
+| A console change fails with `428 SECOND_APPROVAL_REQUIRED` | The action needs a second platform owner ([four-eyes approvals](../security/hardening.md#four-eyes-approvals)). | Ask for approval in the dialog; the other platform owner approves under **System > Approvals**; then repeat the action within 24 hours. |
 
 ## Users see no assets or findings
 
@@ -182,7 +182,7 @@ in [Sensors: troubleshooting](../sensors/troubleshooting.md).
 "Vulnerability data has not been loaded yet", "Vulnerability data is out of date" or "The
 platform has not been able to check its vulnerability data recently": the platform does not
 receive the signed vulnerability feed (the CVE catalog, CISA KEV and EPSS). In the platform
-console, open **Sensors and scanning > Threat intelligence**:
+console, open **Scanning > Vulnerability data**:
 
 - **The server reaches the internet:** under **Feed delivery**, choose **Direct**, then **Sync now**
   on the **Vulnerability bundles** card. There is nothing to install.

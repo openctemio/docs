@@ -14,17 +14,23 @@ internet-facing assets?", "why is this finding P0?", "draft the executive summar
 campaign". What a person can ask, in everyday words, is in
 [What your AI app can do](../user-guide/what-your-ai-app-can-do.md).
 
-It reuses the same tenant-scoped read services as the REST API. Six tools change something, and none of them closes a finding or approves anything:
+It reuses the same tenant-scoped read services as the REST API. These tools change something:
 
-- `add_finding_comment` adds a comment;
+- `add_finding_comment` adds comments, and can say what the application concluded;
 - `report_fix` says that findings are fixed;
-- `update_findings` confirms one finding as real or starts work on it;
-- `propose_finding_status` files a false positive or accepted risk that another person decides;
+- `update_findings` confirms findings as real, starts work on them or assigns them;
+- `propose_finding_status` asks for a false positive or an accepted risk;
 - `withdraw_request` takes such a request back;
+- `request_severity` changes the severity of a finding;
+- `request_retest` asks for a re-check of findings;
+- `mark_duplicate` folds findings into the one they repeat, and always asks the person first;
+- `save_tasks` creates or changes remediation tasks;
+- `undo_change` takes back changes this application made;
 - `draft_pentest_finding` saves a draft that another campaign member confirms.
 
 A change is made at once unless the person or the organization asked to be asked
-([when a change waits](#when-a-change-waits)). Each runs only for a person's OAuth connection that was given its write scope; API keys cannot change
+([when a change waits](#when-a-change-waits)). Each follows the person's own rights and the organization's approval rules,
+and runs only for a person's OAuth connection that was given its write scope; API keys cannot change
 anything. By default the organization's policy lets members give write scopes; an administrator
 unticks them on the **Policy** tab.
 
@@ -41,6 +47,9 @@ Authorization: Bearer oct_...
 Content-Type: application/json
 ```
 
+- Each organization also has an address of its own, `/api/v1/mcp/o/<id>`, with its own sign-in and connection, so that one
+  application can work with several organizations side by side. A token or key of one organization is refused at the
+  address of another. Connections at the shared address above keep working.
 - Transport: MCP over HTTP, one JSON-RPC 2.0 request and one JSON response per `POST` (no
   server-sent events). Protocol revisions `2024-11-05`, `2025-06-18` and
   `2025-11-25`. `initialize` answers the one the client asks for. A later request may name it in
@@ -175,9 +184,8 @@ them to the API):
   [chooses how much](../user-guide/12-connect-an-ai-assistant.md#how-much-it-may-do) of what was asked for the
   connection gets, so read the granted scopes in the token response. `mcp:read` beside single read scopes is a choice the person
   can take away on the consent page. `mcp:work.take` is there when the person agreed to
-  [give the agent work](#the-short-list-of-tools); it opens no tool in this version. The policy compares
-  each scope by its name: a list with only a wide scope does not allow an application that asks for a
-  narrower one alone. On every request a
+  [give the agent work](#the-short-list-of-tools); it opens no tool in this version. When the policy lists a wide scope, it
+  also allows the narrower ones inside it. On every request a
   token can do at most what its scopes allow and the person still holds; suspending, blocking or
   removing the person, or the membership passing its end date, ends it at once. A password reset, a
   password change and "sign out all others" revoke the person's connections in every organization
@@ -226,8 +234,8 @@ The person-facing steps and the administrator screens are in
 
 Every tool is confined to the connection's organization; none takes an organization argument.
 Every tool carries MCP annotations: the read tools are marked `readOnlyHint: true`, so assistants that
-auto-approve read-only tools do not ask on every read. The six tools that change something are not
-read-only, so an application asks its user first. Each is
+auto-approve read-only tools do not ask on every read. The tools that change something are not
+read-only. Each is
 offered only to an OAuth connection that holds its write scope. No tool deletes. `change_with` still
 carries `destructiveHint: true`, because it can stand for any tool.
 
@@ -270,13 +278,13 @@ use. Every other tool below works as before, also when it is called by its name.
 | `list_indicators` | `matches`, `indicator_id`, `page`, `limit` (max 25) | the indicators of compromise you keep, or where they were seen | `threat_intel:read` |
 | `list_threat_actors` | `type`, `search`, `page`, `limit` | the threat groups you keep, with techniques and references | `threat_intel:read` |
 | `list_leaked_accounts` | `state`, `search`, `page`, `limit` | accounts of the organization found in leaks. Never a password, its type or where it leaked | `findings:credentials:read` |
-| `search_knowledge` | `query` (a few words, at most 200 characters) | the best passages of your organization's own knowledge | `ai_knowledge:read` |
+| `search_knowledge` | `query` (a few words, at most 200 characters) | the best passages of your organization's own knowledge | `ai:knowledge:read` |
 | `get_program_figures` | `sections` (any of `summary`, `mttr`, `velocity`, `trend`, `process`, `program`, `data_quality`), `days` (1 to 365, default 30) | the figures of the insight pages. A section that is kept for the whole organization only says so to a person who sees a part of it | `dashboard:read` |
 | `get_ai_answer` | `finding_id` | what the organization's own AI said about a finding. An opinion, not a decision; its reasons come only with [details](#details-of-a-finding) | `findings:read` |
 | `list_ai_questions` | `group` (`needs_look`, `working`, `finished`), `page`, `limit` (max 25) | the questions about findings you asked that AI | `findings:read` |
 | `list_tasks` | `assignee` (`me` by default, with your groups, or `all`), `state`, `overdue`, `search`, `page`, `limit` | remediation tasks, soonest deadline first; `hidden_findings` counts what you may not see | `findings:remediation:read` |
 | `get_task` | `task_id`, `page`, `limit` | one task with its tickets and findings | `findings:remediation:read` |
-| `get_status` | `kind` (`request` or `confirmation`), `id` | what became of a request, or of a change that waits for the person | `findings:read` |
+| `get_status` | `kind` (`request`, `confirmation` or `retest`), `id`; for `retest` up to 50 re-checks | what became of a request, of a change that waits for the person, or of re-checks: still running, fixed, still there, or not checked and why | `findings:read` |
 | `explain_finding_priority` | `finding_id` | why a finding has its priority (KEV, EPSS, reachability, severity weighting) | `findings:read` |
 | `list_finding_transitions` | `finding_id` | the status moves of a finding the caller may make, each with how (direct, approval request, duplicate picker), the inputs it needs, or the reason codes why not: `missing_permission` (the person lacks the right), also `connection_lacks_right`, `organization_limits_ai` and `only_on_the_page` (with `console_url`, the page where the person does it). The moves are in `untrusted_data.transitions` | `findings:read` |
 | `get_exposure_chains` | none | shortest attack paths from public entry points to KEV or crown-jewel assets; a chain of length 0 is an asset exposed directly, `summary.multi_hop_chains` counts the others, and `relationship_note` says when no asset relationships exist to build longer paths; steps outside the key owner's data scope come back as hidden steps without name or type | `attack_surface:paths:read` |
@@ -294,11 +302,16 @@ use. Every other tool below works as before, also when it is called by its name.
 | `list_finding_templates` | `category`, `search`, `limit` | reusable finding templates | `pentest:templates:read` |
 | `campaign_report_stats` | `campaign_id` | working counts by severity and status (drafts included), CVSS, progress | `pentest:campaigns:read` |
 | `check_scope` | `target` (domain, IP, CIDR or URL, at most 512 characters), `intensity` (`passive`, `active` default, `intrusive`), `program_id` | whether the target may be tested at that intensity: `allowed`, `passive_only` or `refused`, with reason codes and a hint (see below); not available while the scope module is off | `attack_surface:scope:read` |
-| `add_finding_comment` | `finding_id`, `content` (plain text, at most 4000 characters), `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | an internal comment ([when it asks](#adding-a-comment)) | `findings:comment` |
-| `report_fix` | `finding_ids` (1 to 200), `note` (what was changed, at most 2000 characters), `commit`, `confirmation_id` | says that findings in progress are fixed ([when it asks](#when-a-change-waits)). They stay open as `fix_applied` until the fix is checked. For findings assigned to the person or their group, or on an asset they own | `findings:fix_apply` |
-| `update_findings` | `finding_ids` (exactly one), `status` (`confirmed` or `in_progress`), `reason` (at most 1000 characters), `confirmation_id` | confirms a finding as real or starts work on it ([more](#changing-a-status)) | `findings:status`; or `findings:fix_apply` to start work on a finding of one's own. The connection needs `mcp:findings.work` or `mcp:write` |
+| `add_finding_comment` | `finding_id`, `content` (Markdown without HTML, at most 4000 characters), or `comments` (up to 50, one for each finding); `result` with `known_by` ([what the application concluded](#adding-a-comment)); `visibility` (`team` or `client`, pentest findings only), `confirmation_id` | internal comments ([when it asks](#adding-a-comment)) | `findings:comment` |
+| `report_fix` | `finding_ids` (1 to 200), `note` (what was changed, at most 2000 characters), `commit`, `confirmation_id` | says that findings in progress are fixed ([when it asks](#when-a-change-waits)). They stay open as `fix_applied` until the fix is checked. Findings that do not fit stay as they are and come back in `left_out` with the reason. For findings assigned to the person or their group, or on an asset they own | `findings:fix_apply` |
+| `update_findings` | `changes` (1 to 200), each with `finding_id` and a `status` (`confirmed` or `in_progress`), an `assignee` (`me`, `none` or `asset_owner`) or both, and a `reason` (at most 1000 characters); `confirmation_id` | confirms findings as real, starts work on them or assigns them ([more](#changing-a-status)) | `findings:status`; `findings:fix_apply` to start work on a finding of one's own; `findings:assign` to assign. The connection needs `mcp:findings.work` or `mcp:write` |
 | `withdraw_request` | `approval_id`, `confirmation_id` | takes back a pending request of the person; at once unless the person is asked ([when](#when-a-change-waits)) | `findings:write` or `findings:request` |
 | `propose_finding_status` | `finding_id`, `status` (`false_positive` or `accepted`), `closure_reason`, `justification` (at most 2000 characters), all required; `expires_at` (accepted only). `closure_reason` for `false_positive`: `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`, `inline_mitigations_already_exist`, `detection_error`, `test_or_example_code`. For `accepted`: `risk_accepted`, `compensating_control`, `wont_fix`, `no_fix_available` | an approval request in the person's name, decided by another person (see below) | `findings:write`; also `findings:request`, which the Remediator and Remediation lead roles hold |
+| `request_severity` (found with `find_tools`) | `finding_id`, `severity` (or `restore`), `reason`, `confirmation_id` | changes the severity of one finding. A raise applies; lowering waits for a second person unless the person may decide it alone | `findings:severity` |
+| `request_retest` (found with `find_tools`) | `finding_ids` (1 to 50), `confirmation_id` | asks for a re-check, as **Retest** does. A clean check can close a finding as fixed. Ask for the result with `get_status` | `findings:verify` |
+| `mark_duplicate` (found with `find_tools`) | `pairs` (1 to 50) of `finding_id` and `duplicate_of`, `confirmation_id` | folds findings into the one each repeats. It cannot be undone, so the person always confirms the list once. The finding that stays may not be less severe | `findings:triage` |
+| `save_tasks` (found with `find_tools`) | `tasks` (1 to 20), `preview`, `request_id`, `confirmation_id` | creates or changes remediation tasks. Findings already in a task or with an issue of their own are left out and named | `findings:remediation:write` and `findings:read` |
+| `undo_change` | `change_ids` (1 to 200), `confirmation_id` | takes back changes this application made at once in the last 30 days. A finding somebody changed since stays as it is | the right the change itself needs |
 | `draft_pentest_finding` | `campaign_id`, `title`, `severity`, `description` (required); `asset_id` or `affected_targets`, `steps_to_reproduce`, `request_responses` (at most 10), `cvss_vector`, `cwe_id`, `owasp_category`, impacts, `remediation_guidance`, `reference_urls` | a draft pentest finding (see below) | `pentest:findings:write` and the `pentest` module |
 
 A tool or prompt that gets an argument it does not list, `tenant_id`
@@ -327,14 +340,12 @@ A change of a connected application is made at once. It waits for the person whe
 [be asked first](../user-guide/what-your-ai-app-can-do.md#when-it-asks-you-first). This also covers connections made
 before the upgrade.
 
-A change that waits takes two calls:
-
-1. The first call returns a link to `/mcp/confirm/<id>` in OpenCTEM. The person who connected the application checks the
-   exact change there and chooses **Confirm** or **Refuse**.
-2. The second call has the same arguments plus `confirmation_id`.
+The call then returns a link to `/mcp/confirm/<id>` in OpenCTEM and says why it asks. The person who connected the
+application checks the exact change there and chooses **Confirm**, which carries it out, or **Refuse**. The application
+reads the result with `get_status`. Asking again for a change that already waits gives the same link.
 
 A confirmation is bound to the connection, the tool and the arguments and is used once. It waits 15 minutes
-for the person's answer and the application has 5 minutes after that to use it.
+for the person's answer.
 
 ### Adding a comment
 
@@ -345,18 +356,44 @@ The confirmation page shows the whole text and, as a field of its own, who can r
 be shown in full is refused. Requests, confirmations and refusals are audit-logged (`mcp_action.requested`,
 `mcp_action.confirmed`, `mcp_action.refused`).
 
-One application makes at most 100 changes an hour and 500 a day for a person, and the same
-comment sent twice within ten minutes is stored once.
+With `result` the application says what it concluded: `real`, `false_positive`, a duplicate, not enough data, a person has
+to decide, the fix holds or the fix fails. `known_by` says how it knows; real, false positive and the two about a fix need
+it. The status of the finding never follows from it. People filter the findings list by **Checked by AI**.
+
+The same comment sent twice within ten minutes is stored once.
+
+### Limits
+
+Three limits hold for each application and person; an administrator sets them
+([Change limits](../user-guide/12-connect-an-ai-assistant.md#when-ai-has-to-ask)):
+
+| Limit | Default |
+|---|---|
+| Work on findings in an hour | none |
+| Fix reports and re-checks in an hour | 1,000 |
+| All changes in a day | 50,000 |
+
+They count findings, not calls. A change the person confirms on the page does not count. A refused call says how many are
+left and when all of it fits; `about_connection` says what is left. Where changes ask first, at most 10 confirmations of
+one application wait at a time and at most 20 may stay unanswered or refused in an hour.
 
 ### Changing a status
 
-`update_findings` sets one finding to `confirmed` or `in_progress`, as the status button of the console does. It
-never closes, dismisses or reopens a finding. When the change [waits](#when-a-change-waits), the page shows the finding,
-its status before and after, the reason, what follows (linked tickets, automations) and whether it can be undone.
+`update_findings` sets findings to `confirmed` or `in_progress`, as the status button of the console does, and assigns
+them. `asset_owner` gives a finding to the person or team that owns its asset; with no owner or more than one, nobody is
+chosen and the answer says so. It never closes, dismisses or reopens a finding. When the change [waits](#when-a-change-waits), the page lists the findings with a tick box
+each, and shows for each its status before and after, the reason, what follows (linked tickets, automations) and whether it can be undone.
 
 The change is refused, and nobody is asked, when it cannot be made: the finding already has the status, is closed, the
 move does not exist from its status, or the organization asks for a longer reason. The answer then says why. Read
 `list_finding_transitions` first to see the moves.
+
+### Asking for a false positive
+
+An application that asks for `false_positive` without having read the finding's evidence on that connection gets
+`evidence_first`, with the call to make next. Where the organization lets one person decide, a false positive or accepted
+risk asked for through a connection with **Work on findings for you** or **Make changes you may make yourself** is applied at
+once in the person's name. Where a second person is required, it stays a request.
 
 ### Details of a finding
 
@@ -509,7 +546,7 @@ tokens are refused. Changing the policy, the registered applications or an acces
 | `POST /api/v1/mcp-access/my-connections/{id}/person-reach` | the connection's person | Let an older connection read what its person reads. Needs a recent sign-in |
 | `POST`, `DELETE /api/v1/mcp-access/my-connections/{id}/ask-first` | the connection's person | Make the application ask before each change, or not. Not asking needs a recent sign-in |
 | `POST /api/v1/mcp-access/my-connections/{id}/without-details`, `POST /api/v1/mcp-access/connections/{id}/without-details` | the connection's person; owner or administrator | Stop details of findings for one connection |
-| `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | `ai_connections:manage` (owners and administrators) | Every connection in the organization |
+| `GET /api/v1/mcp-access/connections`, `DELETE .../{id}` | `ai:connections:manage` (owners and administrators) | Every connection in the organization |
 | `GET /api/v1/mcp-access/confirmations/{id}`, `POST .../approve`, `POST .../deny` | the connection's person | Confirm or refuse a write action |
 | `GET /api/v1/oauth/requests/{id}`, `POST .../approve`, `POST .../deny` | any member | The consent page's own calls. The request lists `access_levels` (`all`, `findings`, `propose`, `read`) with the scopes of each, and `approve` takes `access_level` |
 | `POST /api/v1/oauth/requests/{id}/access-request` | any member | Ask administrators to approve a blocked application's publisher (5 new requests per member per day, 50 waiting per organization) |
@@ -517,5 +554,5 @@ tokens are refused. Changing the policy, the registered applications or an acces
 
 Requests, approvals and declines are audited (`mcp_access_request.created`, `.approved`, `.denied`),
 and policy changes as `mcp_settings.updated`. Platform operators see every AI application, with
-counts only, and can block one everywhere in the admin console (**Security and audit > AI applications**,
+counts only, and can block one everywhere in the admin console (**Settings > AI applications**,
 which pages and searches by host or name).

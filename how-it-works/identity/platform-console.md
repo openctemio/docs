@@ -84,7 +84,7 @@ flowchart TD
 - An installation with several platform owners can ask a second owner to approve two
   more changes: opening a private network range to the connections of every organization, and
   giving an administrator a platform role. The switch is **Networks and roles too** under
-  **Security and audit > Approvals**. It is off by default.
+  **System > Approvals**. It is off by default.
 
 ## When something fails
 

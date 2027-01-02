@@ -29,7 +29,7 @@ flowchart TD
   P --> T[("Precomputed per asset")]
   R["A reader opens the page"] --> Q["Sum only the assets<br/>the reader may see"]
   T --> Q
-  Q --> G["Score per category, capped,<br/>then grade A to F,<br/>fix plan to the next grade"]
+  Q --> G["Score per category, capped,<br/>then grade A to F,<br/>fix plan to the next grade.<br/>At most C with an open critical<br/>exposure, B with a high one"]
 ```
 
 1. The posture is rebuilt for your organization on its schedule (every 6
@@ -41,7 +41,8 @@ flowchart TD
 3. Each issue gets points by severity: critical 10, high 5, medium 2, low
    0.5. A finding whose CVE is known exploited counts double. The points of
    an asset are multiplied by its criticality: critical 2, high 1.5, medium
-   1, low 0.5.
+   1, low 0.5. Exposures that somebody is working on (in progress) count like
+   open ones.
 4. The points per asset are stored ahead of time. Nothing is computed from
    scratch when you open the page.
 5. When you open the page, the platform sums the points of the assets you
@@ -50,7 +51,10 @@ flowchart TD
    exposed services 15, misconfiguration 15, cloud storage 10, suspicious
    activity 10.
 6. The score is 100 minus the deductions: A from 90, B from 80, C from 70, D
-   from 60, F below. With no surface asset there is no grade.
+   from 60, F below. With no surface asset there is no grade. While a critical
+   exposure is open the grade is at most C (score 79), and while a high one is
+   open at most B (score 89). The page says why and links to the exposures.
+   Accepting or resolving the last one lifts the limit at once.
 7. The page also shows the fix plan to the next grade and the gain from
    fixing assets of each criticality.
 

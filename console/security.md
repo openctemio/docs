@@ -9,7 +9,7 @@ nav_order: 2
 
 See how it works: [Platform console and break-glass](../how-it-works/identity/platform-console.md).
 
-The **Security and audit** group of the [platform console](index.md): who administers the
+The pages of the **System** group of the [platform console](index.md) that are about security: who administers the
 installation, how they sign in, the second-approval rule for the most dangerous
 actions, and the record of what administrators did.
 
@@ -126,9 +126,9 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 |---|---|
 | Make a super admin, remove a super admin | [Administrators](#administrators) |
 | Reset another administrator's two-step verification | [Administrators](#administrators) |
-| Stop requiring security keys | [Admin sign-in](#admin-sign-in) |
-| Remove the administrators' identity provider, switch it off or stop requiring it | [Admin sign-in](#admin-sign-in) |
-| Give the administrators' identity provider a new issuer or client, or new trusted acr or amr values | [Admin sign-in](#admin-sign-in) |
+| Stop requiring security keys | [Administrator sign-in](#admin-sign-in) |
+| Remove the administrators' identity provider, switch it off or stop requiring it | [Administrator sign-in](#admin-sign-in) |
+| Give the administrators' identity provider a new issuer or client, or new trusted acr or amr values | [Administrator sign-in](#admin-sign-in) |
 | Open sign-up (a wider sign-up policy) | [Sign-up](settings.md#sign-up) |
 | Point platform e-mail at another mail server (host, port, connection security or SMTP user name) | [E-mail](settings.md#e-mail) |
 | Send platform AI data to another destination (provider, server address, private-network switch or API key) | [AI provider](settings.md#ai-provider) |
@@ -139,7 +139,7 @@ The console's most dangerous actions need a **second super admin** (four-eyes):
 
 An installation with several platform owners can ask for a second approval for two
 more changes: opening a private network range to every organization's connections, and giving an
-administrator a platform role. Turn on **Networks and roles too** on **Security and audit > Approvals**. It
+administrator a platform role. Turn on **Networks and roles too** on **System > Approvals**. It
 is off after an install and after an upgrade. Turning it on needs another platform owner who can
 approve, and turning it off needs their approval too. A range inside the ranges open now, a role
 that allows strictly less than the administrator has, closing a range and taking a role away never
@@ -152,7 +152,7 @@ How it works:
    `428 SECOND_APPROVAL_REQUIRED`, naming the action and its exact target, and the
    console offers **Ask for approval**: give a reason and confirm. The other super
    admins are emailed.
-2. Another super admin opens **Security and audit › Approvals**, checks the request with the
+2. Another super admin opens **System › Approvals**, checks the request with the
    person who asked, and clicks **Approve** (with a fresh code) or **Reject**.
 3. The requester repeats the action within **24 hours**. The approval is bound to
    the requester, the action and the exact target, works once and then shows as
@@ -175,9 +175,10 @@ second super admin. Plan for at least two named super admins in production.
 ![The Approvals page: the acts that need a second platform owner, and a request waiting with Approve and Reject]({{ site.baseurl }}/assets/images/console/approvals-approver.png)
 *Figure: Security, Approvals.*
 
-## Admin sign-in
+## Administrator sign-in
+{: #admin-sign-in }
 
-**Admin sign-in** (super admin only) sets how administrators sign in to the
+**Administrator sign-in** (super admin only) sets how administrators sign in to the
 console, separately from organization sign-in.
 
 - **Identity provider (OIDC)**: **Offer on the console sign-in page**, with the
@@ -213,17 +214,18 @@ authenticator, so protected actions answer `403 STEP_UP_UNAVAILABLE`: keep at le
 one super admin with a console authenticator or security key (every break-glass
 account has one).
 
-## Admin activity
+## Activity
+{: #admin-activity }
 
-**Admin activity** records every action of the platform administrators, including
+**Activity** records every action of the platform administrators, including
 sign-ins, elevations and refused attempts. Filter by action (for example
 `console.login`), administrator, outcome and time; open an entry for the request,
 resource and client; **Export** downloads the filtered list. The page opens on **Changes**
 (writes, sign-ins, elevations and refused attempts); page views and the record written before
 each change are under **All events**. No row leaves the log.
 
-![The Admin activity page listing administrator actions with their result and IP address]({{ site.baseurl }}/assets/images/console/activity.png)
-*Figure: Platform console, Admin activity.*
+![The Activity page listing administrator actions with their result and IP address]({{ site.baseurl }}/assets/images/console/activity.png)
+*Figure: Platform console, Activity.*
 
 The log is append-only (the database refuses `UPDATE` and `TRUNCATE`, also of the chain evidence tables) and a
 hash chain whose state the console shows. Request bodies are stored with secrets,

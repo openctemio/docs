@@ -1125,10 +1125,10 @@ the cadence and monitor it:
 
 | Data | Suggested cadence | Where staleness shows |
 |---|---|---|
-| trivy database (sensors and your intake scanner) | Daily | Sensor **Setup & health**; content maximum ages under **Settings > Tools and sensors > Content freshness** |
+| trivy database (sensors and your intake scanner) | Daily | The sensor's **Overview**; content maximum ages under **Settings > Tools and sensors > Content freshness** |
 | nuclei templates | Weekly | Same |
 | SAST rules pack | Per release | Same |
-| Vulnerability feed with KEV and EPSS | Every few hours for no banner (out of date after 12 hours); at least weekly (bundles expire after 7 days) | Platform console, **Sensors and scanning > Threat intelligence**, and the banner every user sees |
+| Vulnerability feed with KEV and EPSS | Every few hours for no banner (out of date after 12 hours); at least weekly (bundles expire after 7 days) | Platform console, **Scanning > Vulnerability data**, and the banner every user sees |
 | Release information | With each intake (the feed expires after 45 days) | **Monitoring > Software updates** |
 
 Set maximum content ages in the scanner content policy, so a sensor whose

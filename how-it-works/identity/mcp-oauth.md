@@ -64,12 +64,12 @@ sequenceDiagram
 5. Each tool call checks the token, that it was issued for this server, the
    person's membership, that they may use AI, the policy and the permission the tool needs. Reads
    stay inside what the person may read at that moment.
-6. Six tools change something, and none of them closes a
-   finding. A change is made at once; it waits for a confirmation in
-   the console only when the organization or the person asked for that. Deleting
-   for good, and what can widen what is scanned, always wait. A proposed
-   finding status becomes an approval request, and a pentest finding is saved as
-   a draft; another person decides on both. By default the organization's policy
+6. A change is made at once; it waits for a confirmation in
+   the console only when the organization or the person asked for that. What cannot be
+   undone, such as marking duplicates, always waits. Changes made at once can be
+   taken back within 30 days. A proposed finding status is applied only where the person may
+   decide it alone; otherwise it becomes an approval request. A pentest finding is saved as
+   a draft that another person confirms. By default the organization's policy
    lets members grant the write scopes too; an administrator can untick them, and
    under **When AI has to ask** make every change wait or turn changes off.
 

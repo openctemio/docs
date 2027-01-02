@@ -106,7 +106,7 @@ No API or console session can open sign-up beyond it:
 `domain` and `open` need the platform e-mail (**Settings > Notifications > Email** in the platform console, or
 `BOOTSTRAP_SMTP_*` for `bootstrap-admin`) and local accounts, or the server refuses to start, and
 public sign-up closes while the platform e-mail does not work. Open sign-up also stays closed until a
-CAPTCHA is set up: the Cloudflare Turnstile keys in the platform console (**Settings > Sign-in and sign-up > CAPTCHA**) or on the
+CAPTCHA is set up: the Cloudflare Turnstile keys in the platform console (**Settings > CAPTCHA**) or on the
 server (`CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`), unless the server sets
 `SIGNUP_CAPTCHA=off-i-understand` (the API logs a warning while it is closed for this reason). Self-service organizations start with the limits in
 `SELF_SERVICE_START_LIMITS` until a **Platform owner** saves limits under **Settings > Organizations > Limits** in the platform console. The old
@@ -114,7 +114,7 @@ server (`CAPTCHA_TURNSTILE_SECRET` and `CAPTCHA_TURNSTILE_SITE_KEY`), unless the
 environment (`TENANT_CREATION_MODE` stops start-up while set).
 
 **2. The sign-up policy**, a runtime switch below the ceiling. A **Platform owner** changes it in the admin
-console under **Settings > Sign-in and sign-up > Sign-up** (a fresh authenticator code is required; every change is audited at
+console under **Settings > Sign-up** (a fresh authenticator code is required; every change is audited at
 critical severity and emailed to the other administrators; opening sign-up needs a second **Platform owner**'s
 approval when there is one, see [Approvals](../console/security.md#approvals)). Any administrator can read it. The page
 shows the server setting and what is in force.
@@ -167,7 +167,7 @@ set up" page offers a request form (`/request-access`). The sign-in page shows "
 before anyone fills the form in, with a **Sign up** button where sign-up is open. Every accepted submission gets the same
 answer; limits per address (3 an hour) and per domain (5 a day) and disposable addresses drop
 requests silently, and the requester confirms by an emailed link first. Platform administrators see
-the queue under **Customers › Access requests** in the platform console; a platform administrator who may do so approves (the
+the queue under **Customers › Requests** in the platform console; a platform administrator who may do so approves (the
 organization is created with the requester as its owner) or rejects (a neutral email). An existing
 account becomes the owner only when the requester confirmed the address by email; without that (for
 example on a server without email) the approval is refused with 409, and a confirmed existing account
@@ -317,7 +317,7 @@ the organization's identity provider admit people from that domain:
 - Public suffixes, free email providers and disposable-email domains cannot be added.
 - Just-in-time provisioning happens at the first SSO sign-in only when the provider has
   auto-provision on, the email domain is DNS-verified for SSO, and it is inside the provider's and the
-  organization's allowed domains. New members get the provider's default role, `viewer`, `fixer`
+  organization's allowed domains. New members get the provider's default role, `viewer`, `remediator`
   (Remediator) or `member`.
 
 A domain an organization verifies for attack surface scanning is proof for scanning only; it never

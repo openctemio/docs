@@ -125,7 +125,7 @@ Installation details: [Docker Compose](../install/docker-compose.md),
 1. Open the console address and enter your administrator **Email** and
    **Password**, then **Continue**. When the installation has an identity
    provider for administrators, the page also offers **Sign in with
-   {provider}** (see [Admin sign-in](security.md#admin-sign-in)).
+   {provider}** (see [Administrator sign-in](security.md#admin-sign-in)).
 2. Confirm it is you: **Use security key or passkey**, or enter the six-digit
    **Verification code** from your authenticator app,  or **Use a backup code**.
    Two-step verification is required for every administrator. The first time,
@@ -247,34 +247,37 @@ the change is refused with `503 AUDIT_UNAVAILABLE` and nothing changes.
 ![The console Overview: the installation summary, the Needs attention list, customers and administrators, and recent administrator activity]({{ site.baseurl }}/assets/images/console/overview.png)
 *Figure: Platform console, Overview.*
 
-The sidebar has four groups and one **Settings** entry, grouped by what you are doing. A
+The sidebar is grouped by what you are doing and ends with one **Settings** entry. A
 page whose permission none of your roles holds is hidden.
 
 | Group | Pages | Guide |
 |---|---|---|
 | (top) | **Overview** | [below](#overview) |
-| **Customers** | **Organizations**, **Users** (roles that hold `platform.users.read`: platform owner, platform admin, support), **Access requests**, **Sign-ups**, **Support access** (roles that hold `platform.support.access`), **Announcements** | [Organizations and users](organizations-and-users.md), [Announcements](settings.md#announcements) |
-| **Sensors and scanning** | **Platform sensors**, **Target mappings**, **Content packs**, **Content catalog**, **Threat intelligence** | [Scanning](scanning.md) |
-| **Security and audit** | **Admin activity**, **Approvals**, **Administrators**, **Sessions**, **Roles**, **AI applications** | [Security](security.md), [AI applications](settings.md#ai-applications) |
-| **Monitoring** | **Health**, **Software updates** | [Monitoring](monitoring.md) |
+| **Customers** | **Organizations**, **Users** (roles that hold `platform.users.read`: platform owner, platform admin, support), **Requests**, **Sign-ups**, **Support access** (roles that hold `platform.support.access`), **Maintenance notices** | [Organizations and users](organizations-and-users.md), [Maintenance notices](settings.md#announcements) |
+| **Scanning** | **Platform sensors**, **Vulnerability data** | [Scanning](scanning.md) |
+| **System** | **System health**, **Software updates**, **Administrators**, **Roles**, **Sessions**, **Approvals**, **Activity** | [Monitoring](monitoring.md), [Security](security.md) |
 | **Settings** | The settings rail, below | [Settings](settings.md) |
 
-On a settings page the sidebar shows the **settings rail** with a way back to the console:
+On a settings page the sidebar shows the **settings rail** with a way back to the console. It is
+grouped by how often a setting is needed:
 
 | Rail section | Pages |
 |---|---|
-| **General** | **Configuration**, **Keys and trust**, **Private networks**, **Outbound connections**, **Legal** |
-| **Sign-in and sign-up** | **Sign-up**, **Social login**, **CAPTCHA**, **Admin sign-in** |
-| **Organizations** | **Limits**, **Two-factor**, **Leaked credentials** |
-| **Scanning** | **Scan approval**, **Scan identification**, **Platform scanning** |
-| **Notifications** | **Email**, **Alerts** |
-| **AI** | **AI provider** |
+| **Everyday** | **Email**, **Alerts**, **Sign-up**, **Sign-in**, **Social login**, **CAPTCHA**, **Limits**, **Two-factor**, **Leaked credentials**, **Scan approval**, **AI provider**, **AI applications** |
+| **When needed** | **Administrator sign-in**, **Scan identification**, **Platform scanning**, **Private networks**, **Outbound connections**, **Legal and contact** |
+| **Advanced** | **Content packs**, **Content catalog**, **Target mappings**, **Keys and certificates**, **All settings** |
+
+Before v0.38.7 some pages had other names: Access requests (**Requests**), Announcements (**Maintenance notices**), Threat
+intelligence (**Vulnerability data**), Health (**System health**), Admin activity (**Activity**), Admin sign-in
+(**Administrator sign-in**), Legal (**Legal and contact**), Keys and trust (**Keys and certificates**) and Configuration
+(**All settings**). Old addresses redirect.
 
 **About > Open-source licenses** (Help) lists the open-source components of the build.
 
 The sidebar footer holds **Help** and your account menu (your name), with **My
 security keys**, **Language** and **Sign out**. **Search the console** (Ctrl+K or ⌘K)
-finds any page; the sun icon switches between light and dark.
+finds pages by everyday words in the language of the console, settings, and four actions: create an organization,
+add a sensor, show the backup command and create backup codes; the sun icon switches between light and dark.
 
 ![The account menu at the foot of the sidebar with its Language submenu: English and Tiếng Việt]({{ site.baseurl }}/assets/images/console/language.png)
 *Figure: The console's language menu.*

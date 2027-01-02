@@ -94,7 +94,7 @@ alerts can be sent to chat tools safely.
 
 ## The Health page (no monitoring stack needed)
 
-The platform console's **Monitoring > Health** page (`/health` on the console site;
+The platform console's **System > System health** page (`/health` on the console site;
 read-only, every platform administrator role) is the one place to see whether the installation is
 well. It shows service health (API, web, gateway), free space of the data volumes in
 `SYSTEM_STORAGE_PATHS`, the database size, the last successful backup
@@ -190,7 +190,7 @@ reads `openctem_feed_last_success_timestamp_seconds{source}`, which moves only o
 import (a run that found nothing newer counts), and `openctem_feed_failing{source}` is 1 while the
 last run failed. The API also logs "vulnerability corpus is stale" once there has been no successful
 import for six hours, or the newest bundle is over three days old, and counts the failure in
-`ControllerErrors`. In the platform console, each card on **Sensors and scanning > Threat intelligence** shows its
+`ControllerErrors`. In the platform console, each card on **Scanning > Vulnerability data** shows its
 **Last success** and, for a failed feed, the reason. If you keep your own rules file, copy the `FeedStale` rule
 from `deploy/observability/prometheus/rules/openctem.yml` in the release. The runbook is in the
 [full guide](https://github.com/openctemio/openctem/blob/develop/server/docs/operations/monitoring.md).
@@ -223,7 +223,7 @@ do not change.
 - `openctem_log_records_total{level="error"}` and recovered panics.
 - Disk space of the PostgreSQL volume: PostgreSQL stops when it fills.
 - Sensors offline, from the console's Sensors page or the `SensorsOffline` alert.
-- Backup freshness, certificate expiry and free space: the console's Monitoring > Health page.
+- Backup freshness, certificate expiry and free space: the console's System > System health page.
 - `SignupBurst` on an open or domain sign-up installation: bots registering from one network.
 
 Logs are described in the [Log reference](logs.md).

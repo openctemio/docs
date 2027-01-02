@@ -28,10 +28,10 @@ sequenceDiagram
     participant P as Platform API
     end
     U->>B: email and password
-    B->>P: sign in, at most 5 a minute from one address
+    B->>P: sign in, at most 5 failures a minute from one address
     P->>P: CAPTCHA required after 3 failures from this address in 15 minutes
     P->>P: check the password, constant time for unknown emails
-    alt wrong, unknown or locked account
+    alt wrong, unknown or paused
         P-->>B: Invalid email or password, failure counted
     else second factor required
         P-->>B: two-factor step, see Two-factor
@@ -54,20 +54,23 @@ sequenceDiagram
 
 1. After 3 failed sign-ins from one address within 15 minutes, a CAPTCHA is
    required, when CAPTCHA is configured.
-2. A wrong password, an unknown email and a locked account all get the same
+2. A wrong password, an unknown email and a paused place all get the same
    answer: "Invalid email or password."
-3. After 5 failures in a row the account is locked for 15 minutes. Each
-   further run of 5 failures doubles the lock, up to 24 hours. Wrong
-   authenticator codes and wrong step-up attempts count too. A
-   complete sign-in, a new password or an unlock clears the failures, and each
-   24 hours without a failure or a lock takes away one run of 5. A try during a
-   lock is refused but does not make the lock longer. The password step still answers a
-   locked account like a wrong password; after three refused passwords the
-   sign-in page explains, for every account, that repeated failures lock an
-   account for a few minutes. Where the person has already proved the password
-   (the second-factor step, step-up, changing the password), `403 ACCOUNT_LOCKED`
-   carries the end of the lock (`details.params.until`) and the
-   console says when to try again.
+3. Wrong passwords pause sign-in where they were typed: in the browser or the
+   network the person has signed in from before. Five failures there pause that
+   place for 15 minutes; each further five pause it for twice as long, up to 24
+   hours. The person can still sign in from another place they used before. All
+   places the person never signed in from share one count: 20 failures pause them
+   for an hour, then longer in the same way. Second-step codes from new places,
+   and the checks of a signed-in person, have counts of their own. A completed
+   sign-in clears the count of its place, a new password or an unlock clears all,
+   and a quiet day takes one run away. A try during a pause is refused and does
+   not make it longer. The password step answers a pause like a wrong password;
+   after a refused password the sign-in page says, for every account, that
+   failures pause sign-in for a while and that a browser used before still works.
+   Where the person has already proved the password (the second-factor step,
+   step-up, changing the password), `403 ACCOUNT_LOCKED` carries the end of the
+   pause (`details.params.until`) and the console says when to try again.
 4. A person may have at most 10 sessions. A new one ends the oldest.
 5. The organization token is issued only when the person is a member, the
    organization is not suspended, and its rules are met: single sign-on,
@@ -100,9 +103,10 @@ could not be ended.
 
 | What happens | What you see | What to do |
 |---|---|---|
-| Wrong password or locked account | "Invalid email or password." | Wait and try again, or reset the password. A new password also ends the lock. |
+| Wrong password or a pause | "Invalid email or password." | Use a browser you signed in from before, wait and try again, or reset the password. A new password also ends the pause. |
+| No new reset mail arrives | For 15 minutes after a reset mail, asking again sends no new one | Use the link already sent. It still works. |
 | The person is sure of the password and is still refused | "Invalid email or password." | A platform administrator searches the address in the console: [Why somebody cannot sign in](../../console/organizations-and-users.md#why-somebody-cannot-sign-in). |
-| Too many attempts from one address | CAPTCHA, or too many requests | Solve the CAPTCHA, or wait a minute. |
+| Too many attempts from one address | CAPTCHA, or too many requests | Solve the CAPTCHA, or wait a minute. A successful sign-in does not count, so an office behind one address is not held up. |
 | Too many single sign-on requests from one address | `429` | Wait a minute. Single sign-on has its own limit, 60 a minute per address for each step, so it does not spend the password limit. |
 | The account is blocked | Account suspended | Contact your administrator. |
 | The email is not verified | Email not verified | Open the verification link. |

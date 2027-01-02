@@ -46,7 +46,7 @@ In production mode the API refuses to start when:
   (neither `AUTH_JWT_SECRET` nor `APP_ENCRYPTION_KEY` is set);
 - `SIGNUP_MODE=domain` or `open` without the platform e-mail configured. `SIGNUP_MODE=open` with no
   CAPTCHA does not stop the start-up: open sign-up stays closed at run time until a CAPTCHA
-  is configured (platform console, Settings > Sign-in and sign-up > CAPTCHA, or the Turnstile keys in the environment) or
+  is configured (platform console, Settings > CAPTCHA, or the Turnstile keys in the environment) or
   `SIGNUP_CAPTCHA=off-i-understand` is set;
 - any `ADMIN_AUDIT_SINK*` variable is set (in every mode): this build does not support
   them (see [Platform console](#platform-console)).
@@ -161,7 +161,7 @@ What the console does for you, with no setting to change:
 - **Second factor at every sign-in**, and step-up (a fresh code or a security key) for protected
   actions. Administrators can register **security keys and passkeys** (WebAuthn, user verification
   required) and ten one-time backup codes. A super admin can turn on **Security keys for administrators**
-  (**Settings > Sign-in and sign-up > Admin sign-in**): it turns on only when the administrator has at least two keys and
+  (**Settings > Administrator sign-in**): it turns on only when the administrator has at least two keys and
   backup codes; other administrators then reach only the enrolment page until they comply (they
   keep the authenticator code for 7 days), the last two keys cannot be removed, and an administrator
   who holds a key can no longer use the authenticator code (break-glass accounts keep it).
@@ -217,7 +217,7 @@ These actions need a second super admin to approve them when one exists:
 
 The protected route answers `428 SECOND_APPROVAL_REQUIRED`. The requesting super admin gives a
 reason and asks (with a step-up); the other super admins are e-mailed; another super admin
-approves under **Security and audit > Approvals** with a fresh code or security-key confirmation (or
+approves under **System > Approvals** with a fresh code or security-key confirmation (or
 rejects); the requester repeats the action within 24 hours. An approval is bound to the requester,
 the action and its exact target and works once. Nobody approves their own request, and a
 break-glass account never approves and does not count as a second super admin. With only one named

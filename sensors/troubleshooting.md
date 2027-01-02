@@ -101,7 +101,7 @@ started still has a log with the reason.
 | A feed relay sensor does not enroll, or **Feed delivery** does not offer it | See [Feed relay, step by step](../operations/feed-relay-guide.md): a used token, a private certificate, a proxy. |
 | `SENSOR_ALLOW_PRIVATE_TARGETS="true" is not recognized` | Only `1` or `0` is accepted. |
 | `the platform does not serve sensor protocol v2` | The platform is older than the sensor supports. Upgrade the platform. |
-| A shared sensor cannot enroll (HTTP 401 at pairing) | Any unusable enrollment token answers the same 401: it was already used, expired (5 to 60 minutes after it was issued), or mistyped. Issue a new token under **Sensors and scanning > Platform sensors** in the platform console ([Shared sensors](shared-sensors.md#enroll-a-shared-sensor)). The token cannot be combined with `SENSOR_PAIRING_CODE`. |
+| A shared sensor cannot enroll (HTTP 401 at pairing) | Any unusable enrollment token answers the same 401: it was already used, expired (5 to 60 minutes after it was issued), or mistyped. Issue a new token under **Scanning > Platform sensors** in the platform console ([Shared sensors](shared-sensors.md#enroll-a-shared-sensor)). The token cannot be combined with `SENSOR_PAIRING_CODE`. |
 | A shared sensor refuses to start in shared mode | `SENSOR_SHARED_MODE=1` needs the tool sandbox, network confinement and a local policy, and pinned job-signing keys; the sensor says why it stops. Run it under the sensor's seccomp profile. |
 | A shared sensor is online but takes no jobs | Expected: the current release does not send organizations' scans to shared sensors ([Shared sensors](shared-sensors.md)). It still does the platform's own work, such as the feed relay ([Set up the vulnerability feed](../operations/vulnerability-feed-setup.md)). |
 | A second sensor refuses to start on the same outbox | Each sensor needs its own outbox volume. |
@@ -126,13 +126,13 @@ transport: no binding, sending nothing (platform_certificate_refused): ...
 The console shows the same on the sensor's sheet (**Transport:**), with the
 reason in plain words (hover for the code). What the platform itself offers is
 an installation detail that only platform administrators see, on
-**Monitoring > Health** ([What the platform offers](transport.md#what-the-platform-offers)). A sensor on `https` or `v2` works fully;
+**System > System health** ([What the platform offers](transport.md#what-the-platform-offers)). A sensor on `https` or `v2` works fully;
 only the lines marked **stops** need action.
 
 | Reason | Transport | Cause | Fix |
 |---|---|---|---|
 | (none) | `grpc` | Best case. | |
-| `platform_without_grpc` | `https` | The platform offers no gRPC endpoint this sensor can use. The platform console's **Monitoring > Health** says why (for example `foreign_certificate`: the stock gateway). | Optional: [gRPC on port 443](transport.md#grpc-on-port-443-docker-compose) or [TLS in the API itself](transport.md#the-api-terminates-tls-itself). |
+| `platform_without_grpc` | `https` | The platform offers no gRPC endpoint this sensor can use. The platform console's **System > System health** says why (for example `foreign_certificate`: the stock gateway). | Optional: [gRPC on port 443](transport.md#grpc-on-port-443-docker-compose) or [TLS in the API itself](transport.md#the-api-terminates-tls-itself). |
 | `grpc_unreachable` | `https` | The sensor cannot connect to the gRPC endpoint (DNS, firewall, timeout), although the platform's own probe can. | Allow TCP 443 (or the sensor port) from the sensor to the endpoint. Retried after 30 min, then up to every 4 h. |
 | `handshake_failed` | `https` | TLS to the gRPC endpoint failed on the sensor's path. | A device on the path terminates or alters TLS. |
 | `http2_refused` | `https` | Something on the path (often an HTTP proxy) does not carry HTTP/2. | Let the proxy tunnel HTTP/2, or accept HTTPS. |
@@ -244,7 +244,7 @@ above the list of sensors for all of them, asks for a refresh now.
 
 ## Setup check reference
 
-Each problem under **Setup & health** links to its entry here. The fix
+Each problem under the sensor's **Overview** links to its entry here. The fix
 snippets in the console are filled in for the sensor (its paths, tool names
 and settings); the entries below explain the check.
 

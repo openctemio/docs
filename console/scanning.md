@@ -7,11 +7,10 @@ nav_order: 4
 # Console scanning settings
 {: .no_toc }
 
-The **Sensors and scanning** group and the **Scanning** section of the settings rail of the
+The **Scanning** group and the scanning pages of the settings rail of the
 [platform console](index.md): what the platform may scan for organizations, with which
-sensors, and the content and intelligence every organization shares. **Scan approval**,
-**Scan identification** and **Platform scanning** are pages of the settings rail; the other
-pages are in the sidebar group.
+sensors, and the content and intelligence every organization shares. **Platform sensors** and **Vulnerability data** are in the
+sidebar group; the other pages are in the settings rail.
 
 1. TOC
 {:toc}
@@ -21,8 +20,8 @@ pages are in the sidebar group.
 ## Scan approval
 
 **Scan approval** sets whether organizations choose their own scan approval
-(**The organization decides**, the default: each owner turns scan approval off, on or strict, and it is off until they do) or the platform sets it for all
-(**Off**, **On**, **Strict**). One organization can also be set on its
+(**The organization decides**, the default: each owner turns scan approval off, on or strict, and it is off until they do) or the platform sets the least mode for all
+(**On**, **Strict**). An owner may choose a stricter mode, and the platform can no longer keep approval off for an organization that chose it. One organization can also be set on its
 **Scope** tab. In every mode, widening scope still passes the platform deny
 list, and asks for re-authentication when the organization turned that on for
 [sensitive actions](../identity/two-factor.md#re-verification-policy). Changing
@@ -77,7 +76,7 @@ tabs, **Policy** and **Blocked names**.
 
 ## Platform sensors
 
-**Sensors and scanning > Platform sensors** lists the sensors the platform
+**Scanning > Platform sensors** lists the sensors the platform
 itself owns. Organizations never see them by name. The page does not depend on the
 shared scanning switch: while shared scanning is off it says that
 sensors connected now serve platform roles (feed relay, passive discovery, the AI worker) and
@@ -94,6 +93,7 @@ The page holds:
   sensor of this instance, with no organization and the least-privilege grant. For a feed relay
   use the command under [Feed delivery](#feed-delivery) instead;
 - the **sensor list**, with pause and retire;
+- who uses this platform's [Tenable.sc connector](../sensors/connector-tenable.md#name-the-organization), with its state;
 - the **instance scan zones** (the private address ranges platform sensors may reach).
 
 Any administrator with `platform.sensors.read` sees the page; enrolling, pausing,
@@ -159,9 +159,10 @@ Import, publish and revoke need a super admin, a fresh code and a reason. The li
 never shows an organization's private packages or installations. See
 [Content delivery](../sensors/content-delivery.md).
 
-## Threat intelligence
+## Vulnerability data
+{: #threat-intelligence }
 
-**Threat intelligence** shows the platform-wide feeds every organization uses to
+**Vulnerability data** shows the platform-wide feeds every organization uses to
 prioritize findings (EPSS and the known-exploited list among them), one card per
 feed with one state computed by the server: **Up to date**, **Waiting for the
 publisher**, **Stale**, **Failing**, **Refused**, **Running** or **Off**. A card shows

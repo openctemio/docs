@@ -50,14 +50,14 @@ an `oct_` key whose scopes include the permissions listed.
 
 | Method and path | Purpose | Needs |
 |---|---|---|
-| `POST /api/v1/findings/{id}/ai-triage` | request a triage; body `{"mode": "quick"}` or `"detailed"` (default `quick`) | `findings:write` and `ai_triage:trigger` |
+| `POST /api/v1/findings/{id}/ai-triage` | request a triage; body `{"mode": "quick"}` or `"detailed"` (default `quick`) | `findings:write` and `ai:work:assign` |
 | `GET /api/v1/findings/{id}/ai-triage` | the latest result for the finding | `findings:read` |
 | `GET /api/v1/findings/{id}/ai-triage/history` | earlier results (`page`, `per_page`) | `findings:read` |
 | `GET /api/v1/findings/{id}/ai-triage/{triageId}` | one result | `findings:read` |
-| `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/ai-triage` | request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai_triage:trigger` |
-| `DELETE /api/v1/findings/{id}/ai-triage/request` | take your own waiting request back | `findings:write` and `ai_triage:trigger` |
-| `DELETE /api/v1/findings/ai-triage/requests` | take all your waiting requests back | `findings:write` and `ai_triage:trigger` |
+| `GET /api/v1/findings/ai-triage/config` | the organization's AI mode, provider, model, auto-triage settings and token usage | `findings:read` and `ai:runs:read` |
+| `POST /api/v1/findings/ai-triage` | request up to 100 findings, all or none | `findings:write`, `findings:bulk_update` and `ai:work:assign` |
+| `DELETE /api/v1/findings/{id}/ai-triage/request` | take your own waiting request back | `findings:write` and `ai:work:assign` |
+| `DELETE /api/v1/findings/ai-triage/requests` | take all your waiting requests back | `findings:write` and `ai:work:assign` |
 | `DELETE /api/v1/findings/{id}/ai-triage/waiting` | cancel a waiting analysis for everybody | owner or administrator with `settings:write` |
 | `GET` and `PUT /api/v1/organization/settings/ai/queue` | what waits and runs; pause or continue (`{"paused": true}`) | owner or administrator with `settings:read` / `settings:write` |
 | `GET /api/v1/findings/ai-triage/requests` | the findings you asked the AI about in the last 30 days, with where each stands | `findings:read` |
@@ -105,7 +105,7 @@ not completed.
 Also:
 
 - a result names the person whose question it was (`given_by`; its `id` is absent when the account is gone) and, for readers
-  with `ai_triage:read`, what the question was made with (`settings`: product version, provider, model, highest data class,
+  with `ai:runs:read`, what the question was made with (`settings`: product version, provider, model, highest data class,
   kinds of masked values);
 - a client of a pentest campaign gets no answers and cannot ask;
 - asking again about a finding that has not changed is possible 3 times a day; then the answer says from when it works again;
@@ -161,7 +161,7 @@ finding commands as a person, and its changes go through the same approvals and 
 
 | Method and path | Purpose | Needs |
 |---|---|---|
-| `GET /api/v1/ai/agents`, `GET /api/v1/ai/agents/{id}` | list AI agents or read one, with owners, preset, status and attestation date | `ai_triage:read` |
+| `GET /api/v1/ai/agents`, `GET /api/v1/ai/agents/{id}` | list AI agents or read one, with owners, preset, status and attestation date | `ai:runs:read` |
 | `POST /api/v1/ai/agents` | create (name, description, preset `suggest` or `triage`, at least one accountable owner) | `service_accounts:manage` and a recent sign-in |
 | `PUT /api/v1/ai/agents/{id}/owners`, `PUT .../preset` | change the accountable owners or the preset | `service_accounts:manage` and a recent sign-in |
 | `PUT /api/v1/ai/agents/{id}/executor` | where it runs: `builtin` (the platform calls the model, the default) or `tenant_worker` (the organization's own AI workers) | `service_accounts:manage` and a recent sign-in |
@@ -170,8 +170,8 @@ finding commands as a person, and its changes go through the same approvals and 
 | `POST /api/v1/ai/agents/{id}/suspend` | pause | an accountable owner, or `service_accounts:manage` |
 | `POST /api/v1/ai/agents/{id}/attest` | confirm the AI agent is still right | an accountable owner or an administrator, and a recent sign-in |
 | `DELETE /api/v1/ai/agents/{id}` | delete | `service_accounts:manage` and a recent sign-in |
-| `GET /api/v1/findings/{id}/ai/runs`, `GET /api/v1/ai/runs/{id}` | the runs on a finding, and one run with its provenance | `findings:read` and `ai_triage:read` |
-| `POST /api/v1/findings/{id}/ai/analyze` | one model call on the built-in executor, as an AI agent | `findings:read` and `ai_triage:trigger` |
+| `GET /api/v1/findings/{id}/ai/runs`, `GET /api/v1/ai/runs/{id}` | the runs on a finding, and one run with its provenance | `findings:read` and `ai:runs:read` |
+| `POST /api/v1/findings/{id}/ai/analyze` | one model call on the built-in executor, as an AI agent | `findings:read` and `ai:work:assign` |
 
 `POST /api/v1/findings/{id}/ai/analyze` takes `kind` (`triage.v1`, `remediation.v1` or
 `summary.v1`) and an optional `ai_agent_id`. The AI agent must be active (an active accountable
@@ -199,7 +199,7 @@ sign-in, audited), and `POST .../masking/preview` returns the exact masked conte
 409. The connection test (`POST .../settings/ai/test`) answers with `models`, `model`, `window` and
 `format`; the platform's (`POST /api/v1/admin/settings/ai/test`) takes the fields of the settings, or no body for the saved ones.
 
-AI triage is gated by the `ai_triage` module and the `ai_triage:*` permissions.
+AI triage is gated by the `ai_triage` module and the `ai:*` permissions.
 
 ## Limits and data handling
 

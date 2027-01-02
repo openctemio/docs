@@ -31,7 +31,7 @@ settings in [Configuration](../configuration/index.md).
 
 | How often | Task |
 |---|---|
-| Daily | Check that backups ran and that alerts are being delivered (the console's Monitoring > Health page shows both). |
+| Daily | Check that backups ran and that alerts are being delivered (the console's System > System health page shows both). |
 | Weekly | Review WARN and ERROR volume in the API log; check disk space and offline sensors. |
 | Each release | Read the release notes; upgrade the platform, then sensors when the release asks for it. |
 | Monthly | Run `./backup.sh verify` (or the Ansible kit's restore drill). Check Monitoring > Software updates for security releases. |

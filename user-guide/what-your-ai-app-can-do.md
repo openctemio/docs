@@ -62,21 +62,27 @@ You see only campaigns you are a member of, also as an administrator.
 
 ## Change something
 
-An application never gets more than you may do yourself. It cannot approve or reject anything, close a
-finding, lower a severity, read a password or change settings.
+An application never gets more than you may do yourself. It cannot decide what waits for another person, read a
+password or change settings.
 
 | You ask | Tool | What happens |
 |---|---|---|
-| Write a comment | `add_finding_comment` | Saved at once, unless you or your organization [ask to be asked](#when-it-asks-you-first). A comment for the client of a pentest is saved at once only when the application names that audience; otherwise it is refused |
-| Confirm that this finding is real | `update_findings` | Done at once, unless you are asked. It can update tickets and run your automations.  One finding at a time |
-| Start work on this finding | `update_findings` | The same. Whoever fixes findings can start those assigned to them |
-| Say that I fixed these findings | `report_fix` | Done at once, unless you are asked. It can start a check, update tickets and run your automations. The findings stay open until the fix is checked.  At most 200 at a time |
-| Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | Files a request in your name. Another person decides it, never you. The finding does not change |
+| Write a comment, and say what you concluded | `add_finding_comment` | Up to 50 findings in one call. The list of findings then shows them under **Checked by AI**; the status does not change. Saved at once, unless you or your organization [ask to be asked](#when-it-asks-you-first). A comment for the client of a pentest is saved at once only when the application names that audience; otherwise it is refused |
+| Confirm that these findings are real | `update_findings` | Done at once, unless you are asked. It can update tickets and run your automations. At most 200 at a time |
+| Start work on these findings | `update_findings` | The same. Whoever fixes findings can start those assigned to them |
+| Give these findings to me, to nobody, or to the owner of the asset | `update_findings` | Done at once, unless you are asked. You need the right to assign findings |
+| Change the severity | `request_severity` | A raise applies. Lowering waits for a second person, unless you may decide it alone |
+| Check these findings again | `request_retest` | Starts the check that found them, at most 50 at a time. A clean check can close a finding as fixed. Ask later how it went |
+| These findings are the same problem | `mark_duplicate` | Always asks you first, because it cannot be undone. You confirm the whole list once |
+| Make remediation tasks | `save_tasks` | At most 20 tasks at a time. Nothing is sent to a tracker |
+| Say that I fixed these findings | `report_fix` | Done at once, unless you are asked. It can start a check, update tickets and run your automations. The findings stay open until the fix is checked. At most 200 at a time; those that do not fit are named with the reason |
+| Ask to close it as a false positive, or to accept the risk | `propose_finding_status` | The application has to read the evidence first. Where your organization lets one person decide, it is applied in your name. Otherwise it is a request that another person decides |
 | Take my request back | `withdraw_request` | At once, unless you are asked |
+| Undo what you changed | `undo_change` | Within 30 days. A finding somebody changed since stays as it is, and the answer says who changed it |
 | Write down a pentest finding | `draft_pentest_finding` | Saves a draft. The client does not see it, and another member of the campaign confirms it |
 
-**Not possible through an application in this version:** assigning a finding, changing a severity, and creating or changing
-a remediation task. Do these in OpenCTEM. It never gets the value of a leaked secret.
+**Not possible through an application:** running a scan, deciding a request of somebody else and deleting. It then says so
+and links the page where you do it. It never gets the value of a leaked secret.
 
 ### Whose right is missing
 
@@ -99,20 +105,23 @@ before. It asks you first only when:
    ask or never.
 2. **You ask.** Tick **Ask me before each change** when you connect, or switch **Ask before each change** on for the
    application under **Settings > You > My connected AI apps**.
-3. **It would delete for good or widen what is scanned.** These always ask. No tool does either in this version.
+3. **It cannot be undone or would widen what is scanned.** These always ask. Marking duplicates is one.
 
 Approving, secrets and administration are never possible through an application. Each change is written to the audit log
 and the history with your name and the application's.
 
 
 
-When you are asked, open the link the application gives you, read the page and choose **Confirm** or **Refuse**. The
-request waits 15 minutes for your answer, and the application has 5 minutes after you confirm to carry it out. If a finding changed in the meantime, nothing is done and the page
+When you are asked, open the link the application gives you, read the page and choose **Confirm** or **Refuse**. Many
+findings are listed with a tick box each: one press changes the ticked ones. The request waits 15 minutes for your answer, and
+**Confirm** carries it out. If a finding changed in the meantime, nothing is done and the page
 says what changed.
 
 ### Limits on changes
 
-One application makes at most 100 changes an hour and 500 a day for you. The same comment
+Your organization sets how much one application may change for you. The defaults are 1,000 fix reports and re-checks an
+hour and 50,000 changes a day, with no hourly limit for work on findings. They count findings, not calls, and what you
+confirm yourself does not count. When a limit is reached, you get a notice and the application says when to go on. The same comment
 sent twice within ten minutes is stored once.
 
 ## What you allow when you connect

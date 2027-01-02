@@ -114,7 +114,11 @@ The owner's **Danger zone** at the bottom of the General tab has two actions:
   other organizations. You confirm by typing the organization's name.
 
 **Time zone** on the General tab is the organization's clock: alert quiet hours, the
-daily digest and scan approval hours use it.
+daily digest, scan approval hours and overdue findings use it.
+
+**Language**, beside it, is the language of what AI writes in your organization
+(comments, reasons, notes and drafts) and of mail to people who have not chosen
+one. An organization that never set it is unchanged.
 
 To leave an organization, see
 [Leave the organization](02-team-and-access.md#leave-the-organization). Each person

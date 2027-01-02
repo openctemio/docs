@@ -130,6 +130,8 @@ the board only **On hold** can be set by dragging a card.
 
 Click a task to open it.
 
+- The task says where its findings are: the asset, and for a task on one file the
+  path and line.
 - **Fix** shows what to do, with the command to copy for an upgrade.
 - **Progress** counts verified, closed, claimed and open findings.
 - **Findings** are grouped by asset. Select findings to **Move to…** another
@@ -151,8 +153,9 @@ Click a task to open it.
   finding after an action** to stay. **Open full details** shows the finding
   page, with a link back to the task above it.
 - **Mark fixed** claims the fix for every open finding of the task (a note is
-  required; you can claim the findings you own or are assigned, and, as the
-  task's owner, every finding of the task). Each finding is
+  required; the assignee of the task or a member of its team can do it). A
+  report never confirms a finding: findings that are still **New** stay new, and
+  the answer says who can confirm them. Each finding is
   then checked again on its own; nothing closes until its own check passes.
 - **Put on hold**, **Resume** and **Cancel task** (with a reason; a canceled
   task releases its findings) are in the menu.
@@ -162,7 +165,7 @@ Click a task to open it.
 If a finding of a done task comes back, the task is not reopened: the finding
 moves to a new task, "Regression: …", linked to the done one.
 
-Managing tasks needs the remediation write permission; **Mark fixed** also needs
+Managing tasks needs the remediation write permission; **Mark fixed** needs only
 the permission to mark findings fixed. Members who see only part of the
 organization see a task through their own findings and cannot change a task
 that has findings outside their access.
@@ -321,8 +324,8 @@ guidance, never a secret from the finding.
 open findings tracked against their remediation SLA.
 
 - Four tiles: **Past due** (past the SLA deadline), **Due soon** (close to the
-  deadline), **On track** (within the SLA) and **Open findings** (everything
-  open in your scope). The **Past due** tile and the list below count the same
+  deadline), **On track** (within the SLA) and **Open findings** (the open
+  findings to act on; informational ones are counted apart). The **Past due** tile and the list below count the same
   findings.
 - **Past due by severity** and **How long past due** (up to 7 days, 8-30 days,
   31-90 days and over 90 days after the deadline).
@@ -398,7 +401,7 @@ the trigger skipped is not looked at again.
   shows as refused, in **Preview** too. Any other step about a pentest finding runs
   only when the automation's owner (for **Run now**, the person who starts it) is a
   member of its campaign or an administrator.
-- **Run AI triage** runs only when the automation's owner may ask the AI (`ai_triage:trigger` and
+- **Run AI triage** runs only when the automation's owner may ask the AI (`ai:work:assign` and
   `findings:write`), and a message step fails when its channel did not take the message. See
   [What stops a rule](../how-it-works/remediation/automations.md#what-stops-a-rule).
 - Saving an automation writes the automation, its steps and its

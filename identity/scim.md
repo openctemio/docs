@@ -138,7 +138,7 @@ Group membership in the identity provider can set a member's organization role:
   ```
 
   Use an owner or admin session.
-- A member's role is the highest role among their mapped groups (`admin` > `member` > `fix_lead` > `fixer` > `viewer`). With
+- A member's role is the highest role among their mapped groups (`admin` > `member` > `remediation_lead` > `remediator` > `viewer`). With
   no mapped group nothing is raised: a provisioned person stays `viewer`. To give SCIM users the
   member role, map a group to `member`.
 - A person who leaves the group that gave their role, and is in no other role group,

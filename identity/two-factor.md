@@ -29,6 +29,10 @@ In **Account settings > Security**:
 ![The Set up two-factor authentication dialog with the QR code blurred]({{ site.baseurl }}/assets/images/identity/two-factor-setup.png)
 *Figure: Setting up an authenticator app (QR code and key blurred).*
 
+**An owner without a password**, who signs in through the company, can set up 2FA too: after a new sign-in at the company's
+identity provider and a code mailed to their own address, or with a setup code from a platform administrator when the server
+cannot send mail. Such an authenticator counts only in the organization it was set up for.
+
 Turning 2FA on signs out every other session of your account.
 
 **Turning 2FA off** (Account settings > Security) is refused with `409 MFA_REQUIRED_BY_POLICY` while an
@@ -226,7 +230,7 @@ There is no way to turn it off.
   (one as a spare).
 - **Backup codes.** Ten one-time codes per administrator, shown once, used at sign-in when no key
   is at hand. They never confirm a sensitive action.
-- **Security keys for administrators** (**Settings > Sign-in and sign-up > Admin sign-in** in the platform console, Platform owner): administrators who hold a key
+- **Security keys for administrators** (**Settings > Administrator sign-in** in the platform console, Platform owner): administrators who hold a key
   must use it and the authenticator app is refused for them, after a 7-day grace period for those
   who have none. It turns on only when the administrator enabling it has two keys and backup codes.
   Break-glass administrators keep the authenticator app.

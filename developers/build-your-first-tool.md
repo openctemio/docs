@@ -151,7 +151,7 @@ branch, which fails a change that needs a bigger version bump than you made.
 A sensor loads the tools in the directories listed in `SENSOR_ADAPTER_DIRS`. Each tool is a
 directory with its `tool.yaml`. The directory and every file in it must be owned by root or the
 sensor's user, not writable by group or others, and not symbolic links; a tool that fails a check
-is skipped and reported on the sensor's **Setup & health** checklist (`adapter_refused`, with the
+is skipped and reported on the sensor's setup checklist (`adapter_refused`, with the
 reason). Restart the sensor after adding or changing a tool.
 
 Copy only what the tool needs (no `fixtures/`, `.github/` or `__pycache__/`):
@@ -211,7 +211,7 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
 ## 9. Run it from a scan
 
 1. **It joins your catalog.** Once the sensor reports the tool, open the sensor (**Discovery >
-   Sensors**), tab **Manifest**: the tool is listed with its contract, its descriptor digest and
+   Sensors**), tab **Technical**: the tool is listed with its contract, its descriptor digest and
    its options. It also appears under **Settings > Tools and sensors > Tools**, enabled. Nothing in the
    platform has to change.
 2. **Allow it to run.** A tool your operator installed is **unverified** and runs as **T2**
@@ -230,8 +230,8 @@ SENSOR_ADAPTER_DIRS=/etc/openctem/tools openctemio-sensor tools manifests
 |---|---|
 | `validate` refuses the descriptor | The JSON pointer in the message; [Writing a tool](tool-authoring.md) for the field |
 | A fixture differs | `openctem tool test --update .`, then review the diff of `fixtures/expect.ctis.json` |
-| The sensor did not load the tool | Its start-up log, the **Setup & health** checklist (`adapter_refused`) or `openctemio-sensor tools manifests` |
-| The tool is not in the catalog | The sensor's **Manifest** tab lists anything the platform ignored, with the reason |
+| The sensor did not load the tool | Its start-up log, the setup checklist (`adapter_refused`) or `openctemio-sensor tools manifests` |
+| The tool is not in the catalog | The sensor's **Technical** tab lists anything the platform ignored, with the reason |
 | A step does not pick the tool | The step's error names each tool it skipped and why (`NO_MATCHING_TOOL`), for example a param the tool does not take |
 | A task failed | Open the run, then **Tasks**, then **Logs**: the tool's log lines and the outcome with its error class (`target_unreachable`, `invalid_input`, `refused_by_policy`, ...) |
 

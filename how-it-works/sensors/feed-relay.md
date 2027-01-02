@@ -56,8 +56,8 @@ sequenceDiagram
 1. A sensor started with a relay token is designated when it enrolls, up to
    three. A new installation whose delivery mode was never set goes to relay by
    itself. An existing one keeps its mode until a platform administrator
-   chooses **Relay** and **Save** under **Sensors and scanning > Threat
-   intelligence > Feed delivery**.
+   chooses **Relay** and **Save** under **Scanning > Vulnerability
+   data > Feed delivery**.
 2. The platform plans a round: the exact files each feed needs. The job
    signer signs the round, with the feed origins as its targets, and checks
    them against its own allowlist.

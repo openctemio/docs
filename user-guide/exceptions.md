@@ -65,6 +65,10 @@ rules bound to assets outside it.
      - **Path pattern**: a file path glob; `*` matches within one folder and
        `**` across folders (for example `tests/**`).
      - **Tool name** (optional) narrows the match to one scanner.
+
+     A rule that fits every finding (rule ID `*` or path `**`) is refused, also
+     with a tool name. Rules of this kind from before v0.38.7 stay and are
+     marked **Covers everything**: replace them by narrower ones.
    - **Ends**: when the rule stops. It starts at 90 days from now and can be
      at most 365 days ahead.
 3. Click **Create exception**. A missing field is marked under it and nothing is

@@ -113,7 +113,7 @@ instead of a password. Any provider that publishes OpenID discovery
    `https://<console-origin>/login/callback`, where `<console-origin>` is the admin console's own
    site (its own host name, or the gateway's console port, `OPENCTEM_ADMIN_PORT`, 8443 by default;
    the shipped default is `https://<OPENCTEM_HOSTNAME>:8443`).
-2. In the platform console, **Settings > Sign-in and sign-up > Admin sign-in** (platform owner), turn the provider on and
+2. In the platform console, **Settings > Administrator sign-in** (platform owner), turn the provider on and
    enter the **Button label**, **Issuer URL** (https, as published in the discovery document),
    **Client ID**, **Client secret** and **Permissions requested** (must include `openid`). The page
    shows the **Redirect URI** to register.

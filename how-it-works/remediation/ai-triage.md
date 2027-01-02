@@ -51,7 +51,7 @@ sequenceDiagram
 ```
 
 1. The button needs the **Trigger AI Triage** permission
-   (`ai_triage:trigger`) and the **Update Findings** permission
+   (`ai:work:assign`) and the **Update Findings** permission
    (`findings:write`). You must also stand on the list
    **Settings > AI > Who can use AI**, owners and administrators included;
    at first nobody does. The finding must be in your data scope. Requests

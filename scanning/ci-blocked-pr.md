@@ -23,9 +23,10 @@ failed, and what to do next.
   but runs in warn mode or under a break-glass. It asks for action when a
   scanner failed and the run could not be judged.
 - **One comment** that the platform keeps up to date. It lists the findings
-  this change **introduced** that block it, with file, line and rule.
-  Findings already on the target branch are counted but not listed as
-  blocking. On a **public repository** the comment, the check and the
+  this change **introduced** that must be fixed first, then the other new
+  ones: what each one is, where it is, how to fix it and a link to it. Older
+  problems that do not fail the check are one line with their number. A value
+  that looks like a credential is hidden. On a **public repository** the comment, the check and the
   job log give details only of problems this change adds; older ones are a
   count and a link to the console. A repository whose visibility the CI system
   does not state counts as public: Azure Pipelines, CircleCI, Bitbucket and Jenkins.
@@ -49,7 +50,8 @@ with backoff.
 
 The run sheet shows the verdict, the policy that applied, how many findings
 were judged (new, already on the target branch, accepted) and each blocking
-reason.
+reason. When a judged run closed no finding, the sheet says why and what to do
+next.
 
 ![A failed run of example-corp/payments-api on feature/refund-flow: two blocking findings, a committed AWS key and an SQL query built from user input]({{ site.baseurl }}/assets/images/scanning/ci/ci-run-blocked.png)
 *Figure: A failed run. Two of five findings are new and block. Three were already on `main`.*

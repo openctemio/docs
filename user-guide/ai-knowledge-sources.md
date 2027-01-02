@@ -10,7 +10,7 @@ nav_order: 10.45
 [AI agents](ai-agents.md) the notes that make their work fit the organization: runbooks, naming
 conventions and architecture notes. Built-in triage, remediation and summary runs retrieve the
 matching excerpts, and the AI agent cites them in its result. The page is shown to people who hold
-`ai_knowledge:read` (the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai_knowledge:manage`); writing, approving and deleting need `ai_knowledge:manage`. Owners and
+`ai:knowledge:read` (the Member role has it, for approved texts that are in use and open to them; a folder for the whole organization stays with `ai:knowledge:manage`); writing, approving and deleting need `ai:knowledge:manage`. Owners and
 administrators hold both.
 
 Do not write down owners, criticality or SLAs: they come from your assets. Nothing in a knowledge
@@ -69,7 +69,7 @@ reason beside the text. Approving asks for a recent sign-in when the organizatio
 ## Try a question
 
 **Try a question** shows which passages an AI would get for a question, for one AI agent or for any. **Include my draft** adds
-your own drafts; only you see that result. It needs `ai_knowledge:manage`.
+your own drafts; only you see that result. It needs `ai:knowledge:manage`.
 
 ## How AI agents use it
 
@@ -95,5 +95,5 @@ Routes under `/api/v1/ai/knowledge`:
 | `POST /files/{id}/approve` and `/reject` | decide one version. Approving takes the digest of the text that was read |
 | `POST /preview` | try a question |
 
-A save over somebody else's later save answers `409 AI_KNOWLEDGE_DRAFT_CHANGED` with who saved and when. `ai_knowledge:read`
+A save over somebody else's later save answers `409 AI_KNOWLEDGE_DRAFT_CHANGED` with who saved and when. `ai:knowledge:read`
 alone reads only text in use.

@@ -214,7 +214,7 @@ the migrations so a table a release adds gets its grants before the API starts
 (see [Upgrading to a new release](#upgrading-to-a-new-release)).
 
 Platform e-mail (SMTP), the legal texts and the CAPTCHA keys are not part of
-`.env`: set them in the platform console (**Settings**, **Email**, **Legal**,
+`.env`: set them in the platform console (**Settings**, **Email**, **Legal and contact**,
 **CAPTCHA**; see [Console settings](../user-guide/11-platform-administration.md)). The old `SMTP_*` and
 `LEGAL_*` variables are gone and the API refuses to start while an `SMTP_*`
 server variable is set. The CAPTCHA keys can be pinned from the environment

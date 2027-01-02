@@ -61,19 +61,26 @@ Each HTTP request writes one `http request` line after it completes:
 | `method`, `path` | The request. Secret path segments of legacy invitation links are replaced with `{redacted}`; the query string is not logged. |
 | `status` | Response status. |
 | `duration` | Handling time, in nanoseconds in JSON. |
+| `route`, `db`, `db_calls` | The route of the request, the time it spent in the database and the number of database calls. The `slow http request` line carries the route and not the path. |
 | `request_id` | See [Request IDs](#request-ids). |
 | `remote_addr` | The TCP peer (the gateway or the console in a gateway deployment). The client address used for audit and rate limits is resolved separately from trusted proxies. |
 | `user_agent` | Client User-Agent, up to 200 characters. Sensors identify as `openctemio-sensor/<version> openctem-sdk-go/<version>`. |
 | `user_id`, `tenant_id`, `admin_id` | Who the request authenticated as, once it did (`admin_id` on the platform console's plane), so refused and failed requests can be attributed. Identifiers only, never an e-mail. |
 
 The level follows the outcome: 5xx at ERROR, 4xx at WARN, a request slower than
-`LOG_SLOW_REQUEST_SECONDS` (default 5) at WARN as `slow http request`, everything
-else at INFO. Health, readiness, metrics and WebSocket requests (`/health`,
+`LOG_SLOW_REQUEST_SECONDS` (default 2) at WARN as `slow http request`, everything
+else at INFO. Downloads and streams are not reported as slow. A database call slower than
+`LOG_SLOW_DB_CALL_MS` (default 2000, `0` off) is logged with the function that made it, never with
+statement text or values. Health, readiness, metrics and WebSocket requests (`/health`,
 `/ready`, `/metrics`, `/api/v1/ws` and similar) are never logged.
 
 A refused sign-in writes a line `sign-in refused` with the `reason`
 (`wrong_password`, `account_locked`, `unknown_account` or `no_password`) and the
 account's id when there is one, never the address. The address is in the audit log only.
+
+The bundled PostgreSQL keeps values out of its own log: an error line names the role, the application and the error
+code, not the statement's values. `PG_LOG_SLOW_MS` in `.env` (default `-1`, off) logs statements that take at least that
+many milliseconds.
 
 ### Request IDs
 
@@ -131,7 +138,7 @@ administrators by e-mail and to the alert webhook (Settings > Alerts) when those
 
 | `alert` | Level | Meaning |
 |---|---|---|
-| `system_storage`, `system_backup`, `system_cert` | WARN | Free space, backup age or certificate expiry got worse (Monitoring > Health). The line is `system check degraded`, with `check` and `level`. |
+| `system_storage`, `system_backup`, `system_cert` | WARN | Free space, backup age or certificate expiry got worse (System > System health). The line is `system check degraded`, with `check` and `level`. |
 | `signup_burst` | WARN | Many sign-ups from one network or e-mail domain. See [Monitoring](monitoring.md). |
 | `alert_not_delivered` | WARN | An alert could not be delivered by e-mail or to the webhook. |
 | `alert_webhook_failed` | WARN | The previous webhook address could not be told that the receiver changed. |

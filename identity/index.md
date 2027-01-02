@@ -37,6 +37,7 @@ never less.
 |---|---|---|---|
 | Email and password (local account), with optional TOTP 2FA | users themselves; organizations can require 2FA | any organization the account belongs to | [Two-factor authentication](two-factor.md) |
 | Organization SSO with OpenID Connect: Microsoft Entra ID, Okta, Google Workspace | platform administrator, approved by the organization owner | one organization | [Entra ID](sso-entra-id.md), [Google](sso-google.md), [OIDC and Okta](sso-oidc.md) |
+| Your own Microsoft Entra ID or Google Workspace sign-in | an owner or administrator of the organization, when the platform administrator allows it | one organization | [Set up your organization's own sign-in](organization-prepares-its-sign-in.md) |
 | Organization SSO with SAML 2.0 | platform administrator, approved by the organization owner | one organization | [SAML 2.0](sso-saml.md) |
 | Social sign-in: Google, GitHub, Microsoft | operator, in the platform console or with environment variables | the installation (does not join anyone to an organization) | [Social login](social-login.md): [Google](social-google.md), [GitHub](social-github.md), [Microsoft](social-microsoft.md) |
 
@@ -98,7 +99,7 @@ another browser or a forged state is refused. Details:
 | Account created by an organization admin (with a one-time set-password link) | organization owners and admins |
 | Just-in-time provisioning at the first SSO sign-in, for email domains the organization has proven with DNS | platform administrator (SSO) and organization owner (approval) |
 | SCIM 2.0 provisioning from the identity provider | organization owner (token), identity provider admin |
-| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (platform console, **Settings > Sign-in and sign-up > Sign-up**) |
+| Signing up and creating your own organization, when the installation allows it (`SIGNUP_MODE`: `disabled`, `domain` or `open`) | operator (`SIGNUP_MODE`) and platform administrator (platform console, **Settings > Sign-up**) |
 
 See [Sign-up and invitations](sign-up-and-invitations.md) and [SCIM provisioning](scim.md).
 

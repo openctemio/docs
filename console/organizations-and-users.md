@@ -330,11 +330,12 @@ owner actions need the `platform.users.credentials` permission.
 Platform administrator accounts are managed under
 [Administrators](security.md#administrators), not here.
 
-## Access requests
+## Requests
+{: #access-requests }
 
 When sign-up is closed and **Let people request access** is on
 ([Sign-up](settings.md#sign-up)), people who cannot sign in may ask for an
-organization. **Access requests** lists them with the company, requester, note and
+organization. **Requests** lists them with the company, requester, note and
 status (**Pending**, **Email not confirmed**, **Approved**, **Rejected**). An
 operations admin approves a pending request with a confirmation, which creates the
 organization (name and slug editable) with the requester as its owner, or rejects

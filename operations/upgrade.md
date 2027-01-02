@@ -31,6 +31,66 @@ release.
 Which sensor, SDK, CI runner and chart releases go with the current platform release:
 [Versioning and releases](versioning.md#current-releases-and-compatibility).
 
+## From v0.38.6 to v0.38.7
+
+No setting has to change. Back up first. Take the Compose files and the images from the same release. The `migrate` step
+adds tables, columns and indexes and rewrites no findings. Several indexes are built while the tables stay in use, which
+can take some minutes on a large installation. The API does not need to stop, but the migrations must be finished before
+the new server starts: without the new table `sign_in_doors` it refuses every password sign-in. The bundled PostgreSQL
+restarts once. If you come from v0.38.5 or older, install v0.38.7 directly and read the sections below too.
+
+### Check before you upgrade
+
+| If you | Do this |
+|---|---|
+| saved an outbound proxy with a password, and changed `APP_ENCRYPTION_KEY` since | Run `server doctor`. When the password cannot be read, the connections that use the proxy are now held instead of going out another way. Enter the password again. |
+| reach the internet through a proxy on a server that cannot resolve names itself, and use AWS hosts other than Amazon S3 | Add them to the list under [Outbound connections](../console/settings.md#outbound-connections). |
+| installed from [program files](../install/binaries.md) | Check that no OpenCTEM account has id 999, which the sensor container uses. New accounts get the ids 971 to 974; an account that exists keeps its id. |
+| have compensating controls | Priorities stay as they are for 30 days. Owners and administrators get a notice with the number of findings that move up afterwards. |
+| use one Tenable.sc connector of the platform for several organizations | It now serves one organization. With several, it stays off until a platform owner [names one](../sensors/connector-tenable.md#name-the-organization). |
+| search the audit log for `fixer` or `fix_lead`, or compare role keys in a script | The keys are now `remediator` and `remediation_lead`. Requests may still send the old ones. Entries written before the upgrade keep the old keys, so a search needs both. |
+| compare the names of AI permissions in a script | They now start with `ai:` ([list](../identity/roles-and-permissions.md#ai-permission-names)). The old names are still accepted. |
+| read `actor_email` on timeline entries or `author_email` on comments | Use the name fields. Both are gone. |
+| read `open` from the MCP tool `finding_stats`, or `findings_total` from `get_program_figures` | `open` is now an object. `findings_total` is no longer sent there. |
+| compare the reasons of `check_scope` | `not_decided` replaces `no_scope_entry`; an excluded target answers `excluded`. |
+| list sensors over the API and expect revoked ones | Ask for `status=revoked`. |
+| read `check` from `GET /api/v1/integrations/edge-links/{id}` | It is no longer returned. Take the digits from the log of the outside host. |
+| import assets from CSV files over 25,000 rows | Split the files. |
+
+### After the upgrade
+
+| What behaves differently | What to do |
+|---|---|
+| Open findings count the findings to act on. Informational findings and findings held for a check are counted apart. | Nothing. No finding is closed or deleted. A note in the web app explains it for 30 days. |
+| The attack surface grade is at most C while a critical exposure is open, and at most B while a high one is. Exposures in progress count too. | Expect a lower grade without any change in your assets. [How the grade works](../how-it-works/attack-surface/posture-grade.md). |
+| The attack surface overview counts every exposure type, on attributed assets only. | Expect other numbers. Exposures on assets waiting for review are shown apart. |
+| A finding is overdue from the moment its deadline passes, in the organization's time zone. | Nothing. Overdue findings now also give one notice a day in the app. |
+| A finding matched only on refused requests (401, 403, 429 or 503) is **Held for a check**. | Check the held findings. A daily job applies this once to stored findings that are new and were never confirmed. |
+| A finding that several tools report closes only when none of them sees it any more. | Nothing. Such a finding can close later than before. |
+| A retest answered with a refusal waits in **Ready to close**. | Decide it there. |
+| An exception that fits every finding is refused. Existing ones stay and are marked **Covers everything**. | Replace them by exceptions that name a rule, a path or an asset. |
+| The defaults for AI applications are 1,000 fix reports and re-checks an hour and 50,000 changes a day for each application and person. | An administrator can change them under **Settings > AI > When AI has to ask**, **Change limits**. |
+| A policy for AI applications that lists a wide permission also allows the narrower ones inside it. | If you allow only some permissions, check the list. To stop everyday work, untick **Make changes you may make yourself** too. |
+| Root domains get a port scan every 7 days and a web check every 3 days. | Nothing. Every scan limit applies as before. |
+| A CI scan that finds new secrets sends one notice with the count, not one task for each secret. | Add **CI new secrets** to channels with an event list of their own. |
+| New channels also deliver the events for an offline sensor and for a deadline that comes near. | Channels with an event list you edited keep it: add the two events if you want them. |
+| The platform sets the least scan approval and no longer a lower one than the organization chose. | An organization that was kept off against its owner's choice stays off for 14 more days. Its owners are told and can apply the choice at once. |
+| Organization owners can set up their own Microsoft or Google sign-in, if you allow it. | A platform administrator answers the question on **Settings > Sign-in** in the platform console. Nothing changes until then. |
+| A finding can say whether it was seen from inside the network or from the internet. | Open each existing sensor and choose **Set where it stands**. |
+| **Disable** and **Revoke access** of a sensor are now **Pause** and **Remove**. | Nothing. Removed sensors are listed under the status filter **Removed**. |
+| The menu of the platform console is grouped by task, with clearer names. | See [Find your way](../console/index.md#find-your-way). Old addresses redirect. |
+
+Two server commands correct figures of the past. Both only preview until you tell them to write, and both can be undone:
+`sla-correct` restores deadlines that a fault in an old version moved earlier, and `open-work-recount` splits past open
+counts into work and informational findings.
+
+### Before you go back to v0.38.6
+
+- Start the old server first, then run the down migrations.
+- Do not go back after somebody set up an authenticator for one organization only, or remove those authenticators first.
+- Paused sensors take work again under v0.38.6. Disable the ones that must stay quiet first.
+- v0.38.6 connects without the saved proxy when its password cannot be read.
+
 ## From v0.38.4 to v0.38.6
 
 There is no v0.38.5 to install: it was tagged but never published, and v0.38.6 holds its content.
@@ -41,8 +101,8 @@ from v0.38.3 or older, install v0.38.6 directly and read the sections below too.
 
 ### Known issue
 
-On Docker Compose, `./openctem relay-command` ends with "Address already in use" while OpenCTEM is running. Use
-[this command](feed-relay-guide.md#compose-relay-command) instead.
+On Docker Compose, `./openctem relay-command` ends with "Address already in use" while OpenCTEM is running.
+[v0.38.7](#from-v0386-to-v0387) fixes it. On v0.38.6 use [this command](feed-relay-guide.md#compose-relay-command) instead.
 
 ### Check before you upgrade
 
@@ -530,8 +590,8 @@ repository itself, carry those changes over by hand.
 | From | To | Guide |
 |---|---|---|
 | CTIS 1.x | CTIS 2.0 | [Migrating to CTIS 2.0](ctis-2-migration.md): platform, sensors, `openctem-ci`, the Tenable connector and the asset collector are upgraded together; data migrates on start; rollback restores the pre-upgrade backup. |
-| v0.38.4 | v0.38.6 | Back up first. Read [From v0.38.4 to v0.38.6](#from-v0384-to-v0386). There is no v0.38.5 to install. |
-| v0.37.0 to v0.38.3 | v0.38.6 | Back up first. Read every section from your version up to [From v0.38.4 to v0.38.6](#from-v0384-to-v0386). |
+| v0.38.6 | v0.38.7 | Back up first. Read [From v0.38.6 to v0.38.7](#from-v0386-to-v0387). |
+| v0.37.0 to v0.38.4 | v0.38.7 | Back up first. Read every section from your version up to [From v0.38.6 to v0.38.7](#from-v0386-to-v0387). There is no v0.38.5 to install. |
 | v0.38.2 | v0.38.3 | Back up first. Read [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
 | v0.38.1 | v0.38.3 | Back up first. Read [From v0.38.1 to v0.38.2](#from-v0381-to-v0382), then [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
 | v0.38.0 | v0.38.3 | Back up first. Read [From v0.38.0 to v0.38.1](#from-v0380-to-v0381), then [From v0.38.1 to v0.38.2](#from-v0381-to-v0382) and [From v0.38.2 to v0.38.3](#from-v0382-to-v0383). |
